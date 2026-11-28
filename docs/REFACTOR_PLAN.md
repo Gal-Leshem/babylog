@@ -362,6 +362,8 @@ answers with changes only (1 and 4 events, 0.5 and 1.5 KB); every other answer "
 - **The two phones:** each one's tap reached the other within 3 to 5 s (the next 5 s check, "שינויים בלבד").
 - **A full list is 125 KB** (about 500 events of 14 days). An option for later, only if the owner asks: the safety net could ask
   first whether the phone's copy matches (a short fingerprint) and download only when it does not.
+  **Decision (owner, 28 Nov 2026): not built** (a few MB a day of data saved, no speed and no server time; the safety net stays a
+  real full list).
 
 ### Proposal: the script cache for the per-request read (examined 26 November 2026, at the owner's request; not built)
 Raised by the families session; the owner asked for an orderly proposal (gain, speed, risks) before anything is built.

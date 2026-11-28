@@ -74,8 +74,9 @@ this skill means the `sync` / `list` paths. `src/app/screens/SyncLog.tsx` with f
 - Full list (owner, 27 Nov): every 5 minutes, 15 after 10 minutes untouched, 30 after 30 (`fullRefreshDelay`); a touch after
   such a slowdown, when one is due by the usual 5 minutes, makes the touch's check a full list; never in normal use (no
   "מתעדכן…" for it). Keep it with the checks' pace if either changes.
-- Options kept for later, only if the owner asks: a second request when the first is slow; a read copy outside Google; a
-  fingerprint check before the 125 KB full list (log 5).
+- Options kept for later, only if the owner asks: a second request when the first is slow; a read copy outside Google.
+- No fingerprint check before the full list (owner, 28 Nov): it would save only a few MB a day of mobile data, no speed and no
+  server time, and a fingerprint kept by the write path would stop being a real safety net. Look again only if data use is a problem.
 - Docs-only changes go to `dev` without `ship.sh`: every push to `main` is a new app version that the phones reload into.
 - The owner wants the final report of each piece of work in Hebrew under the heading "סיכום", apart from progress notes.
 
