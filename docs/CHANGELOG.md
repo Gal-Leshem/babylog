@@ -902,6 +902,12 @@ No names, addresses or secrets in this file (the repository is public).
   feeding to the start of the next, by part of the day; the card says "... בדרך כלל X אחרי סוף ההאכלה הקודמת". "כל כמה זמן
   מאכילים?" is unchanged (start to start). Test: unit with the owner's example (failed on the old code); browser wording.
 
+- The owners' fifth sync log, read (`REFACTOR_PLAN.md` section 8, log 5): the slowed full list works (once in 15 minutes on an
+  app left untouched, no full list on a touch that was not due); the phones see each other's taps within 3 to 5 s. Found: a
+  tap's "לשונית ושורות" sometimes read more than the whole server time, because a timed call counted the time of another one
+  inside it again. Fixed: nested timings count once (`src/server/timing.ts`; unit test failed with the old double count).
+  Measurement only; the same bundle reaches every server.
+
 ## Habits that paid off
 - After adding a regression test, break the fix temporarily and confirm the test fails.
 - Run the browser suite against a slow server; timing bugs only show there.

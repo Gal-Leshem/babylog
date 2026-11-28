@@ -347,6 +347,22 @@ answers with changes only (1 and 4 events, 0.5 and 1.5 KB); every other answer "
   about 2,000 calls a day) is far: the busiest server is at about 520. A cache would not make anything faster (stage 0: a
   cache read costs about a properties read). Look again when a family is added or a day goes above about 20%.
 
+### Log 5, 28 November 2026 (both phones, one afternoon; one phone left open untouched for about 15 minutes)
+- **The slowed full list works:** one phone checked every 30 s from 17:12 to 17:27 (untouched for over 10 minutes) and fetched
+  the full list once in those 15 minutes (17:24, 499 events, 125 KB), where it used to come every 5 minutes. The tap at 17:27
+  carried its own check and brought back the 5 s pace; no full list on that touch (the last one was 3 minutes old: as built).
+  In ordinary use the other phone fetched it on the 5-minute beat (14:38) with checks every 15 s.
+- **Checks:** 0.8 to 1.7 s, server 0.0 to 0.1. In the 30 s pace about one check in four took 2.3 to 3.5 s, server 0.0: the phone's
+  radio falling asleep between checks 30 s apart (nothing to do on the server).
+- **Returns and openings:** 1.4 to 2.5 s to data, server 0.0 to 0.1; no return cut by a new version.
+- **Taps:** server 0.9 to 2.4 s, total 2.2 to 4.2 s. "לשונית ושורות" read 0.5 to 2.1 s and sometimes MORE than the whole server
+  time (1.8 of 1.7, 1.3 of 0.9): a measuring bug. Counting the Events rows was timed as `sheet` and, inside it, finding the
+  Events tab was timed as `sheet` again, so the first lookup counted twice. Fixed: a timed call inside another counts only for
+  itself (`src/server/timing.ts`); the parts now add up to at most the server time. The tab lookup is still the largest part.
+- **The two phones:** each one's tap reached the other within 3 to 5 s (the next 5 s check, "שינויים בלבד").
+- **A full list is 125 KB** (about 500 events of 14 days). An option for later, only if the owner asks: the safety net could ask
+  first whether the phone's copy matches (a short fingerprint) and download only when it does not.
+
 ### Proposal: the script cache for the per-request read (examined 26 November 2026, at the owner's request; not built)
 Raised by the families session; the owner asked for an orderly proposal (gain, speed, risks) before anything is built.
 - **Facts (Google's pages, read 26 November 2026):** `CacheService.getScriptCache()` is common to all users of one script (so

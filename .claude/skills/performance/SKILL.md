@@ -74,7 +74,8 @@ this skill means the `sync` / `list` paths. `src/app/screens/SyncLog.tsx` with f
 - Full list (owner, 27 Nov): every 5 minutes, 15 after 10 minutes untouched, 30 after 30 (`fullRefreshDelay`); a touch after
   such a slowdown, when one is due by the usual 5 minutes, makes the touch's check a full list; never in normal use (no
   "מתעדכן…" for it). Keep it with the checks' pace if either changes.
-- Options kept for later, only if the owner asks: a second request when the first is slow; a read copy outside Google.
+- Options kept for later, only if the owner asks: a second request when the first is slow; a read copy outside Google; a
+  fingerprint check before the 125 KB full list (log 5).
 - Docs-only changes go to `dev` without `ship.sh`: every push to `main` is a new app version that the phones reload into.
 - The owner wants the final report of each piece of work in Hebrew under the heading "סיכום", apart from progress notes.
 
@@ -82,11 +83,13 @@ this skill means the `sync` / `list` paths. `src/app/screens/SyncLog.tsx` with f
 Hand it to the `perf-analyst` agent with the newest section 8 of `docs/REFACTOR_PLAN.md` as the baseline; check its numbers
 against the log yourself before writing a new dated section 8 entry (what it shows, where the time went, comparison, proposals,
 then the owner's decisions).
-Log 4 (27 Nov) showed the timing complete, no reload during a return, the pace and the touch check working, and 2% of the
-quota. The next log should show a stretch of more than 10 minutes open and untouched (the slowed full list: no "רשימה מלאה"
-every 5 minutes there, and a touch then bringing one), and the tap's "לשונית ושורות" share again.
+Log 4 (27 Nov) showed the timing complete; log 5 (28 Nov) showed the slowed full list working (one in 15 minutes untouched,
+none on a touch when not due) and found the nested-timing bug. The next log should show the tap's parts adding up now ("לשונית
+ושורות" never above "שרת") and, if an app is left open for over 30 minutes, checks a minute apart and a full list every 30.
 
 ## Learned (add one line per new trap: what happened -> the rule)
+- "לשונית ושורות" read more than the whole server time: a timed call (counting the rows) contained another of the same kind
+  (finding the tab) -> nested timings count once (`makeTimer` in `src/server/timing.ts`); a part above "שרת" is a measuring bug.
 - A request made from a render (`doseCount` in `withOlderDoses`) deleted its key and re-rendered on a refusal: 450 requests in
   1.5 s against a server a version behind -> remember a failure (with a retry time) and re-render only on success; test the
   refusal (`__control?refuse=<action>` on the mock) and count `/__calls`.
@@ -116,4 +119,4 @@ Engine tests in `tests/engine.test.ts`; the built bundle in the fake Google runt
 count calls, not only results; browser tests count requests per tap / per open (`/__calls` on the mock). After shipping, the
 `TIMING` table in the `main` server report.
 
-Last reviewed: 27 November 2026 (the full list slows down while untouched; touch brings it back).
+Last reviewed: 28 November 2026 (log 5: the slowed full list confirmed; nested timings counted once).

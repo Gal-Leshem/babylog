@@ -9,6 +9,7 @@ import { encodeAdminCode, encodeInstallCode, makeCheckKey } from './auth';
 import { type Deps, type Store, type UsageStored, handle } from './core';
 import { type Change, type Since, parseJournal, record, since } from './journal';
 import { README_ROWS } from './readme';
+import { makeTimer } from './timing';
 
 /** Replaced at build time. Non-empty only in the TEST build. */
 declare const __FIXED_KEY__: string;
@@ -73,17 +74,9 @@ function eventToRow(e: BabyEvent): unknown[] {
   return [e.id, e.type, e.detail, toCell(e.start), toCell(e.end), e.user, e.source, e.note, toCell(e.created), toCell(e.edited), e.deleted, e.prev ?? ''];
 }
 
-/** Where this request spent its time: milliseconds per kind of work, and "<kind>#" = number of calls. Sent back with `debug: true`. */
-let spent: Record<string, number> = {};
-function timed<T>(kind: string, fn: () => T): T {
-  const t0 = Date.now();
-  try {
-    return fn();
-  } finally {
-    spent[kind] = (spent[kind] ?? 0) + (Date.now() - t0);
-    spent[`${kind}#`] = (spent[`${kind}#`] ?? 0) + 1;
-  }
-}
+/** Where this request spent its time (`makeTimer`: a timed call inside another counts only for itself). */
+const timer = makeTimer();
+const timed = <T>(kind: string, fn: () => T): T => timer.timed(kind, fn);
 
 /** (F18) The feeding settings from the Settings tab, or nothing when they were never set (or were broken by hand). */
 function feedingFrom(map: Record<string, string>): { feeding?: Feeding } {
@@ -541,14 +534,14 @@ export function doPost(e: GoogleAppsScript.Events.DoPost): GoogleAppsScript.Cont
     body = null;
   }
   const t0 = Date.now();
-  spent = {};
+  timer.reset();
   snapshot = null;
   const d = deps();
   const probe = typeof body === 'object' && body !== null && (body as { action?: unknown }).action === 'cacheProbe';
   const answer = probe ? (d.checkKey(String((body as { key?: unknown }).key ?? '')) ? safeProbe() : { ok: false, error: 'unauthorized' }) : handle(body, d);
   const debug = typeof body === 'object' && body !== null && (body as { debug?: unknown }).debug === true;
   // `ms`: our own time, so a phone can tell it from the time the trip itself takes
-  return json({ ...answer, ms: Date.now() - t0, build: __BUILD__, ...(debug ? { t: spent } : {}) });
+  return json({ ...answer, ms: Date.now() - t0, build: __BUILD__, ...(debug ? { t: timer.spent() } : {}) });
 }
 
 export function doGet(): GoogleAppsScript.Content.TextOutput {
