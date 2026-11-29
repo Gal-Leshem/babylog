@@ -34,10 +34,11 @@ Everything built is live; the three parallel sessions are closed and their knowl
 `dev` may be ahead of `main` by guides and docs only; they reach `main` with the next app change (owner: docs alone are not
 shipped). Last ship: F19 the age line (29 Nov, `7d72b8b`, live, LIVE TEST PASSED).
 
-Next up (owner, 29 Nov; details in `docs/BACKLOG.md` "Next up"): F19 the happier age line is live (variant C, owner). Next
-F20 nursing length without a timer (feasibility on the family's data and research first), then F21 tummy time / activity
-(research and the owner's draft spec first, then a proposal): one at a time, each in a new conversation (owner: save tokens),
-researched with the `feature-researcher` agent (Sonnet).
+Next up (owner, 29 Nov; details in `docs/BACKLOG.md` "Next up"): **F20 nursing length** is in progress: researched, and a
+temporary check is built on the owner's phone (Settings > מתקדם > "בדיקת אורך הנקה", numbers only). Waiting for the owner to
+paste its numbers and to say whether a side is pressed at its start or its end; then a proposal for one quiet question in
+"תובנות" (owner's decisions so far in `BACKLOG.md` F20), and the check is removed. Then F21 tummy time / activity (research and
+the owner's draft spec first), each in a new conversation, researched with the `feature-researcher` agent (Sonnet).
 
 Waiting for the owner (ask when it fits, do not build before):
 1. **Families, consent at install**: on hold until the owner's legal research (`docs/BACKLOG.md`).

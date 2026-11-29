@@ -246,6 +246,10 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   cap, day / night, first / second half of the days). Owner's decisions open: (1) is a side pressed at its start or its end (end or
   mixed = drop the idea; ask first); (2) build the hidden check (recommended); (3) last side: say "first side" only; (5) one number
   or day and night; (6) worth it at all, given feeds and diapers already answer the clinic.
+  **Owner, 29 Nov**: build the check (2), one number unless the check shows a clear day / night difference (5), build the quiet
+  question if the check passes (6); the owner also wants to see how many switches were over 20 minutes (they expect none: that
+  would also confirm the merge window). Built (temporary, Settings > מתקדם > "בדיקת אורך הנקה"). Still open: (1) start or end of
+  a side; next: the owner pastes the check's numbers, then a proposal for the question.
 - **F21 Tummy time / activity routine (feedback #10, large)**: follow that the baby gets enough tummy time now, and later other
   activities; the owner's aim is about 5 or 6 short sessions a day that grow longer as the baby is ready. Open: its own screen or
   part of the existing ones (Home button or tile, History, Summary), how a session is logged (one tap with a length, start and

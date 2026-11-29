@@ -11,6 +11,7 @@ import { localDate } from '../../shared/tz';
 import { Feedback } from './Feedback';
 import { Privacy } from './Privacy';
 import { SyncLog } from './SyncLog';
+import { NursingCheck } from './NursingCheck';
 
 const NIGHT: [NightMode, string][] = [
   ['auto', 'אוטומטי'],
@@ -49,6 +50,7 @@ export function Settings() {
   const [dirty, setDirty] = useState(false);
   const [medsOpen, setMedsOpen] = useState(false);
   const [logOpen, setLogOpen] = useState(false);
+  const [checkOpen, setCheckOpen] = useState(false);
   const [fbOpen, setFbOpen] = useState(false);
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const synced = useRef(JSON.stringify([st.settings.babyName, st.settings.parents[0], st.settings.parents[1], st.settings.mergeWindowMin]));
@@ -100,6 +102,14 @@ export function Settings() {
     return (
       <section class="page" data-testid="settings">
         <Privacy onBack={() => setPrivacyOpen(false)} />
+      </section>
+    );
+  }
+
+  if (checkOpen) {
+    return (
+      <section class="page" data-testid="settings">
+        <NursingCheck onBack={() => setCheckOpen(false)} />
       </section>
     );
   }
@@ -307,6 +317,12 @@ export function Settings() {
           <button type="button" data-testid="open-feedback" onClick={() => (count('settings.feedback'), setFbOpen(true))}>
             <span class="emo">🐞</span> משוב
           </button>
+          {/* (owner, F20) TEMPORARY: the nursing length check, the owner's phone only (only the owner's server gives a sheet link) */}
+          {st.sheetUrl && (
+            <button type="button" data-testid="open-nursing-check" onClick={() => setCheckOpen(true)}>
+              בדיקת אורך הנקה
+            </button>
+          )}
         </div>,
         <h3 key="h2">חיבור</h3>,
         <div class="actions" key="a2">

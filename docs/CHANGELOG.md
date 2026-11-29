@@ -921,6 +921,15 @@ No names, addresses or secrets in this file (the repository is public).
 - **Saving tokens (owner)**: agents run on Sonnet (`model: sonnet` in the four agent files); one conversation per feature and
   one task at a time unless the owner asks; a new conversation reads only "Where we are" and the skill of the area (the resume
   prompt no longer repeats the rules of `CLAUDE.md`); `close-task` is sized to the task (a small task: changelog, progress, report).
+- **F20 nursing length: research and a temporary check on the owner's phone (owner, 29 Nov)**: research (`feature-researcher`):
+  clinics ask for feeds a day, diapers and weight, not minutes; no app found that estimates length from switching sides. The owner
+  cannot export the sheet, so the feasibility check runs on the phone: Settings > מתקדם > "בדיקת אורך הנקה" (only with a sheet
+  link, so only on the owner's server), numbers only and "העתקה" (`src/shared/nursing-check.ts`, `NursingCheck.tsx`). It counts
+  switches to the other side with no entry between by gap (including how many are 21 to 59 minutes, the owner's question: they
+  expect none, which would confirm the 20-minute merge window), every gap between feeding presses, and medians at caps 20 / 30 / 40
+  by day / night and first / second half of the days. Tests: unit tests (they caught an off-by-one in the 21-59 count) and an e2e
+  pair (no button without a sheet link; the copy holds no times or dates), the gate proven by removing it. The mock server gives
+  a sheet link on `__control?sheet=1`. Temporary: removed once F20 is decided.
 
 ## Habits that paid off
 - After adding a regression test, break the fix temporarily and confirm the test fails.
