@@ -140,6 +140,9 @@ is reviewed against every skill that owns the file.
   decision replaces an earlier one, find the tests of the old rule and say in them which decision replaced it.
 - Mockups: a temporary `e2e/zz-*.spec.ts` that injects markup into the real app and screenshots to the scratchpad; delete it after.
 - Mock server `delay` of 10 s or more makes regular checks time out -> slow only the taps with `opsDelay`.
+- (F20) Press-to-press gaps are bounded by the merge window (20), and one feeding's last side + the next one's first also
+  looks like a switch -> a length measure needs its own cap and never counts gaps of an hour or more (a test caught it).
+- Owner-server-only UI is gated on `st.sheetUrl` (family servers never send it); the mock sends one only on `__control?sheet=1`.
 
 ## Verify
 `npm test`, `npm run typecheck`, `npm run build && npx playwright test --trace off` (one Playwright run at a time), and for layout
@@ -149,5 +152,7 @@ or timing also `MOCK_DELAY=250` and the three heights. Screenshots of the change
 - F17 visit journal: parked at low priority by the owner, open decisions in `docs/BACKLOG.md`; mockups before building.
 - F11 Siri shortcuts: built and signed; the owner's test on the phones is on hold (owner).
 - F8: which questions get used (usage counts per question in the "שימוש" tab).
+- F20 nursing length: a TEMPORARY check on the owner's phone (Settings > מתקדם > "בדיקת אורך הנקה", `src/shared/nursing-check.ts`);
+  waiting for its numbers and for "start or end of a side"; remove the check (screen, button, tests) when F20 is decided.
 
-Last reviewed: 29 November 2026 (F19 the age line).
+Last reviewed: 29 November 2026 (F20 research and the temporary check).

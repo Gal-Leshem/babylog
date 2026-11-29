@@ -236,7 +236,7 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   unknown); a side switched quickly by mistake; night feeds versus day.
   Research done (29 Nov, `feature-researcher`, checked against the code): clinics ask for feeds a day, wet and dirty diapers and
   weight, not minutes (CDC, 16 Apr 2026: some sessions long, some short, "That's OK"; Maccabi: at least 6 wet diapers a day after
-  day 5); session length is a weak proxy for intake -> at most a quiet "תובנות" question, never a target or norm. Other apps: a
+  day 5); session length is a weak proxy for intake (PubMed abstracts, not verified) -> at most a quiet "תובנות" question, never a target or norm. Other apps: a
   timer, a manual length or edit after; none found that estimates from switching sides. Traps: `feedGroups` merges presses within
   `mergeWindowMin` (20), so the method needs its own cap (try 20 / 30 / 40) or long sides vanish; `nextSide` makes a new feeding
   start on the other side, which looks like a switch when gaps are long. Method: consecutive opposite-side `feed` presses with no
