@@ -250,6 +250,14 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   question if the check passes (6); the owner also wants to see how many switches were over 20 minutes (they expect none: that
   would also confirm the merge window). Built (temporary, Settings > מתקדם > "בדיקת אורך הנקה"). Still open: (1) start or end of
   a side; next: the owner pastes the check's numbers, then a proposal for the question.
+  **Check result (owner's phone, 29 Nov; aggregates only)**: a side is pressed at its START (owner) -> the method holds. 15 days,
+  280 presses, 141 feedings (51 a single press, 90 of two or more, 30 with three or more). First side, cap 20: 79 measurements on
+  14 days, median 12, middle half 10 to 15, day 12 = night 12, halves 13 / 12; switches under 5 minutes 4 of 117 -> passes every
+  threshold. Caps 30 / 40: median 14 / 15, middle half up to 22, halves 16 / 12 (the long switches sit in the older days).
+  Owner expected no side over 20, but 32 switches of 21 to 59 minutes had no entry between; all gaps between presses fall
+  steadily to a low around 40 to 59 minutes, with no break at 20 -> those are most likely a pause and another short feeding on
+  the other side, which the 20-minute window counts as a new feeding (more feedings a day, shorter gaps). Open for the owner:
+  the question with cap 20 (recommended), and whether to look at the merge window (Settings has it) before or after.
 - **F21 Tummy time / activity routine (feedback #10, large)**: follow that the baby gets enough tummy time now, and later other
   activities; the owner's aim is about 5 or 6 short sessions a day that grow longer as the baby is ready. Open: its own screen or
   part of the existing ones (Home button or tile, History, Summary), how a session is logged (one tap with a length, start and
