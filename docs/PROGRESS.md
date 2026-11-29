@@ -32,9 +32,9 @@ data in the owner's private Google Sheet, server = Google Apps Script web app, h
 ## Where we are (open items with the owner; one list for every area, 29 November 2026)
 Everything built is live; the three parallel sessions are closed and their knowledge is in the skills (`CLAUDE.md`).
 `dev` may be ahead of `main` by guides and docs only; they reach `main` with the next app change (owner: docs alone are not
-shipped). Last ship: the slowed full list (27 Nov), with every guide and doc waiting until then.
+shipped). Last ship: F19 the age line (29 Nov, `7d72b8b`, live, LIVE TEST PASSED).
 
-Next up (owner, 29 Nov; details in `docs/BACKLOG.md` "Next up"): F19 the happier age line is built (variant C, owner). Then
+Next up (owner, 29 Nov; details in `docs/BACKLOG.md` "Next up"): F19 the happier age line is live (variant C, owner). Next
 F20 nursing length without a timer (feasibility on the family's data and research first), then F21 tummy time / activity
 (research and the owner's draft spec first, then a proposal): one at a time, each in a new conversation (owner: save tokens),
 researched with the `feature-researcher` agent (Sonnet).
