@@ -18,6 +18,8 @@ work to agents, and closes every task with the `close-task` skill.
   - `perf-analyst`: reads one sync log or TIMING table against the baseline (read-only).
   - `change-reviewer`: reviews a diff against every skill it touches before pushing (read-only).
   - `ci-investigator`: a failed pipeline run or a flaky test, reproduced locally.
+  - `feature-researcher`: one feature idea before any design: evidence, other apps, fit with the app, a data check, a draft
+    proposal with the owner's decisions (read-only; several can run at once).
   Brief an agent with the goal, what is already known, and the files; it answers in a fixed format (Answer, Evidence, Not
   verified, Learned, Files touched). Check its findings before acting on them or keeping them (`close-task` step 5).
 - **A separate session** only for a large piece that spans several sessions (for example a whole stage of a plan): it loads the

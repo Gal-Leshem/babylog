@@ -908,6 +908,12 @@ No names, addresses or secrets in this file (the repository is public).
   inside it again. Fixed: nested timings count once (`src/server/timing.ts`; unit test failed with the old double count).
   Measurement only; the same bundle reaches every server.
 
+## 29 November 2026
+- The owner's feedback list: #6 and #7 were already live (28 Nov); #8, #9 and #10 recorded as F19 (a happier age line), F20
+  (nursing length without a timer) and F21 (tummy time / activity) in `BACKLOG.md` "Next up", in that order, research first for
+  F20 and F21. New agent `feature-researcher` (evidence, other apps, fit with the app, a data check, a draft proposal with the
+  owner's decisions; read-only), listed in `CLAUDE.md`.
+
 ## Habits that paid off
 - After adding a regression test, break the fix temporarily and confirm the test fails.
 - Run the browser suite against a slow server; timing bugs only show there.

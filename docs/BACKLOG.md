@@ -219,6 +219,27 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   stay as they are **(owner, 26 Nov 2026)**: nothing in "תובנות" disappears by itself because of the age; the parents hide a
   question themselves when they no longer want it.
 
+### Next up (owner's feedback list of 29 Nov 2026; #6 and #7 were already live)
+Order agreed with the owner: F19, then F20, then F21. For F20 and F21: research first (the `feature-researcher` agent, both at
+once), one proposal each with screenshots of the real app, the owner's decisions written here, then build.
+- **F19 A happier age line (feedback #8, small)**: Summary shows "גיל: X ימים/חודשים", which feels dry. The owner wants something
+  warmer: an icon, a more personal text ("<the baby's name> בן/בת X ימים", wording from `words.ts`), a little larger. Next: two or
+  three mockups as screenshots (day, night, 360 x 560), the owner picks, build. Keep it calm (Summary, not Home).
+- **F20 Nursing length without a timer (feedback #9, needs a feasibility check)**: clinics ask how much a baby eats: ml for
+  bottles, minutes for nursing; the app has ml but no nursing length, and the owner does NOT want a timer. Idea: in a feeding of
+  several sides, the time from one side to the next (with no diaper change or other entry between) approximates how long the
+  first side lasted; with enough days, a usual length per side, shown first as an insight card and later in the visit report
+  (F17, parked). Before any design: check that the numbers are stable on the family's own data (an export of the feed rows,
+  start and side only, analysed in the session's scratchpad and never committed; ask the owner for it), and research what
+  clinics ask and how other apps estimate length. Open questions: the last side of a feeding has no "next" (its length is
+  unknown); a side switched quickly by mistake; night feeds versus day.
+- **F21 Tummy time / activity routine (feedback #10, large)**: follow that the baby gets enough tummy time now, and later other
+  activities; the owner's aim is about 5 or 6 short sessions a day that grow longer as the baby is ready. Open: its own screen or
+  part of the existing ones (Home button or tile, History, Summary), how a session is logged (one tap with a length, start and
+  stop, or "done"), a daily goal and its progress, and wording that gives no medical advice (only what the parents set). Next:
+  research (age-based guidance as public information, what other apps do, what parents find useful) and the owner's first
+  draft spec from another chat (the owner pastes it), then a proposal with mockups.
+
 ### Not possible or not wanted
 - Home-screen / lock-screen widgets, Live Activities, Apple Watch app, haptic feedback, local scheduled reminders: not available to
   iPhone web apps.

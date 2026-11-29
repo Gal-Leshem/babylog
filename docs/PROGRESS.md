@@ -29,10 +29,14 @@ data in the owner's private Google Sheet, server = Google Apps Script web app, h
   "היה לפני" / "בטל" under a marked medicine in the window; History "24 שעות אחרונות"; feedback in the app (🐞); Siri in Hebrew
   and English (two shortcut sets, an asking shortcut, "which side next"), with two fixes to `sign.sh` found on the owner's Mac.
 
-## Where we are (open items with the owner; one list for every area, 28 November 2026)
+## Where we are (open items with the owner; one list for every area, 29 November 2026)
 Everything built is live; the three parallel sessions are closed and their knowledge is in the skills (`CLAUDE.md`).
 `dev` may be ahead of `main` by guides and docs only; they reach `main` with the next app change (owner: docs alone are not
 shipped). Last ship: the slowed full list (27 Nov), with every guide and doc waiting until then.
+
+Next up (owner, 29 Nov; details in `docs/BACKLOG.md` "Next up"): F19 a happier age line (mockups, small), F20 nursing length
+without a timer (feasibility on the family's data and research first), F21 tummy time / activity (research and the owner's draft
+spec first, then a proposal). Start in a new conversation; research F20 and F21 with the `feature-researcher` agent at once.
 
 Waiting for the owner (ask when it fits, do not build before):
 1. **Families, consent at install**: on hold until the owner's legal research (`docs/BACKLOG.md`).
