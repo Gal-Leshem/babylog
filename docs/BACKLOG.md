@@ -234,6 +234,18 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   start and side only, analysed in the session's scratchpad and never committed; ask the owner for it), and research what
   clinics ask and how other apps estimate length. Open questions: the last side of a feeding has no "next" (its length is
   unknown); a side switched quickly by mistake; night feeds versus day.
+  Research done (29 Nov, `feature-researcher`, checked against the code): clinics ask for feeds a day, wet and dirty diapers and
+  weight, not minutes (CDC, 16 Apr 2026: some sessions long, some short, "That's OK"; Maccabi: at least 6 wet diapers a day after
+  day 5); session length is a weak proxy for intake -> at most a quiet "תובנות" question, never a target or norm. Other apps: a
+  timer, a manual length or edit after; none found that estimates from switching sides. Traps: `feedGroups` merges presses within
+  `mergeWindowMin` (20), so the method needs its own cap (try 20 / 30 / 40) or long sides vanish; `nextSide` makes a new feeding
+  start on the other side, which looks like a switch when gaps are long. Method: consecutive opposite-side `feed` presses with no
+  other entry between, gap 2 to cap minutes, first side only (the last side is unknown: say "first side"), median and middle half,
+  at least 20 pairs (`MIN_SIDES`) on 5+ days. The owner cannot export the sheet -> the feasibility check runs on the phone over
+  the loaded days and shows only aggregates safe to paste (counts, a gap histogram 2/5/10/15/20/30/40, medians and quartiles per
+  cap, day / night, first / second half of the days). Owner's decisions open: (1) is a side pressed at its start or its end (end or
+  mixed = drop the idea; ask first); (2) build the hidden check (recommended); (3) last side: say "first side" only; (5) one number
+  or day and night; (6) worth it at all, given feeds and diapers already answer the clinic.
 - **F21 Tummy time / activity routine (feedback #10, large)**: follow that the baby gets enough tummy time now, and later other
   activities; the owner's aim is about 5 or 6 short sessions a day that grow longer as the baby is ready. Open: its own screen or
   part of the existing ones (Home button or tile, History, Summary), how a session is logged (one tap with a length, start and
