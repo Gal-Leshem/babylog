@@ -4,7 +4,8 @@ import { type DailySummary, dailySummary } from '../../shared/domain';
 import { type Medicine, dosesOf } from '../../shared/medicines';
 import { addDays, localDate } from '../../shared/tz';
 import type { BabyEvent } from '../../shared/types';
-import { KIND_LABEL, ageText, dayName, hm } from '../labels';
+import { KIND_LABEL, ageText, dayName, hm, lifeDay } from '../labels';
+import { babyCalled, babyWords } from '../words';
 import { count, engine, setSummaryView, useEngine, useNow, usePrefs } from '../state';
 import { DayNav } from './DayNav';
 import { Insights } from './Insights';
@@ -51,6 +52,8 @@ export function Summary() {
   const now = useNow(60_000);
   // (owner) the baby's age, once the date of birth is set in Settings
   const age = ageText(settings.babyBirth, localDate(now));
+  const day = lifeDay(settings.babyBirth, localDate(now));
+  const w = babyWords(settings.babySex);
   useEffect(() => count(view === 'insights' ? 'summary.insights' : 'summary.table'), [view]); // (owner, F15)
   return (
     <section class="page" data-testid="summary">
@@ -63,8 +66,15 @@ export function Summary() {
         </button>
       </div>
       {age && (
-        <p class="muted sage" data-testid="summary-age">
-          גיל: {age}
+        // (owner, F19) a warmer age line: "🌱 <name> בת חודשיים ו-5 ימים" and under it "היום ה-67 שלה בעולם"
+        <p class="sage" data-testid="summary-age">
+          <b>
+            <span class="ico">🌱</span> <bdi>{babyCalled(settings.babyName, settings.babySex)}</bdi>
+            {day === 1 ? '' : ` ${w.aged} ${age}`}
+          </b>
+          <span class="t" data-testid="summary-day">
+            {day === 1 ? `היום הראשון ${w.his} בעולם` : `היום ה-${day} ${w.his} בעולם`}
+          </span>
         </p>
       )}
       {view === 'insights' ? (

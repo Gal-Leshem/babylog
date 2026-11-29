@@ -279,9 +279,11 @@ test('the age above Summary and "תובנות", and on a month day a line at the
   await install(page);
   await expect(page.getByTestId('month-day')).toHaveText('🎉 היום Baby בת חודשיים');
   await page.getByTestId('tab-summary').click();
-  await expect(page.getByTestId('summary-age')).toHaveText('גיל: חודשיים');
+  // (owner, F19) the warmer line: name, girl wording, age, and the day of her life (14 Sep to 14 Nov = day 62)
+  await expect(page.getByTestId('summary-age')).toContainText('🌱 Baby בת חודשיים');
+  await expect(page.getByTestId('summary-day')).toHaveText('היום ה-62 שלה בעולם');
   await page.getByTestId('view-insights').click();
-  await expect(page.getByTestId('summary-age')).toHaveText('גיל: חודשיים');
+  await expect(page.getByTestId('summary-age')).toContainText('🌱 Baby בת חודשיים');
 });
 
 test('no month-day line on other days, and no age line without a date of birth', async ({ page, request }) => {
@@ -296,5 +298,6 @@ test('no month-day line on other days, and no age line without a date of birth',
   await expect(page.getByTestId('home')).toBeVisible();
   await expect(page.getByTestId('month-day')).toHaveCount(0);
   await page.getByTestId('tab-summary').click();
-  await expect(page.getByTestId('summary-age')).toHaveText('גיל: חודשיים ויום אחד');
+  await expect(page.getByTestId('summary-age')).toContainText('בן חודשיים ויום אחד'); // no sex saved: boy wording
+  await expect(page.getByTestId('summary-day')).toHaveText('היום ה-63 שלו בעולם');
 });

@@ -220,9 +220,10 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   question themselves when they no longer want it.
 
 ### Next up (owner's feedback list of 29 Nov 2026; #6 and #7 were already live)
-Order agreed with the owner: F19, then F20, then F21. For F20 and F21: research first (the `feature-researcher` agent, both at
-once), one proposal each with screenshots of the real app, the owner's decisions written here, then build.
-- **F19 A happier age line (feedback #8, small)**: Summary shows "גיל: X ימים/חודשים", which feels dry. The owner wants something
+Order agreed with the owner: F19, then F20, then F21. For F20 and F21: research first (the `feature-researcher` agent, one at a
+time and each in its own conversation: owner, 29 Nov, saving tokens), one proposal each with screenshots of the real app, the owner's decisions written here, then build.
+- **F19 A happier age line (feedback #8, small): built (variant C, owner, 29 Nov)**: "🌱 <name> בן / בת <age>" and under it
+  "היום ה-X שלו / שלה בעולם". Was: Summary shows "גיל: X ימים/חודשים", which feels dry. The owner wants something
   warmer: an icon, a more personal text ("<the baby's name> בן/בת X ימים", wording from `words.ts`), a little larger. Next: two or
   three mockups as screenshots (day, night, 360 x 560), the owner picks, build. Keep it calm (Summary, not Home).
 - **F20 Nursing length without a timer (feedback #9, needs a feasibility check)**: clinics ask how much a baby eats: ml for

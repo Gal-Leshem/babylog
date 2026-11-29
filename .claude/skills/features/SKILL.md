@@ -91,6 +91,8 @@ is reviewed against every skill that owns the file.
   from another kind of feeding); the timeline stays 06:00 to 06:00 with a midnight line and notes; the next feed's "למה
   כדאי לדעת" mentions engorgement softly for nursing families (owner's wording, softened; not advice).
 - Age: explanations in "תובנות" that mention an age stay; nothing disappears by itself with the age (the parents hide it).
+- Age line above Summary / "תובנות" (F19, owner, 29 Nov, variant C): "🌱 <name> בן / בת <age>" and "היום ה-X שלו / שלה בעולם"
+  (`babyCalled`, `aged`, `his`, `lifeDay`); Settings keeps "גיל: X".
 - Age above Summary / "תובנות" and a quiet line at the top of Home's recent list on each whole month (girl / boy wording).
 - Bottles (F18), all live; the full list of decisions is in `docs/CHANGELOG.md` and `docs/BACKLOG.md` (F18). Kept here:
   "בקבוק" is the third button in the feed row, LEFT of the nursing buttons (icon above label at 393 / 375 / 360 wide); one
@@ -148,4 +150,4 @@ or timing also `MOCK_DELAY=250` and the three heights. Screenshots of the change
 - F11 Siri shortcuts: built and signed; the owner's test on the phones is on hold (owner).
 - F8: which questions get used (usage counts per question in the "שימוש" tab).
 
-Last reviewed: 28 November 2026 (vitamin D as a medicine, first-year course, course start and long courses).
+Last reviewed: 29 November 2026 (F19 the age line).

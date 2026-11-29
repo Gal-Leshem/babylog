@@ -34,9 +34,10 @@ Everything built is live; the three parallel sessions are closed and their knowl
 `dev` may be ahead of `main` by guides and docs only; they reach `main` with the next app change (owner: docs alone are not
 shipped). Last ship: the slowed full list (27 Nov), with every guide and doc waiting until then.
 
-Next up (owner, 29 Nov; details in `docs/BACKLOG.md` "Next up"): F19 a happier age line (mockups, small), F20 nursing length
-without a timer (feasibility on the family's data and research first), F21 tummy time / activity (research and the owner's draft
-spec first, then a proposal). Start in a new conversation; research F20 and F21 with the `feature-researcher` agent at once.
+Next up (owner, 29 Nov; details in `docs/BACKLOG.md` "Next up"): F19 the happier age line is built (variant C, owner). Then
+F20 nursing length without a timer (feasibility on the family's data and research first), then F21 tummy time / activity
+(research and the owner's draft spec first, then a proposal): one at a time, each in a new conversation (owner: save tokens),
+researched with the `feature-researcher` agent (Sonnet).
 
 Waiting for the owner (ask when it fits, do not build before):
 1. **Families, consent at install**: on hold until the owner's legal research (`docs/BACKLOG.md`).
@@ -70,7 +71,7 @@ set before, so save it again (or set the course in Settings > תרופות). Own
 1. Attach the repository with push access (`add_repo`), clone it, `npm ci` (Chromium and Playwright are preinstalled in the sandbox).
 2. `git config user.name Claude && git config user.email noreply@anthropic.com`
    `git config remote.origin.fetch '+refs/heads/*:refs/remotes/origin/*' && git fetch origin` (otherwise a session hook mis-counts unpushed commits).
-3. Read `docs/CHANGELOG.md`, `docs/ARCHITECTURE.md` and `docs/BACKLOG.md`. Run `npm test`, `npm run typecheck`, `npm run build && npx playwright test --trace off`.
+3. Read "Where we are" here and the skill of the area; other docs only in the parts the task needs (grep, not whole files). Run `npm test`, `npm run typecheck`, `npm run build && npx playwright test --trace off`.
 4. Check the latest pipeline results: `scripts/read-ci.sh` (test | server | pages). Trust a report only if its `sha` equals `git rev-parse --short=7 HEAD`;
    better, find a commit's own reports on `ci-status` (see the rule below).
 5. Work on `dev`; commit with the attribution trailers the session asks for; `git push origin HEAD:refs/heads/dev`; then run
@@ -156,7 +157,7 @@ A large piece of work may still get a session of its own. Then both push to the 
 You are continuing BabyLog, a shared baby-tracking PWA for two parents (Hebrew, RTL). It is live and in daily use on two iPhones. The repository is attached.
 
 CLAUDE.md (loaded by itself) says how the work is run: one conversation, domain skills in .claude/skills, agents in .claude/agents, and the close-task skill at the end of every task.
-First read, in this order: docs/PROGRESS.md (handoff: status, the open topic, how to resume, environment, owner-only steps, rules), docs/BACKLOG.md, docs/CHANGELOG.md (every change so far and why), docs/ARCHITECTURE.md (design as built, UI rules, deployment, tests), docs/MULTI_FAMILY_PLAN.md (opening the app to other families: the plan and its open decisions), and docs/REFACTOR_PLAN.md (the sync refactor and its measurements). Then follow "How to resume" in PROGRESS.md: git identity and fetch refspec, npm ci, unit and browser tests, pipeline status (a commit's own reports on the ci-status branch).
+First read only docs/PROGRESS.md ("Where we are", "How to resume") and the skill of the area you will work in; read docs/BACKLOG.md, docs/CHANGELOG.md, docs/ARCHITECTURE.md and the plan documents only in the parts a task needs (search them, do not read them whole: saving tokens, owner 29 Nov 2026). Then follow "How to resume": git identity and fetch refspec, npm ci, unit and browser tests, pipeline status (a commit's own reports on the ci-status branch).
 
 Then tell me briefly in Hebrew whether everything is green (or what is not), and what is open, in a few lines.
 
@@ -167,15 +168,9 @@ Open topics are listed in PROGRESS.md "Where we are". Usually I come with feedba
 Standing approvals: push to dev and main, deploy to GitHub Pages, deploy the Apps Script servers through GitHub Actions with the stored credential.
 Not approved: force-push or rewriting history; changing repository settings, secrets or collaborators.
 
-Hard rules:
-- The repository is public. Never write names, e-mail addresses, device models, the baby's name, keys, script or deployment ids, or the live server address into code, docs, commit messages or logs (screenshots I send may show real names: never copy them anywhere).
-- Every change: small step -> a regression test that fails without the fix (break the fix once to prove it, and check that the broken build still compiles) -> unit and browser tests locally (one Playwright run at a time; also with MOCK_DELAY=250 for anything timing-related, and at heights 852/700/560 for layout) -> push to dev -> run `bash scripts/ship.sh <sha7>` in the background (it waits for BOTH dev reports to be green before main, then for main, production and the live site, and stops at the first failure) -> confirm the live site serves the commit, the main server report says "LIVE TEST PASSED" and the prod report says "prod server deployed".
-- After each change update docs/CHANGELOG.md and docs/PROGRESS.md, docs/ARCHITECTURE.md when the design changes, docs/BACKLOG.md when plans change, and the skills the change touched: run the close-task skill (CLAUDE.md).
-- Keep the UI rules in ARCHITECTURE.md: Home is a fixed, non-scrolling screen; no components defined inside components; no vh/dvh; buttons at least 56px; wording פיפי / קקי / פיפי + קקי; words about the baby come from src/app/words.ts (boy / girl); no in-app calendar; mixed Hebrew/Latin text isolated with <bdi>; ranges written in words, not "a–b"; at night nothing bright at the top (iOS tints the status bar from the page).
-- The app gives no medical advice: medicine numbers are only what the parents enter.
-- The look stays as it is (own icons and a visual polish were declined); do not propose them again unless I ask.
-- When I send a screenshot or a screen recording, study it (extract frames from video) before changing layout code; show me screenshots of what you changed (day, night, and at 560).
-- For a new feature: research first, propose (mockups as screenshots of the real app when it is visual), and wait for my decisions before building.
+Hard rules: CLAUDE.md ("Rules for every task", "The routine for every change") and the skill of the area ("Rules that must not break"); they are not repeated here. Also: when I send a screenshot or a screen recording, study it (extract frames from video) before changing layout code, and show me screenshots of what you changed (day, night, and at 560).
+
+Saving tokens (owner, 29 Nov 2026): one conversation per feature or topic (a new one for the next; the files carry the state); agents run on Sonnet; one task at a time unless I ask for parallel work; close-task sized to the task; screenshots as one combined sheet.
 
 Report to me in Hebrew: what changed, how it was verified, and what I need to do on the phones (usually: close the app fully and reopen; Settings > מתקדם shows the new version).
 ```

@@ -27,7 +27,11 @@ work to agents, and closes every task with the `close-task` skill.
 - **Every task ends with `close-task`**: the changelog entry, the skills it touched re-read and corrected, the traps it met
   added to them, `docs/PROGRESS.md` current. A task is not done before that, and the report to the owner says what the guides learned.
 
-## Keeping the conversation light
+## Keeping the conversation light (and the token bill: owner, 29 Nov 2026)
+- One conversation per feature or topic, one task at a time unless the owner asks for parallel work; the next feature starts
+  in a new conversation from `docs/PROGRESS.md`.
+- Agents run on Sonnet (`model: sonnet` in each `.claude/agents/*.md`); the main conversation decides and writes the code.
+- Read the parts of a doc a task needs (search), not whole files; screenshots for checking go as one combined, scaled sheet.
 - Long searches and reads across many files go to an agent (`Explore`), so the conversation keeps conclusions, not file dumps.
 - The state of the work lives in files (`docs/PROGRESS.md` "Where we are"), never only in the conversation: after a compaction
   or in a new conversation, the files alone are enough to continue. A paused task writes its state there before switching.

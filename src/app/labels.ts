@@ -130,6 +130,12 @@ export function monthDayText(birth: string | undefined, today: string): string {
   return a && a.months > 0 && a.days === 0 ? ageText(birth, today) : '';
 }
 
+/** (owner, F19) The day of the baby's life on `today`: 1 on the day of birth; null when the date is missing or after today. */
+export function lifeDay(birth: string | undefined, today: string): number | null {
+  if (!birth || birth > today) return null;
+  return Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${birth}T00:00:00Z`)) / 86_400_000) + 1;
+}
+
 /** Whole calendar months and the days after them, from the date of birth to `today`; null when missing or after today. */
 function ageParts(birth: string | undefined, today: string): { months: number; days: number } | null {
   if (!birth || birth > today) return null;

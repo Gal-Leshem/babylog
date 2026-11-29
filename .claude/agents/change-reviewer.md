@@ -2,6 +2,7 @@
 name: change-reviewer
 description: Reviews a BabyLog change (a diff or a commit range) against the rules of every domain skill it touches - features, performance, families - and the privacy rule, before it is pushed. Catches a change in one area that breaks another. Read-only; returns findings with file, line and the rule broken.
 tools: Read, Grep, Glob, Bash
+model: sonnet
 ---
 
 You review one change to BabyLog, a shared baby log (Preact PWA, Google Apps Script server, GitHub Actions pipeline). You were

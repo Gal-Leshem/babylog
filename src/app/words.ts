@@ -1,4 +1,4 @@
-import type { BabySex } from '../shared/types';
+import { type BabySex, DEFAULT_SETTINGS } from '../shared/types';
 
 /**
  * Words about the baby that differ for a boy and a girl (owner): Hebrew verbs and adjectives agree with the baby. Everything
@@ -21,6 +21,10 @@ export interface BabyWords {
   eats: string;
   /** "התינוק יהיה שוב רעב" / "התינוקת תהיה שוב רעבה" */
   hungryAgain: string;
+  /** (owner, F19) "<name> בן / בת חודשיים" */
+  aged: string;
+  /** (owner, F19) "היום ה-67 שלו / שלה בעולם" */
+  his: string;
 }
 
 const BOY: BabyWords = {
@@ -36,6 +40,8 @@ const BOY: BabyWords = {
   baby: 'התינוק',
   eats: 'אוכל',
   hungryAgain: 'יהיה שוב רעב',
+  aged: 'בן',
+  his: 'שלו',
 };
 
 const GIRL: BabyWords = {
@@ -51,6 +57,12 @@ const GIRL: BabyWords = {
   baby: 'התינוקת',
   eats: 'אוכלת',
   hungryAgain: 'תהיה שוב רעבה',
+  aged: 'בת',
+  his: 'שלה',
 };
 
 export const babyWords = (sex: BabySex | undefined): BabyWords => (sex === 'girl' ? GIRL : BOY);
+
+/** (owner, F19) The baby's name as the parents saved it; the default name ("התינוק") follows the sex ("התינוקת"). */
+export const babyCalled = (name: string | undefined, sex: BabySex | undefined): string =>
+  name && name !== DEFAULT_SETTINGS.babyName ? name : babyWords(sex).baby;

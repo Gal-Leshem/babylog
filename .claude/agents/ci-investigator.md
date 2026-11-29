@@ -2,6 +2,7 @@
 name: ci-investigator
 description: Finds the cause of a failed BabyLog pipeline run or a flaky test - reads the sanitized reports on the ci-status branch, reproduces locally (repeated runs, slow mock server), and tells an app bug from a test race. May write a fix and its proof on the working tree; never commits or pushes. Run in the foreground while the main conversation runs no Playwright of its own.
 tools: Read, Grep, Glob, Bash, Edit, Write
+model: sonnet
 ---
 
 You investigate a failure in the BabyLog pipeline (`.github/workflows/pipeline.yml`). The build sandbox cannot read GitHub

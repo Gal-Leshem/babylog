@@ -913,6 +913,14 @@ No names, addresses or secrets in this file (the repository is public).
   (nursing length without a timer) and F21 (tummy time / activity) in `BACKLOG.md` "Next up", in that order, research first for
   F20 and F21. New agent `feature-researcher` (evidence, other apps, fit with the app, a data check, a draft proposal with the
   owner's decisions; read-only), listed in `CLAUDE.md`.
+- **F19 a happier age line (feedback #8) (owner: variant C of three mockups)**: Summary's "גיל: X" became "🌱 <name> בן / בת
+  <age>" (17 px, the text colour) with a quiet line under it, "היום ה-X שלו / שלה בעולם" (on the day of birth: "היום הראשון ...").
+  New words `aged` / `his` in `words.ts`, `babyCalled` (the default name follows the sex: "התינוקת"), `lifeDay` in `labels.ts`;
+  Settings keeps "גיל:". Tested: unit tests for `lifeDay` (day 1, months, leap day, the clock change) and `babyCalled`, and the
+  Summary e2e tests (girl and boy wording, day 62 / 63) failed with the day count off by one and pass with it.
+- **Saving tokens (owner)**: agents run on Sonnet (`model: sonnet` in the four agent files); one conversation per feature and
+  one task at a time unless the owner asks; a new conversation reads only "Where we are" and the skill of the area (the resume
+  prompt no longer repeats the rules of `CLAUDE.md`); `close-task` is sized to the task (a small task: changelog, progress, report).
 
 ## Habits that paid off
 - After adding a regression test, break the fix temporarily and confirm the test fails.

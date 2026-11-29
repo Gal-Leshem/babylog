@@ -567,7 +567,9 @@ button.prow .t small { display: block; }
 .cnt.wide { grid-column: 1 / -1; }
 /* (owner) the day the baby turns a whole number of months: quiet, in the list's own colours */
 .recent .mday { padding: 8px 4px; font-size: 14px; color: var(--muted); border-bottom: 1px solid var(--line); }
-.sage { margin: 6px 2px 0; text-align: center; }
+.sage { margin: 8px 2px 0; text-align: center; }
+.sage b { display: block; font-size: 17px; color: var(--fg); }
+.sage .t { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
 /* (owner, F18) a bar in two parts (formula on top, expressed milk below) and its key */
 .bar .bv.mx { display: flex; flex-direction: column; background: none; opacity: 1; }
 .bar .bv.mx i { display: block; width: 100%; min-height: 0; }

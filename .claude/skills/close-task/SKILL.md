@@ -12,6 +12,11 @@ are written down here, every time:
 - an agent returns only a summary (so its findings are checked before anything is kept);
 - a skill goes stale when the code changes under it (so the touched skills are re-read and corrected on every close).
 
+## Size it to the task (owner, 29 Nov 2026: save tokens)
+A small task (a wording, one screen fix, a doc change) closes with steps 1, 3, 6 and 9 only: one changelog entry, one line in
+"Where we are", the report. Run steps 2, 4, 5, 7 and 8 when the task changed a rule, a decision or a file a skill names, met a
+trap worth a "Learned" line, or used an agent. Read only the parts of a skill you change, not the whole file.
+
 ## Steps
 1. **Done means verified.** The routine in `CLAUDE.md` ran (regression test proven to fail without the change, unit and
    browser tests, `dev`, `scripts/ship.sh`, live site, "LIVE TEST PASSED", "prod server deployed"), or the report says plainly

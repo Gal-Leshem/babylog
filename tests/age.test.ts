@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ageText, monthDayText } from '../src/app/labels';
+import { ageText, lifeDay, monthDayText } from '../src/app/labels';
+import { babyCalled } from '../src/app/words';
 
 // (owner) the baby's age under the date of birth in Settings: calendar months, then days; years from the first birthday
 describe('ageText', () => {
@@ -42,5 +43,29 @@ describe('the day the baby turns a whole number of months (owner)', () => {
     expect(monthDayText('2026-01-31', '2026-02-28')).toBe('חודש');
     for (const today of ['2026-09-14', '2026-11-13', '2026-11-15', '2026-09-30']) expect(monthDayText('2026-09-14', today), today).toBe('');
     expect(monthDayText(undefined, '2026-11-14')).toBe('');
+  });
+});
+
+// (owner, F19) "היום ה-X שלו / שלה בעולם" under the age in Summary
+describe('lifeDay', () => {
+  it('counts the day of birth as day 1, across months, a leap day and the clock change', () => {
+    expect(lifeDay('2026-11-24', '2026-11-24')).toBe(1);
+    expect(lifeDay('2026-11-23', '2026-11-24')).toBe(2);
+    expect(lifeDay('2026-09-14', '2026-11-14')).toBe(62);
+    expect(lifeDay('2028-02-28', '2028-03-01')).toBe(3);
+    expect(lifeDay('2026-10-20', '2026-10-30')).toBe(11); // Israel leaves summer time on 25 Oct
+  });
+  it('is null without a date of birth or with one after today', () => {
+    expect(lifeDay(undefined, '2026-11-24')).toBeNull();
+    expect(lifeDay('2026-11-25', '2026-11-24')).toBeNull();
+  });
+});
+
+describe('babyCalled', () => {
+  it('uses the saved name, and the default name follows the sex', () => {
+    expect(babyCalled('Baby', 'girl')).toBe('Baby');
+    expect(babyCalled('התינוק', 'girl')).toBe('התינוקת');
+    expect(babyCalled('התינוק', 'boy')).toBe('התינוק');
+    expect(babyCalled('', undefined)).toBe('התינוק');
   });
 });
