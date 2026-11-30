@@ -1,3 +1,4 @@
+import { activityDetail, minutesText } from '../shared/activity';
 import { type BottleKind, bottleDetail, clampGiven, defaultMl, feedingOf, parseBottle } from '../shared/bottle';
 import { type Medicine, VITAMIN_D_ID, endsCourse } from '../shared/medicines';
 import type { ApiRequest } from '../shared/protocol';
@@ -166,6 +167,23 @@ export function logBottle(kind: BottleKind, ml?: number): void {
   };
   const asleep = openSleep(engine.getState().events) ? { action: { label: W().markAwake, note: W().stillMarkedAsleep, run: toggleSleep } } : {};
   showToast({ text: text(), earlier: mv.earlier, amount: { ml: given, step, suggest: suggestDefault(kind, given, id) }, sticky: true, undo, ...asleep }, BOTTLE_TOAST_MS);
+}
+
+/**
+ * (owner, F21) Tummy time, logged after the fact by about how long it lasted: one tap in the window logs it now (no timer).
+ * The toast offers "היה לפני" and "בטל" like every one-tap log.
+ */
+export function logTummy(minutes: number): void {
+  const start = nowLocal();
+  const id = uid();
+  const res = engine.dispatch({ action: 'log', id, type: 'activity', detail: activityDetail({ id: 'tummy', minutes }), start, user: me(), source: 'app' });
+  if (!res.ok) return fail(res.error, res.detail);
+  count('log.tummy');
+  const label = `${KIND_LABEL.tummy} · ${minutesText(minutes)}`;
+  const offline = engine.getState().status === 'offline';
+  const text = (t: string) => savedText(label, timeOf(t), offline);
+  const mv = earlierFor(id, 'start', start, text);
+  showToast({ text: text(start), earlier: mv.earlier, undo: () => (mv.unmove(), undoOp(res.opId, { action: 'delete', id })) }, TAP_TOAST_MS);
 }
 
 /** The sleep button: falls asleep or wakes up depending on the current state. */

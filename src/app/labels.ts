@@ -1,11 +1,12 @@
 import { type Bottle, type BottleKind, eaten, parseBottle } from '../shared/bottle';
+import { DEFAULT_TUMMY_ICON, TUMMY_ICONS, activityDetail, minutesText, parseActivity } from '../shared/activity';
 import { eventTime } from '../shared/domain';
 import { addDays, formatLocal, parseLocal } from '../shared/tz';
 import { type Medicine, VITAMIN_D_ID } from '../shared/medicines';
 import type { BabyEvent, EventType } from '../shared/types';
 
 /** The seven things a parent can record, as shown on buttons and in the add/edit form. */
-export type Kind = 'feed_left' | 'feed_right' | 'wet' | 'poop' | 'both' | 'sleep' | 'vitamin_d' | 'medicine' | 'bottle_expressed' | 'bottle_formula' | 'other';
+export type Kind = 'feed_left' | 'feed_right' | 'wet' | 'poop' | 'both' | 'sleep' | 'vitamin_d' | 'medicine' | 'bottle_expressed' | 'bottle_formula' | 'tummy' | 'other';
 
 export const KIND_LABEL: Record<Kind, string> = {
   feed_left: 'הנקה שמאל',
@@ -18,6 +19,7 @@ export const KIND_LABEL: Record<Kind, string> = {
   medicine: 'תרופה',
   bottle_expressed: 'בקבוק חלב שאוב',
   bottle_formula: 'בקבוק תמ״ל',
+  tummy: 'זמן בטן',
   // a type this version does not know yet (written by a newer phone): a neutral word, never another type's (F21)
   other: 'רישום',
 };
@@ -33,8 +35,14 @@ export const KIND_ICON: Record<Kind, string> = {
   medicine: '💊',
   bottle_expressed: '🍼',
   bottle_formula: '🍼',
+  tummy: DEFAULT_TUMMY_ICON,
   other: '📝',
 };
+
+/** (owner, F21) each phone picks its own icon for tummy time (Settings); one of the offered ones, else the default */
+export function setTummyIcon(icon: string | undefined): void {
+  KIND_ICON.tummy = icon && (TUMMY_ICONS as readonly string[]).includes(icon) ? icon : DEFAULT_TUMMY_ICON;
+}
 
 /** The kinds offered as chips in the add/edit form (a medicine dose is picked by medicine; bottles only when the family uses them). */
 export const KINDS = (Object.keys(KIND_LABEL) as Kind[]).filter((k) => k !== 'medicine' && k !== 'other');
@@ -52,6 +60,7 @@ export function kindOf(e: Pick<BabyEvent, 'type' | 'detail'>): Kind {
   if (e.type === 'diaper') return e.detail === 'poop' ? 'poop' : e.detail === 'both' ? 'both' : 'wet';
   if (e.type === 'bottle') return e.detail.startsWith('expressed') ? 'bottle_expressed' : 'bottle_formula';
   if (e.type === 'sleep' || e.type === 'medicine' || e.type === 'vitamin_d') return e.type;
+  if (e.type === 'activity') return 'tummy';
   // (F21) an unknown type showed as vitamin D on a phone a version behind: now a neutral "רישום"
   return 'other';
 }
@@ -79,6 +88,9 @@ export function fromKind(k: Kind): { type: EventType; detail: string } {
       return { type: 'bottle', detail: 'expressed' };
     case 'bottle_formula':
       return { type: 'bottle', detail: 'formula' };
+    // the minutes are added by whoever logs it
+    case 'tummy':
+      return { type: 'activity', detail: activityDetail({ id: 'tummy', minutes: 1 }) };
     // never offered as a choice; editing such an entry keeps its type, which the server refuses if it does not know it either
     case 'other':
       return { type: 'other' as EventType, detail: '' };
@@ -91,6 +103,8 @@ const medicineOf = (e: BabyEvent, meds: readonly Medicine[]) =>
 /** Medicine doses show the medicine's own name and icon; a bottle shows its amount. */
 export const eventLabel = (e: BabyEvent, meds: readonly Medicine[] = []): string => {
   const b = e.type === 'bottle' ? parseBottle(e.detail) : null;
+  const a = e.type === 'activity' ? parseActivity(e.detail) : null;
+  if (a) return `${KIND_LABEL.tummy} · ${minutesText(a.minutes)}`;
   return b ? `${KIND_LABEL[kindOf(e)]} · ${bottleAmountText(b)}` : (medicineOf(e, meds)?.name ?? KIND_LABEL[kindOf(e)]);
 };
 export const eventIcon = (e: BabyEvent, meds: readonly Medicine[] = []): string => medicineOf(e, meds)?.icon ?? KIND_ICON[kindOf(e)];
@@ -101,6 +115,8 @@ export const FILTERS: { id: 'all' | EventType; label: string }[] = [
   { id: 'diaper', label: 'חיתולים' },
   { id: 'sleep', label: 'שינה' },
   { id: 'vitamin_d', label: 'ויטמין D ותרופות' },
+  // (F21) shown only while tummy time is on, or when the days shown hold some
+  { id: 'activity', label: 'זמן בטן' },
 ];
 
 const WEEKDAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];

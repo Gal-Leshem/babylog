@@ -1,7 +1,9 @@
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { NightMode, NightTint } from '../config';
-import { count, engine, setNightMode, setNightTint, useEngine, usePrefs } from '../state';
+import { count, engine, setNightMode, setNightTint, setTummyIconPref, useEngine, usePrefs } from '../state';
+import { TUMMY_GOALS, TUMMY_ICONS, tummyOf } from '../../shared/activity';
+import { KIND_ICON } from '../labels';
 import { Medicines } from './Medicines';
 import { amountStepper } from './Amount';
 import { BOTTLE_MAX_ML, BOTTLE_STEP_ML, bottleKindsOn, defaultMl, feedingOf } from '../../shared/bottle';
@@ -121,6 +123,9 @@ export function Settings() {
   }
 
   const feeding = feedingOf(st.settings);
+  const tummy = tummyOf(st.settings);
+  // (F21) this phone's icon, set with its prefs (usePrefs above re-renders on a change)
+  const tummyIcon = KIND_ICON.tummy;
   const activeMeds = st.settings.medicines.filter((m) => m.status === 'active');
   const msgAt = (where: 'details' | 'behaviour') => msg && msgWhere === where && <span data-testid="settings-msg">{msg}</span>;
   return (
@@ -228,6 +233,59 @@ export function Settings() {
           <p class="muted" key="m">
             כל בקבוק חדש מתחיל מהכמות הזו, ואפשר לתקן אותה מיד אחרי הרישום. המינונים לפי הנחיית הרופא או האריזה.
           </p>
+        ),
+      ])}
+
+      {/* (owner, F21) tummy time: on or off for both phones, the parents' own goal, and this phone's icon */}
+      {section('activity', tummyIcon, 'פעילות', [
+        <h3 key="h">מעקב אחר פעילות (לשני הטלפונים)</h3>,
+        <button
+          type="button"
+          key="on"
+          class="prow"
+          role="switch"
+          aria-checked={tummy.on}
+          data-testid="tummy-on"
+          onClick={() => engine.dispatch({ action: 'settings', set: { tummy: { ...tummy, on: !tummy.on } } })}
+        >
+          <span class="t">
+            <b>זמן בטן</b>
+            <small>קישור במסך הבית ושורה בסיכום</small>
+          </span>
+          <span class={`sw ${tummy.on ? 'on' : ''}`} />
+        </button>,
+        tummy.on && <h3 key="h2">מטרה ליום (לא חובה)</h3>,
+        tummy.on && (
+          <div class="chips" role="radiogroup" aria-label="מטרה ליום" key="goal">
+            {TUMMY_GOALS.map((g) => (
+              <button
+                type="button"
+                key={g}
+                role="radio"
+                aria-checked={g === tummy.goal}
+                class={`chip ${g === tummy.goal ? 'on' : ''}`}
+                data-testid={`tummy-goal-${g}`}
+                onClick={() => engine.dispatch({ action: 'settings', set: { tummy: { ...tummy, goal: g } } })}
+              >
+                {g === 0 ? 'בלי' : g}
+              </button>
+            ))}
+          </div>
+        ),
+        tummy.on && (
+          <p class="muted" key="m">
+            פעמים ביום. רק מה שאתם בוחרים, ואפשר לשנות בכל עת.
+          </p>
+        ),
+        tummy.on && <h3 key="h3">אייקון (בטלפון הזה)</h3>,
+        tummy.on && (
+          <div class="chips icons" role="radiogroup" aria-label="אייקון" key="icon">
+            {TUMMY_ICONS.map((i) => (
+              <button type="button" key={i} role="radio" aria-checked={i === tummyIcon} class={`chip ${i === tummyIcon ? 'on' : ''}`} data-testid={`tummy-icon-${i}`} onClick={() => setTummyIconPref(i)}>
+                <span class="emo">{i}</span>
+              </button>
+            ))}
+          </div>
         ),
       ])}
 

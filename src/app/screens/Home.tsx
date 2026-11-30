@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'preact/hooks';
+import { tummyDay, tummyOf } from '../../shared/activity';
 import { bottleKindsOn, feedingOf } from '../../shared/bottle';
 import { byTimeDesc, clock, elapsedHM, eventTime, forgottenWake, lastBottle, lastFeed, nextSide, openSleep, sleepState, wokeBy } from '../../shared/domain';
 import { GENERIC_ICON, type Medicine, VITAMIN_D_ID, allDoneToday, doneToday, doseWarnings, dosesPerDay, medicineToday, todayText } from '../../shared/medicines';
@@ -8,6 +9,7 @@ import { archiveMedicine, logBottle, logMedicine, quickLog, toggleSleep } from '
 import { KIND_ICON, KIND_LABEL, type Kind, eventIcon, eventLabel, kindOfBottle, monthDayText, timeOf } from '../labels';
 import { useEngine, useNow, useOlderDoses, withOlderDoses } from '../state';
 import { ConfirmDose } from './ConfirmDose';
+import { tummyDots } from './TummyWindow';
 import { overlay } from '../overlay';
 import { type BabyWords, babyWords } from '../words';
 
@@ -66,7 +68,7 @@ function medsTile(meds: readonly Medicine[], events: readonly BabyEvent[], now: 
   };
 }
 
-export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onFixWake }: { onEdit: (e: BabyEvent, focus?: 'start' | 'end') => void; onAddLate: () => void; onOpenMeds: () => void; onOpenBottle: () => void; onFixWake: (sleep: BabyEvent) => void }) {
+export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onOpenTummy, onFixWake }: { onEdit: (e: BabyEvent, focus?: 'start' | 'end') => void; onAddLate: () => void; onOpenMeds: () => void; onOpenBottle: () => void; onOpenTummy: () => void; onFixWake: (sleep: BabyEvent) => void }) {
   const { events, settings, arrived } = useEngine();
   const now = useNow(15_000);
   // After a tap the same button rests for 1.5 s (a double tap must not log twice); the others only for a moment, so
@@ -89,6 +91,9 @@ export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onFixWake }:
 
   const today = localDate(now);
   const monthDay = monthDayText(settings.babyBirth, today);
+  // (owner, F21) tummy time, while the family has it on: a quiet link beside "הוספה בדיעבד" (no button, no row of its own)
+  const tummy = tummyOf(settings);
+  const tday = tummy.on ? tummyDay(events, today) : null;
   const feeding = feedingOf(settings);
   const bottleKinds = bottleKindsOn(feeding);
   // (F18) the feed tile shows the last feeding of any kind; the next side comes from nursing only
@@ -282,9 +287,17 @@ export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onFixWake }:
         {meds.length > 0 && <div class="row1">{medsButton(meds)}</div>}
       </div>
 
-      <button type="button" class="link" data-testid="add-late" onClick={onAddLate}>
-        + הוספה בדיעבד
-      </button>
+      <div class={`lrow ${tday ? 'two' : ''}`}>
+        <button type="button" class="link" data-testid="add-late" onClick={onAddLate}>
+          + הוספה בדיעבד
+        </button>
+        {tday && (
+          <button type="button" class="link tlink" data-testid="open-tummy" onClick={onOpenTummy}>
+            <span class="emo">{KIND_ICON.tummy}</span> זמן בטן{' '}
+            {tummyDots(tday.times, tummy.goal) ?? (tday.times > 0 && <span class="tcount" data-testid="tummy-count">· {tday.times}</span>)}
+          </button>
+        )}
+      </div>
 
       <ul class="recent" data-testid="recent">
         {/* (owner) on the day the baby turns a whole number of months: a quiet line at the top of the list, not an entry */}

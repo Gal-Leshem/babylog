@@ -3,6 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { DEFAULT_PREFS, type NightMode, type NightTint, type Prefs, type SummaryView, type HistoryView } from './config';
 import { Engine } from './engine';
 import { browserStorage } from './storage';
+import { setTummyIcon } from './labels';
 import { Usage, type UsageKV } from './usage';
 import type { QuestionStateName, UsageName } from '../shared/usage';
 import { insights } from '../shared/insights';
@@ -88,6 +89,12 @@ export const setQuestion = (id: string, v: 'on' | 'off' | undefined): void => {
 export const setBottleKind = (k: 'expressed' | 'formula'): void => setPrefs({ bottleKind: k });
 /** (F18) "לא עכשיו" to updating the default: not asked again on this phone for that kind and amount */
 export const declineDefault = (k: 'expressed' | 'formula', ml: number): void => setPrefs({ declined: { ...prefs.declined, [k]: ml } });
+/** (owner, F21) this phone's icon for tummy time */
+export const setTummyIconPref = (icon: string): void => {
+  setPrefs({ tummyIcon: icon });
+  setTummyIcon(icon);
+};
+setTummyIcon(prefs.tummyIcon);
 export const getPrefs = (): Prefs => prefs;
 export const usePrefs = (): Prefs =>
   useSyncExternalStore(

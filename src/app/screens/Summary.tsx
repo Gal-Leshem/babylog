@@ -4,7 +4,8 @@ import { type DailySummary, dailySummary } from '../../shared/domain';
 import { type Medicine, dosesOf } from '../../shared/medicines';
 import { addDays, localDate } from '../../shared/tz';
 import type { BabyEvent } from '../../shared/types';
-import { KIND_LABEL, ageText, dayName, hm, lifeDay } from '../labels';
+import { tummyDay, tummyOf } from '../../shared/activity';
+import { KIND_ICON, KIND_LABEL, ageText, dayName, hm, lifeDay } from '../labels';
 import { babyCalled, babyWords } from '../words';
 import { count, engine, setSummaryView, useEngine, useNow, usePrefs } from '../state';
 import { DayNav } from './DayNav';
@@ -110,6 +111,8 @@ function DaySummary() {
   const withNursing = feeding.breast || a.feeds.nursing + b.feeds.nursing > 0;
   const rows = [...feedRows(withNursing, withBottles), ...OTHER_ROWS];
   // a row per medicine that is active, or was given on one of the two days (an archived one keeps its history here)
+  const ta = tummyDay(events, date);
+  const tb = tummyDay(events, prev);
   const meds = settings.medicines.filter((m) => m.status === 'active' || dosesOf(m, events).some((e) => [date, prev].includes(e.start.slice(0, 10))));
 
   return (
@@ -140,11 +143,32 @@ function DaySummary() {
               <td class="dim">{medValue(m, events, prev)}</td>
             </tr>
           ))}
+          {/* (owner, F21) tummy time while the family has it on, or when one of the two days holds some */}
+          {(tummyOf(settings).on || ta.times + tb.times > 0) && (
+            <tr data-testid="sum-tummy">
+              <th scope="row">
+                <span class="emo">{KIND_ICON.tummy}</span> {KIND_LABEL.tummy}
+              </th>
+              <td>{tummyCell(ta)}</td>
+              <td class="dim">{tummyCell(tb)}</td>
+            </tr>
+          )}
         </tbody>
       </table>
       <p class="muted">
         שינה שחוצה חצות מתחלקת בין שני הימים. {withBottles ? (withNursing ? 'הנקות ובקבוקים' : 'בקבוקים') : 'הנקות'} בהפרש של עד {settings.mergeWindowMin} דקות {withBottles ? 'נספרים' : 'נספרות'} כהאכלה אחת. {KIND_LABEL.both} נספר גם כפיפי וגם כקקי.
       </p>
     </div>
+  );
+}
+
+/** (F21) times, and the minutes under them ("0" on a day with none) */
+function tummyCell(d: { times: number; minutes: number }) {
+  if (d.times === 0) return '0';
+  return (
+    <>
+      {d.times === 1 ? 'פעם אחת' : `${d.times} פעמים`}
+      <div class="sub">{d.minutes} דק׳</div>
+    </>
   );
 }

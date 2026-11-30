@@ -78,6 +78,10 @@ const LABELS = {
   'feedback.usageCopy': 'משוב: העתקת נתוני שימוש',
   // (owner, feedback #6 / #7) a medicine whose course is over, archived from the confirm or after its last dose
   'meds.archive': 'תרופות: העברה לארכיון',
+  // (owner, F21) tummy time
+  'log.tummy': 'רישום: זמן בטן',
+  'tummy.window': 'חלון זמן בטן',
+  'tummy.sources': 'זמן בטן: מקורות',
 } as const;
 
 export type UsageName = keyof typeof LABELS;

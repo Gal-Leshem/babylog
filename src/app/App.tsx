@@ -10,6 +10,7 @@ import { storageWorks } from './storage';
 import { Settings } from './screens/Settings';
 import { MedsWindow } from './screens/MedsWindow';
 import { BottleWindow } from './screens/BottleWindow';
+import { TummyWindow } from './screens/TummyWindow';
 import { Summary } from './screens/Summary';
 import { isNight } from './theme';
 import { type Nav, followTheme, takeNav } from './statusbar';
@@ -312,6 +313,11 @@ export function App() {
     if (open) hideToast();
     setBottleState(open);
   };
+  const [tummyOpen, setTummyState] = useState(false);
+  const setTummyOpen = (open: boolean) => {
+    if (open) hideToast();
+    setTummyState(open);
+  };
   const setMedsOpen = (open: boolean) => {
     if (open) hideToast();
     setMedsState(open);
@@ -324,7 +330,7 @@ export function App() {
       <Banner />
       {/* One scroll container per tab (no shared scroll offset). Home is a fixed screen: nothing on it can be dragged out of place. */}
       <main class={`main ${tab === 'home' ? 'fixed' : ''}`} key={`${tab}-${n}`}>
-        {tab === 'home' && <Home onEdit={(event, focus) => setForm({ mode: 'edit', event, focus })} onAddLate={() => setForm({ mode: 'add' })} onOpenMeds={() => (count('meds.window'), setMedsOpen(true))} onOpenBottle={() => (count('bottle.window'), setBottleOpen(true))} onFixWake={(event) => (count('sleep.forgotWake'), setForm({ mode: 'edit', event, focus: 'end', wake: true }))} />}
+        {tab === 'home' && <Home onEdit={(event, focus) => setForm({ mode: 'edit', event, focus })} onAddLate={() => setForm({ mode: 'add' })} onOpenMeds={() => (count('meds.window'), setMedsOpen(true))} onOpenBottle={() => (count('bottle.window'), setBottleOpen(true))} onOpenTummy={() => (count('tummy.window'), setTummyOpen(true))} onFixWake={(event) => (count('sleep.forgotWake'), setForm({ mode: 'edit', event, focus: 'end', wake: true }))} />}
         {tab === 'history' && <History onEdit={(event) => setForm({ mode: 'edit', event, focus: historyFocus(event) })} />}
         {tab === 'summary' && <Summary />}
         {tab === 'settings' && <Settings />}
@@ -340,6 +346,7 @@ export function App() {
       </nav>
       {medsOpen && <MedsWindow onClose={() => setMedsOpen(false)} />}
       {bottleOpen && <BottleWindow onClose={() => setBottleOpen(false)} />}
+      {tummyOpen && <TummyWindow onClose={() => setTummyOpen(false)} />}
       {form && <EventForm mode={form.mode} event={form.event} focus={form.focus} wake={form.wake} onClose={() => setForm(null)} />}
     </>
   );

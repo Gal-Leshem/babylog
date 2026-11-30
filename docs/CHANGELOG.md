@@ -942,6 +942,29 @@ No names, addresses or secrets in this file (the repository is public).
   minutes, too few sides for a trend) failed with the limits moved and pass; e2e for the card and its explanation; the
   question counts in the insights and bottles tests updated (14 shown, 17 listed).
 
+## 30 November 2026: F21 tummy time
+- **(owner)** F21 went before F20 (owner's order); researched twice with `feature-researcher` (guidance, other apps, the long
+  run after tummy time), every quote checked on its page. Decisions in `docs/BACKLOG.md` F21.
+- An unknown event type now shows as a neutral "רישום" (📝), not as vitamin D: a phone a version behind showed any new type as
+  vitamin D (label and icon only; doses are counted by type). Test: `tests/labels.test.ts` (failed with the old fallback).
+- New event type `activity`, detail `tummy:<minutes>` (0 = under a minute, up to 60), no end, no new column; the server
+  refuses anything else. Family settings `tummy: {on, goal}` as Settings-tab rows `tummyOn` / `tummyGoal`, missing = off, so
+  family servers show nothing new until a family turns it on.
+- **(owner)** Settings, new section "פעילות": a switch "זמן בטן" shared by both phones, a goal in times a day (בלי, 3 to 8),
+  and an icon chosen on each phone (🦭 by default; 🐢 🐸 🐛 🐻).
+- **(owner)** Home: while on, a quiet link "<icon> זמן בטן" with the goal as dots (or "· N" without a goal) on the line of "+
+  הוספה בדיעבד", no button or row of its own (tested at 393 x 852, 375 x 667, 360 x 560: one line, buttons 56 px, nothing
+  scrolls; the test failed with the link on its own row). It opens a window: today's times and minutes, chips פחות מדקה /
+  דקה / 2 / 3 / 5 / 10 / 15; one tap logs it now (no timer, owner) with the usual toast ("היה לפני", "בטל"); fixed in the list.
+- **(owner)** "מה זה זמן בטן? מה אומרים המקורות": the Ministry of Health's line on each baby's own pace on top; the Ministry's
+  ways to encourage movement and play for the baby's age band (opens at the age, any band can be browsed, never the
+  milestone lists); "כמה זמן?" with the Ministry (one to two minutes at first), the AAP and WHO (translations marked); every
+  source with its link and date, the not-advice line and "המקורות נבדקו". Data in `src/app/tummy-sources.ts`; keeping it
+  current is F21b.
+- Summary: a "זמן בטן" row (times, minutes under them) while on or when the two days hold some; History: a "זמן בטן" filter on
+  the same terms; the add / edit form offers "זמן בטן" with its minutes (a new one asks for them before saving).
+- Usage names `log.tummy`, `tummy.window`, `tummy.sources` added at the end.
+
 ## Habits that paid off
 - After adding a regression test, break the fix temporarily and confirm the test fails.
 - Run the browser suite against a slow server; timing bugs only show there.

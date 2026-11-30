@@ -30,6 +30,8 @@ export interface Prefs {
   bottleKind?: 'expressed' | 'formula';
   /** (F18) the amount per bottle kind for which this parent said "לא עכשיו" to updating the default */
   declined?: Partial<Record<'expressed' | 'formula', number>>;
+  /** (owner, F21) the icon for tummy time on this phone (one of TUMMY_ICONS); missing = the seal */
+  tummyIcon?: string;
 }
 
 export const DEFAULT_PREFS: Prefs = { nightMode: 'auto', nightTint: 'amber', summaryView: 'day', historyView: 'day', questions: {} };

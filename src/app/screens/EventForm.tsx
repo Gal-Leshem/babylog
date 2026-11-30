@@ -4,6 +4,7 @@ import { localDate, parseLocal } from '../../shared/tz';
 import { type BabyEvent, type EventCore, coreOf, previousOf } from '../../shared/types';
 import { deleteEvent, deleteWake } from '../actions';
 import { VITAMIN_D_ID } from '../../shared/medicines';
+import { TUMMY_MINUTES, activityDetail, minutesText, parseActivity, tummyOf } from '../../shared/activity';
 import { KINDS, KIND_ICON, KIND_LABEL, type Kind, bottleAmountText, bottleKindOf, dayName, errorText, eventLabel, fromKind, kindOf, kindOfBottle, nowLocal, timeOf } from '../labels';
 import { BOTTLE_MAX_ML, BOTTLE_STEP_ML, bottleDetail, bottleKindsOn, defaultMl, feedingOf, parseBottle } from '../../shared/bottle';
 import { amountStepper } from './Amount';
@@ -58,6 +59,9 @@ export function EventForm({ mode, event, focus, wake, onClose }: Props) {
   const was = event?.type === 'bottle' ? parseBottle(event.detail) : null;
   const [given, setGiven] = useState(() => was?.given ?? defaultMl(feeding, bottleKindOf(sel as Kind) ?? 'formula'));
   const [left, setLeft] = useState(was?.left ?? 0);
+  // (owner, F21) tummy time: about how many minutes; a new one has none chosen until a chip is tapped
+  const wasTummy = event?.type === 'activity' ? parseActivity(event.detail) : null;
+  const [mins, setMins] = useState<number | null>(wasTummy?.minutes ?? null);
   const setSel = (next: string) => {
     const b = bottleKindOf(next as Kind);
     // every bottle starts from the default of its kind (the entry's own amount when it is that kind already)
@@ -99,6 +103,7 @@ export function EventForm({ mode, event, focus, wake, onClose }: Props) {
   // (F18) the kinds of feeding the family uses (an entry of a kind turned off since still shows its own)
   const offered = (k: Kind) => {
     if (k === 'feed_left' || k === 'feed_right') return feeding.breast || event?.type === 'feed';
+    if (k === 'tummy') return tummyOf(settings).on || event?.type === 'activity';
     const b = bottleKindOf(k);
     return b ? feeding[b] : true;
   };
@@ -183,11 +188,20 @@ export function EventForm({ mode, event, focus, wake, onClose }: Props) {
         return setError(overlapText(other, 'לשמור בכל זאת?'));
       }
     }
+    if (kind === 'tummy' && mins === null) return setError('כמה זמן היה, בערך?');
     const { type, detail: kindDetail } = fromKind(kind);
     const bk = bottleKindOf(kind);
     const bottle = bk ? { kind: bk, given, left: Math.min(left, given) } : null;
-    const detail = kind === 'medicine' ? medId! : bottle ? bottleDetail(bottle) : kindDetail;
-    const label = medId !== null ? (settings.medicines.find((m) => m.id === medId)?.name ?? KIND_LABEL[kind]) : bottle ? `${KIND_LABEL[kind]} · ${bottleAmountText(bottle)}` : KIND_LABEL[kind];
+    const tummy = kind === 'tummy' && mins !== null ? { id: 'tummy' as const, minutes: mins } : null;
+    const detail = kind === 'medicine' ? medId! : bottle ? bottleDetail(bottle) : tummy ? activityDetail(tummy) : kindDetail;
+    const label =
+      medId !== null
+        ? (settings.medicines.find((m) => m.id === medId)?.name ?? KIND_LABEL[kind])
+        : bottle
+          ? `${KIND_LABEL[kind]} · ${bottleAmountText(bottle)}`
+          : tummy
+            ? `${KIND_LABEL[kind]} · ${minutesText(tummy.minutes)}`
+            : KIND_LABEL[kind];
     const me = engine.getConfig()?.me ?? '?';
     // (feedback #4) a sleep's detail is who marked its wake-up: closing an open sleep here names this parent when it is the other
     // one; any other edit of a sleep leaves the detail out, so the server keeps what it has (also a server or phone a version behind)
@@ -249,6 +263,19 @@ export function EventForm({ mode, event, focus, wake, onClose }: Props) {
             <p class="calc" data-testid="eaten">
               נאכל: {given - Math.min(left, given)} מ״ל
             </p>
+          </>
+        )}
+
+        {kind === 'tummy' && (
+          <>
+            <label class="fl">כמה זמן היה, בערך?</label>
+            <div class="chips" role="radiogroup" aria-label="כמה זמן">
+              {TUMMY_MINUTES.map((m) => (
+                <button type="button" key={m} role="radio" aria-checked={m === mins} class={`chip ${m === mins ? 'on' : ''}`} data-testid={`form-tummy-${m}`} onClick={() => setMins(m)}>
+                  {minutesText(m)}
+                </button>
+              ))}
+            </div>
           </>
         )}
 

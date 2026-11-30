@@ -146,12 +146,14 @@ test('settings: shows sync state and offers the sheet link when the server provi
 });
 
 // Owner: settings split into sections, each with its own icon and title, so it is easy to find your way.
-test('settings: five sections with an icon and a title each, in order', async ({ page }) => {
+test('settings: six sections with an icon and a title each, in order', async ({ page }) => {
   await install(page);
   await page.getByTestId('tab-settings').click();
   const heads = page.locator('.sect-h');
   // (F18) feeding: the kinds of feeding and the default bottle amounts
-  await expect(heads).toHaveText(['👤אני והמשפחה', '🍼האכלה', '💊תרופות', '🌙תצוגה והתנהגות', '🛠️מתקדם']);
+  // (owner, F21) activity: tummy time on or off, its goal and this phone's icon (the section's icon)
+  await expect(heads).toHaveText(['👤אני והמשפחה', '🍼האכלה', '🦭פעילות', '💊תרופות', '🌙תצוגה והתנהגות', '🛠️מתקדם']);
+  await expect(page.getByTestId('sect-activity').getByTestId('tummy-on')).toHaveAttribute('aria-checked', 'false');
   await expect(page.getByTestId('sect-feeding').getByTestId('feeding-breast')).toBeVisible();
   await expect(page.getByTestId('sect-family').getByTestId('baby-name')).toBeVisible();
   await expect(page.getByTestId('sect-medicines').getByTestId('open-medicines')).toBeVisible();
