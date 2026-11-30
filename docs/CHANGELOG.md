@@ -941,6 +941,13 @@ No names, addresses or secrets in this file (the repository is public).
   check screen and its mock switch are removed. Tested: unit tests (the 20-minute edge, an entry between, the trend at 2
   minutes, too few sides for a trend) failed with the limits moved and pass; e2e for the card and its explanation; the
   question counts in the insights and bottles tests updated (14 shown, 17 listed).
+- **Privacy check: two pushed merge commits exempted (owner, 30 Nov)**: a parallel session merged with `git pull`, whose default
+  message names the remote address with the account name (no baby's data, nothing that the repository and site addresses do
+  not already show); the history scan then failed every `dev` run and stopped F20 before `main`. Pushed history is not
+  rewritten, so the owner exempted exactly those two commits by full sha (`EXEMPT_COMMITS` in `scripts/privacy-lib.ts`, each
+  with its reason); the tree, the build and every other commit are still checked. Tested: with the account word read at run
+  time from the commit (never written in the repository) the check passes, and with `PRIVACY_NO_EXEMPT=1` it fails on both
+  commits without showing the word; a short sha is not exempt. Rule in `CLAUDE.md`: never `git pull`. The other session was told.
 
 ## 30 November 2026: F21 tummy time
 - **(owner)** F21 went before F20 (owner's order); researched twice with `feature-researcher` (guidance, other apps, the long

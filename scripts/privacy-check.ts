@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { compileDenylist, findLines, matches, parseDenylist } from './privacy-lib';
+import { compileDenylist, findLines, isExemptCommit, matches, parseDenylist } from './privacy-lib';
 
 /**
  * Fails (exit 1) if any forbidden word appears in tracked files, file names, the built site,
@@ -47,6 +47,8 @@ try {
   for (const entry of log) {
     const [sha, ...rest] = entry.trim().split('\x1f');
     if (!sha) continue;
+    // (owner) a pushed commit that cannot be rewritten and reveals nothing new (privacy-lib.ts); PRIVACY_NO_EXEMPT=1 for tests
+    if (isExemptCommit(sha) && process.env.PRIVACY_NO_EXEMPT !== '1') continue;
     if (matches(rest.join('\n'), patterns)) problems.push(`git history: commit ${sha.slice(0, 8)} (author, e-mail or message)`);
   }
 } catch {
