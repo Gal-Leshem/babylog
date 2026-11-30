@@ -276,6 +276,27 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   stop, or "done"), a daily goal and its progress, and wording that gives no medical advice (only what the parents set). Next:
   research (age-based guidance as public information, what other apps do, what parents find useful) and the owner's first
   draft spec from another chat (the owner pastes it), then a proposal with mockups.
+  Owner's draft (30 Nov, inspiration only): a card "שגרת האימונים הקטנה", a target length per session (1 / 2 / 3 / 5 min), "X / 6
+  דקות זמן בטן" with a ring, 5 or 6 short sessions that grow; later other activities by age and what helps the parents make it
+  possible. Research done (30 Nov, `feature-researcher`, checked): AAP (healthychildren.org, updated 9/8/2026, read): start the day
+  home, awake and watched, 2 to 3 times a day 3 to 5 min, grow as the baby enjoys it, "15 to 30 minutes each day by 7 weeks", good
+  after a diaper change or a nap. Israeli Ministry of Health (page of 16 Jul 2025, read): on the tummy awake and watched, no
+  minutes or count. WHO (30 min a day for babies not yet mobile) and NHS / Clalit / Maccabi: search summaries only. Other apps:
+  a timer or a plain "did it" (Huckleberry, Pathways' widget timer, Tummy Time Table); no parents' reviews found (the problems
+  below are reasoned, not measured): a timer left running, a crying baby cuts a session short, guilt from rings and streaks,
+  two parents logging the same session. Code (checked): `validateEvent` refuses unknown types and every `end` but sleep's;
+  **`kindOf` (labels.ts) shows any unknown type as vitamin D** on a phone that has not reloaded (label and icon only: vitamin D
+  doses are counted by `e.type`, `medicines.ts`) -> before the type, a test that every `EVENT_TYPES` entry has its own kind.
+  Proposal sent (30 Nov, mockups day / night 360 x 560): type `tummy`, detail = minutes (no new column, no `end`, no open state);
+  Home: a quiet link "🧸 זמן בטן ●●●○○○" on the "+ הוספה בדיעבד" line (no row lost at 560) opens a sheet: today's count and
+  minutes, length chips 1 / 2 / 3 / 5 / אחר (the last used one selected: the sessions grow by themselves), logged at "now" and
+  fixed in the list, the parents' goal "6 פעמים ביום · שינוי" (per family, server Settings key), "מה זה זמן בטן?" (AAP and
+  Ministry quotes with dates); Summary: a row "זמן בטן" (times, minutes under them); History and the recent list as any entry.
+  No timer, ring, streak or red. Later: other activities (the parents' own list), "what helps" tips from the sources, a
+  "תובנות" question (best time of day). Owner's decisions asked: (1) where to log: Home link + sheet (rec.) / a grid button /
+  only from Summary or the add form; (2) how: length chips (rec.) / start-stop / "done" without length; (3) goal: times a day
+  as dots (rec.) / minutes a day with a ring (the draft) / no goal; (4) name: "זמן בטן" (rec.) / "משחק על הבטן" / "פעילות"
+  now ("אימונים" reads as pressure); (5) public information behind "מה זה?" (rec.) / none.
 
 ### Not possible or not wanted
 - Home-screen / lock-screen widgets, Live Activities, Apple Watch app, haptic feedback, local scheduled reminders: not available to

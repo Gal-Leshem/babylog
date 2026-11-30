@@ -35,7 +35,8 @@ Everything built is live; the three parallel sessions are closed and their knowl
 shipped). Last ship: F19 the age line (29 Nov, `7d72b8b`, live, LIVE TEST PASSED).
 
 Next up (owner, 29 Nov; details in `docs/BACKLOG.md` "Next up"): **Owner, 30 Nov: F21 tummy time / activity goes first**
-(research with `feature-researcher` running, then one proposal with mockups; nothing built before the owner decides); F20 is
+(researched and checked; proposal and mockups sent 30 Nov, waiting for the owner's five decisions in `docs/BACKLOG.md` F21;
+nothing built before they decide); F20 is
 paused (state below) and is next after F21. **F20 nursing length** is in progress: researched, and a
 temporary check is built on the owner's phone (Settings > מתקדם > "בדיקת אורך הנקה", numbers only). The owner pasted its numbers
 (it passes: first side median 12, middle half 10 to 15, day = night; `BACKLOG.md` F20) and a side is pressed at its start;
