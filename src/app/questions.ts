@@ -16,7 +16,7 @@ export interface AllData {
  * may turn any question on or off by hand (per phone, `prefs.questions`); one turned on without enough data shows how much is
  * still missing. The words here are neutral (no "ישן" / "ישנה"): anything about the baby comes from words.ts.
  */
-export type QuestionId = 'feedsToday' | 'gaps' | 'nextFeed' | 'sides' | 'cluster' | 'night' | 'nightTrend' | 'sleepDay' | 'nightStart' | 'lastPoop' | 'diapersToday' | 'poop' | 'unusual' | 'bottlesToday' | 'bottleSize' | 'bottleShare';
+export type QuestionId = 'feedsToday' | 'gaps' | 'nextFeed' | 'sides' | 'cluster' | 'night' | 'nightTrend' | 'sleepDay' | 'nightStart' | 'lastPoop' | 'diapersToday' | 'poop' | 'unusual' | 'bottlesToday' | 'bottleSize' | 'bottleShare' | 'nursingLength';
 export type Category = 'feed' | 'sleep' | 'diaper' | 'general';
 // the usage measurement knows every question by the same id (a question missing there does not compile)
 const sameIds: [QuestionId] extends [UsageQuestion] ? ([UsageQuestion] extends [QuestionId] ? true : never) : never = true;
@@ -166,6 +166,31 @@ const MORE: Question[] = [
       { title: 'מה זה', text: 'כמה מההנקות ב-7 הימים האחרונים היו בכל צד, לפי הכפתורים "הנקה ימין" ו"הנקה שמאל".' },
       { title: 'למה כדאי לדעת', text: 'כשעייפים קשה לזכור באיזה צד הייתה ההנקה האחרונה, וקל לחזור שוב ושוב לאותו צד בלי לשים לב. הכרטיס מראה את האיזון בין צדדי ההנקה השבוע, ובמסך הבית התגית "הנקה הבאה" מציעה את הצד הבא. הקפדה על הנקה מאוזנת בין הצדדים יכולה לסייע בביסוס ובשימור אספקת החלב, בהפחתת גודש ודלקות, ובשמירה על נוחות ועל איזון בין השדיים.' },
       { title: 'אם משהו מדאיג', text: 'אם יש קושי, כאב או העדפה חזקה של צד אחד, יועצת הנקה או טיפת חלב יכולות לעזור.' },
+    ],
+  },
+  {
+    // (owner, F20, 30 Nov) nursing length without a timer: from the press on one side to the press on the other
+    id: 'nursingLength',
+    cat: 'feed',
+    for: (f) => f.breast,
+    q: 'כמה זמן נמשכת כל הנקה?',
+    desc: 'האורך הרגיל של הנקה בצד אחד, לפי המעבר בין הצדדים',
+    prog: (a) => a.more.progress.nursingLength,
+    wait: (p) => `התשובה תופיע אחרי ${p.need} מעברים בין צדדים ב-7 הימים האחרונים. ${soFar(p)}`,
+    how: () => [
+      'נספרים רק מעברים בין צדדים: לחיצה על צד אחד, ואחריה לחיצה על הצד השני בלי שום רישום ביניהן (חיתול, שינה, בקבוק, תרופה), ב-7 הימים המלאים האחרונים.',
+      'המעבר נספר רק אם עברו בין 2 ל-20 דקות. מעבר מהיר יותר הוא כנראה לחיצה בטעות. מעבר אחרי יותר מ-20 דקות הוא הפסקה ארוכה מדי לחישוב הזה, והוא לא נספר כאן (ספירת ההאכלות לא משתנה).',
+      'כל צד נמדד עד הלחיצה על הצד הבא (ימין, שמאל ושוב ימין: נמדדים הימין הראשון והשמאל). הצד האחרון בכל האכלה לא נמדד, כי אין אחריו לחיצה שמסמנת את סופו.',
+      'הזמן כולל גם את מה שקורה בין הצדדים (גרעפס, החלפת תנוחה), ולכן זו הערכה. היא נכונה כשלוחצים על הצד בתחילתו.',
+      'מוצג האמצע (החציון) של המדידות; "רוב ההנקות" הוא החצי האמצעי שלהן. שינוי מוצג רק כשהאמצע של 3 הימים האחרונים שונה ב-2 דקות או יותר מהימים שלפניהם.',
+    ],
+    about: () => [
+      { title: 'מה זה', text: 'כמה זמן נמשכת בדרך כלל הנקה בצד אחד. האפליקציה לא מפעילה טיימר: היא מחשבת את הזמן מהלחיצה על צד אחד ועד הלחיצה על הצד השני.' },
+      {
+        title: 'למה כדאי לדעת',
+        text: 'בטיפת חלב או אצל יועצת הנקה שואלים לפעמים כמה זמן נמשכת הנקה. כאן יש תשובה בלי טיימר, לפי הרישומים שלכם בלבד. אורך ההנקה שונה מתינוק לתינוק ומהנקה להנקה, ומשתנה עם הגיל; הוא לא מראה כמה חלב נאכל.',
+      },
+      { title: 'אם משהו מדאיג', text: 'אם יש קושי, כאב או שאלה על ההנקה, יועצת הנקה או טיפת חלב יכולות לעזור.' },
     ],
   },
   {
@@ -337,7 +362,7 @@ const MORE: Question[] = [
   },
 ];
 
-const ORDER: QuestionId[] = ['feedsToday', 'nextFeed', 'gaps', 'bottlesToday', 'bottleSize', 'bottleShare', 'sides', 'cluster', 'night', 'nightTrend', 'sleepDay', 'nightStart', 'lastPoop', 'diapersToday', 'poop', 'unusual'];
+const ORDER: QuestionId[] = ['feedsToday', 'nextFeed', 'gaps', 'bottlesToday', 'bottleSize', 'bottleShare', 'sides', 'nursingLength', 'cluster', 'night', 'nightTrend', 'sleepDay', 'nightStart', 'lastPoop', 'diapersToday', 'poop', 'unusual'];
 /** Every question, in the order they are shown inside their topic. */
 export const QUESTIONS: Question[] = ORDER.map((id) => [...FIRST, ...MORE].find((q) => q.id === id)!);
 

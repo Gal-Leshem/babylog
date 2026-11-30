@@ -10,7 +10,7 @@ describe('allQuestions', () => {
     expect(nursing.map((q) => q.id)).toEqual(QUESTIONS.map((q) => q.id));
     expect(bottles.map((q) => q.id)).toEqual(QUESTIONS.map((q) => q.id));
     expect(nursing.filter((q) => q.fits === false).map((q) => q.id)).toEqual(['bottlesToday', 'bottleSize', 'bottleShare']);
-    expect(bottles.filter((q) => q.fits === false).map((q) => q.id)).toEqual(['bottleShare', 'sides', 'cluster']);
+    expect(bottles.filter((q) => q.fits === false).map((q) => q.id)).toEqual(['bottleShare', 'sides', 'nursingLength', 'cluster']);
   });
 
   it('a question that does not fit is never shown by itself, even with enough data; turned on by hand it is', () => {

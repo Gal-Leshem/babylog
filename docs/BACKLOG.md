@@ -226,7 +226,7 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   "היום ה-X שלו / שלה בעולם". Was: Summary shows "גיל: X ימים/חודשים", which feels dry. The owner wants something
   warmer: an icon, a more personal text ("<the baby's name> בן/בת X ימים", wording from `words.ts`), a little larger. Next: two or
   three mockups as screenshots (day, night, 360 x 560), the owner picks, build. Keep it calm (Summary, not Home).
-- **F20 Nursing length without a timer (feedback #9, needs a feasibility check)**: clinics ask how much a baby eats: ml for
+- **F20 Nursing length without a timer (feedback #9): built (30 Nov, card A)**: clinics ask how much a baby eats: ml for
   bottles, minutes for nursing; the app has ml but no nursing length, and the owner does NOT want a timer. Idea: in a feeding of
   several sides, the time from one side to the next (with no diaper change or other entry between) approximates how long the
   first side lasted; with enough days, a usual length per side, shown first as an insight card and later in the visit report
@@ -269,6 +269,7 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   measured. Every side followed by the other side counts (right, left, right: the right and the left are measured), as the
   check already did; the mockup's "only the first side" was wrong and is corrected in the build. Trend: a separate card or
   the chip in card A (recommended: the chip) - asked.
+  **Owner, 30 Nov**: the chip in card A, no separate trend card. **Built** (see `docs/CHANGELOG.md`); the check is removed.
 - **F21 Tummy time / activity routine (feedback #10, large)**: follow that the baby gets enough tummy time now, and later other
   activities; the owner's aim is about 5 or 6 short sessions a day that grow longer as the baby is ready. Open: its own screen or
   part of the existing ones (Home button or tile, History, Summary), how a session is logged (one tap with a length, start and

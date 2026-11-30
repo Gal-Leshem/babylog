@@ -47,7 +47,7 @@ test('insights: the usual feed gaps, poop and diaper after a feed, and long nigh
   await expect(page.getByTestId('day-summary')).toBeVisible(); // the day table stays the default
   await page.getByTestId('view-insights').click();
   // (owner, F16) questions with short answers; a regular week is enough data for all of them, so all show without any choice
-  await expect(page.getByTestId('q-count')).toHaveText('13 שאלות מוצגות');
+  await expect(page.getByTestId('q-count')).toHaveText('14 שאלות מוצגות'); // 14 since F20 (nursing length)
   await expect(page.getByTestId('q-gaps')).toContainText('כל כמה שעות מאכילים?');
   // (owner) every gap says its unit, so "2:30" cannot be read as minutes
   await expect(page.getByTestId('q-gaps-day')).toContainText('2:30 שעות');
@@ -198,11 +198,11 @@ test('questions: hide one with "⋯" (undo brings it back), and bring it back in
   await page.clock.setFixedTime(NOW);
   await install(page);
   await openInsights(page);
-  await expect(page.locator('.q')).toHaveCount(13);
+  await expect(page.locator('.q')).toHaveCount(14);
   await page.getByTestId('q-poop-menu').click();
   await page.getByTestId('q-hide').click();
   await expect(page.getByTestId('q-poop')).toHaveCount(0);
-  await expect(page.getByTestId('q-count')).toHaveText('12 שאלות מוצגות');
+  await expect(page.getByTestId('q-count')).toHaveText('13 שאלות מוצגות');
   await expect(page.getByTestId('toast-text')).toContainText('השאלה הוסתרה');
   await page.getByTestId('toast-undo').click();
   await expect(page.getByTestId('q-poop')).toBeVisible();
@@ -273,7 +273,7 @@ test('questions: "איך זה מחושב?" explains and says it is not medical; 
   await expect(page.getByTestId('q-pop')).toBeVisible();
   await page.getByTestId('q-shield').click({ position: { x: 10, y: 10 } });
   await expect(page.getByTestId('q-pop')).toHaveCount(0);
-  await expect(page.locator('.q')).toHaveCount(13);
+  await expect(page.locator('.q')).toHaveCount(14);
 });
 
 test('questions: "הציעו שאלה" opens the feedback as an idea with a first line, and goes back to the questions', async ({ page, request }) => {
@@ -391,7 +391,7 @@ test('questions: every card has "מה זה אומר?" with what it is, why it is
   await install(page);
   await openInsights(page);
   const ids = await page.locator('.q[data-q]').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.q!));
-  expect(ids).toHaveLength(13);
+  expect(ids).toHaveLength(14);
   for (const id of ids) {
     await page.getByTestId(`q-${id}-about`).click();
     const titles = await page.getByTestId('q-about-part').locator('h3').allTextContents();
@@ -477,4 +477,26 @@ test('questions: the explanation sheet is drawn above the tab bar, and "הבנת
     await page.getByTestId('q-how-close').click();
     await expect(page.getByTestId('q-how-sheet')).toHaveCount(0);
   }
+});
+
+// (owner, F20, 30 Nov) "כמה זמן נמשכת כל הנקה?": from the press on one side to the press on the other (card A), and the
+// explanation says how it is counted (the last side of a feeding is not measured, over 20 minutes is not counted).
+test('nursing length: the usual length of a side, the middle half, the change chip and how it is counted', async ({ page, request }) => {
+  await seed(request, week()); // every feeding: left, then right 10 minutes later
+  await page.clock.setFixedTime(NOW);
+  await install(page);
+  await page.getByTestId('tab-summary').click();
+  await page.getByTestId('view-insights').click();
+  const card = page.getByTestId('q-nursingLength');
+  await expect(card).toContainText('כמה זמן נמשכת כל הנקה?');
+  await expect(card.locator('.qa')).toHaveText('כ-10 דק׳ בדרך כלל');
+  await expect(card).toContainText('רוב ההנקות: סביב 10 דק׳');
+  await expect(page.getByTestId('q-nursingLength-trend')).toHaveText('≈ דומה לימים שלפני');
+  await expect(card.locator('.qbasis')).toHaveText(/^הערכה לפי \d+ מעברים בין צדדים ב-7 ימים$/);
+  await page.getByTestId('q-nursingLength-about').click();
+  const sheet = page.getByTestId('q-how-sheet');
+  await expect(sheet).toContainText('בלי שום רישום ביניהן');
+  await expect(sheet).toContainText('בין 2 ל-20 דקות');
+  await expect(sheet).toContainText('הצד האחרון בכל האכלה לא נמדד');
+  await expect(sheet).toContainText('נכונה כשלוחצים על הצד בתחילתו');
 });

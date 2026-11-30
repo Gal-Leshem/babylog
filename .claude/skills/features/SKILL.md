@@ -74,6 +74,9 @@ is reviewed against every skill that owns the file.
   made "90 ml", a bottle nobody gave).
 
 ## Owner decisions in force (newest first; history in `docs/CHANGELOG.md`, F15-F18 rounds in `docs/BACKLOG.md`)
+- Nursing length (F20, owner, 30 Nov): question "כמה זמן נמשכת כל הנקה?" (card A): a side lasts until the press on the other
+  side, 2 to 20 minutes later with nothing between (`sideLengths`); every side but a feeding's last; the merge window untouched;
+  a quiet change chip (last 3 days vs the 4 before, 2 minutes or more); no separate trend card (owner); no timer.
 - Merge window (owner, 28 Nov, confirmed as built): it runs from each press to the next (`feedGroups`), so a third or fourth
   side stays the same feeding while each comes within the window; Home's feed tile and the next side count from the latest press.
 - Next feed estimate (owner, 28 Nov): from the last side of the last feeding plus the usual gap from a feeding's last side to the
@@ -142,7 +145,8 @@ is reviewed against every skill that owns the file.
 - Mock server `delay` of 10 s or more makes regular checks time out -> slow only the taps with `opsDelay`.
 - (F20) Press-to-press gaps are bounded by the merge window (20), and one feeding's last side + the next one's first also
   looks like a switch -> a length measure needs its own cap and never counts gaps of an hour or more (a test caught it).
-- Owner-server-only UI is gated on `st.sheetUrl` (family servers never send it); the mock sends one only on `__control?sheet=1`.
+- Owner-server-only UI can be gated on `st.sheetUrl` (family servers never send it); the mock sends none, so its test needs a
+  mock switch (F20's check had `__control?sheet=1`, removed with it).
 
 ## Verify
 `npm test`, `npm run typecheck`, `npm run build && npx playwright test --trace off` (one Playwright run at a time), and for layout
@@ -152,7 +156,5 @@ or timing also `MOCK_DELAY=250` and the three heights. Screenshots of the change
 - F17 visit journal: parked at low priority by the owner, open decisions in `docs/BACKLOG.md`; mockups before building.
 - F11 Siri shortcuts: built and signed; the owner's test on the phones is on hold (owner).
 - F8: which questions get used (usage counts per question in the "שימוש" tab).
-- F20 nursing length: a TEMPORARY check on the owner's phone (Settings > מתקדם > "בדיקת אורך הנקה", `src/shared/nursing-check.ts`);
-  waiting for its numbers and for "start or end of a side"; remove the check (screen, button, tests) when F20 is decided.
 
-Last reviewed: 29 November 2026 (F20 research and the temporary check).
+Last reviewed: 30 November 2026 (F20 nursing length built).

@@ -256,6 +256,27 @@ function answerMore(q: Question, m: MoreAnswers, now: number, w: BabyWords, feed
         </>
       );
     }
+    case 'nursingLength': {
+      // (owner, F20, card A) the usual length, the middle half, a quiet change chip, the basis
+      const n = m.nursingLength!;
+      const diff = Math.abs(n.recent - n.before);
+      return (
+        <>
+          <div class="qa">
+            כ-{n.usual.median} דק׳ <small>בדרך כלל</small>
+          </div>
+          <div class="qs">{n.usual.low === n.usual.high ? `רוב ההנקות: סביב ${n.usual.low} דק׳` : `רוב ההנקות: בין ${n.usual.low} ל-${n.usual.high} דק׳`}</div>
+          {n.trend && (
+            <div class="qf">
+              {n.trend === 'same'
+                ? chip('same', '≈ דומה לימים שלפני', 'q-nursingLength-trend')
+                : chip('note', n.trend === 'more' ? `↗ ב-3 הימים האחרונים ארוכות ב-${diff} דק׳` : `↘ ב-3 הימים האחרונים קצרות ב-${diff} דק׳`, 'q-nursingLength-trend')}
+            </div>
+          )}
+          <div class="qbasis">הערכה לפי {n.usual.n} מעברים בין צדדים ב-7 ימים</div>
+        </>
+      );
+    }
     case 'cluster': {
       // (owner) in words a parent can use: regular, now and then, or a tendency, with the usual hours and how often
       const c = m.cluster!;
