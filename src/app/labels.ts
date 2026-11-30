@@ -5,7 +5,7 @@ import { type Medicine, VITAMIN_D_ID } from '../shared/medicines';
 import type { BabyEvent, EventType } from '../shared/types';
 
 /** The seven things a parent can record, as shown on buttons and in the add/edit form. */
-export type Kind = 'feed_left' | 'feed_right' | 'wet' | 'poop' | 'both' | 'sleep' | 'vitamin_d' | 'medicine' | 'bottle_expressed' | 'bottle_formula';
+export type Kind = 'feed_left' | 'feed_right' | 'wet' | 'poop' | 'both' | 'sleep' | 'vitamin_d' | 'medicine' | 'bottle_expressed' | 'bottle_formula' | 'other';
 
 export const KIND_LABEL: Record<Kind, string> = {
   feed_left: 'הנקה שמאל',
@@ -18,6 +18,8 @@ export const KIND_LABEL: Record<Kind, string> = {
   medicine: 'תרופה',
   bottle_expressed: 'בקבוק חלב שאוב',
   bottle_formula: 'בקבוק תמ״ל',
+  // a type this version does not know yet (written by a newer phone): a neutral word, never another type's (F21)
+  other: 'רישום',
 };
 
 export const KIND_ICON: Record<Kind, string> = {
@@ -31,10 +33,11 @@ export const KIND_ICON: Record<Kind, string> = {
   medicine: '💊',
   bottle_expressed: '🍼',
   bottle_formula: '🍼',
+  other: '📝',
 };
 
 /** The kinds offered as chips in the add/edit form (a medicine dose is picked by medicine; bottles only when the family uses them). */
-export const KINDS = (Object.keys(KIND_LABEL) as Kind[]).filter((k) => k !== 'medicine');
+export const KINDS = (Object.keys(KIND_LABEL) as Kind[]).filter((k) => k !== 'medicine' && k !== 'other');
 
 export const bottleKindOf = (k: Kind): BottleKind | null => (k === 'bottle_expressed' ? 'expressed' : k === 'bottle_formula' ? 'formula' : null);
 export const kindOfBottle = (b: BottleKind): Kind => (b === 'expressed' ? 'bottle_expressed' : 'bottle_formula');
@@ -48,7 +51,9 @@ export function kindOf(e: Pick<BabyEvent, 'type' | 'detail'>): Kind {
   if (e.type === 'feed') return e.detail === 'right' ? 'feed_right' : 'feed_left';
   if (e.type === 'diaper') return e.detail === 'poop' ? 'poop' : e.detail === 'both' ? 'both' : 'wet';
   if (e.type === 'bottle') return e.detail.startsWith('expressed') ? 'bottle_expressed' : 'bottle_formula';
-  return e.type === 'sleep' ? 'sleep' : e.type === 'medicine' ? 'medicine' : 'vitamin_d';
+  if (e.type === 'sleep' || e.type === 'medicine' || e.type === 'vitamin_d') return e.type;
+  // (F21) an unknown type showed as vitamin D on a phone a version behind: now a neutral "רישום"
+  return 'other';
 }
 
 export function fromKind(k: Kind): { type: EventType; detail: string } {
@@ -74,6 +79,9 @@ export function fromKind(k: Kind): { type: EventType; detail: string } {
       return { type: 'bottle', detail: 'expressed' };
     case 'bottle_formula':
       return { type: 'bottle', detail: 'formula' };
+    // never offered as a choice; editing such an entry keeps its type, which the server refuses if it does not know it either
+    case 'other':
+      return { type: 'other' as EventType, detail: '' };
   }
 }
 
