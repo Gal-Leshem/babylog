@@ -38,7 +38,9 @@ Next up (owner, 30 Nov; details in `docs/BACKLOG.md` "Next up"): **F21 tummy tim
 conversation (owner, 30 Nov: F21 first): researched and checked; proposal and mockups sent 30 Nov, waiting for the owner's five
 decisions in `docs/BACKLOG.md` F21; nothing built before they decide. **F20 nursing length** was finished meanwhile in another
 conversation on the owner's go (30 Nov): "כמה זמן נמשכת כל הנקה?" in "תובנות", card A with a quiet change chip; the temporary
-check is removed (`BACKLOG.md` F20).
+check is removed (`BACKLOG.md` F20). **Not live yet (30 Nov)**: every `dev` run fails the privacy check on
+commit `b366d5ac`, a merge made by `git pull`, whose default message names the remote address (with the account name); pushed
+history is never rewritten, so the owner decides how the check treats that one commit; then ship with `scripts/ship.sh`.
 
 Waiting for the owner (ask when it fits, do not build before):
 1. **Families, consent at install**: on hold until the owner's legal research (`docs/BACKLOG.md`).
