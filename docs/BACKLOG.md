@@ -321,6 +321,25 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   national NHS tummy time page found (404 at every known address), so NHS is left out until one is found. Still open: where to
   log (Home link + sheet, rec.), how (length chips, rec.), goal (times a day as dots, rec.; set under the switch), the name
   ("זמן בטן", rec.), and the switch's scope and default.
+  **Owner, 30 Nov (round 2)**: a quiet link on Home opening a sheet, no new button or screen; no timer: logged after the fact
+  by about how many minutes, one tap (the earlier "last length pre-selected" is dropped: nothing is set in advance); the goal
+  as dots of times a day; the name "זמן בטן" (icon to pick: 🦭 seal rec., 🐢, 🐸, 🐛, 🐻; 🧸 and 🐣 are medicine icons); the
+  switch shared by both phones. Asked: why vitamin D is so prominent (answer: the only medicine active by default; its row and
+  tile show only while a medicine is active); how a slower baby is kept from standing out (proposed: only the sources' ways to
+  encourage, never their milestone lists; the MoH line "כל תינוק ותינוקת שונים זה מזה ומתפתחים בזמנם" on top; opens at the
+  age band with free browsing to any band; nothing on Home or in Summary depends on the age; the app never compares the
+  baby with a source). Mockups round 2 sent (30 Nov): sheet "כמה זמן היה, בערך?" with chips פחות מדקה / דקה / 2 / 3 / 5 / 10 /
+  15 (MoH 1-2 at first, AAP 3-5 a session, 10-15 when sessions grow: the last two are our reasoning, not a source), one tap =
+  logged now + toast with "בטל", fixed in the list; the sources sheet (age band with ‹ ›, "כמה זמן?" MoH / AAP / WHO quotes,
+  links with dates, not-advice line, "המקורות נבדקו: <date>"); Settings section "פעילות": switch "זמן בטן" and the goal
+  chips בלי / 3-8. Stored: type `activity`, detail `tummy:<minutes the parent tapped>`. Note: the AAP page's "9/8/2026" is a
+  US date (8 Sep 2026). Open: the icon, the chip set ("פחות מדקה" in or out), showing the AAP quote with "by 7 weeks".
+- **F21b Keeping the sources current (owner, 30 Nov: "make sure we overcome it")**: quotes in the app are a copy as of the day
+  they were read, and links can move. Proposal to research before building: a monthly job (beside the pipeline's scheduled
+  jobs) fetches every source link and checks that each quoted sentence is still on its page; a failure lands in the
+  `ci-status` report and becomes a task (update the quote and its date, or drop it); the sources live in one file with the
+  date each was checked, shown in the app; a unit test that every source has a link, a date and an age band. gov.il refuses
+  automated reads (403) -> prefer me.health.gov.il pages, and check gov.il ones by hand.
 
 ### Not possible or not wanted
 - Home-screen / lock-screen widgets, Live Activities, Apple Watch app, haptic feedback, local scheduled reminders: not available to
