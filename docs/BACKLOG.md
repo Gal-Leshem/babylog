@@ -298,6 +298,11 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   only from Summary or the add form; (2) how: length chips (rec.) / start-stop / "done" without length; (3) goal: times a day
   as dots (rec.) / minutes a day with a ring (the draft) / no goal; (4) name: "זמן בטן" (rec.) / "משחק על הבטן" / "פעילות"
   now ("אימונים" reads as pressure); (5) public information behind "מה זה?" (rec.) / none.
+  **Owner, 30 Nov**: public information only from authoritative sources (ministries of health, WHO, AAP, CDC, national NHS,
+  the HMOs' official pages), each with its link both in the app and in the report to the owner; the Ministry of Health's
+  public health nursing publications (gov.il "public-health-nursing-publications") are a source too. The owner asked how the
+  feature lives on after tummy time (activities by age that the parents make room for, and whether tracking them has value):
+  follow-up research running.
 
 ### Not possible or not wanted
 - Home-screen / lock-screen widgets, Live Activities, Apple Watch app, haptic feedback, local scheduled reminders: not available to
