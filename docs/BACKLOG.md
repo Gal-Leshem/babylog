@@ -302,7 +302,17 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   the HMOs' official pages), each with its link both in the app and in the report to the owner; the Ministry of Health's
   public health nursing publications (gov.il "public-health-nursing-publications") are a source too. The owner asked how the
   feature lives on after tummy time (activities by age that the parents make room for, and whether tracking them has value):
-  follow-up research running.
+  follow-up research done (30 Nov, `feature-researcher`, quotes checked by curl): only tummy time has amounts (AAP 15 to 30
+  min a day by 7 weeks; MoH "אפילו של דקה-שתיים בכל פעם" at the start, me.health.gov.il 0-6 weeks, 16 Jul 2025; WHO 30 min a
+  day for babies not yet mobile, from a summary, not quoted in the app until read verbatim). MoH "אבני דרך בהתפתחות" pages
+  (me.health.gov.il/parenting/age-menu/<range>/grow-<range>/, 0-6 weeks to 2-3 years, 2025) give activities per age with no
+  counts: 6-9 months "זמן בטן הוא עדיין חשוב" (crawling, sitting), 9-12 standing and walking with support, 18-24 ball,
+  playground, balance bike. AAP baby activity: "5 to 10 minute active breaks throughout the day", "a swing or bouncy seat
+  doesn't count as active play". No authority suggests logging activities beyond tummy time. gov.il pages (the owner's link,
+  the pamphlet index) answer 403 to automated reads. Proposed to the owner: tummy time now plus ideas by age (MoH quote and
+  link for the baby's age) in "מה זה?"; store it as type `activity` with detail `tummy:<minutes>` so other activities need no
+  new type later; never a milestone checklist or the 180 minutes; nothing disappears by itself with age (the parents turn it
+  off). Decisions 6 (long-run scope) and 7 (ideas by age) asked.
 
 ### Not possible or not wanted
 - Home-screen / lock-screen widgets, Live Activities, Apple Watch app, haptic feedback, local scheduled reminders: not available to
