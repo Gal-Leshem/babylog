@@ -265,6 +265,10 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   trend chip, the basis) or B (the same with a bar per day); the "מה זה אומר?" sheet with five method lines (only switches with
   nothing between, 2 to 20 minutes, first side only, includes the pause between sides, median / middle half / trend rule).
   Trend: a chip in the same card, last 3 days against the 4 before, only at 2 minutes or more. Waiting for the owner's pick.
+  **Owner, 30 Nov**: card A; title "כמה זמן נמשכת כל הנקה?"; only the explanation says the last side of a feeding is not
+  measured. Every side followed by the other side counts (right, left, right: the right and the left are measured), as the
+  check already did; the mockup's "only the first side" was wrong and is corrected in the build. Trend: a separate card or
+  the chip in card A (recommended: the chip) - asked.
 - **F21 Tummy time / activity routine (feedback #10, large)**: follow that the baby gets enough tummy time now, and later other
   activities; the owner's aim is about 5 or 6 short sessions a day that grow longer as the baby is ready. Open: its own screen or
   part of the existing ones (Home button or tile, History, Summary), how a session is logged (one tap with a length, start and
