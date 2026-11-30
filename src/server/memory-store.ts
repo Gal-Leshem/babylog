@@ -62,10 +62,8 @@ export class MemoryStore implements Store {
   setSettings(s: Settings): void {
     this.settings = copySettings(s);
   }
-  /** (tests) the owner's server hands out a sheet link; the mock gives one only when asked (`__control?sheet=1`) */
-  sheetLink = '';
   sheetUrl(): string {
-    return this.sheetLink;
+    return '';
   }
   revision(): string {
     return String(this.rev);

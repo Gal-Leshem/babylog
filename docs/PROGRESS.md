@@ -34,15 +34,11 @@ Everything built is live; the three parallel sessions are closed and their knowl
 `dev` may be ahead of `main` by guides and docs only; they reach `main` with the next app change (owner: docs alone are not
 shipped). Last ship: F19 the age line (29 Nov, `7d72b8b`, live, LIVE TEST PASSED).
 
-Next up (owner, 29 Nov; details in `docs/BACKLOG.md` "Next up"): **Owner, 30 Nov: F21 tummy time / activity goes first**
-(researched and checked; proposal and mockups sent 30 Nov, waiting for the owner's five decisions in `docs/BACKLOG.md` F21;
-nothing built before they decide); F20 is
-paused (state below) and is next after F21. **F20 nursing length** is in progress: researched, and a
-temporary check is built on the owner's phone (Settings > מתקדם > "בדיקת אורך הנקה", numbers only). The owner pasted its numbers
-(it passes: first side median 12, middle half 10 to 15, day = night; `BACKLOG.md` F20) and a side is pressed at its start;
-owner chose cap 20 for this statistic only (the merge window stays); mockups sent (card A or B, trend chip, the explanation; `BACKLOG.md` F20), waiting for the owner's pick; then build for one quiet question in
-"תובנות" (owner's decisions so far in `BACKLOG.md` F20), and the check is removed. Then F21 tummy time / activity (research and
-the owner's draft spec first), each in a new conversation, researched with the `feature-researcher` agent (Sonnet).
+Next up (owner, 30 Nov; details in `docs/BACKLOG.md` "Next up"): **F21 tummy time / activity** is in progress in its own
+conversation (owner, 30 Nov: F21 first): researched and checked; proposal and mockups sent 30 Nov, waiting for the owner's five
+decisions in `docs/BACKLOG.md` F21; nothing built before they decide. **F20 nursing length** was finished meanwhile in another
+conversation on the owner's go (30 Nov): "כמה זמן נמשכת כל הנקה?" in "תובנות", card A with a quiet change chip; the temporary
+check is removed (`BACKLOG.md` F20).
 
 Waiting for the owner (ask when it fits, do not build before):
 1. **Families, consent at install**: on hold until the owner's legal research (`docs/BACKLOG.md`).

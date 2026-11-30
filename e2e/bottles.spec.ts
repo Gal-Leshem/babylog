@@ -348,7 +348,7 @@ test('the week with one bottle kind: whole bars, no key', async ({ page, request
 // and turned on it says that there is not enough data yet (nothing breaks).
 for (const [name, f, unfit] of [
   ['nursing only', {}, ['bottlesToday', 'bottleSize', 'bottleShare']],
-  ['bottles only', { breast: false, formula: true }, ['sides', 'cluster', 'bottleShare']],
+  ['bottles only', { breast: false, formula: true }, ['sides', 'nursingLength', 'cluster', 'bottleShare']],
 ] as const) {
   test(`every question is listed in "בחירת שאלות", the unsuitable ones off and safe to turn on (${name})`, async ({ page, request }) => {
     await feeding(request, f);
@@ -356,7 +356,7 @@ for (const [name, f, unfit] of [
     await page.getByTestId('tab-summary').click();
     await page.getByTestId('view-insights').click();
     await page.getByTestId('q-pick').click();
-    await expect(page.locator('[data-testid^="pick-"][data-testid$="-switch"]')).toHaveCount(16);
+    await expect(page.locator('[data-testid^="pick-"][data-testid$="-switch"]')).toHaveCount(17); // 17 since F20 (nursing length)
     for (const id of unfit) {
       await expect(page.getByTestId(`pick-${id}-switch`)).toHaveAttribute('aria-checked', 'false');
       await expect(page.getByTestId(`pick-${id}`)).toContainText('כבויה: לא בסוגי ההאכלה שבהגדרות');

@@ -930,6 +930,17 @@ No names, addresses or secrets in this file (the repository is public).
   by day / night and first / second half of the days. Tests: unit tests (they caught an off-by-one in the 21-59 count) and an e2e
   pair (no button without a sheet link; the copy holds no times or dates), the gate proven by removing it. The mock server gives
   a sheet link on `__control?sheet=1`. Temporary: removed once F20 is decided.
+- **F20 nursing length without a timer, built (owner, 30 Nov)**: a new question in "תובנות", "כמה זמן נמשכת כל הנקה?"
+  (card A, owner): "כ-X דק׳ בדרך כלל", "רוב ההנקות: בין Y ל-Z דק׳", a quiet chip (last 3 days against the 4 before: "≈ דומה
+  לימים שלפני", or longer / shorter by 2 minutes or more, each part with at least 8 sides) and the basis. A side lasts until
+  the press on the other side, 2 to 20 minutes later with no entry of any kind between (`sideLengths` in `questions-data.ts`):
+  every side but the last of a feeding (owner: right, left, right measures the right and the left); over 20 minutes is a pause
+  too long for this statistic only, the merge window and the feedings are untouched (owner). Off until 20 sides in the 7 full
+  days; listed but off for bottle-only families. No separate trend card (owner: the chip is enough, a card about shortening
+  could worry). "מה זה אומר?" explains the method in five lines. Usage name `nursingLength` added at the end. The temporary
+  check screen and its mock switch are removed. Tested: unit tests (the 20-minute edge, an entry between, the trend at 2
+  minutes, too few sides for a trend) failed with the limits moved and pass; e2e for the card and its explanation; the
+  question counts in the insights and bottles tests updated (14 shown, 17 listed).
 
 ## Habits that paid off
 - After adding a regression test, break the fix temporarily and confirm the test fails.

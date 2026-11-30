@@ -29,6 +29,40 @@ export const CLUSTER_MIN_FEEDS = 3;
 export const FEED_PART_HOURS = 4;
 export const MIN_PART_GAPS = 5;
 
+/**
+ * (owner, F20, 30 Nov) Nursing length without a timer: a side lasts until the press on the other side, when that press comes
+ * SIDE_MIN_GAP to SIDE_MAX_GAP minutes later with no entry of any kind between (right, left, right: the right and the left are
+ * measured; the last side of a feeding never is). Shorter = a mistaken press; longer = a pause too long for this statistic
+ * only (the merge window and the feedings are untouched). A side is pressed at its start (owner).
+ */
+export const SIDE_MIN_GAP = 2;
+export const SIDE_MAX_GAP = 20;
+/** each part of the trend (the last 3 days, the days before) needs this many measured sides */
+export const MIN_SIDE_PART = 8;
+
+/** The measured sides whose press falls in [lo, hi): when the side started and how many minutes it lasted. */
+export function sideLengths(events: readonly BabyEvent[], lo: number, hi: number): { t: number; min: number }[] {
+  const moments: { t: number; side: string }[] = [];
+  for (const e of live(events)) {
+    if (e.type === 'feed' && (e.detail === 'left' || e.detail === 'right') && e.start) moments.push({ t: parseLocal(e.start), side: e.detail });
+    else {
+      // any other entry, and both moments of a sleep (falling asleep and waking up are each a tap between two presses)
+      if (e.start) moments.push({ t: parseLocal(e.start), side: '' });
+      if (e.end && e.end !== e.start) moments.push({ t: parseLocal(e.end), side: '' });
+    }
+  }
+  moments.sort((a, b) => a.t - b.t);
+  const out: { t: number; min: number }[] = [];
+  for (let i = 1; i < moments.length; i++) {
+    const a = moments[i - 1]!;
+    const b = moments[i]!;
+    if (!a.side || !b.side || a.side === b.side || a.t < lo || a.t >= hi) continue;
+    const min = (b.t - a.t) / MIN;
+    if (min >= SIDE_MIN_GAP && min <= SIDE_MAX_GAP) out.push({ t: a.t, min });
+  }
+  return out;
+}
+
 const median = (xs: readonly number[]) => quantile([...xs].sort((a, b) => a - b), 0.5);
 /** A clear difference: at least `abs` and at least `rel` of the usual value. */
 const trendOf = (now: number, usual: number, abs: number, rel: number): Trend => {
@@ -49,6 +83,11 @@ export interface MoreAnswers {
   /** (F18) `withBottle`: today's feedings that had a bottle in them */
   feedsToday: (TodayVsUsual & { withBottle: number }) | null;
   sides: { left: number; right: number } | null;
+  /**
+   * (owner, F20) the usual length of a nursing side in minutes (median and middle half, whole minutes); the last 3 days against
+   * the days before them (null when either part has fewer than MIN_SIDE_PART sides)
+   */
+  nursingLength: { usual: Spread; recent: number; before: number; trend: Trend | null } | null;
   /**
    * cluster feeding over the 7 full days: which days had a run (oldest first), and the usual hours of the runs (minutes after
    * midnight, rounded to 15); `usualGap` is the usual time between feeds otherwise (for "the feeds are regular")
@@ -91,7 +130,7 @@ export interface MoreAnswers {
   bottleSize: { kind: BottleKind; byDay: { date: string; ml: number }[]; usual: number; recent: number; before: number; trend: Trend }[] | null;
   /** (F18) feedings in the 7 full days with a bottle in them */
   bottleShare: { withBottle: number; total: number } | null;
-  progress: Record<'feedsToday' | 'sides' | 'cluster' | 'nextFeed' | 'sleepDay' | 'nightStart' | 'nightTrend' | 'lastPoop' | 'diapersToday' | 'unusual' | 'bottlesToday' | 'bottleSize' | 'bottleShare', Progress>;
+  progress: Record<'feedsToday' | 'sides' | 'nursingLength' | 'cluster' | 'nextFeed' | 'sleepDay' | 'nightStart' | 'nightTrend' | 'lastPoop' | 'diapersToday' | 'unusual' | 'bottlesToday' | 'bottleSize' | 'bottleShare', Progress>;
 }
 
 /** For each of the 7 full days: how many of `times` fell before the same time of day as now; the days that had any at all. */
@@ -332,12 +371,30 @@ export function moreAnswers(events: readonly BabyEvent[], nowEpoch: number, merg
     unusual = { notes };
   }
 
+  // (owner, F20) how long a nursing side lasts, from the switch to the other side
+  const sideList = sideLengths(evs, w.lo, w.hi);
+  const recentFrom = dayStart(addDays(w.to, -2));
+  const recentSides = sideList.filter((x) => x.t >= recentFrom).map((x) => x.min);
+  const beforeSides = sideList.filter((x) => x.t < recentFrom).map((x) => x.min);
+  const sRecent = recentSides.length ? Math.round(median(recentSides)) : 0;
+  const sBefore = beforeSides.length ? Math.round(median(beforeSides)) : 0;
+  const nursingLength =
+    sideList.length >= MIN_SIDES
+      ? {
+          usual: spread(sideList.map((x) => x.min), 1),
+          recent: sRecent,
+          before: sBefore,
+          trend: recentSides.length >= MIN_SIDE_PART && beforeSides.length >= MIN_SIDE_PART ? trendOf(sRecent, sBefore, 2, 0) : null,
+        }
+      : null;
+
   return {
     feedsToday: ft.days >= MIN_DAYS ? { today: ft.today, usualByNow: ft.usualByNow, usualDay: ft.usualDay, trend: ft.trend, withBottle: withBottleToday } : null,
     bottlesToday: bCount.days >= MIN_DAYS ? { count: bCount, ml: bMl } : null,
     bottleSize,
     bottleShare: inWindow.length >= MIN_SIDES && bottles.length > 0 ? { withBottle: withBottleWeek, total: inWindow.length } : null,
     sides: presses.length >= MIN_SIDES ? { left, right } : null,
+    nursingLength,
     cluster,
     nextFeed,
     feedParts,
@@ -350,6 +407,7 @@ export function moreAnswers(events: readonly BabyEvent[], nowEpoch: number, merg
     progress: {
       feedsToday: { have: ft.days, need: MIN_DAYS },
       sides: { have: presses.length, need: MIN_SIDES },
+      nursingLength: { have: sideList.length, need: MIN_SIDES },
       cluster: { have: daysWithFeeds, need: MIN_DAYS },
       nextFeed: { have: feedGaps(evs, w.lo, w.hi, mergeWindowMin).all.length, need: MIN_GAPS },
       sleepDay: { have: withSleep.length, need: MIN_DAYS },

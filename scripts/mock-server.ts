@@ -52,7 +52,6 @@ export function startMockServer(port = 8787, key = 'test-key', adminKey = 'admin
       if (q.has('old')) old = q.get('old') === '1';
       if (q.has('refuse')) refuse = (q.get('refuse') ?? '').split(',').filter(Boolean);
       if (q.has('family')) family = q.get('family') === '1';
-      if (q.has('sheet')) store.sheetLink = q.get('sheet') === '1' ? 'https://example.invalid/sheet' : '';
       if (q.has('forget')) kinds.length = 0;
       if (q.has('reset')) {
         // a real server's revision never starts over: keep it climbing, or a phone could hold the "same" number from before

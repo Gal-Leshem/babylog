@@ -104,6 +104,7 @@ export const USAGE_QUESTIONS = {
   bottlesToday: 'בקבוקים היום',
   bottleSize: 'כמה בבקבוק',
   bottleShare: 'האכלות עם בקבוק',
+  nursingLength: 'כמה זמן נמשכת הנקה',
 } as const;
 export type UsageQuestion = keyof typeof USAGE_QUESTIONS;
 export const QUESTION_STATES = { shown: 'מוצגת', on: 'הודלקה ידנית', off: 'כובתה ידנית', waiting: 'ממתינה לנתונים' } as const;

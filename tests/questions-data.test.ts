@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { moreAnswers } from '../src/shared/questions-data';
+import { moreAnswers, sideLengths } from '../src/shared/questions-data';
 import { addDays, formatLocal } from '../src/shared/tz';
 import type { BabyEvent } from '../src/shared/types';
 import { ev, T } from './helpers';
@@ -180,5 +180,65 @@ describe('bottles in the questions (F18)', () => {
     expect(r.bottlesToday).toBeNull();
     expect(r.bottleSize).toBeNull();
     expect(r.bottleShare).toBeNull();
+  });
+});
+
+// (owner, F20, 30 Nov) nursing length without a timer: a side lasts until the press on the other side, 2 to 20 minutes later
+// with no entry between; the last side of a feeding is never measured.
+describe('nursing length (F20)', () => {
+  const L = (start: string) => ev({ type: 'feed', detail: 'left', start });
+  const R = (start: string) => ev({ type: 'feed', detail: 'right', start });
+  /** `perDay` feedings of right, left, right on each day of the window, the first two sides lasting `len(day)` minutes */
+  function feeds(len: (d: number) => number, perDay = 3): BabyEvent[] {
+    const out: BabyEvent[] = [];
+    for (let d = 0; d < 7; d++) {
+      const day = addDays('2026-11-08', d);
+      for (let k = 0; k < perDay; k++) {
+        const t = T(`${day} ${String(6 + k * 4).padStart(2, '0')}:00`);
+        out.push(R(at(t)), L(at(t + len(d) * MIN)), R(at(t + 2 * len(d) * MIN)));
+      }
+    }
+    return out;
+  }
+
+  it('right, left, right: the right and the left are measured, the last right is not', () => {
+    const r = sideLengths([R('2026-11-10 10:00'), L('2026-11-10 10:12'), R('2026-11-10 10:20')], 0, Infinity);
+    expect(r.map((x) => x.min)).toEqual([12, 8]);
+  });
+
+  it('a switch with an entry between, under 2 minutes, over 20 minutes or on the same side is not measured', () => {
+    const r = sideLengths(
+      [
+        L('2026-11-10 08:00'),
+        ev({ type: 'diaper', detail: 'wet', start: '2026-11-10 08:05' }),
+        R('2026-11-10 08:10'),
+        L('2026-11-10 08:11'), // 1 minute after the right: a mistaken press
+        R('2026-11-10 08:32'), // 21 minutes: a pause too long
+        R('2026-11-10 08:40'), // same side
+        ev({ type: 'sleep', start: '2026-11-10 07:00', end: '2026-11-10 12:05' }),
+        L('2026-11-10 12:00'),
+        R('2026-11-10 12:10'), // a wake-up between
+        L('2026-11-10 12:30'), // exactly 20 minutes: measured
+      ],
+      0,
+      Infinity,
+    );
+    expect(r.map((x) => x.min)).toEqual([20]);
+  });
+
+  it('needs 20 measured sides in the 7 full days; then the usual length is the median with the middle half', () => {
+    expect(moreAnswers(feeds(() => 12, 1), NOW, 20).nursingLength).toBeNull(); // 7 x 2 = 14 sides
+    expect(moreAnswers(feeds(() => 12, 1), NOW, 20).progress.nursingLength).toEqual({ have: 14, need: 20 });
+    const r = moreAnswers(feeds((d) => [10, 12, 15, 11, 13, 12, 12][d]!), NOW, 20).nursingLength!;
+    expect(r.usual).toMatchObject({ median: 12, n: 42 });
+    expect(r.trend).toBe('same');
+  });
+
+  it('a change shows only at 2 minutes or more between the last 3 days and the days before', () => {
+    expect(moreAnswers(feeds((d) => (d < 4 ? 15 : 12)), NOW, 20).nursingLength).toMatchObject({ recent: 12, before: 15, trend: 'less' });
+    expect(moreAnswers(feeds((d) => (d < 4 ? 12 : 14)), NOW, 20).nursingLength).toMatchObject({ trend: 'more' });
+    expect(moreAnswers(feeds((d) => (d < 4 ? 12 : 13)), NOW, 20).nursingLength!.trend).toBe('same');
+    // too few sides in a part: no trend at all (3 days x 1 feeding x 2 sides = 6 < 8)
+    expect(moreAnswers(feeds((d) => (d < 4 ? 15 : 12), 1).concat(feeds(() => 12, 2).filter((e) => e.start < '2026-11-12')), NOW, 20).nursingLength!.trend).toBeNull();
   });
 });
