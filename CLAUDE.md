@@ -81,3 +81,6 @@ background -> live site serves the commit, "LIVE TEST PASSED", "prod server depl
   rewritten: the owner exempted those two commits by full sha (`EXEMPT_COMMITS` in `scripts/privacy-lib.ts`), nothing else.
 - A side effect that saved a whole medicine record from the phone could overwrite the other parent's edit -> derived data the
   server can work out (a course's start) is set by the server under the lock, and its answer hands it back to the phone.
+- `git pull` / `git merge --no-edit FETCH_HEAD` wrote "Merge branch 'dev' of <the remote's address>" into pushed history, and the
+  address holds the owner's account name (the privacy check had to exempt two such commits) -> always merge with a message of
+  your own: `git merge --no-edit -m "Merge origin/dev into dev" FETCH_HEAD`, and look at `git log -1` before pushing a merge.

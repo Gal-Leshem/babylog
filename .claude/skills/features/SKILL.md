@@ -61,7 +61,8 @@ is reviewed against every skill that owns the file.
 - The look stays as it is: no new icon set or visual polish unless the owner asks.
 - Keep Home calm: new things go to other screens or into existing tiles unless the owner asks otherwise.
 - A new event type or detail format: no new sheet column if the detail can carry it (bottles: `formula:120:30`); an older app
-  must show it without crashing (an unknown type falls back to a wrong label in `kindOf`, never a crash).
+  must show it without crashing (`kindOf` shows an unknown type as the neutral "רישום" 📝, kind `other`, never offered as a
+  chip; until F21 it showed as vitamin D). A new type or setting is off by default: `pages` goes live before `prod`.
 - A sheet that opens over the tab bar is drawn through `overlay()` (`src/app/overlay.ts`, a portal under body): on iOS the
   scroll container's `-webkit-overflow-scrolling: touch` makes a stacking context that hides it behind the tabs.
 - Opening a form or window hides the toast first (`hideToast` in the opener, not in an effect), so its buttons are reachable.
@@ -74,6 +75,11 @@ is reviewed against every skill that owns the file.
   made "90 ml", a bottle nobody gave).
 
 ## Owner decisions in force (newest first; history in `docs/CHANGELOG.md`, F15-F18 rounds in `docs/BACKLOG.md`)
+- Tummy time (F21, owner, 30 Nov): type `activity`, detail `tummy:<minutes>` (0 = under a minute); off until the parents turn it
+  on (Settings "פעילות", shared `tummy: {on, goal}`); a quiet link beside "הוספה בדיעבד", never a button; one tap on about how
+  long it was logs it now, no timer; the goal = times a day as dots, never red; icon per phone (🦭 default); sources only from
+  authorities with link and date, the baby's age band first but every band browsable, only ways to encourage, never
+  milestone lists or norms (`src/app/tummy-sources.ts`; F21b keeps them current).
 - Nursing length (F20, owner, 30 Nov): question "כמה זמן נמשכת כל הנקה?" (card A): a side lasts until the press on the other
   side, 2 to 20 minutes later with nothing between (`sideLengths`); every side but a feeding's last; the merge window untouched;
   a quiet change chip (last 3 days vs the 4 before, 2 minutes or more); no separate trend card (owner); no timer.
@@ -88,15 +94,10 @@ is reviewed against every skill that owns the file.
   a new kind of course with doses starts today) and `doseCount` up to the day before the window (`courseOlderThrough`).
 - Vitamin D is an ordinary medicine in the app (owner, 28 Nov): one logging path; stored type `vitamin_d` kept; default course
   "until" the day before the first birthday when the date of birth is saved (unless the parents chose one).
-- Feedback of 27 Nov: the "התעורר" row names who marked the wake-up (`wokeBy`; recent list only, History unchanged); every
-  question is listed in "בחירת שאלות" for every family, the unfit ones off (nursing questions too for bottles only: this
-  replaces the F18 "only with nursing" listing rule; turned on, an unsuitable one shows why there is no answer, never an answer
-  from another kind of feeding); the timeline stays 06:00 to 06:00 with a midnight line and notes; the next feed's "למה
-  כדאי לדעת" mentions engorgement softly for nursing families (owner's wording, softened; not advice).
-- Age: explanations in "תובנות" that mention an age stay; nothing disappears by itself with the age (the parents hide it).
-- Age line above Summary / "תובנות" (F19, owner, 29 Nov, variant C): "🌱 <name> בן / בת <age>" and "היום ה-X שלו / שלה בעולם"
-  (`babyCalled`, `aged`, `his`, `lifeDay`); Settings keeps "גיל: X".
-- Age above Summary / "תובנות" and a quiet line at the top of Home's recent list on each whole month (girl / boy wording).
+- Feedback of 27 Nov: "התעורר" names who marked it (`wokeBy`, recent list only); every question is listed for every family,
+  the unfit ones off and, turned on, saying why there is no answer; the timeline stays 06:00 to 06:00 with a midnight line.
+- Age (F19 variant C): "🌱 <name> בן / בת <age>" and "היום ה-X שלו / שלה בעולם" above Summary / "תובנות"; a quiet line on Home
+  on each whole month; Settings keeps "גיל: X"; nothing disappears by itself with the age (the parents hide it).
 - Bottles (F18), all live; the full list of decisions is in `docs/CHANGELOG.md` and `docs/BACKLOG.md` (F18). Kept here:
   "בקבוק" is the third button in the feed row, LEFT of the nursing buttons (icon above label at 393 / 375 / 360 wide); one
   feeding = a bottle within the merge window of a nursing or a bottle; the next side from nursing only; "מתוכן X עם בקבוק"
@@ -112,11 +113,9 @@ is reviewed against every skill that owns the file.
   memory.
 
 ## Learned (traps met while working here; add one line per new trap: what happened -> the rule)
+- Tests about "today" or seeded dates: see "Learned across domains" in `CLAUDE.md` (`pinPageDay`, seed relative to today).
 - A passing "does not move" test proves nothing until the drag helper is shown to move something (raw CDP touch events only).
 - A browser test must wait for the state it means, not for a text shown one step earlier.
-- Seeding early-morning times ("00:05") needs `pinPageDay(page)` first, or the test fails just after midnight.
-- A test that reads today's Summary and seeds `nowLocal(-N)` fails for the first N minutes after midnight (bottles, CI at
-  01:15) -> any test about "today" pins the day and seeds fixed times; prove it by running the old test just after midnight.
 - `npx prettier` reformatted whole files -> never run it; edit only the lines you mean.
 - A sheet behind the tab bar on iPhone could not be reproduced in Chromium -> test that the sheet is not inside `.main` and
   that `elementFromPoint` at its button hits the button.
@@ -137,12 +136,12 @@ is reviewed against every skill that owns the file.
   on such rows until it reopens -> patches leave `detail` out unless they mean to change it, and the report names the window.
 - Vitamin D once had its own logging path and missed a medicine feature -> one path for every medicine (`logMedicine`); every X
   hours fits more doses a day than floor(24 / X): end a day by "no further dose fits".
-- A browser test seeded a dose on a fixed date; two weeks later it fell out of the 14 days the app loads and the test failed
-  on a day with no change -> seed relative to today (`addDaysLocal(todayLocal(), -1)`, `pinPageDay`), never a fixed date.
 - An old browser test encoded an owner rule the owner later replaced (bottle-only families saw no nursing questions) -> when a
   decision replaces an earlier one, find the tests of the old rule and say in them which decision replaced it.
 - Mockups: a temporary `e2e/zz-*.spec.ts` that injects markup into the real app and screenshots to the scratchpad; delete it after.
 - Mock server `delay` of 10 s or more makes regular checks time out -> slow only the taps with `opsDelay`.
+- A new sheet's paragraphs got the boxed look of the insight cards: `.q` is the question card's class -> grep a class name in
+  `styles.css` before using it (F21 uses `.tq`).
 - (F20) Press-to-press gaps are bounded by the merge window (20), and one feeding's last side + the next one's first also
   looks like a switch -> a length measure needs its own cap and never counts gaps of an hour or more (a test caught it).
 - Owner-server-only UI can be gated on `st.sheetUrl` (family servers never send it); the mock sends none, so its test needs a
@@ -156,5 +155,6 @@ or timing also `MOCK_DELAY=250` and the three heights. Screenshots of the change
 - F17 visit journal: parked at low priority by the owner, open decisions in `docs/BACKLOG.md`; mockups before building.
 - F11 Siri shortcuts: built and signed; the owner's test on the phones is on hold (owner).
 - F8: which questions get used (usage counts per question in the "שימוש" tab).
+- F21b: keeping the tummy time sources current (a monthly check of links and quotes; research first, `docs/BACKLOG.md`).
 
-Last reviewed: 30 November 2026 (F20 nursing length built).
+Last reviewed: 30 November 2026 (F21 tummy time built).

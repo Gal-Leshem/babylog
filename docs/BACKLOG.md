@@ -335,7 +335,9 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   chips בלי / 3-8. Stored: type `activity`, detail `tummy:<minutes the parent tapped>`. Note: the AAP page's "9/8/2026" is a
   US date (8 Sep 2026). Open: the icon, the chip set ("פחות מדקה" in or out), showing the AAP quote with "by 7 weeks".
   **Owner, 30 Nov: "לפי ההמלצות"**: icon 🦭 by default, and each phone picks its own icon in Settings (local, from the five
-  offered); the chip set as in the mockup (with "פחות מדקה"); the AAP quote in full; browsing between age bands kept. Building.
+  offered); the chip set as in the mockup (with "פחות מדקה"); the AAP quote in full; browsing between age bands kept.
+  **Built (30 Nov, `docs/CHANGELOG.md`)**: off by default; the owner turns it on in Settings > "פעילות". Not in this version:
+  the Summary week view, a "תובנות" question (best time of day; the length over the weeks), other activities, Siri.
 - **F21b Keeping the sources current (owner, 30 Nov: "make sure we overcome it")**: quotes in the app are a copy as of the day
   they were read, and links can move. Proposal to research before building: a monthly job (beside the pipeline's scheduled
   jobs) fetches every source link and checks that each quoted sentence is still on its page; a failure lands in the
