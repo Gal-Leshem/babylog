@@ -313,6 +313,14 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   link for the baby's age) in "מה זה?"; store it as type `activity` with detail `tummy:<minutes>` so other activities need no
   new type later; never a milestone checklist or the 180 minutes; nothing disappears by itself with age (the parents turn it
   off). Decisions 6 (long-run scope) and 7 (ideas by age) asked.
+  **Owner, 30 Nov (decisions)**: only tummy time is logged now; ideas by age in "מה זה?" (yes); no milestone checklist and no
+  180 minutes (agreed); a Settings switch "מעקב אחר פעילות" turns the feature on and off (owner's idea; proposed: per family on
+  the server, off by default, the history stays when off); stored as type `activity`, detail `tummy:<minutes>` (6A); sources
+  in the app: Israeli MoH first, then AAP, WHO and NHS where a page exists (7A). Checked 30 Nov: WHO press release of 24 Apr
+  2019 holds the exact text ("at least 30 minutes in prone position (tummy time) spread throughout the day while awake"); no
+  national NHS tummy time page found (404 at every known address), so NHS is left out until one is found. Still open: where to
+  log (Home link + sheet, rec.), how (length chips, rec.), goal (times a day as dots, rec.; set under the switch), the name
+  ("זמן בטן", rec.), and the switch's scope and default.
 
 ### Not possible or not wanted
 - Home-screen / lock-screen widgets, Live Activities, Apple Watch app, haptic feedback, local scheduled reminders: not available to
