@@ -258,6 +258,8 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   steadily to a low around 40 to 59 minutes, with no break at 20 -> those are most likely a pause and another short feeding on
   the other side, which the 20-minute window counts as a new feeding (more feedings a day, shorter gaps). Open for the owner:
   the question with cap 20 (recommended), and whether to look at the merge window (Settings has it) before or after.
+  **Owner, 30 Nov**: build the question with cap 20 (decision 1); next: mockups (day, night, 360 x 560) and wording. The merge
+  window question was explained again; waiting for the owner.
 - **F21 Tummy time / activity routine (feedback #10, large)**: follow that the baby gets enough tummy time now, and later other
   activities; the owner's aim is about 5 or 6 short sessions a day that grow longer as the baby is ready. Open: its own screen or
   part of the existing ones (Home button or tile, History, Summary), how a session is logged (one tap with a length, start and
