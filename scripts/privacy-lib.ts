@@ -34,3 +34,18 @@ export function findLines(text: string, patterns: RegExp[]): number[] {
 }
 
 export const matches = (text: string, patterns: RegExp[]): boolean => patterns.some((p) => p.test(text));
+
+/**
+ * (owner, 30 Nov 2026: these two only) Commits already pushed whose message holds a forbidden word that adds nothing new to what is public,
+ * so they are skipped by the history scan instead of rewriting pushed history (never done). Full sha only, each with why.
+ * Nothing else is skipped: the tree, the build and every other commit are still checked.
+ */
+export const EXEMPT_COMMITS: Readonly<Record<string, string>> = {
+  'b366d5ac71d7f6334dc9fa307bef12482b5fce5f':
+    'a merge made by `git pull`, whose default message names the remote address; the only word in it is the account name, ' +
+    'already public in the repository and site addresses',
+  // (owner, 30 Nov 2026) the same kind, pushed by the same session before it was told
+  '57a16300073d8a14a16ddaeb30d51e3923bff3cd': 'the same kind of `git pull` merge message (the account name only)',
+};
+
+export const isExemptCommit = (sha: string): boolean => /^[0-9a-f]{40}$/.test(sha) && Object.hasOwn(EXEMPT_COMMITS, sha);

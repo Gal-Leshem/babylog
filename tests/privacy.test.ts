@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
-import { compileDenylist, findLines, matches, parseDenylist } from '../scripts/privacy-lib';
+import { EXEMPT_COMMITS, compileDenylist, findLines, isExemptCommit, matches, parseDenylist } from '../scripts/privacy-lib';
 
 const p = (...w: string[]) => compileDenylist(w);
 
@@ -74,6 +74,32 @@ describe('privacy check script', () => {
     // Assembled at runtime so the literal does not itself appear in the repository.
     const absent = ['zzqx', 'absent', 'word', '91'].join('-');
     expect(run({ PRIVACY_DENYLIST: absent }).code).toBe(0);
+  });
+
+  // (owner, 30 Nov 2026) one pushed merge commit names the account in its message (from `git pull`); it is skipped by its full
+  // sha only. The word is read from that commit at run time, so it is never written here.
+  it('skips only the exempt commit: with the exemption off, the same word fails on it', () => {
+    let msg = '';
+    try {
+      msg = execFileSync('git', ['log', '-1', '--format=%B', 'b366d5ac71d7f6334dc9fa307bef12482b5fce5f'], { encoding: 'utf8', stdio: 'pipe' });
+    } catch {
+      return; // a shallow clone without that commit: nothing to check
+    }
+    const word = /github\.com\/([^/\s]+)\//.exec(msg)?.[1];
+    expect(word).toBeTruthy();
+    expect(run({ PRIVACY_DENYLIST: word! }).code).toBe(0);
+    const off = run({ PRIVACY_DENYLIST: word!, PRIVACY_NO_EXEMPT: '1' });
+    expect(off.code).toBe(1);
+    expect(off.out).toContain('git history: commit b366d5ac');
+    expect(off.out.includes(word!)).toBe(false);
+  });
+
+  it('the exemption is by full sha only, and every entry says why', () => {
+    for (const [sha, why] of Object.entries(EXEMPT_COMMITS)) {
+      expect(sha).toMatch(/^[0-9a-f]{40}$/);
+      expect(why.length).toBeGreaterThan(20);
+    }
+    expect(isExemptCommit('b366d5ac')).toBe(false);
   });
 
   it('fails without revealing the word', () => {
