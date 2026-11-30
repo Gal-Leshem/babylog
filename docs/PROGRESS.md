@@ -32,12 +32,13 @@ data in the owner's private Google Sheet, server = Google Apps Script web app, h
 ## Where we are (open items with the owner; one list for every area, 29 November 2026)
 Everything built is live; the three parallel sessions are closed and their knowledge is in the skills (`CLAUDE.md`).
 `dev` may be ahead of `main` by guides and docs only; they reach `main` with the next app change (owner: docs alone are not
-shipped). Last ship: F20 nursing length and the privacy exemption (30 Nov, `9b233e4`, live, LIVE TEST PASSED).
+shipped). Last ship: F21 tummy time (30 Nov, `af0a502`, live, LIVE TEST PASSED, prod and the family server deployed);
+F20 nursing length shipped before it (`9b233e4`).
 
-Next up (owner, 30 Nov; details in `docs/BACKLOG.md` "Next up"): **F21 tummy time / activity** is in progress in its own
-conversation (owner, 30 Nov: F21 first): researched and checked; proposal and mockups sent 30 Nov, waiting for the owner's five
-decisions in `docs/BACKLOG.md` F21; nothing built before they decide. **F20 nursing length** is done and live (30 Nov, `9b233e4`):
-"כמה זמן נמשכת כל הנקה?" in "תובנות", card A with a quiet change chip; the temporary check is removed (`BACKLOG.md` F20).
+Next up: nothing in progress. **F21 tummy time** is live (30 Nov): off until the owner turns it on in Settings > "פעילות"
+(shared by both phones; goal and icon there); decisions and what is not in this version in `docs/BACKLOG.md` F21; F21b
+(keeping the sources current) waits for research. **F20 nursing length** is live too ("כמה זמן נמשכת כל הנקה?", `9b233e4`).
+Next feature: from the owner's list, in a new conversation.
 
 Waiting for the owner (ask when it fits, do not build before):
 1. **Families, consent at install**: on hold until the owner's legal research (`docs/BACKLOG.md`).
