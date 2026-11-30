@@ -1,10 +1,10 @@
 {
   "job": "prod",
   "status": "success",
-  "sha": "9b233e4",
+  "sha": "af0a502",
   "ref": "main",
-  "at": "2026-11-30T07:15:09.031Z",
-  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/46371571832",
+  "at": "2026-11-30T07:25:35.233Z",
+  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/46372805036",
   "logs": {
     "deploy-prod": [
       "+ npx tsx scripts/deploy-server.ts prod",
@@ -12,16 +12,16 @@
       "using existing prod script",
       "::add-mask::[deployment]",
       "::add-mask::[deployment]",
-      "server bundle ready (production, 81 KB)",
-      "Pushed 2 files at 7:15:05 AM.",
+      "server bundle ready (production, 83 KB)",
+      "Pushed 2 files at 7:25:32 AM.",
       "└─ apps-script/dist/appsscript.json",
       "└─ apps-script/dist/Code.js",
-      "redeployed existing web app deployment (version 102)",
+      "redeployed existing web app deployment (version 103)",
       "::add-mask::[deployment]",
       "deployment version=HEAD entryPoints=[WEB_APP(access=ANYONE_ANONYMOUS, executeAs=USER_DEPLOYING)]",
-      "deployment version=102 entryPoints=[WEB_APP(access=ANYONE_ANONYMOUS, executeAs=USER_DEPLOYING)]",
+      "deployment version=103 entryPoints=[WEB_APP(access=ANYONE_ANONYMOUS, executeAs=USER_DEPLOYING)]",
       "prod server deployed",
-      "took 9s"
+      "took 7s"
     ],
     "install": [
       "+ npm ci",
