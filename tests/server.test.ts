@@ -67,8 +67,28 @@ describe('log', () => {
     ['sleep', 'left'],
     ['vitamin_d', 'x'],
     ['nap', ''],
+    // (F21) tummy time carries its minutes: 0 to 60, a known activity
+    ['activity', ''],
+    ['activity', 'tummy'],
+    ['activity', 'tummy:61'],
+    ['activity', 'tummy:-1'],
+    ['activity', 'crawl:3'],
   ])('rejects invalid type/detail %s/%s', (type, detail) => {
     expect(log(type, detail, '2026-11-14 12:00')).toMatchObject({ ok: false, error: 'invalid_event' });
+  });
+
+  it('(F21) logs tummy time with its minutes (0 = under a minute) and never with an end', () => {
+    expect(log('activity', 'tummy:3', '2026-11-14 11:50').ok).toBe(true);
+    expect(log('activity', 'tummy:0', '2026-11-14 11:55').ok).toBe(true);
+    expect(log('activity', 'tummy:2', '2026-11-14 11:00', { end: '2026-11-14 11:02' })).toMatchObject({ ok: false, error: 'invalid_event' });
+  });
+
+  it('(F21) tummy time settings: off until set, a goal of 0-12 times a day, anything else refused', () => {
+    expect(ok(call({ action: 'settings' })).settings!.tummy).toBeUndefined();
+    expect(ok(call({ action: 'settings', set: { tummy: { on: true, goal: 6 } } })).settings!.tummy).toEqual({ on: true, goal: 6 });
+    expect(ok(call({ action: 'settings', set: { babyName: 'B' } })).settings!.tummy).toEqual({ on: true, goal: 6 });
+    for (const bad of [{ on: 'yes', goal: 6 }, { on: true, goal: 13 }, { on: true, goal: 2.5 }, { on: true }, true])
+      expect(call({ action: 'settings', set: { tummy: bad } })).toMatchObject({ ok: false, error: 'bad_request' });
   });
 
   it('rejects malformed, nonexistent and far-future times', () => {

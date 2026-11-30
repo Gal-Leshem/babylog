@@ -1,5 +1,6 @@
 /// <reference types="google-apps-script" />
 import { BOTTLE_MAX_ML, BOTTLE_MIN_ML, DEFAULT_FEEDING, type Feeding } from '../shared/bottle';
+import { TUMMY_GOAL_MAX, type TummySettings } from '../shared/activity';
 import { type Medicine, normalizeMedicine } from '../shared/medicines';
 import { API_VERSION, type FeedbackItem, type FeedbackKind, type UsageTotal } from '../shared/protocol';
 import { QUESTION_STATES, USAGE_LABELS, USAGE_QUESTIONS, type UsageDay, questionColumn } from '../shared/usage';
@@ -88,6 +89,14 @@ function feedingFrom(map: Record<string, string>): { feeding?: Feeding } {
     return v !== '' && Number.isInteger(n) && n >= BOTTLE_MIN_ML && n <= BOTTLE_MAX_ML ? n : d;
   };
   return { feeding: { breast: f.breast, expressed: f.expressed, formula: f.formula, expressedMl: ml(map.mlExpressed, DEFAULT_FEEDING.expressedMl), formulaMl: ml(map.mlFormula, DEFAULT_FEEDING.formulaMl) } };
+}
+
+/** (F21) Tummy time on or off and its goal, from the Settings tab; nothing when never set (off) or broken by hand. */
+function tummyFrom(map: Record<string, string>): { tummy?: TummySettings } {
+  const on = map.tummyOn === 'true' || map.tummyOn === 'TRUE' ? true : map.tummyOn === 'false' || map.tummyOn === 'FALSE' ? false : null;
+  const goal = Number(map.tummyGoal);
+  if (on === null) return {};
+  return { tummy: { on, goal: map.tummyGoal !== '' && Number.isInteger(goal) && goal >= 0 && goal <= TUMMY_GOAL_MAX ? goal : 0 } };
 }
 
 class SheetStore implements Store {
@@ -220,6 +229,7 @@ class SheetStore implements Store {
       ...(/^\d{4}-\d{2}-\d{2}$/.test(map.babyBirth?.replace(/^'/, '') ?? '') ? { babyBirth: map.babyBirth!.replace(/^'/, '') } : {}),
       mergeWindowMin: Number.isFinite(win) && map.mergeWindowMin !== '' && map.mergeWindowMin !== undefined ? win : DEFAULT_SETTINGS.mergeWindowMin,
       ...feedingFrom(map),
+      ...tummyFrom(map),
       parents: [map.parent1 || DEFAULT_SETTINGS.parents[0], map.parent2 || DEFAULT_SETTINGS.parents[1]],
       medicines: this.readMedicines(),
     };
@@ -277,6 +287,9 @@ class SheetStore implements Store {
       ['feedFormula', s.feeding ? s.feeding.formula : ''],
       ['mlExpressed', s.feeding ? s.feeding.expressedMl : ''],
       ['mlFormula', s.feeding ? s.feeding.formulaMl : ''],
+      // (F21) tummy time: empty until the parents turn it on
+      ['tummyOn', s.tummy ? s.tummy.on : ''],
+      ['tummyGoal', s.tummy ? s.tummy.goal : ''],
     ];
     sh.getRange(1, 1, rows.length, 2).setValues(rows);
     this.writeMedicines(s.medicines);

@@ -7,6 +7,7 @@ import { type Voice, voiceFor } from '../shared/speech';
 import { QUESTION_STATES, type QuestionStateName, USAGE_LABELS, USAGE_MAX_DAYS, USAGE_QUESTIONS, type UsageDay } from '../shared/usage';
 import { addDays, dayStart, formatLocal, isDateString, parseLocal } from '../shared/tz';
 import { BOTTLE_MAX_ML, BOTTLE_MIN_ML, type Feeding, parseBottle } from '../shared/bottle';
+import { TUMMY_GOAL_MAX, parseActivity } from '../shared/activity';
 import {
   type BabyEvent,
   DIAPER_DETAILS,
@@ -131,6 +132,7 @@ export function validateEvent(e: BabyEvent, now: number): void {
     fail('invalid_event', 'sleep detail is only who woke it');
   if (e.type === 'medicine' && (e.detail === '' || e.detail.length > 64)) fail('invalid_event', 'medicine needs the id of a medicine');
   if (e.type === 'bottle' && !parseBottle(e.detail)) fail('invalid_event', 'bottle needs its kind and amounts');
+  if (e.type === 'activity' && !parseActivity(e.detail)) fail('invalid_event', 'activity needs its kind and minutes');
   if (e.note.length > 200) fail('invalid_event', 'note too long');
   if (e.user.length === 0 || e.user.length > 20) fail('invalid_event', 'user must be 1-20 characters');
 
@@ -258,6 +260,12 @@ function parseSettings(raw: unknown): Partial<Omit<Settings, 'medicines'>> & { m
     out.babyName = (v as string).trim();
   }
   if (raw.feeding !== undefined) out.feeding = parseFeeding(raw.feeding);
+  if (raw.tummy !== undefined) {
+    const v = raw.tummy;
+    if (!isObj(v) || typeof v.on !== 'boolean' || typeof v.goal !== 'number' || !Number.isInteger(v.goal) || v.goal < 0 || v.goal > TUMMY_GOAL_MAX)
+      fail('bad_request', `tummy must be on and a goal of 0-${TUMMY_GOAL_MAX}`);
+    out.tummy = { on: (v as Obj).on as boolean, goal: (v as Obj).goal as number };
+  }
   if (raw.mergeWindowMin !== undefined) {
     const v = raw.mergeWindowMin;
     if (typeof v !== 'number' || !Number.isInteger(v) || v < 0 || v > 180) fail('bad_request', 'mergeWindowMin must be 0-180');

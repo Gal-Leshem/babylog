@@ -533,6 +533,24 @@ describe('built Apps Script bundle against a fake Google runtime', () => {
     expect(post({ key, action: 'log', id: 'b1', type: 'bottle', detail: 'formula:120:30', start: '2026-11-14 11:00', user: 'P', source: 'app' }).ok).toBe(true);
   });
 
+  it('(F21) tummy time on / off and its goal are rows of the Settings sheet; broken by hand: off or no goal', () => {
+    const { rt, g, post } = boot();
+    g.setup!();
+    const key = rt.props.get('API_KEY')!;
+    post({ key, action: 'settings', set: { tummy: { on: true, goal: 6 } } });
+    const rows = rt.sheets.get('Settings')!;
+    expect(rows.find((r) => r[0] === 'tummyOn')![1]).toBe(true);
+    rt.props.delete('SETTINGS_JSON');
+    expect(post({ key, action: 'settings' }).settings.tummy).toEqual({ on: true, goal: 6 });
+    rows.find((r) => r[0] === 'tummyGoal')![1] = 'many';
+    rt.props.delete('SETTINGS_JSON');
+    expect(post({ key, action: 'settings' }).settings.tummy).toEqual({ on: true, goal: 0 });
+    rows.find((r) => r[0] === 'tummyOn')![1] = 'maybe';
+    rt.props.delete('SETTINGS_JSON');
+    expect(post({ key, action: 'settings' }).settings.tummy).toBeUndefined();
+    expect(post({ key, action: 'log', id: 't1', type: 'activity', detail: 'tummy:3', start: '2026-11-14 11:00', user: 'P', source: 'app' }).ok).toBe(true);
+  });
+
   it("the baby's date of birth is a text row of the Settings sheet; a date typed by hand is read as that day", () => {
     const { rt, g, post } = boot();
     g.setup!();
