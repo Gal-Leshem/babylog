@@ -34,9 +34,10 @@ Everything built is live; the three parallel sessions are closed and their knowl
 `dev` may be ahead of `main` by guides and docs only; they reach `main` with the next app change (owner: docs alone are not
 shipped). Last ship: F19 the age line (29 Nov, `7d72b8b`, live, LIVE TEST PASSED).
 
-Next up (owner, 30 Nov; details in `docs/BACKLOG.md` "Next up"): F20 nursing length is built ("כמה זמן נמשכת כל הנקה?" in
-"תובנות", card A with a quiet change chip; the temporary check is removed). Next F21 tummy time / activity (research and the
-owner's draft spec first, then a proposal), in a new conversation, researched with the `feature-researcher` agent (Sonnet).
+Next up (owner, 30 Nov; details in `docs/BACKLOG.md` "Next up"): **F21 tummy time / activity** is in progress in its own
+conversation (owner, 30 Nov: F21 first; research with `feature-researcher`, then one proposal with mockups; nothing built before
+the owner decides). **F20 nursing length** was finished meanwhile in another conversation on the owner's go (30 Nov): "כמה זמן
+נמשכת כל הנקה?" in "תובנות", card A with a quiet change chip; the temporary check is removed (`BACKLOG.md` F20).
 
 Waiting for the owner (ask when it fits, do not build before):
 1. **Families, consent at install**: on hold until the owner's legal research (`docs/BACKLOG.md`).

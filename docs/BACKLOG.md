@@ -220,7 +220,8 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   question themselves when they no longer want it.
 
 ### Next up (owner's feedback list of 29 Nov 2026; #6 and #7 were already live)
-Order agreed with the owner: F19, then F20, then F21. For F20 and F21: research first (the `feature-researcher` agent, one at a
+Order agreed with the owner: F19, then F20, then F21. **Owner, 30 Nov**: F21 moves before F20 (F20 was paused waiting for its
+last answer, the trend chip; the owner then answered and F20 was built the same day). For F20 and F21: research first (the `feature-researcher` agent, one at a
 time and each in its own conversation: owner, 29 Nov, saving tokens), one proposal each with screenshots of the real app, the owner's decisions written here, then build.
 - **F19 A happier age line (feedback #8, small): built (variant C, owner, 29 Nov)**: "🌱 <name> בן / בת <age>" and under it
   "היום ה-X שלו / שלה בעולם". Was: Summary shows "גיל: X ימים/חודשים", which feels dry. The owner wants something
