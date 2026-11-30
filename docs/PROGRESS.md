@@ -37,7 +37,7 @@ shipped). Last ship: F19 the age line (29 Nov, `7d72b8b`, live, LIVE TEST PASSED
 Next up (owner, 29 Nov; details in `docs/BACKLOG.md` "Next up"): **F20 nursing length** is in progress: researched, and a
 temporary check is built on the owner's phone (Settings > מתקדם > "בדיקת אורך הנקה", numbers only). The owner pasted its numbers
 (it passes: first side median 12, middle half 10 to 15, day = night; `BACKLOG.md` F20) and a side is pressed at its start;
-waiting for the owner on cap 20 and on the merge window question (32 switches of 21 to 59 minutes); then a proposal for one quiet question in
+owner chose cap 20 for this statistic only (the merge window stays); next: mockups and wording, then a proposal for one quiet question in
 "תובנות" (owner's decisions so far in `BACKLOG.md` F20), and the check is removed. Then F21 tummy time / activity (research and
 the owner's draft spec first), each in a new conversation, researched with the `feature-researcher` agent (Sonnet).
 

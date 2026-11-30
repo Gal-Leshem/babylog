@@ -259,7 +259,8 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   the other side, which the 20-minute window counts as a new feeding (more feedings a day, shorter gaps). Open for the owner:
   the question with cap 20 (recommended), and whether to look at the merge window (Settings has it) before or after.
   **Owner, 30 Nov**: build the question with cap 20 (decision 1); next: mockups (day, night, 360 x 560) and wording. The merge
-  window question was explained again; waiting for the owner.
+  window question was explained again. **Owner, 30 Nov**: the merge window stays as is; F20 counts only nursing length, and a
+  switch after more than 20 minutes is a pause too long for this statistic only (= cap 20), nothing else changes.
 - **F21 Tummy time / activity routine (feedback #10, large)**: follow that the baby gets enough tummy time now, and later other
   activities; the owner's aim is about 5 or 6 short sessions a day that grow longer as the baby is ready. Open: its own screen or
   part of the existing ones (Home button or tile, History, Summary), how a session is logged (one tap with a length, start and
