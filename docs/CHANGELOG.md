@@ -980,6 +980,8 @@ No names, addresses or secrets in this file (the repository is public).
   themes for now), sent for a decision: a line under the tiles, counts in the feed tile and on the diaper buttons, on the line
   of "+ הוספה בדיעבד", a quiet line at the top of the recent list. Made with a temporary `e2e/zz-*` spec, deleted after.
 - F12 (wake windows) explained to the owner; no decision yet.
+- **(owner)** F3 dropped: none of the mockups adds more than it takes from Home. F12: deep research first; if anything,
+  an insight, not a toast.
 
 ## Habits that paid off
 - After adding a regression test, break the fix temporarily and confirm the test fails.
