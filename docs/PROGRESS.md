@@ -38,7 +38,8 @@ F20 nursing length shipped before it (`9b233e4`).
 Next up: nothing in progress. **F21 tummy time** is live (30 Nov): off until the owner turns it on in Settings > "פעילות"
 (shared by both phones; goal and icon there); decisions and what is not in this version in `docs/BACKLOG.md` F21; F21b
 (keeping the sources current) waits for research. **F20 nursing length** is live too ("כמה זמן נמשכת כל הנקה?", `9b233e4`).
-Next feature (owner, 3 Dec): **F1 double-entry guard** (a new conversation: proposal and mockups first). **F3** today's counts on
+Next feature (owner, 3 Dec): **F1 double-entry guard**: proposal and mockups sent 3 Dec, waiting for the owner's decisions
+(`docs/BACKLOG.md` F1); nothing built. **F3** today's counts on
 Home: mockups A to D sent 3 Dec (day only), waiting for the owner's pick or "not needed". F2 removed; F9 is part of F17 (`BACKLOG.md`).
 
 Waiting for the owner (ask when it fits, do not build before):
