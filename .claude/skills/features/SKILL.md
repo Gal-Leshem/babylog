@@ -146,6 +146,11 @@ is reviewed against every skill that owns the file.
   `styles.css` before using it (F21 uses `.tq`).
 - (F20) Press-to-press gaps are bounded by the merge window (20), and one feeding's last side + the next one's first also
   looks like a switch -> a length measure needs its own cap and never counts gaps of an hour or more (a test caught it).
+- (F12) A sleep has no nap / night marker (detail is only `woke:<name>`): a nap statistic infers it from the hour and length;
+  a night waking logged as an end and a new start makes a 10 to 40 minute "awake" gap -> awake-time numbers use daytime gaps.
+- Sources: me.health.gov.il answers curl only with a browser User-Agent; its sleep page is under
+  `/parenting/raising-children/early-childhood-care/sleep/` (the `age-menu/...` guesses answer 200 with an error body). AAP and
+  CPS contradict each other on keeping a baby awake by day -> the app quotes neither as advice.
 - Owner-server-only UI can be gated on `st.sheetUrl` (family servers never send it); the mock sends none, so its test needs a
   mock switch (F20's check had `__control?sheet=1`, removed with it).
 

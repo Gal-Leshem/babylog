@@ -108,7 +108,30 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
 - F12 Wake windows / next nap estimate: only meaningful from about two months; often criticized as inaccurate elsewhere.
   Explained to the owner 3 Dec 2026 (generic age tables vs. this baby's own usual awake time by part of the day, like the
   next-feed estimate; needs naps logged reliably). **Owner, 3 Dec: deep research first; if anything, an insight in
-  "תובנות", not a toast.** Research running (two `feature-researcher` agents: evidence and sources; apps and fit with the data).
+  "תובנות", not a toast.**
+  **Research (3 Dec 2026, two `feature-researcher` agents; the key quotes re-checked by curl the same day):**
+  - Evidence: no study tests wake windows; no authority publishes awake-time numbers (Cradlewise says so itself). The age
+    tables (Sleep Foundation, Cleveland Clinic, consultants) disagree by 2x and cite nothing. MoH "הרגלי שינה והיגיינת שינה"
+    (me.health.gov.il/parenting/raising-children/early-childhood-care/sleep/sleeping-habits/, 30 Jun 2026): tired signs
+    ("סימנים כמו עיניים אדומות או שפשוף העיניים..."), no body clock "עד גיל 3 חודשים", "סדר יום קבוע (עם גמישות)". CPS
+    Caring for Kids (Nov 2024): more predictable "Sometime after 3 months"; "Trust your baby's cues... A sleep diary might
+    help you to recognize their regular sleeping pattern"; and "keeping your baby awake during the day will not help" while
+    AAP HealthyChildren says "Keep babies awake longer during the day": the authorities disagree, the app quotes neither as
+    advice. Sleep Medicine 2026 (doi 10.1016/j.sleep.2026.109276, 175,593 infants, app logs): naps 3.9 a day at 3 months to
+    1.0 at 18; large stable differences between babies, "individually tailored guidance".
+  - Apps: all start from an age table and adjust it with the baby's recent sleep (Huckleberry SweetSpot, Napper, Baby
+    Daybook), mostly paid; the common complaint is that the forecast follows the table, not the baby (short naps,
+    regressions); the common praise is a second caregiver knowing when to put the baby down. No Israeli tracker found with it.
+  - Fit: a sleep has no nap / night marker (detail is only `woke:<name>`): naps are inferred from the hour and length. Night
+    wakings logged as an end and a new start make 10 to 40 minute gaps: daytime gaps only. Reuses the next-feed estimate's
+    parts of the day, `spread` and the progress text; client only, no server or sheet change.
+  - Proposed: card A "כמה זמן <name> ער בין שינות?" (the family's own median and middle half by part of the day, the first
+    window of the morning apart; nothing on Home, no forecast); a forecast card B ("מתי כנראה יתעייף?", a range) only if
+    a data check shows stable numbers; never the age tables. The owner cannot export the sheet, so the check would be a
+    temporary read-only screen like F20's (counts and histograms only, removed after).
+  Decisions asked (3 Dec): card A at all; from about 3 months (MoH and CPS) or from the first sleeps; which gaps count
+  (daytime 07:00 to 19:00 by the wake-up, at least 15 minutes, sleeps of at least 20 minutes: to tune by the check); the
+  temporary check first; card B later or never; the MoH and CPS lines under "מה זה אומר?".
 - F14 Other families **(owner, November 2026: friends asked; a first step toward a product)**: full plan in
   `docs/MULTI_FAMILY_PLAN.md` (inventory of single-family assumptions, three directions, recommended direction B: one shared
   server with a sheet per family, data in the family's Drive or with the owner; stages; decisions for the owner). Waiting for the

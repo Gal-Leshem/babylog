@@ -982,6 +982,9 @@ No names, addresses or secrets in this file (the repository is public).
 - F12 (wake windows) explained to the owner; no decision yet.
 - **(owner)** F3 dropped: none of the mockups adds more than it takes from Home. F12: deep research first; if anything,
   an insight, not a toast.
+- F12 researched (two `feature-researcher` agents; the main quotes re-checked by curl): no authority gives awake-time
+  numbers, tired signs and "predictable after about 3 months" instead; apps adjust an age table with the baby's sleep.
+  Proposal (a card from the family's own data, a temporary data check first) and the owner's decisions in `BACKLOG.md` F12.
 
 ## Habits that paid off
 - After adding a regression test, break the fix temporarily and confirm the test fails.
