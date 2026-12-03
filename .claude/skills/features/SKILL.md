@@ -139,6 +139,8 @@ is reviewed against every skill that owns the file.
 - An old browser test encoded an owner rule the owner later replaced (bottle-only families saw no nursing questions) -> when a
   decision replaces an earlier one, find the tests of the old rule and say in them which decision replaced it.
 - Mockups: a temporary `e2e/zz-*.spec.ts` that injects markup into the real app and screenshots to the scratchpad; delete it after.
+  The combined sheet: `file://` images in a `setContent` page stay blank -> embed them as `data:` URIs; a badge inside a
+  `.grid` button is laid out LTR (the feed row keeps physical sides) -> give Hebrew in it `dir="rtl"`.
 - Mock server `delay` of 10 s or more makes regular checks time out -> slow only the taps with `opsDelay`.
 - A new sheet's paragraphs got the boxed look of the insight cards: `.q` is the question card's class -> grep a class name in
   `styles.css` before using it (F21 uses `.tq`).

@@ -34,9 +34,8 @@ other screens or into the existing tiles unless the owner asks otherwise.
 ### Next (small, high value)
 | # | Feature | Why | Size | Notes |
 |---|---------|-----|------|-------|
-| F1 | Double-entry guard between parents | Both parents logging the same feed or diaper at night is a top sync complaint elsewhere | S | When a tap repeats the same kind the other parent logged in the last few minutes, the toast says so ("כבר נרשם ע״י ... לפני 2 דק׳") with undo. No blocking dialog. |
-| F2 | "Since last diaper / last poop" | Asked for in every tracker; useful for newborn checks (enough wet diapers) | S | Fits as a line in an existing tile or on Summary; Home must not grow or scroll. |
-| F3 | Diaper and feed counts so far today, on Home | Answers "is it enough today?" without opening Summary | S | One short line; test at heights 852/700/560. |
+| F1 | Double-entry guard between parents **(owner, 3 Dec 2026: go ahead; the next feature, in its own conversation: proposal and mockups first)** | Both parents logging the same feed or diaper at night is a top sync complaint elsewhere | S | When a tap repeats the same kind the other parent logged in the last few minutes, the toast says so ("כבר נרשם ע״י ... לפני 2 דק׳") with undo. No blocking dialog. |
+| F3 | Diaper and feed counts so far today, on Home **(owner, 3 Dec 2026: not sure it is worth it; decides from mockups)** | Answers "is it enough today?" without opening Summary | S | One short line; test at heights 852/700/560. Mockups sent 3 Dec (day, 393 x 852, "6 האכלות · 6 פיפי · 2 קקי"): A a line between the tiles and the buttons (the buttons shrink a little); B "האכלה · 6 היום" in the feed tile's title and "היום: 6" / "היום: 2" on the פיפי / קקי buttons (no height); C on the line of "+ הוספה בדיעבד" (no height; clashes with the tummy-time link when that is on); D a quiet line at the top of the recent list, like the month-day line (no height). Waiting for the owner: none, or which. |
 | F4 | ~~Dim red night theme~~ done (Settings, per phone) | Less light in a dark room | S | See `CHANGELOG.md`. |
 
 ### Then (medium; may change the sheet)
@@ -46,7 +45,7 @@ other screens or into the existing tiles unless the owner asks otherwise.
 | F6 | Bottle / expressed milk with amount (ml) | Common as soon as a bottle is introduced | M | New type, amount column in the sheet, Summary total per day. |
 | F7 | ~~Medicines (more than one)~~ done | Fever and dosing come up in the first months; "when is the next dose allowed" | M | All four stages live; spec below. |
 | F8 | ~~7-day trends and insights~~ done (first version) | Patterns and the last week at a glance | M | Reshape after the owner sees which parts get used. Ideas: cluster feeding in the evening, a trend note when the last 3 days differ from the week. |
-| F9 | Report for the pediatrician | Daily averages for the last 7 / 14 days on one page | M | Printable page (share / print to PDF from the phone). |
+| F9 | ~~Report for the pediatrician~~ part of F17 **(owner, 3 Dec 2026)** | The goal is to come prepared to the pediatrician or טיפת חלב | M | Lives on as the one-page summary before a visit in F17. |
 | F10 | Growth: weight, length, head | Parents note clinic measurements; percentile vs. WHO tables | M-L | WHO tables are static data in the app. Lower priority for a newborn. |
 
 ### F7 research: several medicines (November 2026, before any design)
@@ -108,6 +107,8 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   language. Signed on the owner's Mac (58 shortcuts); waiting for the owner's test on the phones.
   Later: more phrasings as the parents find them (duplicate and rename on the phone, or add them to `builder.ts`).
 - F12 Wake windows / next nap estimate: only meaningful from about two months; often criticized as inaccurate elsewhere.
+  Explained to the owner 3 Dec 2026 (generic age tables vs. this baby's own usual awake time by part of the day, like the
+  next-feed estimate; needs naps logged reliably); no decision yet.
 - F14 Other families **(owner, November 2026: friends asked; a first step toward a product)**: full plan in
   `docs/MULTI_FAMILY_PLAN.md` (inventory of single-family assumptions, three directions, recommended direction B: one shared
   server with a sheet per family, data in the family's Drive or with the owner; stages; decisions for the owner). Waiting for the
@@ -137,7 +138,8 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   enough, then turns on by itself; the timeline and daily counts go under the day table in "סיכום" (a dashboard). **Stage A
   built** (structure with the four existing insights). **Stage B built** (ten new questions and the labels). Next: whatever
   the parents' use and the usage counts show (which questions are hidden, which are opened), and suggested questions.
-- **F17 Visit journal (owner: valuable)**: visits to the clinic / pediatrician with measurements, notes and "questions for the
+- **F17 Visit journal (owner: valuable; F9, the report for the visit, is part of it: owner, 3 Dec 2026, the goal is to come
+  prepared to the pediatrician or טיפת חלב)**: visits to the clinic / pediatrician with measurements, notes and "questions for the
   next visit", plus a one-page report for the visit (F9). Research (November 2026): the Ministry of Health's own apps (טיפ UP,
   טיפת חלב) already hold appointments and reminders, the digital vaccination booklet, growth measurements and screening
   results, so BabyLog should not copy them; other trackers offer a doctor-visit log, "questions for the doctor" and a PDF
@@ -348,4 +350,5 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
 ### Not possible or not wanted
 - Home-screen / lock-screen widgets, Live Activities, Apple Watch app, haptic feedback, local scheduled reminders: not available to
   iPhone web apps.
+- F2 "since the last diaper / poop" **(owner, 3 Dec 2026)**: not wanted: room on Home is precious and the owner sees no value in it.
 - In-app calendar (owner's decision), ads, accounts, anything that sends data anywhere except the owner's sheet.

@@ -972,6 +972,15 @@ No names, addresses or secrets in this file (the repository is public).
   the same terms; the add / edit form offers "זמן בטן" with its minutes (a new one asks for them before saving).
 - Usage names `log.tummy`, `tummy.window`, `tummy.sources` added at the end.
 
+## 3 December 2026: backlog decisions
+- **(owner)** F1 (a double entry by both parents) approved: the next feature, in its own conversation, proposal and mockups
+  first. F2 ("since the last diaper") removed: room on Home is precious and the owner sees no value in it. F9 (a report for
+  the pediatrician) is part of F17: the goal is to come prepared to the pediatrician or טיפת חלב.
+- F3 (today's counts on Home): the owner is not sure it is worth it; four mockups on the real Home, day only (owner: no other
+  themes for now), sent for a decision: a line under the tiles, counts in the feed tile and on the diaper buttons, on the line
+  of "+ הוספה בדיעבד", a quiet line at the top of the recent list. Made with a temporary `e2e/zz-*` spec, deleted after.
+- F12 (wake windows) explained to the owner; no decision yet.
+
 ## Habits that paid off
 - After adding a regression test, break the fix temporarily and confirm the test fails.
 - Run the browser suite against a slow server; timing bugs only show there.
