@@ -1,10 +1,10 @@
 {
   "job": "server",
   "status": "failure",
-  "sha": "2e7e724",
+  "sha": "2fa0b81",
   "ref": "dev",
-  "at": "2026-12-03T22:56:20.389Z",
-  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/47221353210",
+  "at": "2026-12-03T23:08:57.749Z",
+  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/47222672443",
   "logs": {
     "deploy-test": [
       "+ npx tsx scripts/deploy-server.ts test",
@@ -44,13 +44,34 @@
     ],
     "live-test": [
       "+ npx tsx scripts/live-test.ts",
-      "RETRY  ping (attempt 1 failed: TimeoutError)",
-      "RETRY  ping (attempt 2 failed: TimeoutError)",
       "PASS  ping ok",
       "RETRY  ping (attempt 1 failed: TimeoutError)",
+      "PASS  the server answers from this build (after 98 s)",
+      "RETRY  ping (attempt 1 failed: TimeoutError)",
       "RETRY  ping (attempt 2 failed: TimeoutError)",
-      "FAIL  the server still answers from another build after 3 minutes (af0a502)",
-      "took 383s"
+      "PASS  wrong key rejected",
+      "RETRY  settings (attempt 1 failed: TimeoutError)",
+      "PASS  settings readable",
+      "PASS  poll returns a data revision",
+      "PASS  feed logged with speech",
+      "PASS  the revision changed after a write",
+      "PASS  duplicate id is not written twice",
+      "PASS  list contains the feed",
+      "PASS  list returns settings and server time",
+      "RETRY  update (attempt 1 failed: TimeoutError)",
+      "RETRY  update (attempt 2 failed: TimeoutError)",
+      "node:internal/deps/undici/undici:15456",
+      "      Error.captureStackTrace(err);",
+      "            ^",
+      "",
+      "DOMException [TimeoutError]: The operation was aborted due to timeout",
+      "    at node:internal/deps/undici/undici:15456:13",
+      "    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)",
+      "    at async call (/home/runner/work/babylog/babylog/scripts/live-test.ts:32:13)",
+      "    at async <anonymous> (/home/runner/work/babylog/babylog/scripts/live-test.ts:147:13)",
+      "",
+      "Node.js v22.23.5",
+      "took 674s"
     ]
   }
 }
