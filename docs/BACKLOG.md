@@ -35,7 +35,6 @@ other screens or into the existing tiles unless the owner asks otherwise.
 | # | Feature | Why | Size | Notes |
 |---|---------|-----|------|-------|
 | F1 | Double-entry guard between parents **(owner, 3 Dec 2026: go ahead; the next feature, in its own conversation: proposal and mockups first)** | Both parents logging the same feed or diaper at night is a top sync complaint elsewhere | S | When a tap repeats the same kind the other parent logged in the last few minutes, the toast says so ("כבר נרשם ע״י ... לפני 2 דק׳") with undo. No blocking dialog. |
-| F3 | Diaper and feed counts so far today, on Home **(owner, 3 Dec 2026: not sure it is worth it; decides from mockups)** | Answers "is it enough today?" without opening Summary | S | One short line; test at heights 852/700/560. Mockups sent 3 Dec (day, 393 x 852, "6 האכלות · 6 פיפי · 2 קקי"): A a line between the tiles and the buttons (the buttons shrink a little); B "האכלה · 6 היום" in the feed tile's title and "היום: 6" / "היום: 2" on the פיפי / קקי buttons (no height); C on the line of "+ הוספה בדיעבד" (no height; clashes with the tummy-time link when that is on); D a quiet line at the top of the recent list, like the month-day line (no height). Waiting for the owner: none, or which. |
 | F4 | ~~Dim red night theme~~ done (Settings, per phone) | Less light in a dark room | S | See `CHANGELOG.md`. |
 
 ### Then (medium; may change the sheet)
@@ -108,7 +107,8 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   Later: more phrasings as the parents find them (duplicate and rename on the phone, or add them to `builder.ts`).
 - F12 Wake windows / next nap estimate: only meaningful from about two months; often criticized as inaccurate elsewhere.
   Explained to the owner 3 Dec 2026 (generic age tables vs. this baby's own usual awake time by part of the day, like the
-  next-feed estimate; needs naps logged reliably); no decision yet.
+  next-feed estimate; needs naps logged reliably). **Owner, 3 Dec: deep research first; if anything, an insight in
+  "תובנות", not a toast.** Research running (two `feature-researcher` agents: evidence and sources; apps and fit with the data).
 - F14 Other families **(owner, November 2026: friends asked; a first step toward a product)**: full plan in
   `docs/MULTI_FAMILY_PLAN.md` (inventory of single-family assumptions, three directions, recommended direction B: one shared
   server with a sheet per family, data in the family's Drive or with the owner; stages; decisions for the owner). Waiting for the
@@ -350,5 +350,8 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
 ### Not possible or not wanted
 - Home-screen / lock-screen widgets, Live Activities, Apple Watch app, haptic feedback, local scheduled reminders: not available to
   iPhone web apps.
+- F3 today's counts on Home **(owner, 3 Dec 2026)**: not wanted: none of the four mockups (a line under the tiles, counts
+  in the feed tile and on the diaper buttons, on the "+ הוספה בדיעבד" line, a line atop the recent list) adds more than it
+  takes from Home; "כמה האכלות היום, לעומת יום רגיל?" in "תובנות" already answers "is it enough today?".
 - F2 "since the last diaper / poop" **(owner, 3 Dec 2026)**: not wanted: room on Home is precious and the owner sees no value in it.
 - In-app calendar (owner's decision), ads, accounts, anything that sends data anywhere except the owner's sheet.
