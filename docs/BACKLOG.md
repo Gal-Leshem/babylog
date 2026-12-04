@@ -387,6 +387,8 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   bottle can differ (the toast's "+ כמות", the window, the edit form). (b) No silent change: a kind already on keeps measuring;
   a kind turned on from now (whose choice was never made) starts as "ללא מדידה". (c) A mixed day reads "180 מ״ל (ועוד 2 ללא
   מדידה)"; the ml-today-vs-usual question compares only days on which every bottle was measured.
+  **Owner, 4 Dec, after the screenshots:** the behaviour as shown is accepted (the window's "ללא מדידה" / "עם כמות" choice,
+  "+ כמות" in the toast, the Settings switch per kind that hides the amount); the window stays for choosing the kind.
 - **F23 Pumping (feedback #11): dropped (owner, 4 Dec)**: #11 asked for a pumping entry (side, length, ml); the owner then
   said it is not really a bug and the app does not need it. Not built; F18's "the owner decides later" on pumping is decided: no.
 
