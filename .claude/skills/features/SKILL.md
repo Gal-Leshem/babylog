@@ -75,6 +75,10 @@ is reviewed against every skill that owns the file.
   made "90 ml", a bottle nobody gave).
 
 ## Owner decisions in force (newest first; history in `docs/CHANGELOG.md`, F15-F18 rounds in `docs/BACKLOG.md`)
+- Bottle without an amount (F22, owner, 4 Dec): per kind in Settings "ללא מדידה" (amount control hidden) or a default amount;
+  missing choice = measured (a kind already on never changes by itself); turning a kind on writes "ללא מדידה". Detail = the kind
+  alone (`formula`). Toast "+ כמות"; window and edit form "ללא מדידה" / "עם כמות" (the window stays for the kind). Counts take
+  every bottle, every ml figure measured ones only; a mixed day reads "180 (ועוד 2 ללא מדידה)". Pumping (#11): not wanted.
 - Double entry (F1, owner, 4 Dec): the other parent's entry of exactly the same kind up to 5 minutes before (`src/app/double.ts`;
   not sleep or medicines, which have their own guards) -> the toast's row "👥 כבר נרשם ע״י X לפני N דק׳" with "מחיקת הרישום שלי"
   (in place of "היה לפני" and the amount), checked again while the toast is up (the tap's sync answer); only the later entry
@@ -109,7 +113,7 @@ is reviewed against every skill that owns the file.
 - Bottles (F18), all live; the full list of decisions is in `docs/CHANGELOG.md` and `docs/BACKLOG.md` (F18). Kept here:
   "בקבוק" is the third button in the feed row, LEFT of the nursing buttons (icon above label at 393 / 375 / 360 wide); one
   feeding = a bottle within the merge window of a nursing or a bottle; the next side from nursing only; "מתוכן X עם בקבוק"
-  only with nursing AND bottles (sensitive: not every mother can nurse); out of scope: pumping, stash, timers, targets, solids.
+  only with nursing AND bottles (sensitive: not every mother can nurse); out of scope: pumping (owner: no), stash, timers, targets, solids.
 - Summary gap between feeds is the median ("רווח רגיל בין האכלות"), never a mean.
 - Questions (F16) replaced insight cards: a question shows by itself once it has enough data (off until then), each parent
   turns any on or off on their own phone; one turned on early shows how much is missing. Every card has "מה זה אומר?" with
@@ -170,6 +174,12 @@ is reviewed against every skill that owns the file.
 - Owner-server-only UI can be gated on `st.sheetUrl` (family servers never send it); the mock sends none, so its test needs a
   mock switch (F20's check had `__control?sheet=1`, removed with it).
 
+- (F22) "measured only" was applied to the totals but not to the default-update offer (`suggestDefault`; the reviewer found
+  it) -> a nullable amount (`given: number | null`) lets the compiler list most consumers; still grep every filter that compares amounts.
+- (F22) "תמ״ל" contains "מ״ל": a test that "no ml is shown" passed on nothing and then failed on the label -> match `/\d+ מ״ל/`.
+- (F22) A new detail format is refused by the server a version behind (`invalid_event`) and the pages ship before the servers
+  (families last) -> say the window in the changelog; a new setting the old server drops keeps the old behaviour meanwhile.
+
 ## Verify
 `npm test`, `npm run typecheck`, `npm run build && npx playwright test --trace off` (one Playwright run at a time), and for layout
 or timing also `MOCK_DELAY=250` and the three heights. Screenshots of the change to the owner: day, night, 560.
@@ -180,4 +190,4 @@ or timing also `MOCK_DELAY=250` and the three heights. Screenshots of the change
 - F8: which questions get used (usage counts per question in the "שימוש" tab).
 - F21b: keeping the tummy time sources current (a monthly check of links and quotes; research first, `docs/BACKLOG.md`).
 
-Last reviewed: 4 December 2026 (F1 double entry and F12 awake time built).
+Last reviewed: 4 December 2026 (F22 bottle without a measured amount).
