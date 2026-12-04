@@ -43,7 +43,7 @@ F9 is part of F17 (owner, 3 Dec). **F12 awake time** ("כמה זמן ערות ב
 itself only from 3 months and once stable (`BACKLOG.md` F12). Next: hear from the owner whether F1 helps at night and whether
 F12 appears and reads right once the baby is 3 months.
 **F22 bottle without a measured amount** (feedback #12, 4 Dec): proposal sent to the owner, waiting for the decisions
-(`docs/BACKLOG.md` F22); nothing built. **F23 pumping** (feedback #11): after F22, in its own conversation.
+(`docs/BACKLOG.md` F22); nothing built. **F23 pumping** (feedback #11): dropped by the owner (4 Dec).
 
 Waiting for the owner (ask when it fits, do not build before):
 1. **Families, consent at install**: on hold until the owner's legal research (`docs/BACKLOG.md`).

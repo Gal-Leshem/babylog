@@ -383,9 +383,8 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   day is said, never summed as if complete); Siri says the bottle without ml. Open for the owner: per-kind setting vs per
   bottle; whether a kind already on keeps measuring (recommended: no silent change; kinds turned on from now start
   unmeasured); how a mixed day reads in Summary and in the ml questions. Then mockups (day, night, 360 x 560), then build.
-- **F23 Pumping (feedback #11)**: a pumping entry with the side, how long and how many ml. F18 left pumping out ("the owner
-  decides later"; its research: a separate optional type, the mother's supply, never a feed). Research and proposal in its own
-  conversation after F22 (owner to confirm the order).
+- **F23 Pumping (feedback #11): dropped (owner, 4 Dec)**: #11 asked for a pumping entry (side, length, ml); the owner then
+  said it is not really a bug and the app does not need it. Not built; F18's "the owner decides later" on pumping is decided: no.
 
 ### Not possible or not wanted
 - Home-screen / lock-screen widgets, Live Activities, Apple Watch app, haptic feedback, local scheduled reminders: not available to
