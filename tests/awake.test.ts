@@ -60,12 +60,13 @@ describe('awake time between sleeps (F12)', () => {
   });
 
   it('only sleeps from the day of 3 months count', () => {
-    // 3 months on Nov 12: the 12th, 13th and 14th count (4 a day), the days before do not
+    // 3 months on Nov 12: the 12th, 13th and 14th count (4 a day), the days before do not, nor the first window of the
+    // 12th: its night began on the 11th
     const a = awakeTimes(week(), NOW, '2026-08-12');
     expect(a.ageOk).toBe(true);
-    expect(a.n).toBe(12);
+    expect(a.n).toBe(11);
     expect(a.days).toBe(3);
-    expect(moreAnswers(week(), NOW, 20, { birth: '2026-08-12' }).progress.awake).toEqual({ have: 12, need: 20 });
+    expect(moreAnswers(week(), NOW, 20, { birth: '2026-08-12' }).progress.awake).toEqual({ have: 11, need: 20 });
   });
 
   it('enough gaps, all alike, on too few days is not stable', () => {
@@ -103,7 +104,24 @@ describe('awake time between sleeps (F12)', () => {
     expect(count([sleep(`${d} 08:00`, `${d} 08:30`), sleep(`${d} 15:00`, `${d} 16:00`)])).toBe(0); // 6:30 hours: a missed sleep
     expect(count([sleep(`${d} 09:00`, `${d} 10:00`), sleep(`${d} 11:00`, `${d} 11:10`), sleep(`${d} 12:30`, `${d} 13:30`)])).toBe(0); // a 10-minute doze
     expect(count([sleep(`${d} 09:00`, `${d} 10:30`), sleep(`${d} 10:00`, `${d} 11:00`)])).toBe(0); // overlapping
+    // a sleep inside a longer one: no wake-up between it and the next sleep that still falls inside the long one
+    expect(count([sleep(`${d} 09:00`, `${d} 13:00`), sleep(`${d} 09:30`, `${d} 10:00`), sleep(`${d} 11:00`, `${d} 12:00`)])).toBe(0);
     expect(count([sleep(`${d} 09:00`, `${d} 10:00`), sleep(`${d} 11:00`, `${d} 12:00`)])).toBe(1); // a plain hour awake counts
+  });
+
+  it('the first window of the morning only after a night of 2 hours or more that ends 05:00 to 10:00', () => {
+    const d = '2026-11-10';
+    const a = (evs: BabyEvent[]) => awakeTimes(evs, NOW, BORN_LONG_AGO);
+    // a night sleep of 3 hours ending 07:30: the first window
+    expect(a([sleep(`${d} 04:30`, `${d} 07:30`), sleep(`${d} 09:00`, `${d} 10:00`)]).first).toBeNull(); // one gap only: below the minimum
+    expect(a([sleep(`${d} 04:30`, `${d} 07:30`), sleep(`${d} 09:00`, `${d} 10:00`)]).parts[0]!.n).toBe(0);
+    // a sleep of 1:30 that began at night and ended 07:30 is no night: the gap is a morning one
+    const short = a([sleep(`${d} 06:00`, `${d} 07:30`), sleep(`${d} 09:00`, `${d} 10:00`)]);
+    expect(short.parts[0]!.n).toBe(1);
+    expect(short.n).toBe(1);
+    // a night that ends at 10:15 is no first window either: the gap is a morning one
+    const late = a([sleep(`${addDays(d, -1)} 22:00`, `${d} 10:15`), sleep(`${d} 12:00`, `${d} 13:00`)]);
+    expect(late.parts[0]!.n).toBe(1);
   });
 
   it('the question is not ready while the gate gives a reason, even with enough gaps', () => {

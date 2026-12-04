@@ -986,6 +986,25 @@ No names, addresses or secrets in this file (the repository is public).
   numbers, tired signs and "predictable after about 3 months" instead; apps adjust an age table with the baby's sleep.
   Proposal (a card from the family's own data, a temporary data check first) and the owner's decisions in `BACKLOG.md` F12.
 
+## 4 December 2026: F12 awake time between sleeps
+- **(owner)** A new question in "תובנות", "כמה זמן ערות בין שינה לשינה?" (`Wake windows`): the usual awake time by day
+  ("כ-2:10 שעות בדרך כלל, ביום", "רוב הפעמים: בין ... ל-..."), the first of the morning after the night, and three parts
+  (07:00 to 11:00, 11:00 to 15:00, 15:00 to 19:00, by the wake-up), from the family's own sleeps only, never an age table.
+- **(owner)** From 3 months only: it needs the date of birth, counts only gaps whose sleeps began on or after the day of 3
+  months, and shows by itself only once stable: at least 20 gaps from 5 days or more, the middle half no wider than 60% of
+  the median (`awakeTimes`, a new `gate` on questions). Turned on by hand earlier it says why (no date of birth, the day of
+  3 months, too few days, not stable yet), with no count ring. "מה זה אומר?" has a part "למה רק מגיל 3 חודשים" (MoH: no
+  body clock before 3 months; CPS: more predictable after) and a "מקורות" list with both links and dates
+  (`src/app/sleep-sources.ts`, checked 4 Dec). Not counted: night wakings, gaps under 15 minutes or over 6 hours, gaps
+  touching a sleep under 20 minutes, overlapping or nested sleeps.
+- Usage: question `awake`; `seen.awake`, and `seen.nursingLength`, which F20 missed (its card views were not counted).
+- Tests: unit (`tests/awake.test.ts`: the 3-month day, no birth date, too few days, too wide, every exclusion, the first
+  window's two conditions, the gate over the count; each rule broken once and caught) and browser (`e2e/awake.spec.ts`: the
+  card, the explanation and its links, before 3 months, no birth date, 360 wide; the age gate and the links broken once and
+  caught); the full suite and the slow server. The `change-reviewer` agent found before the push: a night that began before
+  the day of 3 months was counted, a sleep nested in a longer one made a gap, and the first window's rules were half
+  proven; all three fixed with tests.
+
 ## Habits that paid off
 - After adding a regression test, break the fix temporarily and confirm the test fails.
 - Run the browser suite against a slow server; timing bugs only show there.

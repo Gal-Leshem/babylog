@@ -75,6 +75,10 @@ is reviewed against every skill that owns the file.
   made "90 ml", a bottle nobody gave).
 
 ## Owner decisions in force (newest first; history in `docs/CHANGELOG.md`, F15-F18 rounds in `docs/BACKLOG.md`)
+- Awake time (F12, owner, 4 Dec): question `awake` from 3 months only (date of birth needed; gaps whose sleeps began on or
+  after that day), shown by itself only once stable (20 gaps, 5 days, middle half <= 60% of the median); its explanation
+  says why 3 months with the MoH and CPS links (`sleep-sources.ts`); never an age table; no forecast card, nothing on Home,
+  no toast. A question's `gate` (age, stability) blocks "ready" beyond the count and is said instead of the count.
 - Tummy time (F21, owner, 30 Nov): type `activity`, detail `tummy:<minutes>` (0 = under a minute); off until the parents turn it
   on (Settings "פעילות", shared `tummy: {on, goal}`); a quiet link beside "הוספה בדיעבד", never a button; one tap on about how
   long it was logs it now, no timer; the goal = times a day as dots, never red; icon per phone (🦭 default); sources only from
@@ -151,6 +155,12 @@ is reviewed against every skill that owns the file.
 - Sources: me.health.gov.il answers curl only with a browser User-Agent; its sleep page is under
   `/parenting/raising-children/early-childhood-care/sleep/` (the `age-menu/...` guesses answer 200 with an error body). AAP and
   CPS contradict each other on keeping a baby awake by day -> the app quotes neither as advice.
+- (F12) A rule "only from day X" must say whether a sleep that began before X counts (it did, via its wake-up) -> decide
+  and test the boundary on the start too.
+- (F12) Overlaps over sorted intervals compared only neighbours; a sleep nested in a longer one made a gap -> keep the
+  running maximum end.
+- (F12) F20 added a question but not its `seen.<id>` usage name, so its card views were never counted -> a new question
+  adds both `USAGE_QUESTIONS.<id>` and `seen.<id>` at the end of `LABELS`.
 - Owner-server-only UI can be gated on `st.sheetUrl` (family servers never send it); the mock sends none, so its test needs a
   mock switch (F20's check had `__control?sheet=1`, removed with it).
 
@@ -164,4 +174,4 @@ or timing also `MOCK_DELAY=250` and the three heights. Screenshots of the change
 - F8: which questions get used (usage counts per question in the "שימוש" tab).
 - F21b: keeping the tummy time sources current (a monthly check of links and quotes; research first, `docs/BACKLOG.md`).
 
-Last reviewed: 30 November 2026 (F21 tummy time built).
+Last reviewed: 4 December 2026 (F12 awake time built).

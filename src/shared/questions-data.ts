@@ -116,16 +116,20 @@ export function awakeTimes(events: readonly BabyEvent[], nowEpoch: number, birth
   const all: number[] = [];
   const days = new Set<string>();
   if (ageOk) {
-    const lo = Math.max(w.lo, dayStart(from));
+    // (owner) only what was logged from the day of 3 months: both sleeps of a gap begin on or after that day (a night that
+    // began the evening before does not count); the 7-day window itself goes by the wake-up, as before
+    const ageLo = dayStart(from);
     const sleeps = live(events)
       .filter((e) => e.type === 'sleep' && e.start && e.end)
       .map((e) => ({ s: parseLocal(e.start), e: parseLocal(e.end) }))
       .filter((x) => x.e > x.s)
       .sort((a, b) => a.s - b.s);
+    let maxEnd = -Infinity; // the latest end so far: a sleep inside a longer one is no wake-up
     for (let i = 0; i + 1 < sleeps.length; i++) {
       const a = sleeps[i]!;
       const b = sleeps[i + 1]!;
-      if (a.e < lo || b.s >= w.hi || a.e > b.s) continue; // outside the days counted, or overlapping sleeps
+      maxEnd = Math.max(maxEnd, a.e);
+      if (a.e < w.lo || a.s < ageLo || b.s >= w.hi || maxEnd > b.s || a.e < maxEnd) continue; // outside the days counted, or overlapping sleeps
       if (a.e - a.s < AWAKE_MIN_SLEEP * MIN || b.e - b.s < AWAKE_MIN_SLEEP * MIN) continue;
       const gap = (b.s - a.e) / MIN;
       if (gap < AWAKE_MIN_GAP || gap > AWAKE_MAX_GAP) continue;
