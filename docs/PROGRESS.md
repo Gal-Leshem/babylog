@@ -38,8 +38,7 @@ F20 nursing length shipped before it (`9b233e4`).
 Next up: nothing in progress. **F21 tummy time** is live (30 Nov): off until the owner turns it on in Settings > "פעילות"
 (shared by both phones; goal and icon there); decisions and what is not in this version in `docs/BACKLOG.md` F21; F21b
 (keeping the sources current) waits for research. **F20 nursing length** is live too ("כמה זמן נמשכת כל הנקה?", `9b233e4`).
-Next feature (owner, 3 Dec): **F1 double-entry guard**: proposal and mockups sent 3 Dec, waiting for the owner's decisions
-(`docs/BACKLOG.md` F1); nothing built. F2 and F3 dropped, F9 is part of F17
+**F1 double-entry guard** built (4 Dec, owner's decisions in `docs/BACKLOG.md` F1; `a75d5fb`, shipping). F2 and F3 dropped, F9 is part of F17
 (owner, 3 Dec). **F12 wake windows**: researched 3 Dec, proposal sent; waiting for the owner's decisions
 (`BACKLOG.md` F12: card A, the age, which gaps count, a temporary data check first). Nothing built before they decide.
 
@@ -91,6 +90,8 @@ set before, so save it again (or set the course in Settings > תרופות). Own
 - Sandbox limits: the GitHub Actions/Pages API paths are blocked (use `scripts/read-ci.sh` and the live site); foreground commands stop at 5 minutes,
   so wait for CI with short polling loops (CI takes about 8 minutes: tests, slow e2e, deploys); the environment's network policy must allow Google
   and GitHub Pages hosts (the owner enabled it).
+  If a session's proxy still refuses the Pages host (`ship.sh`'s curl prints "CONNECT tunnel failed, response 403"), the
+  `pages` report's "site is live and serves <sha>" and `version.json` on `origin/gh-pages` confirm the live version instead.
 - Force-push is blocked by the environment and was not approved. A local-only branch from an earlier session (`dev-reauthored`) is gone with that sandbox; ignore it.
 
 ## Owner-only actions (status)
