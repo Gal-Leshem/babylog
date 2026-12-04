@@ -373,6 +373,19 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   `ci-status` report and becomes a task (update the quote and its date, or drop it); the sources live in one file with the
   date each was checked, shown in the app; a unit test that every source has a link, a date and an age band. gov.il refuses
   automated reads (403) -> prefer me.health.gov.il pages, and check gov.il ones by hand.
+- **F22 A bottle without a measured amount (feedback #12, owner, 4 Dec): proposal sent, waiting for the owner's decisions**:
+  with nursing beside the bottles there is no real daily amount to measure, so the owner wants "ללא מדידה" as an option and as
+  the default. Proposed: per bottle kind in Settings the default is "ללא מדידה" or an amount; an unmeasured bottle is logged in
+  one tap as the detail `formula` / `expressed` with no numbers (no new column; the server accepts it; a phone a version behind
+  shows "בקבוק תמ״ל" with no amount); the toast, the bottle window and the edit form can still add an amount to one bottle
+  ("+ כמות"), and "כמה נשאר" only for a measured one; counts of bottles and feedings take every bottle, ml totals, the ml
+  questions, the bottle-size question, the week view's ml bars and the default-update suggestion take only measured ones (a mixed
+  day is said, never summed as if complete); Siri says the bottle without ml. Open for the owner: per-kind setting vs per
+  bottle; whether a kind already on keeps measuring (recommended: no silent change; kinds turned on from now start
+  unmeasured); how a mixed day reads in Summary and in the ml questions. Then mockups (day, night, 360 x 560), then build.
+- **F23 Pumping (feedback #11)**: a pumping entry with the side, how long and how many ml. F18 left pumping out ("the owner
+  decides later"; its research: a separate optional type, the mother's supply, never a feed). Research and proposal in its own
+  conversation after F22 (owner to confirm the order).
 
 ### Not possible or not wanted
 - Home-screen / lock-screen widgets, Live Activities, Apple Watch app, haptic feedback, local scheduled reminders: not available to
