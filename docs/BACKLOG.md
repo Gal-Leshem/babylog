@@ -19,7 +19,7 @@ Add items here as the owner reports them (date, what was seen, screenshot/record
 - Feedback from the app **(owner, November 2026)**: built (Settings > מתקדם > "🐞 משוב"). The owner pastes the list into a
   session now and then; later, if wanted: a 🐞 shortcut elsewhere, a screenshot with an item, or statuses.
 
-Owner-only steps still open (from `PROGRESS.md`): install on the second parent's phone; optionally `rotateKey` once more and reinstall the code on both phones.
+Owner-only steps: all done (owner, 4 Dec 2026): the second parent's phone, a second `rotateKey` with the code reinstalled.
 
 ## Track 2: features (proposed order; the owner decides)
 Owner's choice so far: F4 (done) and F8 (done: insight cards, the 7-day timeline and daily counts under "תובנות").

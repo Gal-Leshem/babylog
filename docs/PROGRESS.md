@@ -68,8 +68,8 @@ On hold by the owner:
     Lessons from the Mac: Google answers a POST with a redirect that takes only GET; `shortcuts sign` needs the `.shortcut` extension.
 8. **F17 visit journal**: researched, proposal written, parked at low priority (open decisions in `docs/BACKLOG.md`).
 
-Owner-only, optional: vitamin D's first-year course comes by itself when the date of birth is saved; the owner's family had it
-set before, so save it again (or set the course in Settings > תרופות). Owner-only steps still open: see "Owner-only actions" below (second parent's phone, an optional second `rotateKey`).
+Owner-only, optional steps: all done (owner, 4 Dec 2026): the date of birth saved again (vitamin D's first-year course), the
+app on the second parent's phone, the second `rotateKey` with the code reinstalled on both phones.
 
 ## How to resume (first 10 minutes in a new session)
 1. Attach the repository with push access (`add_repo`), clone it, `npm ci` (Chromium and Playwright are preinstalled in the sandbox).
@@ -99,9 +99,9 @@ set before, so save it again (or set the course in Settings > תרופות). Own
 - Done: GitHub Pages enabled; `setup` run in both Apps Script projects; production key rotated once (`rotateKey`) and a working `/exec` setup code used;
   app installed on the owner's phone and used daily.
 - Done (seen in the usage days, 27 Nov): the app runs on both parents' phones.
+- Done (owner, 4 Dec 2026): `rotateKey` a second time and the new code on both phones; the date of birth saved again (vitamin D's course).
 - Pending / optional:
   share the sheet (Viewer) with the second parent's Google account only if they want to read it or use their AI assistant on it;
-  optionally run `rotateKey` once more when everything works (the setup code was pasted into a chat during setup), then reinstall the code on both phones.
 - Siri shortcuts: signed on the MacBook (done); AirDrop each parent the folder of their Siri language (owner English, the other parent Hebrew), then delete the folder from the Mac.
 
 ## Rules and lessons (each came from a real bug; details in ARCHITECTURE.md)
