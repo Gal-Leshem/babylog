@@ -144,7 +144,7 @@ export function suggestDefault(kind: BottleKind, ml: number, id: string): Sugges
   const before = events
     .filter((e) => e.type === 'bottle' && !e.deleted && e.id !== id && e.start)
     .map((e) => ({ e, b: parseBottle(e.detail) }))
-    .filter((x) => x.b?.kind === kind)
+    .filter((x) => x.b?.kind === kind && x.b.given !== null) // (F22) measured bottles only: one without an amount breaks no run
     .sort((x, y) => (x.e.start < y.e.start ? 1 : -1))
     .slice(0, SAME_BOTTLES - 1);
   if (before.length < SAME_BOTTLES - 1 || before.some((x) => x.b!.given !== ml)) return null;

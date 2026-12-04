@@ -1027,6 +1027,27 @@ No names, addresses or secrets in this file (the repository is public).
   used on the day it was turned on (30 Nov) and not on 1 to 3 Dec. Deletions on the busier phone were 3 to 5 a day before F1
   (a baseline for "רישום כפול").
 
+## 4 December 2026: F22 a bottle without a measured amount (feedback #12)
+- **(owner)** With nursing beside the bottles there is no real daily amount to measure: per bottle kind, Settings has
+  "ללא מדידה" (the amount control is hidden) or a default amount. A kind already on keeps measuring (no silent change); a kind
+  turned on from now, whose choice was never made, starts as "ללא מדידה" (`formulaMeasure` / `expressedMeasure`, missing =
+  measured; Settings rows `measureFormula` / `measureExpressed` at the end of the tab).
+- The detail is the kind alone (`formula`), no new column. One tap logs it; the toast offers "+ כמות" (the kind's default, then
+  − / +); the bottle window and the edit form choose "ללא מדידה" / "עם כמות" (the window stays for choosing the kind, owner).
+- Counts of bottles and feedings take every bottle; ml totals, the ml-today question (only days with every bottle measured;
+  today not compared while it has one), bottle size, the week's ml bars (titled "רק מה שנמדד", or the count of bottles when
+  nothing was measured) and the default-update offer take measured bottles only. Summary: "180 (ועוד 2 ללא מדידה)". Siri says
+  the bottle without ml.
+- Compatibility: a phone a version behind leaves such a bottle out of its counts until it reloads; its settings patch (no
+  choice) keeps the stored choice (`saveSettings`). In the minutes between the new pages and the server (and the family server
+  after it) a bottle explicitly chosen "ללא מדידה" would be refused by the old server; turning the choice on is dropped there
+  too, so nothing is logged without an amount until the server is new.
+- Owner, after the screenshots: asked to drop the window and the toast's amount for an unmeasured kind, then took it back: the
+  behaviour shown is accepted. #11 (pumping) dropped by the owner.
+- Tests: unit (format, settings round trip through the server and the sheet, the day's totals, the questions, labels, Siri),
+  browser (`e2e/no-measure.spec.ts`), each new test broken once; three F18 tests updated where F22 replaced their rule. The
+  `change-reviewer` agent found that one unmeasured bottle broke the run behind the default-update offer: fixed with a test.
+
 ## Habits that paid off
 - After adding a regression test, break the fix temporarily and confirm the test fails.
 - Run the browser suite against a slow server; timing bugs only show there.

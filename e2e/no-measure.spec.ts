@@ -119,3 +119,16 @@ test('the week with no bottle measured: the count of bottles in place of the ml'
   await expect(page.getByTestId('cnt-bottleMl')).toHaveCount(0);
   await expect(page.getByTestId('cnt-bottles')).toBeVisible();
 });
+
+test('the offer to update the default counts measured bottles only: one without an amount between them breaks no run', async ({ page, request }) => {
+  await feeding(request, { formula: true });
+  await seed(request, [
+    ...[1, 2, 4, 5].map((i) => ({ type: 'bottle' as const, detail: 'formula:120', start: nowLocal(-i * 120) })),
+    { type: 'bottle' as const, detail: 'formula', start: nowLocal(-3 * 120) },
+  ]);
+  await install(page);
+  await page.getByTestId('btn-bottle').click();
+  await page.getByTestId('toast-ml-plus-20').click();
+  await page.getByTestId('toast-ml-plus-10').click();
+  await expect(page.getByTestId('toast-suggest-text')).toHaveText('חמשת הבקבוקים האחרונים היו 120 מ״ל. לעדכן את ברירת המחדל?');
+});
