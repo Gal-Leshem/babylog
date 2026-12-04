@@ -383,6 +383,10 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   day is said, never summed as if complete); Siri says the bottle without ml. Open for the owner: per-kind setting vs per
   bottle; whether a kind already on keeps measuring (recommended: no silent change; kinds turned on from now start
   unmeasured); how a mixed day reads in Summary and in the ml questions. Then mockups (day, night, 360 x 560), then build.
+  **Owner, 4 Dec: the three recommendations.** (a) Both: a default per kind in Settings ("ללא מדידה" or an amount) and each
+  bottle can differ (the toast's "+ כמות", the window, the edit form). (b) No silent change: a kind already on keeps measuring;
+  a kind turned on from now (whose choice was never made) starts as "ללא מדידה". (c) A mixed day reads "180 מ״ל (ועוד 2 ללא
+  מדידה)"; the ml-today-vs-usual question compares only days on which every bottle was measured.
 - **F23 Pumping (feedback #11): dropped (owner, 4 Dec)**: #11 asked for a pumping entry (side, length, ml); the owner then
   said it is not really a bug and the app does not need it. Not built; F18's "the owner decides later" on pumping is decided: no.
 

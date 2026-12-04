@@ -108,6 +108,8 @@ export function Week() {
   const withBottles = bottleKindsOn(feedingOf(settings)).length > 0 || sums.some((s) => s.feeds.bottles > 0);
   // (owner) formula and expressed milk both given this week: each bar in two parts, with a key
   const bothKinds = sums.some((s) => s.feeds.bottleMlByKind.formula > 0) && sums.some((s) => s.feeds.bottleMlByKind.expressed > 0);
+  const measuredWeek = sums.some((s) => s.feeds.bottleMl > 0);
+  const unmeasuredWeek = sums.some((s) => s.feeds.bottlesUnmeasured > 0);
   const tlRef = useRef<HTMLDivElement>(null);
   const barsRef = useRef<HTMLDivElement>(null);
 
@@ -178,7 +180,12 @@ export function Week() {
         {countCard('sleep', 'שינה (שעות)', countDays, sums.map((s) => Math.round(s.sleep.totalMin / 60)), today)}
         {/* (owner, F18) with bottles: the ml eaten from them per day (a count of bottles is not needed); three-digit numbers:
             the whole width, so each fits over its bar; last, so the small cards pair up */}
-        {withBottles && countCard('bottleMl', 'מ״ל בבקבוקים', countDays, sums.map((s) => s.feeds.bottleMl), today, true, bothKinds ? { parts: sums.map((s) => [s.feeds.bottleMlByKind.formula, s.feeds.bottleMlByKind.expressed]), names: ['תמ״ל', 'חלב שאוב'] } : undefined)}
+        {/* (owner, F22) ml from measured bottles only, and the title says so when some were not measured; nothing measured
+            this week: the count of bottles instead */}
+        {withBottles &&
+          (measuredWeek || !unmeasuredWeek
+            ? countCard('bottleMl', unmeasuredWeek ? 'מ״ל בבקבוקים (רק מה שנמדד)' : 'מ״ל בבקבוקים', countDays, sums.map((s) => s.feeds.bottleMl), today, true, bothKinds ? { parts: sums.map((s) => [s.feeds.bottleMlByKind.formula, s.feeds.bottleMlByKind.expressed]), names: ['תמ״ל', 'חלב שאוב'] } : undefined)
+            : countCard('bottles', 'בקבוקים', countDays, sums.map((s) => s.feeds.bottles), today, true))}
       </div>
       <p class="muted" data-testid="week-note">
         7 הימים המלאים האחרונים, מ-{shortDate(w.from)} עד {shortDate(w.to)}, והיום עד עכשיו בצד.

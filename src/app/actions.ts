@@ -1,5 +1,5 @@
 import { activityDetail, minutesText } from '../shared/activity';
-import { type BottleKind, bottleDetail, clampGiven, defaultMl, feedingOf, parseBottle } from '../shared/bottle';
+import { type BottleKind, bottleDetail, clampGiven, defaultMl, feedingOf, parseBottle, startMl } from '../shared/bottle';
 import { type Medicine, VITAMIN_D_ID, endsCourse } from '../shared/medicines';
 import type { ApiRequest } from '../shared/protocol';
 import { openSleep } from '../shared/domain';
@@ -169,11 +169,14 @@ export const TOAST_ML = [-20, -10, 10, 20] as const;
 
 /**
  * (owner, F18) Logs a bottle now: the kind's default amount (never the previous bottle's), or `ml` when it was picked in the
- * bottle window. The toast offers − / + for the amount and "היה לפני", and stays while it is used.
+ * bottle window. The toast offers − / + for the amount and "היה לפני", and stays while it is used. (owner, F22) A kind set to
+ * "ללא מדידה" (or `ml` null from the window) logs the bottle without an amount; its toast offers "+ כמות", which gives it the
+ * kind's default amount and then the − / + buttons.
  */
-export function logBottle(kind: BottleKind, ml?: number): void {
+export function logBottle(kind: BottleKind, ml?: number | null): void {
   const feeding = feedingOf(engine.getState().settings);
-  const given = clampGiven(ml ?? defaultMl(feeding, kind));
+  const first = ml === undefined ? startMl(feeding, kind) : ml;
+  const given = first === null ? null : clampGiven(first);
   const start = nowLocal();
   const id = uid();
   const res = engine.dispatch({ action: 'log', id, type: 'bottle', detail: bottleDetail({ kind, given, left: 0 }), start, user: me(), source: 'app' });
@@ -183,12 +186,14 @@ export function logBottle(kind: BottleKind, ml?: number): void {
   const offline = engine.getState().status === 'offline';
   let current = given;
   let at = start;
-  const text = () => savedText(`${label} · ${current} מ״ל`, timeOf(at), offline);
+  const text = () => savedText(current === null ? label : `${label} · ${current} מ״ל`, timeOf(at), offline);
   const mv = earlierFor(id, 'start', start, (t) => ((at = t), text()));
-  const changes: { opId: string; before: number }[] = [];
-  const step = (delta: number): { text: string; ml: number; suggest: Suggest | null } | null => {
-    const next = clampGiven(current + delta);
-    if (next === current) return { text: text(), ml: current, suggest: suggestDefault(kind, current, id) };
+  const changes: { opId: string; before: number | null }[] = [];
+  const suggest = () => (current === null ? null : suggestDefault(kind, current, id));
+  const step = (delta: number): { text: string; ml: number | null; suggest: Suggest | null } | null => {
+    // (F22) the first tap on a bottle without an amount ("+ כמות") gives it the kind's default
+    const next = current === null ? clampGiven(defaultMl(feeding, kind)) : clampGiven(current + delta);
+    if (next === current) return { text: text(), ml: current, suggest: suggest() };
     const r = engine.dispatch({ action: 'update', id, patch: { detail: bottleDetail({ kind, given: next, left: 0 }) } });
     if (!r.ok) {
       fail(r.error, r.detail);
@@ -196,7 +201,7 @@ export function logBottle(kind: BottleKind, ml?: number): void {
     }
     if (r.opId) changes.push({ opId: r.opId, before: current });
     current = next;
-    return { text: text(), ml: current, suggest: suggestDefault(kind, current, id) };
+    return { text: text(), ml: current, suggest: suggest() };
   };
   const undo = () => {
     for (const c of changes.reverse()) engine.undo(c.opId, { action: 'update', id, patch: { detail: bottleDetail({ kind, given: c.before, left: 0 }) } });
@@ -205,7 +210,7 @@ export function logBottle(kind: BottleKind, ml?: number): void {
     undoOp(res.opId, { action: 'delete', id });
   };
   const asleep = openSleep(engine.getState().events) ? { action: { label: W().markAwake, note: W().stillMarkedAsleep, run: toggleSleep } } : {};
-  showToast({ text: text(), earlier: mv.earlier, amount: { ml: given, step, suggest: suggestDefault(kind, given, id) }, sticky: true, undo, ...asleep }, BOTTLE_TOAST_MS);
+  showToast({ text: text(), earlier: mv.earlier, amount: { ml: given, step, suggest: suggest() }, sticky: true, undo, ...asleep }, BOTTLE_TOAST_MS);
   watchDouble(id);
 }
 

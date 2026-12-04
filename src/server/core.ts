@@ -238,7 +238,17 @@ function parseFeeding(raw: unknown): Feeding {
     if (typeof v !== 'number' || !Number.isInteger(v) || v < BOTTLE_MIN_ML || v > BOTTLE_MAX_ML) fail('bad_request', `feeding.${k} must be ${BOTTLE_MIN_ML}-${BOTTLE_MAX_ML}`);
   }
   if (!raw.breast && !raw.expressed && !raw.formula) fail('bad_request', 'feeding needs at least one kind');
-  return { breast: raw.breast as boolean, expressed: raw.expressed as boolean, formula: raw.formula as boolean, expressedMl: raw.expressedMl as number, formulaMl: raw.formulaMl as number };
+  // (F22) whether each bottle kind is measured: optional (a phone a version behind sends none; saveSettings keeps the stored ones)
+  for (const k of ['expressedMeasure', 'formulaMeasure'] as const) if (raw[k] !== undefined && typeof raw[k] !== 'boolean') fail('bad_request', `feeding.${k} must be true or false`);
+  return {
+    breast: raw.breast as boolean,
+    expressed: raw.expressed as boolean,
+    formula: raw.formula as boolean,
+    expressedMl: raw.expressedMl as number,
+    formulaMl: raw.formulaMl as number,
+    ...(typeof raw.expressedMeasure === 'boolean' ? { expressedMeasure: raw.expressedMeasure } : {}),
+    ...(typeof raw.formulaMeasure === 'boolean' ? { formulaMeasure: raw.formulaMeasure } : {}),
+  };
 }
 
 function parseSettings(raw: unknown): Partial<Omit<Settings, 'medicines'>> & { medicines?: MedicinePatch[] } {
@@ -497,6 +507,10 @@ function saveSettings(set: unknown, deps: Deps, now: number): ApiResponse {
   const { medicines, ...patch } = parseSettings(set);
   const current = settingsOf(store);
   const merged: Settings = { ...current, ...patch, medicines: medicines ? mergeMedicines(current.medicines, medicines, store, now) : current.medicines };
+  // (F22) a feeding patch without the measure choices (a phone a version behind) keeps the stored ones
+  if (patch.feeding && current.feeding) {
+    for (const k of ['expressedMeasure', 'formulaMeasure'] as const) if (patch.feeding[k] === undefined && current.feeding[k] !== undefined) merged.feeding = { ...merged.feeding!, [k]: current.feeding[k] };
+  }
   if (merged.babyBirth === '') delete merged.babyBirth; // cleared
   // (owner) vitamin D is for the first year: a new or changed date of birth gives it that course unless the parents chose one
   merged.medicines = withVitaminDYear(merged.medicines, current.babyBirth, merged.babyBirth);

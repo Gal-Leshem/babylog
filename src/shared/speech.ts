@@ -62,7 +62,9 @@ export function speechStatus(last: BabyEvent | undefined, nowEpoch: number, next
   const ago = capitalize(durationEn((nowEpoch - parseLocal(last.start)) / MIN));
   // (owner, F18) the last feeding may be a bottle: its kind and what was eaten; the next side still comes from nursing
   const b = last.type === 'bottle' ? parseBottle(last.detail) : null;
-  if (b) return `${ago} ago, ${b.kind === 'formula' ? 'formula' : 'expressed milk'} bottle, ${eaten(b)} milliliters.${next ? ` Next side: ${next}` : ''}`;
+  // (F22) a bottle not measured is said without an amount
+  const ml = b ? eaten(b) : null;
+  if (b) return `${ago} ago, ${b.kind === 'formula' ? 'formula' : 'expressed milk'} bottle${ml === null ? '' : `, ${ml} milliliters`}.${next ? ` Next side: ${next}` : ''}`;
   return `${ago} ago, ${last.detail} side.${next ? ` Next: ${next}` : ''}`;
 }
 
@@ -139,7 +141,8 @@ export function voiceHe(sex: 'boy' | 'girl' | undefined): Voice {
     status(last, nowEpoch, next = last ? oppositeSide(last.detail) : null) {
       if (!last) return 'עוד לא נרשמו הנקות';
       const b = last.type === 'bottle' ? parseBottle(last.detail) : null;
-      if (b) return `ההאכלה האחרונה לפני ${durationHe((nowEpoch - parseLocal(last.start)) / MIN)}, בקבוק ${b.kind === 'formula' ? 'תמ״ל' : 'חלב שאוב'}, ${eaten(b)} מיליליטר.${next ? ` הנקה הבאה: צד ${SIDE_HE[next]}` : ''}`;
+      const ml = b ? eaten(b) : null;
+      if (b) return `ההאכלה האחרונה לפני ${durationHe((nowEpoch - parseLocal(last.start)) / MIN)}, בקבוק ${b.kind === 'formula' ? 'תמ״ל' : 'חלב שאוב'}${ml === null ? '' : `, ${ml} מיליליטר`}.${next ? ` הנקה הבאה: צד ${SIDE_HE[next]}` : ''}`;
       return `ההנקה האחרונה לפני ${durationHe((nowEpoch - parseLocal(last.start)) / MIN)}, צד ${SIDE_HE[last.detail] ?? ''}.${next ? ` הבאה: ${SIDE_HE[next]}` : ''}`;
     },
     nextSide: (next) => (next ? `ההנקה הבאה: צד ${SIDE_HE[next]}` : 'עוד לא נרשמו הנקות'),

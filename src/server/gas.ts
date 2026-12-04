@@ -88,7 +88,20 @@ function feedingFrom(map: Record<string, string>): { feeding?: Feeding } {
     const n = Number(v);
     return v !== '' && Number.isInteger(n) && n >= BOTTLE_MIN_ML && n <= BOTTLE_MAX_ML ? n : d;
   };
-  return { feeding: { breast: f.breast, expressed: f.expressed, formula: f.formula, expressedMl: ml(map.mlExpressed, DEFAULT_FEEDING.expressedMl), formulaMl: ml(map.mlFormula, DEFAULT_FEEDING.formulaMl) } };
+  const measure = (v: string | undefined) => on(v) ?? undefined; // (F22) empty = never chosen
+  const em = measure(map.measureExpressed);
+  const fm = measure(map.measureFormula);
+  return {
+    feeding: {
+      breast: f.breast,
+      expressed: f.expressed,
+      formula: f.formula,
+      expressedMl: ml(map.mlExpressed, DEFAULT_FEEDING.expressedMl),
+      formulaMl: ml(map.mlFormula, DEFAULT_FEEDING.formulaMl),
+      ...(em === undefined ? {} : { expressedMeasure: em }),
+      ...(fm === undefined ? {} : { formulaMeasure: fm }),
+    },
+  };
 }
 
 /** (F21) Tummy time on or off and its goal, from the Settings tab; nothing when never set (off) or broken by hand. */
@@ -290,6 +303,9 @@ class SheetStore implements Store {
       // (F21) tummy time: empty until the parents turn it on
       ['tummyOn', s.tummy ? s.tummy.on : ''],
       ['tummyGoal', s.tummy ? s.tummy.goal : ''],
+      // (F22) whether a new bottle of each kind starts with its default amount; empty = never chosen (measured)
+      ['measureExpressed', s.feeding?.expressedMeasure ?? ''],
+      ['measureFormula', s.feeding?.formulaMeasure ?? ''],
     ];
     sh.getRange(1, 1, rows.length, 2).setValues(rows);
     this.writeMedicines(s.medicines);

@@ -880,10 +880,11 @@ describe('bottles (F18, owner)', () => {
   });
 
   it('a bottle is logged with its kind and amounts in the detail; a bad one is refused', () => {
-    for (const detail of ['formula:90', 'expressed:120:30', 'formula:120:120']) {
+    // (owner, F22) the kind alone is a bottle without a measured amount (it was refused before F22)
+    for (const detail of ['formula:90', 'expressed:120:30', 'formula:120:120', 'formula', 'expressed']) {
       expect(call({ action: 'log', id: id(), type: 'bottle', detail, start: '2026-11-14 11:00', user: 'Parent 1', source: 'app' })).toMatchObject({ ok: true });
     }
-    for (const detail of ['', 'formula', 'formula:0', 'milk:90', 'formula:90:100', 'formula:600', 'formula:90:', 'formula:9.5', 'formula:90:10:1']) {
+    for (const detail of ['', 'formula:', 'milk', 'formula:0', 'milk:90', 'formula:90:100', 'formula:600', 'formula:90:', 'formula:9.5', 'formula:90:10:1']) {
       expect(call({ action: 'log', id: id(), type: 'bottle', detail, start: '2026-11-14 11:00', user: 'Parent 1', source: 'app' })).toMatchObject({ ok: false, error: 'invalid_event' });
     }
   });
@@ -897,6 +898,14 @@ describe('bottles (F18, owner)', () => {
       expect(call({ action: 'settings', set: { feeding: bad } })).toMatchObject({ ok: false, error: 'bad_request' });
     }
     expect(store.getSettings().feeding).toEqual(f);
+  });
+
+  it('(F22) the measure choice per bottle kind is stored; a phone a version behind (no choice sent) keeps it', () => {
+    const f = { breast: true, expressed: true, formula: true, expressedMl: 60, formulaMl: 120 };
+    expect(ok(call({ action: 'settings', set: { feeding: { ...f, formulaMeasure: false, expressedMeasure: true } } })).settings!.feeding).toEqual({ ...f, formulaMeasure: false, expressedMeasure: true });
+    // an older phone changes the default amount and sends no choice: the stored choices stay
+    expect(ok(call({ action: 'settings', set: { feeding: { ...f, formulaMl: 150 } } })).settings!.feeding).toEqual({ ...f, formulaMl: 150, formulaMeasure: false, expressedMeasure: true });
+    expect(call({ action: 'settings', set: { feeding: { ...f, formulaMeasure: 'no' } } })).toMatchObject({ ok: false, error: 'bad_request' });
   });
 });
 

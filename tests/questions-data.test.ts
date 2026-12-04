@@ -157,7 +157,7 @@ describe('bottles in the questions (F18)', () => {
     const r = moreAnswers(mixed(), NOW, 20);
     // by 14:00 a usual day has 5 bottles: 3 top-ups of 60 and 2 formula; today the formula bottles are 160
     expect(r.bottlesToday!.count).toMatchObject({ today: 5, usualByNow: 5, usualDay: 8, trend: 'same' });
-    expect(r.bottlesToday!.ml.today).toBe(3 * 60 + 2 * 160);
+    expect(r.bottlesToday!.ml!.today).toBe(3 * 60 + 2 * 160);
     // per kind: the top-ups stay 60; the formula (eaten = given - left: 90, 100, 110, then 130, 140, 150, 160) grows
     expect(r.bottleSize!.map((b) => b.kind)).toEqual(['expressed', 'formula']); // 28 top-ups first, then 28 formula (a tie keeps the order)
     const [ex, fo] = r.bottleSize!;
@@ -173,6 +173,23 @@ describe('bottles in the questions (F18)', () => {
     expect(moreAnswers(lots, NOW, 20, { nursing: false }).unusual!.notes).toContainEqual({ what: 'bottleMl', trend: 'more' });
     expect(moreAnswers(lots, NOW, 20, { nursing: true }).unusual!.notes.some((n) => n.what === 'bottleMl')).toBe(false);
     expect(moreAnswers(lots, NOW, 20).unusual!.notes.some((n) => n.what === 'bottleMl')).toBe(false);
+  });
+
+  it('(owner, F22) bottles without an amount: counted as bottles, never in the ml; a day with one leaves the ml usual; today with one is not compared', () => {
+    const plain = moreAnswers(mixed({ mlToday: 300 }), NOW, 20);
+    expect(plain.bottlesToday!.ml).toMatchObject({ unmeasured: 0, days: 7, trend: 'more' });
+    // one unmeasured top-up on each of 3 of the 7 days: those days leave the ml usual (4 days are fewer than needed)
+    const some = mixed({ mlToday: 300 }).map((e) => (e.type === 'bottle' && e.detail === 'expressed:60' && e.start.endsWith('06:10') && e.start < '2026-11-11' ? { ...e, detail: 'expressed' } : e));
+    const r = moreAnswers(some, NOW, 20);
+    expect(r.bottlesToday!.count).toMatchObject({ today: 5, usualDay: 8 });
+    expect(r.bottlesToday!.ml).toBeNull();
+    // only one such day: 6 days compare; and an unmeasured bottle today: today's ml is the measured ones, with no trend
+    const one = mixed({ mlToday: 300 }).map((e) => (e.type === 'bottle' && e.start === at(T('2026-11-08 06:10')) ? { ...e, detail: 'expressed' } : e));
+    expect(moreAnswers(one, NOW, 20).bottlesToday!.ml).toMatchObject({ days: 6, unmeasured: 0, trend: 'more' });
+    const today = one.map((e) => (e.type === 'bottle' && e.start === at(T('2026-11-15 06:10')) ? { ...e, detail: 'expressed' } : e));
+    expect(moreAnswers(today, NOW, 20).bottlesToday!.ml).toMatchObject({ today: 2 * 60 + 2 * 300, unmeasured: 1, trend: 'same' });
+    // the bottle size takes measured bottles only: the top-ups stay 60
+    expect(moreAnswers(today, NOW, 20).bottleSize!.find((b) => b.kind === 'expressed')).toMatchObject({ usual: 60 });
   });
 
   it('families without bottles: no bottle answers, and the feed answers are as before', () => {

@@ -5,7 +5,7 @@ import { type Medicine, dosesOf } from '../../shared/medicines';
 import { addDays, localDate } from '../../shared/tz';
 import type { BabyEvent } from '../../shared/types';
 import { tummyDay, tummyOf } from '../../shared/activity';
-import { KIND_ICON, KIND_LABEL, ageText, dayName, hm, lifeDay } from '../labels';
+import { KIND_ICON, KIND_LABEL, ageText, dayName, hm, lifeDay, mlWithUnmeasured } from '../labels';
 import { babyCalled, babyWords } from '../words';
 import { count, engine, setSummaryView, useEngine, useNow, usePrefs } from '../state';
 import { DayNav } from './DayNav';
@@ -26,7 +26,8 @@ function feedRows(nursing: boolean, bottles: boolean): Row[] {
     ['האכלות', (s) => String(s.feeds.count)],
     ...(nursing ? [['הנקות', (s: DailySummary) => String(s.feeds.nursing)] as Row] : []),
     ['בקבוקים', (s) => String(s.feeds.bottles)],
-    ['מ״ל בבקבוקים', (s) => (s.feeds.bottles ? String(s.feeds.bottleMl) : '—')],
+    // (owner, F22) a day with bottles not measured says so beside the ml: "180 (ועוד 2 ללא מדידה)"
+    ['מ״ל בבקבוקים', (s) => (s.feeds.bottles ? mlWithUnmeasured(s.feeds.bottleMl, s.feeds.bottlesUnmeasured, s.feeds.bottles) : '—')],
     gap,
     ...(nursing ? [sides] : []),
   ];

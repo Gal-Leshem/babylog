@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { KINDS, KIND_ICON, KIND_LABEL, eventLabel, kindOf } from '../src/app/labels';
+import { KINDS, KIND_ICON, KIND_LABEL, eventLabel, kindOf, mlWithUnmeasured } from '../src/app/labels';
 import { EVENT_TYPES, type BabyEvent, type EventType } from '../src/shared/types';
 
 const ev = (type: string, detail = ''): BabyEvent =>
@@ -17,5 +17,14 @@ describe('kinds', () => {
     for (const t of EVENT_TYPES) expect(kindOf(ev(t, t === 'feed' ? 'left' : t === 'diaper' ? 'wet' : t === 'bottle' ? 'formula:120:0' : ''))).not.toBe('other');
     expect(kindOf(ev('vitamin_d'))).toBe('vitamin_d');
     expect(KIND_LABEL[kindOf(ev('medicine', 'm1'))]).toBe('תרופה');
+  });
+
+  it('(owner, F22) a bottle without an amount is named without ml; a day with some says so beside the ml', () => {
+    expect(eventLabel(ev('bottle', 'formula'))).toBe('בקבוק תמ״ל');
+    expect(eventLabel(ev('bottle', 'formula:120:30'))).toBe('בקבוק תמ״ל · 90 מ״ל');
+    expect(mlWithUnmeasured(180, 0, 3)).toBe('180');
+    expect(mlWithUnmeasured(180, 2, 5)).toBe('180 (ועוד 2 ללא מדידה)');
+    expect(mlWithUnmeasured(180, 1, 3)).toBe('180 (ועוד בקבוק ללא מדידה)');
+    expect(mlWithUnmeasured(0, 3, 3)).toBe('ללא מדידה');
   });
 });

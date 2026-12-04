@@ -18,3 +18,21 @@ export function amountStepper(p: { value: number; min: number; max: number; test
     </div>
   );
 }
+
+/**
+ * (owner, F22) Whether this bottle has an amount: "ללא מדידה" or "עם כמות" (then the amount steppers show). The bottle window
+ * and the edit form; a plain function like `amountStepper`.
+ */
+export function measureChoice(p: { measured: boolean; testId: string; onChange: (measured: boolean) => void }) {
+  const opt = (m: boolean, text: string) => (
+    <button type="button" role="radio" aria-checked={p.measured === m} class={`chip ${p.measured === m ? 'on' : ''}`} data-testid={`${p.testId}-${m ? 'ml' : 'none'}`} onClick={() => p.onChange(m)}>
+      {text}
+    </button>
+  );
+  return (
+    <div class="chips" role="radiogroup" aria-label="כמות" data-testid={p.testId}>
+      {opt(false, 'ללא מדידה')}
+      {opt(true, 'עם כמות')}
+    </div>
+  );
+}

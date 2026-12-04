@@ -533,6 +533,24 @@ describe('built Apps Script bundle against a fake Google runtime', () => {
     expect(post({ key, action: 'log', id: 'b1', type: 'bottle', detail: 'formula:120:30', start: '2026-11-14 11:00', user: 'P', source: 'app' }).ok).toBe(true);
   });
 
+  it('(F22) the measure choice per bottle kind is a row of the Settings sheet; empty or broken by hand: never chosen (measured)', () => {
+    const { rt, g, post } = boot();
+    g.setup!();
+    const key = rt.props.get('API_KEY')!;
+    const f = { breast: true, expressed: true, formula: true, expressedMl: 60, formulaMl: 120 };
+    post({ key, action: 'settings', set: { feeding: f } });
+    const rows = rt.sheets.get('Settings')!;
+    expect(rows.find((r) => r[0] === 'measureFormula')![1]).toBe('');
+    post({ key, action: 'settings', set: { feeding: { ...f, formulaMeasure: false } } });
+    expect(rows.find((r) => r[0] === 'measureFormula')![1]).toBe(false);
+    rt.props.delete('SETTINGS_JSON');
+    expect(post({ key, action: 'settings' }).settings.feeding).toEqual({ ...f, formulaMeasure: false });
+    rows.find((r) => r[0] === 'measureFormula')![1] = 'maybe';
+    rt.props.delete('SETTINGS_JSON');
+    expect(post({ key, action: 'settings' }).settings.feeding).toEqual(f);
+    expect(post({ key, action: 'log', id: 'b2', type: 'bottle', detail: 'formula', start: '2026-11-14 11:00', user: 'P', source: 'app' }).ok).toBe(true);
+  });
+
   it('(F21) tummy time on / off and its goal are rows of the Settings sheet; broken by hand: off or no goal', () => {
     const { rt, g, post } = boot();
     g.setup!();

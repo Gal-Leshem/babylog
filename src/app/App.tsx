@@ -228,9 +228,27 @@ function ToastView() {
       {t.amount && !t.double && (
         // (owner, F18) the amount of the bottle just logged; each tap keeps the toast a little longer
         <div class="tback tamt" data-testid="toast-amount">
-          {TOAST_ML.filter((d) => d < 0).map((d) => amountButton(t, d))}
-          <b data-testid="toast-ml">{t.amount.ml} מ״ל</b>
-          {TOAST_ML.filter((d) => d > 0).map((d) => amountButton(t, d))}
+          {t.amount.ml === null ? (
+            // (owner, F22) a bottle logged without an amount: one button gives it the kind's default, then − / + as usual
+            <button
+              type="button"
+              disabled={t.done === 'undo'}
+              data-testid="toast-ml-add"
+              onClick={() => {
+                count('toast.amount');
+                const r = t.amount?.step(0);
+                if (r) updateToast(t.id, { text: r.text, amount: { ...t.amount!, ml: r.ml, suggest: r.suggest }, done: 'amount' }, BOTTLE_TOAST_MS);
+              }}
+            >
+              + כמות
+            </button>
+          ) : (
+            <>
+              {TOAST_ML.filter((d) => d < 0).map((d) => amountButton(t, d))}
+              <b data-testid="toast-ml">{t.amount.ml} מ״ל</b>
+              {TOAST_ML.filter((d) => d > 0).map((d) => amountButton(t, d))}
+            </>
+          )}
         </div>
       )}
       {t.amount?.suggest && t.done !== 'undo' && !t.double && (

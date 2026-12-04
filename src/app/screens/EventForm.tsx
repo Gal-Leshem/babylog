@@ -6,8 +6,8 @@ import { deleteEvent, deleteWake } from '../actions';
 import { VITAMIN_D_ID } from '../../shared/medicines';
 import { TUMMY_MINUTES, activityDetail, minutesText, parseActivity, tummyOf } from '../../shared/activity';
 import { KINDS, KIND_ICON, KIND_LABEL, type Kind, bottleAmountText, bottleKindOf, dayName, errorText, eventLabel, fromKind, kindOf, kindOfBottle, nowLocal, timeOf } from '../labels';
-import { BOTTLE_MAX_ML, BOTTLE_STEP_ML, bottleDetail, bottleKindsOn, defaultMl, feedingOf, parseBottle } from '../../shared/bottle';
-import { amountStepper } from './Amount';
+import { BOTTLE_MAX_ML, BOTTLE_STEP_ML, bottleDetail, bottleKindsOn, defaultMl, feedingOf, measures, parseBottle } from '../../shared/bottle';
+import { amountStepper, measureChoice } from './Amount';
 import { count, engine, showToast, useEngine } from '../state';
 import { DateField } from './DateField';
 import { babyWords } from '../words';
@@ -58,6 +58,8 @@ export function EventForm({ mode, event, focus, wake, onClose }: Props) {
   // (owner, F18) a bottle: how much was given and how much was left in it (both with − / +; the leftover starts at 0)
   const was = event?.type === 'bottle' ? parseBottle(event.detail) : null;
   const [given, setGiven] = useState(() => was?.given ?? defaultMl(feeding, bottleKindOf(sel as Kind) ?? 'formula'));
+  // (owner, F22) with an amount or "ללא מדידה": the entry's own, or a new bottle as its kind is set in Settings
+  const [measured, setMeasured] = useState(() => (was ? was.given !== null : measures(feeding, bottleKindOf(sel as Kind) ?? 'formula')));
   const [left, setLeft] = useState(was?.left ?? 0);
   // (owner, F21) tummy time: about how many minutes; a new one has none chosen until a chip is tapped
   const wasTummy = event?.type === 'activity' ? parseActivity(event.detail) : null;
@@ -66,9 +68,10 @@ export function EventForm({ mode, event, focus, wake, onClose }: Props) {
     const b = bottleKindOf(next as Kind);
     // every bottle starts from the default of its kind (the entry's own amount when it is that kind already)
     if (b && b !== bottleKindOf(sel as Kind)) {
-      const g = was?.kind === b ? was.given : defaultMl(feeding, b);
-      setGiven(g);
-      setLeft(was?.kind === b ? was.left : 0);
+      const own = was?.kind === b ? was : null;
+      setGiven(own?.given ?? defaultMl(feeding, b));
+      setLeft(own ? own.left : 0);
+      setMeasured(own ? own.given !== null : measures(feeding, b));
     }
     setSelState(next);
   };
@@ -191,14 +194,16 @@ export function EventForm({ mode, event, focus, wake, onClose }: Props) {
     if (kind === 'tummy' && mins === null) return setError('כמה זמן היה, בערך?');
     const { type, detail: kindDetail } = fromKind(kind);
     const bk = bottleKindOf(kind);
-    const bottle = bk ? { kind: bk, given, left: Math.min(left, given) } : null;
+    const bottle = bk ? (measured ? { kind: bk, given, left: Math.min(left, given) } : { kind: bk, given: null, left: 0 }) : null;
     const tummy = kind === 'tummy' && mins !== null ? { id: 'tummy' as const, minutes: mins } : null;
     const detail = kind === 'medicine' ? medId! : bottle ? bottleDetail(bottle) : tummy ? activityDetail(tummy) : kindDetail;
     const label =
       medId !== null
         ? (settings.medicines.find((m) => m.id === medId)?.name ?? KIND_LABEL[kind])
         : bottle
-          ? `${KIND_LABEL[kind]} · ${bottleAmountText(bottle)}`
+          ? bottle.given === null
+            ? KIND_LABEL[kind]
+            : `${KIND_LABEL[kind]} · ${bottleAmountText(bottle)}`
           : tummy
             ? `${KIND_LABEL[kind]} · ${minutesText(tummy.minutes)}`
             : KIND_LABEL[kind];
@@ -255,6 +260,13 @@ export function EventForm({ mode, event, focus, wake, onClose }: Props) {
         </div>
 
         {bottleKindOf(kind) && (
+          <>
+            <label class="fl">כמות</label>
+            {measureChoice({ measured, testId: 'form-measure', onChange: setMeasured })}
+          </>
+        )}
+
+        {bottleKindOf(kind) && measured && (
           <>
             <label class="fl">הוכן</label>
             {amountStepper({ value: given, min: BOTTLE_STEP_ML, max: BOTTLE_MAX_ML, testId: 'given', label: 'הוכן', onChange: (g) => (setGiven(g), setLeft(Math.min(left, g))) })}

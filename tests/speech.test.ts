@@ -41,6 +41,9 @@ describe('Siri phrases', () => {
     const last = ev({ type: 'feed', detail: 'left', start: '2026-11-14 01:00' });
     expect(speechStatus(last, T('2026-11-14 03:10'))).toBe('2 hours 10 minutes ago, left side. Next: right');
     expect(speechStatus(undefined, T('2026-11-14 03:10'))).toBe('No feeds logged yet');
+    // (F22) a bottle without an amount is said without ml
+    expect(speechStatus(ev({ type: 'bottle', detail: 'formula', start: '2026-11-14 01:00' }), T('2026-11-14 03:10'), null)).toBe('2 hours 10 minutes ago, formula bottle.');
+    expect(voiceHe(undefined).status(ev({ type: 'bottle', detail: 'expressed', start: '2026-11-14 01:00' }), T('2026-11-14 03:10'), null)).toBe('ההאכלה האחרונה לפני שעתיים ו-10 דקות, בקבוק חלב שאוב.');
     expect(speechStatus(last, T('2026-11-14 01:00'))).toBe('Less than a minute ago, left side. Next: right');
   });
 });

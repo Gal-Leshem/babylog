@@ -42,8 +42,9 @@ Next up: nothing in progress. **F21 tummy time** is live (30 Nov): off until the
 F9 is part of F17 (owner, 3 Dec). **F12 awake time** ("כמה זמן ערות בין שינה לשינה?", 4 Dec): built and shipped; shows by
 itself only from 3 months and once stable (`BACKLOG.md` F12). Next: hear from the owner whether F1 helps at night and whether
 F12 appears and reads right once the baby is 3 months.
-**F22 bottle without a measured amount** (feedback #12, 4 Dec): proposal sent to the owner, waiting for the decisions
-(`docs/BACKLOG.md` F22); nothing built. **F23 pumping** (feedback #11): dropped by the owner (4 Dec).
+**F22 bottle without a measured amount** (feedback #12, 4 Dec): the owner took the three recommendations (`docs/BACKLOG.md`
+F22); built and tested on branch `claude/vigilant-knuth-0rbjg5` (not on `dev`), screenshots sent, waiting for the owner's
+go-ahead to ship (merge into `dev`, push, `scripts/ship.sh`, then `close-task`). **F23 pumping** (feedback #11): dropped by the owner (4 Dec).
 
 Waiting for the owner (ask when it fits, do not build before):
 1. **Families, consent at install**: on hold until the owner's legal research (`docs/BACKLOG.md`).

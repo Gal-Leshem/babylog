@@ -456,16 +456,25 @@ function answerMore(q: Question, m: MoreAnswers, now: number, w: BabyWords, feed
     }
     case 'bottlesToday': {
       const b = m.bottlesToday!;
-      const notes = [b.count.trend !== 'same' && chip('note', more(b.count.trend, 'יותר בקבוקים מהרגיל עד עכשיו', 'פחות בקבוקים מהרגיל עד עכשיו', ''), 'q-bottles-trend'), b.ml.trend !== 'same' && chip('note', more(b.ml.trend, 'יותר מ״ל מהרגיל עד עכשיו', 'פחות מ״ל מהרגיל עד עכשיו', ''), 'q-bottleMl-trend')].filter(Boolean);
+      // (owner, F22) ml only from measured bottles: no ml until enough days had every bottle measured; today's unmeasured said
+      const ml = b.ml;
+      const notes = [b.count.trend !== 'same' && chip('note', more(b.count.trend, 'יותר בקבוקים מהרגיל עד עכשיו', 'פחות בקבוקים מהרגיל עד עכשיו', ''), 'q-bottles-trend'), ml && ml.trend !== 'same' && chip('note', more(ml.trend, 'יותר מ״ל מהרגיל עד עכשיו', 'פחות מ״ל מהרגיל עד עכשיו', ''), 'q-bottleMl-trend')].filter(Boolean);
       return (
         <>
           <div class="qa">
-            {b.count.today} {b.count.today === 1 ? 'בקבוק' : 'בקבוקים'} · {b.ml.today} מ״ל <small>עד עכשיו</small>
+            {b.count.today} {b.count.today === 1 ? 'בקבוק' : 'בקבוקים'}
+            {ml && (ml.today > 0 || !ml.unmeasured) && ` · ${ml.today} מ״ל`} <small>עד עכשיו</small>
           </div>
+          {ml && ml.unmeasured > 0 && (
+            <div class="qs" data-testid="q-bottles-unmeasured">
+              {ml.unmeasured === b.count.today ? (b.count.today === 1 ? 'ללא מדידה' : 'כולם ללא מדידה') : `${ml.unmeasured === 1 ? 'אחד מהם' : `${ml.unmeasured} מהם`} ללא מדידה, לא בסכום המ״ל`}
+            </div>
+          )}
           <div class="qs">
-            יום רגיל, עד שעה כזו: {b.count.usualByNow} {b.count.usualByNow === 1 ? 'בקבוק' : 'בקבוקים'} · {b.ml.usualByNow} מ״ל
+            יום רגיל, עד שעה כזו: {b.count.usualByNow} {b.count.usualByNow === 1 ? 'בקבוק' : 'בקבוקים'}
+            {ml && ` · ${ml.usualByNow} מ״ל`}
           </div>
-          <div class="qs">ביום שלם: {b.ml.usualDay} מ״ל</div>
+          {ml && <div class="qs">ביום שלם: {ml.usualDay} מ״ל</div>}
           <div class="qf wrap">{notes.length ? notes : chip('same', 'כמו ביום רגיל אצלכם', 'q-bottlesToday-trend')}</div>
         </>
       );

@@ -6,7 +6,7 @@ import { TUMMY_GOALS, TUMMY_ICONS, tummyOf } from '../../shared/activity';
 import { KIND_ICON } from '../labels';
 import { Medicines } from './Medicines';
 import { amountStepper } from './Amount';
-import { BOTTLE_MAX_ML, BOTTLE_STEP_ML, bottleKindsOn, defaultMl, feedingOf } from '../../shared/bottle';
+import { BOTTLE_MAX_ML, BOTTLE_STEP_ML, bottleKindsOn, defaultMl, feedingOf, measureKey, measures } from '../../shared/bottle';
 import { DateField } from './DateField';
 import { ageText } from '../labels';
 import { localDate } from '../../shared/tz';
@@ -203,7 +203,8 @@ export function Settings() {
               aria-checked={on}
               data-testid={`feeding-${k}`}
               disabled={last}
-              onClick={() => engine.dispatch({ action: 'settings', set: { feeding: { ...feeding, [k]: !on } } })}
+              // (owner, F22) a bottle kind turned on whose amount choice was never made starts as "ללא מדידה"
+              onClick={() => engine.dispatch({ action: 'settings', set: { feeding: { ...feeding, [k]: !on, ...(k !== 'breast' && !on && feeding[measureKey(k)] === undefined ? { [measureKey(k)]: false } : {}) } } })}
             >
               <span class="t">
                 <b>{label}</b>
@@ -213,25 +214,43 @@ export function Settings() {
             </button>
           );
         }),
-        bottleKindsOn(feeding).length > 0 && <h3 key="h2">כמות ברירת מחדל לבקבוק</h3>,
-        ...bottleKindsOn(feeding).map((k) => (
-          <div class="prow" key={`ml-${k}`}>
+        bottleKindsOn(feeding).length > 0 && <h3 key="h2">כמות בבקבוק</h3>,
+        // (owner, F22) per kind: "ללא מדידה" (a bottle is logged without ml) or a default amount
+        ...bottleKindsOn(feeding).flatMap((k) => [
+          <button
+            type="button"
+            key={`measure-${k}`}
+            class="prow"
+            role="switch"
+            aria-checked={!measures(feeding, k)}
+            data-testid={`no-measure-${k}`}
+            onClick={() => engine.dispatch({ action: 'settings', set: { feeding: { ...feeding, [measureKey(k)]: !measures(feeding, k) } } })}
+          >
             <span class="t">
-              <b>{k === 'formula' ? 'תמ״ל' : 'חלב שאוב'}</b>
+              <b>{k === 'formula' ? 'תמ״ל' : 'חלב שאוב'}: ללא מדידה</b>
+              <small>{measures(feeding, k) ? 'כל בקבוק נרשם עם כמות' : 'בלי מ״ל; אפשר להוסיף כמות לבקבוק מסוים'}</small>
             </span>
-            {amountStepper({
-              value: defaultMl(feeding, k),
-              min: BOTTLE_STEP_ML,
-              max: BOTTLE_MAX_ML,
-              testId: `default-ml-${k}`,
-              label: k === 'formula' ? 'תמ״ל' : 'חלב שאוב',
-              onChange: (ml) => engine.dispatch({ action: 'settings', set: { feeding: { ...feeding, [k === 'formula' ? 'formulaMl' : 'expressedMl']: ml } } }),
-            })}
-          </div>
-        )),
+            <span class={`sw ${measures(feeding, k) ? '' : 'on'}`} />
+          </button>,
+          measures(feeding, k) && (
+            <div class="prow" key={`ml-${k}`}>
+              <span class="t">
+                <b>ברירת מחדל</b>
+              </span>
+              {amountStepper({
+                value: defaultMl(feeding, k),
+                min: BOTTLE_STEP_ML,
+                max: BOTTLE_MAX_ML,
+                testId: `default-ml-${k}`,
+                label: k === 'formula' ? 'תמ״ל' : 'חלב שאוב',
+                onChange: (ml) => engine.dispatch({ action: 'settings', set: { feeding: { ...feeding, [k === 'formula' ? 'formulaMl' : 'expressedMl']: ml } } }),
+              })}
+            </div>
+          ),
+        ]),
         bottleKindsOn(feeding).length > 0 && (
           <p class="muted" key="m">
-            כל בקבוק חדש מתחיל מהכמות הזו, ואפשר לתקן אותה מיד אחרי הרישום. המינונים לפי הנחיית הרופא או האריזה.
+            כל בקבוק חדש מתחיל מההגדרה של הסוג שלו, ואפשר לתקן מיד אחרי הרישום. המינונים לפי הנחיית הרופא או האריזה.
           </p>
         ),
       ])}

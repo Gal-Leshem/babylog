@@ -137,7 +137,7 @@ export interface Toast {
    * null when it could not). Such a toast stays while it is used (`sticky`): a tap gives it a fresh short time, not the
    * moment of TOAST_DONE_MS, so the amount and "היה לפני" can both be set.
    */
-  amount?: { ml: number; step: (deltaMl: number) => { text: string; ml: number; suggest: Suggest | null } | null; suggest?: Suggest | null };
+  amount?: { ml: number | null; step: (deltaMl: number) => { text: string; ml: number | null; suggest: Suggest | null } | null; suggest?: Suggest | null };
   sticky?: boolean;
   /** (owner, feedback #6) one more step offered in a row of its own, e.g. after a medicine's last dose: archive it */
   offer?: { text: string; label: string; act: () => void };

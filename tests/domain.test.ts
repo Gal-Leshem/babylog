@@ -145,6 +145,15 @@ describe('daily summary', () => {
     expect(nextSide(day)).toBe('left'); // the next side comes from nursing only
   });
 
+  it('(owner, F22) a bottle without an amount is a bottle and a feeding, never ml; the day counts it apart', () => {
+    const day = [
+      ev({ type: 'bottle', detail: 'formula:120:30', start: '2026-11-14 04:00' }),
+      ev({ type: 'bottle', detail: 'formula', start: '2026-11-14 08:00' }),
+      ev({ type: 'bottle', detail: 'expressed', start: '2026-11-14 12:00' }),
+    ];
+    expect(dailySummary(day, '2026-11-14', now, 20).feeds).toMatchObject({ count: 3, bottles: 3, bottleMl: 90, bottlesUnmeasured: 2, bottleMlByKind: { expressed: 0, formula: 90 } });
+  });
+
   it('the gap between feeds is the median: one forgotten feed does not stretch it (owner)', () => {
     const day = [
       ev({ type: 'feed', detail: 'left', start: '2026-11-14 01:00' }),

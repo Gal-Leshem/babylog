@@ -1,8 +1,8 @@
 import { useState } from 'preact/hooks';
-import { BOTTLE_MAX_ML, BOTTLE_STEP_ML, type BottleKind, bottleKindsOn, defaultMl, feedingOf } from '../../shared/bottle';
+import { BOTTLE_MAX_ML, BOTTLE_STEP_ML, type BottleKind, bottleKindsOn, defaultMl, feedingOf, measures } from '../../shared/bottle';
 import { logBottle } from '../actions';
 import { setBottleKind, useEngine, usePrefs } from '../state';
-import { amountStepper } from './Amount';
+import { amountStepper, measureChoice } from './Amount';
 
 const NAMES: Record<BottleKind, string> = { formula: 'תמ״ל', expressed: 'חלב שאוב' };
 
@@ -20,9 +20,12 @@ export function BottleWindow({ onClose }: { onClose: () => void }) {
     return k && kinds.includes(k) ? k : kinds[0]!;
   });
   const [ml, setMl] = useState(() => defaultMl(feeding, kind));
+  // (owner, F22) "ללא מדידה" or an amount, from the kind's choice in Settings; this bottle can differ
+  const [measured, setMeasured] = useState(() => measures(feeding, kind));
   const pick = (k: BottleKind) => {
     setKind(k);
     setMl(defaultMl(feeding, k)); // (owner) every bottle starts from the default of its kind
+    setMeasured(measures(feeding, k));
   };
   return (
     <div class="sheet-backdrop" data-testid="bottle-window" onClick={(e) => e.target === e.currentTarget && onClose()}>
@@ -37,9 +40,10 @@ export function BottleWindow({ onClose }: { onClose: () => void }) {
           ))}
         </div>
         <label class="fl">כמות</label>
-        {amountStepper({ value: ml, min: BOTTLE_STEP_ML, max: BOTTLE_MAX_ML, testId: 'bottle-ml', label: 'כמות', onChange: setMl })}
+        {measureChoice({ measured, testId: 'bottle-measure', onChange: setMeasured })}
+        {measured && amountStepper({ value: ml, min: BOTTLE_STEP_ML, max: BOTTLE_MAX_ML, testId: 'bottle-ml', label: 'כמות', onChange: setMl })}
         <p class="muted" data-testid="bottle-default">
-          ברירת המחדל ל{NAMES[kind]}: {defaultMl(feeding, kind)} מ״ל · אפשר לשנות בהגדרות
+          ברירת המחדל ל{NAMES[kind]}: {measures(feeding, kind) ? `${defaultMl(feeding, kind)} מ״ל` : 'ללא מדידה'} · אפשר לשנות בהגדרות
         </p>
         <div class="actions">
           <button
@@ -49,7 +53,7 @@ export function BottleWindow({ onClose }: { onClose: () => void }) {
             onClick={() => {
               setBottleKind(kind);
               onClose();
-              logBottle(kind, ml);
+              logBottle(kind, measured ? ml : null);
             }}
           >
             רישום

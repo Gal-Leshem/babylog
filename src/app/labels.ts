@@ -52,7 +52,15 @@ export const kindOfBottle = (b: BottleKind): Kind => (b === 'expressed' ? 'bottl
 
 /** What the baby ate, "90 מ״ל" (short, so a list row stays on one line; the edit form shows given and left). */
 export function bottleAmountText(b: Bottle): string {
-  return `${eaten(b)} מ״ל`;
+  const ml = eaten(b);
+  return ml === null ? 'ללא מדידה' : `${ml} מ״ל`;
+}
+
+/** (owner, F22) ml of a day beside its bottles without an amount: "180 (ועוד 2 ללא מדידה)"; "ללא מדידה" when none was measured. */
+export function mlWithUnmeasured(ml: number, unmeasured: number, bottles: number): string {
+  if (!unmeasured) return String(ml);
+  if (unmeasured === bottles) return 'ללא מדידה';
+  return `${ml} (ועוד ${unmeasured === 1 ? 'בקבוק' : unmeasured} ללא מדידה)`;
 }
 
 export function kindOf(e: Pick<BabyEvent, 'type' | 'detail'>): Kind {
@@ -105,7 +113,8 @@ export const eventLabel = (e: BabyEvent, meds: readonly Medicine[] = []): string
   const b = e.type === 'bottle' ? parseBottle(e.detail) : null;
   const a = e.type === 'activity' ? parseActivity(e.detail) : null;
   if (a) return `${KIND_LABEL.tummy} · ${minutesText(a.minutes)}`;
-  return b ? `${KIND_LABEL[kindOf(e)]} · ${bottleAmountText(b)}` : (medicineOf(e, meds)?.name ?? KIND_LABEL[kindOf(e)]);
+  // (F22) a bottle without an amount: its kind alone ("בקבוק תמ״ל")
+  return b ? (b.given === null ? KIND_LABEL[kindOf(e)] : `${KIND_LABEL[kindOf(e)]} · ${bottleAmountText(b)}`) : (medicineOf(e, meds)?.name ?? KIND_LABEL[kindOf(e)]);
 };
 export const eventIcon = (e: BabyEvent, meds: readonly Medicine[] = []): string => medicineOf(e, meds)?.icon ?? KIND_ICON[kindOf(e)];
 

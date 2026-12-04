@@ -148,6 +148,8 @@ export interface DailySummary {
     nursing: number;
     bottles: number;
     bottleMl: number;
+    /** (owner, F22) bottles given without a measured amount: not in the ml */
+    bottlesUnmeasured: number;
     /** (owner) the ml eaten per bottle kind */
     bottleMlByKind: { expressed: number; formula: number };
   };
@@ -201,10 +203,11 @@ export function dailySummary(
       right: dayFeeds.filter((e) => e.detail === 'right').length,
       nursing: groups.filter((g) => g.events.some((e) => e.type === 'feed')).length,
       bottles: dayBottles.length,
-      bottleMl: dayBottles.reduce((n, b) => n + eaten(b), 0),
+      bottleMl: dayBottles.reduce((n, b) => n + (eaten(b) ?? 0), 0),
+      bottlesUnmeasured: dayBottles.filter((b) => b.given === null).length,
       bottleMlByKind: {
-        expressed: dayBottles.filter((b) => b.kind === 'expressed').reduce((n, b) => n + eaten(b), 0),
-        formula: dayBottles.filter((b) => b.kind === 'formula').reduce((n, b) => n + eaten(b), 0),
+        expressed: dayBottles.filter((b) => b.kind === 'expressed').reduce((n, b) => n + (eaten(b) ?? 0), 0),
+        formula: dayBottles.filter((b) => b.kind === 'formula').reduce((n, b) => n + (eaten(b) ?? 0), 0),
       },
     },
     diapers: {

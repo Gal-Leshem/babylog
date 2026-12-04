@@ -214,7 +214,8 @@ export interface MoreAnswers {
   /** what is clearly different today (or last night) from the usual, as short keys the screen words */
   unusual: { notes: { what: 'feeds' | 'wet' | 'poop' | 'night' | 'bottleMl'; trend: Exclude<Trend, 'same'> }[] } | null;
   /** (F18) bottles today and ml eaten from them, against a usual day by this hour */
-  bottlesToday: { count: TodayVsUsual; ml: TodayVsUsual } | null;
+  /** (F22) `ml` is null until enough days had every bottle measured; `unmeasured` counts today's bottles without an amount */
+  bottlesToday: { count: TodayVsUsual; ml: (TodayVsUsual & { unmeasured: number }) | null } | null;
   /**
    * (F18) per bottle kind (a top-up of expressed milk and a formula bottle are different sizes): the usual amount eaten from a
    * bottle on each of the 7 full days that had bottles of that kind (oldest first), the last 3 days against the days before;
@@ -246,21 +247,29 @@ function byTimeOfDay(times: readonly number[], days: readonly string[], nowEpoch
 }
 
 /** Like `todayVsUsual`, for a sum (ml) instead of a count: today so far against the usual sum by this hour. */
-function sumVsUsual(items: readonly { t: number; v: number }[], days: readonly string[], nowEpoch: number): TodayVsUsual & { days: number } {
+/**
+ * A sum today against a usual day by this hour. (owner, F22) An item with no value (a bottle not measured) leaves its whole day
+ * out of the usual, and today is not compared while it has one (`unmeasured` says how many today).
+ */
+function sumVsUsual(items: readonly { t: number; v: number | null }[], days: readonly string[], nowEpoch: number): TodayVsUsual & { days: number; unmeasured: number } {
   const tod = nowEpoch - dayStart(localDate(nowEpoch));
+  const sum = (list: readonly { v: number | null }[]) => list.reduce((n, x) => n + (x.v ?? 0), 0);
   const byNow: number[] = [];
   const whole: number[] = [];
   for (const d of days) {
     const a = dayStart(d);
     const inDay = items.filter((x) => x.t >= a && x.t < dayStart(addDays(d, 1)));
-    if (!inDay.length) continue;
-    whole.push(inDay.reduce((n, x) => n + x.v, 0));
-    byNow.push(inDay.filter((x) => x.t < a + tod).reduce((n, x) => n + x.v, 0));
+    if (!inDay.length || inDay.some((x) => x.v === null)) continue;
+    whole.push(sum(inDay));
+    byNow.push(sum(inDay.filter((x) => x.t < a + tod)));
   }
   const t0 = dayStart(localDate(nowEpoch));
-  const today = items.filter((x) => x.t >= t0 && x.t <= nowEpoch).reduce((n, x) => n + x.v, 0);
+  const todays = items.filter((x) => x.t >= t0 && x.t <= nowEpoch);
+  const today = sum(todays);
+  const unmeasured = todays.filter((x) => x.v === null).length;
   const usualByNow = whole.length ? Math.round(median(byNow)) : 0;
-  return { today, usualByNow, usualDay: whole.length ? Math.round(median(whole)) : 0, trend: trendOf(today, usualByNow, 30, 0.25), days: whole.length };
+  const trend = unmeasured ? 'same' : trendOf(today, usualByNow, 30, 0.25);
+  return { today, usualByNow, usualDay: whole.length ? Math.round(median(whole)) : 0, trend, days: whole.length, unmeasured };
 }
 
 function todayVsUsual(times: readonly number[], days: readonly string[], nowEpoch: number): TodayVsUsual & { days: number } {
@@ -295,9 +304,10 @@ export function moreAnswers(events: readonly BabyEvent[], nowEpoch: number, merg
   const bCount = todayVsUsual(bottles.map((x) => x.t), days, nowEpoch);
   const bMl = sumVsUsual(bottles.map((x) => ({ t: x.t, v: eaten(x.b) })), days, nowEpoch);
   const sizeKinds = BOTTLE_KINDS.map((kind) => {
-    const mine = bottles.filter((x) => x.b.kind === kind);
+    // (F22) the size of a bottle: measured bottles only
+    const mine = bottles.filter((x) => x.b.kind === kind && x.b.given !== null);
     const byDay = days
-      .map((d) => ({ date: d, list: mine.filter((x) => x.t >= dayStart(d) && x.t < dayStart(addDays(d, 1))).map((x) => eaten(x.b)) }))
+      .map((d) => ({ date: d, list: mine.filter((x) => x.t >= dayStart(d) && x.t < dayStart(addDays(d, 1))).flatMap((x) => eaten(x.b) ?? []) }))
       .filter((d) => d.list.length > 0)
       .map((d) => ({ date: d.date, ml: Math.round(median(d.list) / 5) * 5 }));
     const sizes = byDay.map((d) => d.ml);
@@ -490,7 +500,7 @@ export function moreAnswers(events: readonly BabyEvent[], nowEpoch: number, merg
     awake: awake.ageOk && awake.stable ? awake : null,
     awakeGate: awake,
     feedsToday: ft.days >= MIN_DAYS ? { today: ft.today, usualByNow: ft.usualByNow, usualDay: ft.usualDay, trend: ft.trend, withBottle: withBottleToday } : null,
-    bottlesToday: bCount.days >= MIN_DAYS ? { count: bCount, ml: bMl } : null,
+    bottlesToday: bCount.days >= MIN_DAYS ? { count: bCount, ml: bMl.days >= MIN_DAYS ? bMl : null } : null,
     bottleSize,
     bottleShare: inWindow.length >= MIN_SIDES && bottles.length > 0 ? { withBottle: withBottleWeek, total: inWindow.length } : null,
     sides: presses.length >= MIN_SIDES ? { left, right } : null,
