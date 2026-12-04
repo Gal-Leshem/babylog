@@ -356,7 +356,7 @@ for (const [name, f, unfit] of [
     await page.getByTestId('tab-summary').click();
     await page.getByTestId('view-insights').click();
     await page.getByTestId('q-pick').click();
-    await expect(page.locator('[data-testid^="pick-"][data-testid$="-switch"]')).toHaveCount(17); // 17 since F20 (nursing length)
+    await expect(page.locator('[data-testid^="pick-"][data-testid$="-switch"]')).toHaveCount(18); // 18 since F12 (awake time)
     for (const id of unfit) {
       await expect(page.getByTestId(`pick-${id}-switch`)).toHaveAttribute('aria-checked', 'false');
       await expect(page.getByTestId(`pick-${id}`)).toContainText('כבויה: לא בסוגי ההאכלה שבהגדרות');

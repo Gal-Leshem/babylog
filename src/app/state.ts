@@ -38,7 +38,7 @@ function questionStates(): Record<string, QuestionStateName> {
   const { events, settings } = engine.getState();
   const now = Date.now();
   const feeding = feedingOf(settings);
-  const a = { ins: insights(events, now, settings.mergeWindowMin), more: moreAnswers(events, now, settings.mergeWindowMin, { nursing: feeding.breast }) };
+  const a = { ins: insights(events, now, settings.mergeWindowMin), more: moreAnswers(events, now, settings.mergeWindowMin, { nursing: feeding.breast, birth: settings.babyBirth }) };
   const out: Record<string, QuestionStateName> = {};
   for (const q of allQuestions(feeding)) {
     const c = prefs.questions[q.id];

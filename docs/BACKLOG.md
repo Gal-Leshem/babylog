@@ -132,6 +132,10 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   Decisions asked (3 Dec): card A at all; from about 3 months (MoH and CPS) or from the first sleeps; which gaps count
   (daytime 07:00 to 19:00 by the wake-up, at least 15 minutes, sleeps of at least 20 minutes: to tune by the check); the
   temporary check first; card B later or never; the MoH and CPS lines under "מה זה אומר?".
+  **Owner, 4 Dec 2026 (approved as recommended, plus):** shown only from 3 months, and its explanation says so, why, and
+  links the sources; off by default and shown by itself only after 3 months AND once enough stable data was logged since
+  then. Built as card A only (`awake` in "תובנות"): the stability gate in the card stands in for the temporary data check
+  (nothing shows until the numbers are stable); card B (an estimate) not built.
 - F14 Other families **(owner, November 2026: friends asked; a first step toward a product)**: full plan in
   `docs/MULTI_FAMILY_PLAN.md` (inventory of single-family assumptions, three directions, recommended direction B: one shared
   server with a sheet per family, data in the family's Drive or with the owner; stages; decisions for the owner). Waiting for the

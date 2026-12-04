@@ -85,6 +85,9 @@ const LABELS = {
   // (owner, F1) the other parent logged the same a few minutes before: the warning shown, and "מחיקת הרישום שלי" used
   'double.shown': 'רישום כפול: הוצג',
   'double.delete': 'רישום כפול: נמחק',
+  // (F20) missed when that question was added: its card views were not counted; (owner, F12) awake time between sleeps
+  'seen.nursingLength': 'נצפתה: כמה זמן נמשכת הנקה',
+  'seen.awake': 'נצפתה: זמן ערות',
 } as const;
 
 export type UsageName = keyof typeof LABELS;
@@ -112,6 +115,7 @@ export const USAGE_QUESTIONS = {
   bottleSize: 'כמה בבקבוק',
   bottleShare: 'האכלות עם בקבוק',
   nursingLength: 'כמה זמן נמשכת הנקה',
+  awake: 'זמן ערות בין שינות',
 } as const;
 export type UsageQuestion = keyof typeof USAGE_QUESTIONS;
 export const QUESTION_STATES = { shown: 'מוצגת', on: 'הודלקה ידנית', off: 'כובתה ידנית', waiting: 'ממתינה לנתונים' } as const;

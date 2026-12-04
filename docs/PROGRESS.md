@@ -38,9 +38,10 @@ F20 nursing length shipped before it (`9b233e4`).
 Next up: nothing in progress. **F21 tummy time** is live (30 Nov): off until the owner turns it on in Settings > "פעילות"
 (shared by both phones; goal and icon there); decisions and what is not in this version in `docs/BACKLOG.md` F21; F21b
 (keeping the sources current) waits for research. **F20 nursing length** is live too ("כמה זמן נמשכת כל הנקה?", `9b233e4`).
-**F1 double-entry guard** built (4 Dec, owner's decisions in `docs/BACKLOG.md` F1; `a75d5fb`, shipping). F2 and F3 dropped, F9 is part of F17
-(owner, 3 Dec). **F12 wake windows**: researched 3 Dec, proposal sent; waiting for the owner's decisions
-(`BACKLOG.md` F12: card A, the age, which gaps count, a temporary data check first). Nothing built before they decide.
+**F1 double-entry guard** is live (4 Dec, `a75d5fb`; the owner's decisions in `docs/BACKLOG.md` F1). F2 and F3 dropped,
+F9 is part of F17 (owner, 3 Dec). **F12 awake time** ("כמה זמן ערות בין שינה לשינה?", 4 Dec): built and shipped; shows by
+itself only from 3 months and once stable (`BACKLOG.md` F12). Next: hear from the owner whether F1 helps at night and whether
+F12 appears and reads right once the baby is 3 months.
 
 Waiting for the owner (ask when it fits, do not build before):
 1. **Families, consent at install**: on hold until the owner's legal research (`docs/BACKLOG.md`).
