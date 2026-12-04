@@ -14,7 +14,7 @@ import { TummyWindow } from './screens/TummyWindow';
 import { Summary } from './screens/Summary';
 import { isNight } from './theme';
 import { type Nav, followTheme, takeNav } from './statusbar';
-import { BOTTLE_TOAST_MS, EARLIER_MIN, TOAST_ML } from './actions';
+import { BOTTLE_TOAST_MS, DOUBLE_DONE_MS, EARLIER_MIN, TOAST_ML } from './actions';
 import { type Toast, TOAST_DONE_MS, count, engine, hideToast, holdToast, isToastGone, releaseToast, updateToast, useEngine, useNow, usePrefs, useToast } from './state';
 
 type Tab = 'home' | 'history' | 'summary' | 'settings';
@@ -204,7 +204,28 @@ function ToastView() {
           </button>
         </div>
       )}
-      {t.amount && (
+      {t.double && t.done !== 'undo' && (
+        // (owner, F1) the other parent logged exactly the same a few minutes before: delete this one, theirs stays
+        <div class="tact" data-testid="toast-double">
+          <span>
+            <span class="emo">👥</span> <span data-testid="toast-double-text">{t.double.text}</span>
+          </span>
+          <span class="tbtns">
+            <button
+              type="button"
+              data-testid="toast-double-delete"
+              onClick={() => {
+                count('double.delete');
+                t.undo?.();
+                updateToast(t.id, { text: t.double!.kept, done: 'undo' }, DOUBLE_DONE_MS);
+              }}
+            >
+              מחיקת הרישום שלי
+            </button>
+          </span>
+        </div>
+      )}
+      {t.amount && !t.double && (
         // (owner, F18) the amount of the bottle just logged; each tap keeps the toast a little longer
         <div class="tback tamt" data-testid="toast-amount">
           {TOAST_ML.filter((d) => d < 0).map((d) => amountButton(t, d))}
@@ -212,7 +233,7 @@ function ToastView() {
           {TOAST_ML.filter((d) => d > 0).map((d) => amountButton(t, d))}
         </div>
       )}
-      {t.amount?.suggest && t.done !== 'undo' && (
+      {t.amount?.suggest && t.done !== 'undo' && !t.double && (
         // (owner, F18) the same amount again and again: offer to make it the default of this kind
         <div class="tact" data-testid="toast-suggest">
           <span data-testid="toast-suggest-text">{t.amount.suggest.text}</span>
@@ -251,7 +272,7 @@ function ToastView() {
           </span>
         </div>
       )}
-      {t.earlier && (
+      {t.earlier && !t.double && (
         // two taps to log something that happened a little while ago: the button, then one of these (owner)
         <div class="tback" data-testid="toast-earlier">
           <span>היה לפני</span>

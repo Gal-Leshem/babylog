@@ -986,6 +986,17 @@ No names, addresses or secrets in this file (the repository is public).
   numbers, tired signs and "predictable after about 3 months" instead; apps adjust an age table with the baby's sleep.
   Proposal (a card from the family's own data, a temporary data check first) and the owner's decisions in `BACKLOG.md` F12.
 
+## 4 December 2026: F1 a double entry by both parents
+- **(owner)** When the other parent logged exactly the same kind up to 5 minutes before (פיפי is not קקי, the same nursing side,
+  a bottle of the same kind, tummy time; sleep and medicines have their own guards), the toast after the tap says "👥 כבר נרשם
+  ע״י X לפני 2 דק׳" in a row of its own with "מחיקת הרישום שלי" (it takes this entry back like "בטל"; then "נמחק · נשאר הרישום
+  של X"), in place of "היה לפני" and the bottle amount; 6 s, outlined. No blocking dialog.
+- The other entry may arrive only with the tap's own sync answer (both tapped at once): the toast is checked again at every
+  change while it is up (`watchDouble` in `actions.ts`, at most 30 s). Only the later of the two entries (start, then id) is
+  warned, so two phones never both delete and one entry always stays (`src/app/double.ts`).
+- Usage names `double.shown`, `double.delete` added at the end. Tests: `tests/double.test.ts`, `e2e/double.spec.ts` (the late
+  check and the other-parent rule each broken once to prove their tests).
+
 ## 4 December 2026: F12 awake time between sleeps
 - **(owner)** A new question in "תובנות", "כמה זמן ערות בין שינה לשינה?" (`Wake windows`): the usual awake time by day
   ("כ-2:10 שעות בדרך כלל, ביום", "רוב הפעמים: בין ... ל-..."), the first of the morning after the night, and three parts

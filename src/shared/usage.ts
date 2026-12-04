@@ -82,6 +82,9 @@ const LABELS = {
   'log.tummy': 'רישום: זמן בטן',
   'tummy.window': 'חלון זמן בטן',
   'tummy.sources': 'זמן בטן: מקורות',
+  // (owner, F1) the other parent logged the same a few minutes before: the warning shown, and "מחיקת הרישום שלי" used
+  'double.shown': 'רישום כפול: הוצג',
+  'double.delete': 'רישום כפול: נמחק',
   // (F20) missed when that question was added: its card views were not counted; (owner, F12) awake time between sleeps
   'seen.nursingLength': 'נצפתה: כמה זמן נמשכת הנקה',
   'seen.awake': 'נצפתה: זמן ערות',
