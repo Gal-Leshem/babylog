@@ -32,8 +32,8 @@ data in the owner's private Google Sheet, server = Google Apps Script web app, h
 ## Where we are (open items with the owner; one list for every area, 29 November 2026)
 Everything built is live; the three parallel sessions are closed and their knowledge is in the skills (`CLAUDE.md`).
 `dev` may be ahead of `main` by guides and docs only; they reach `main` with the next app change (owner: docs alone are not
-shipped). Last ship: F21 tummy time (30 Nov, `af0a502`, live, LIVE TEST PASSED, prod and the family server deployed);
-F20 nursing length shipped before it (`9b233e4`).
+shipped). Last ship: F1 double entry and F12 awake time (4 Dec, `44142fd`, live, prod and the family server deployed);
+F21 tummy time before them (`af0a502`).
 
 Next up: nothing in progress. **F21 tummy time** is live (30 Nov): off until the owner turns it on in Settings > "פעילות"
 (shared by both phones; goal and icon there); decisions and what is not in this version in `docs/BACKLOG.md` F21; F21b
