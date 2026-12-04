@@ -51,8 +51,8 @@ Waiting for the owner (ask when it fits, do not build before):
 Decided not now (owner, 27 Nov): moving a family's sheet to its own Drive (only when a family asks).
 
 Waiting for something from the owner's daily use:
-2. **The next sync log** (Settings > מתקדם > "יומן סנכרון" > "העתקה"): log 4 (27 Nov, `REFACTOR_PLAN.md` section 8) was
-   read; the next one should include a stretch of more than 10 minutes open and untouched (the slowed full list). Script cache
+2. **The next sync log** (Settings > מתקדם > "יומן סנכרון" > "העתקה"): log 6 (3 Dec, `REFACTOR_PLAN.md` section 8) was
+   read: nothing to change, 4% of the quota. Still unseen: a stretch of more than 30 minutes open and untouched. Script cache
    stage 1: not now (owner; `BACKLOG.md`, look again when a family is added or a day goes above about 20%).
 3. **The first family** (live, `families.json`): hear how it goes; its feedback reaches the owner's phone through the admin code.
    Adding another: the `families` skill ("Adding a family, end to end") and `INSTALL.he.md` "משפחה נוספת".

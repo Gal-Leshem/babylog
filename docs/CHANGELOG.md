@@ -1016,6 +1016,17 @@ No names, addresses or secrets in this file (the repository is public).
   the day of 3 months was counted, a sleep nested in a longer one made a gap, and the first window's rules were half
   proven; all three fixed with tests.
 
+## 4 December 2026: sync log 6 and nine days of usage read (no code change)
+- Log 6 (one phone, 3 Dec evening): checks 1.0 to 2.0 s and returns 2.0 to 2.7 s with the server at 0.0 to 0.1, as before; the
+  tap's timed parts add up (the nested-timing fix holds); three 10 s timeouts between fast successes: the phone's network.
+  Found while reading: a log row's time is the end of the exchange (`REFACTOR_PLAN.md` section 8, log 6; `perf-analyst`, checked
+  against `engine.ts`).
+- Usage: 4% of the daily quota yesterday (2,143 of 50,000), about 20 to 25 families of room at 75%; script cache still not needed.
+  The nursing-length question showed no views because its counter was missing (already fixed with F12, live 4 Dec). Insights
+  cards are seen less the lower they sit (the first two about 18 times in 30 Nov to 3 Dec, the last about 3). Tummy time was
+  used on the day it was turned on (30 Nov) and not on 1 to 3 Dec. Deletions on the busier phone were 3 to 5 a day before F1
+  (a baseline for "רישום כפול").
+
 ## Habits that paid off
 - After adding a regression test, break the fix temporarily and confirm the test fails.
 - Run the browser suite against a slow server; timing bugs only show there.

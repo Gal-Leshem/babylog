@@ -365,6 +365,28 @@ answers with changes only (1 and 4 events, 0.5 and 1.5 KB); every other answer "
   **Decision (owner, 28 Nov 2026): not built** (a few MB a day of data saved, no speed and no server time; the safety net stays a
   real full list).
 
+### Log 6, 3 December 2026 (one phone, 20:25 to 23:43, 60 exchanges), with 9 days of request counts
+Contents: 1 opening, 8 returns, 1 tap, 50 checks; no full list, no retry, no "אין חיבור"; 3 answers with changes only (1 to 3
+events, 0.3 to 0.8 KB); 3 timeouts ("פג הזמן", 10 s), where logs 3 to 5 had none.
+- **A row's time is the END of the exchange** (`note()` runs after the answer or the abort; `SyncLogEntry.at`): subtract its total
+  to place it. So the timed-out return (23:43:25, 10.1 s) and the next return (23:43:28, 2.0 s) did not overlap.
+- **Timeouts:** each sits between successes of 1.5 to 2.0 s with the server at 0.0 to 0.1 (one of them a return after
+  the app was hidden a while): the phone's network or iOS waking, nothing in the code (a check has no retry; the 10 s abort is
+  `callApi`'s). After a failed return "מהפתיחה עד שהנתונים הוצגו" counts from the FIRST attempt (`returnAt` is cleared only on
+  success): 13.6 s = 10.1 timed out + about 1 s + 2.0 of the second return, which a new visibility/focus event started.
+- **Checks:** 1.0 to 2.0 s (median about 1.2), server 0.0 to 0.1. **Returns and the opening:** 2.0 to 2.7 s, server 0.0 to 0.1.
+- **The tap (22:09:48, 5 s after an opening, 1.5 h after the last exchange):** 4.8 s, server 3.0; parts 0.3 + 0.3 + 1.6 + 0.2 +
+  0.4 + 0.1 = 2.9, "לשונית ושורות" 1.6 below "שרת": the nested-timing fix holds. 1.6 s is inside log 5's 0.5 to 2.1 (a cold
+  instance is a guess; one tap, no trend).
+- **Pace as built:** 5 s for two minutes after the return at 23:20:19, then 15 s; 15 s at 20:25 to 20:27. After some returns the
+  regular timer still checks 0.3 to 2 s after the return ended (one extra request) or only 14 to 15 s later (a return does not
+  restart the timer, only a touch does): about one request a return, not worth a change.
+- **Request counts ("עומס על השרתים", 26 Nov to 3 Dec):** the owner's server 940 to 1,380 requests a day (both phones; one phone
+  that stays on screen makes 840 to 1,230 of them), the first family's 610 to 1,160 (one phone). Yesterday (3 Dec): about 1,374 +
+  769 = 2,143 property calls, 4% of 50,000 (26 Nov: 2%, a day when counting began at midday). Per family about 1,400 to 2,000 calls
+  a day, so about 20 to 25 families at 75%: the low end of the earlier 20 to 35.
+- **Nothing to change.** Script cache stage 1 stays "not now" (threshold about 20% a day).
+
 ### Proposal: the script cache for the per-request read (examined 26 November 2026, at the owner's request; not built)
 Raised by the families session; the owner asked for an orderly proposal (gain, speed, risks) before anything is built.
 - **Facts (Google's pages, read 26 November 2026):** `CacheService.getScriptCache()` is common to all users of one script (so

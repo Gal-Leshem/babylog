@@ -52,9 +52,9 @@ this skill means the `sync` / `list` paths. `src/app/screens/SyncLog.tsx` with f
   request after the phone was idle 0.5 to 1.5 s slower; openings with news 2.3 to 2.5 s (log 2), without news 1.3 to 2.8 s.
 - A tap: phone log 4: 2.2 to 2.6 s total, server 1.1 to 1.5 s, "לשונית ושורות" 0.7 to 0.8 of it (log 3: 2.4 to 5.9 s, untimed parts);
   CI after the fix: server 0.8 to 1.3 s, `sheet` (Events tab lookup + row count, where the spreadsheet loads) 0.24 to 0.83 s.
-- Daily quota shared by every server (one Google account): 50,000 properties calls; 26 Nov: owner about 524, first family
-  about 338 (2% together). Estimate per server = requests + 2 x
-  operations (`src/shared/quota.ts`). Capacity: about 20 to 35 families at 75% (about 10 if heavy users).
+- Daily quota shared by every server (one Google account): 50,000 properties calls; 3 Dec (log 6): owner about 1,374, first
+  family about 769 (4% together; a phone left on screen makes about 1,000 requests a day). Estimate per server = requests + 2 x
+  operations (`src/shared/quota.ts`). Capacity: about 20 to 25 families at 75% at today's use (about 10 if heavy users).
 - An hour open untouched: about 118 requests, 3 or 4 of them full lists (pace: 5 s for 2 minutes after a use, then 15 s, 30 s after
   10 minutes, 60 s after 30; full list 5 / 15 / 30 minutes).
 - Script cache stage 0 (`cacheProbe` rows in TIMING): a properties read 8 to 103 ms (about 40), a cache read that hits 5 to 65 ms
@@ -85,10 +85,13 @@ Hand it to the `perf-analyst` agent with the newest section 8 of `docs/REFACTOR_
 against the log yourself before writing a new dated section 8 entry (what it shows, where the time went, comparison, proposals,
 then the owner's decisions).
 Log 4 (27 Nov) showed the timing complete; log 5 (28 Nov) showed the slowed full list working (one in 15 minutes untouched,
-none on a touch when not due) and found the nested-timing bug. The next log should show the tap's parts adding up now ("לשונית
-ושורות" never above "שרת") and, if an app is left open for over 30 minutes, checks a minute apart and a full list every 30.
+none on a touch when not due) and found the nested-timing bug. Log 6 (3 Dec) confirmed the tap's parts add up. The next log should show,
+if an app is left open for over 30 minutes, checks a minute apart and a full list every 30.
 
 ## Learned (add one line per new trap: what happened -> the rule)
+- A log row's time is when the exchange ENDED (two returns 3 s apart looked overlapping) -> subtract its total to place it; after a
+  failed return "מהפתיחה עד שהנתונים הוצגו" counts from the first attempt.
+- A timeout between successes with the server at 0.0 (log 6, three in 3.5 h) is the phone's network, not the code.
 - "לשונית ושורות" read more than the whole server time: a timed call (counting the rows) contained another of the same kind
   (finding the tab) -> nested timings count once (`makeTimer` in `src/server/timing.ts`); a part above "שרת" is a measuring bug.
 - A request made from a render (`doseCount` in `withOlderDoses`) deleted its key and re-rendered on a refusal: 450 requests in
@@ -120,4 +123,4 @@ Engine tests in `tests/engine.test.ts`; the built bundle in the fake Google runt
 count calls, not only results; browser tests count requests per tap / per open (`/__calls` on the mock). After shipping, the
 `TIMING` table in the `main` server report.
 
-Last reviewed: 28 November 2026 (log 5: the slowed full list confirmed; nested timings counted once).
+Last reviewed: 4 December 2026 (log 6: timings add up, three network timeouts, 4% of the quota; nothing to change).
