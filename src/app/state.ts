@@ -141,6 +141,11 @@ export interface Toast {
   sticky?: boolean;
   /** (owner, feedback #6) one more step offered in a row of its own, e.g. after a medicine's last dose: archive it */
   offer?: { text: string; label: string; act: () => void };
+  /**
+   * (owner, F1) the other parent logged exactly the same a few minutes before: a row of its own (`text`) with "מחיקת הרישום
+   * שלי", which takes this entry back like "בטל" and says whose entry stays (`kept`). "היה לפני" and the amount make room for it.
+   */
+  double?: { text: string; kept: string };
 }
 
 /** How long the toast stays after one of its buttons was used (owner: a moment of feedback, then gone). */
@@ -206,6 +211,8 @@ export function hideToast(): void {
   emitToast();
 }
 export const isToastGone = (): boolean => toastGone;
+/** The toast on screen, gone or not (null: none). */
+export const currentToast = (): Toast | null => toast;
 export const useToast = (): Toast | null =>
   useSyncExternalStore(
     (fn) => {

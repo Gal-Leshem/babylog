@@ -82,6 +82,9 @@ const LABELS = {
   'log.tummy': 'רישום: זמן בטן',
   'tummy.window': 'חלון זמן בטן',
   'tummy.sources': 'זמן בטן: מקורות',
+  // (owner, F1) the other parent logged the same a few minutes before: the warning shown, and "מחיקת הרישום שלי" used
+  'double.shown': 'רישום כפול: הוצג',
+  'double.delete': 'רישום כפול: נמחק',
 } as const;
 
 export type UsageName = keyof typeof LABELS;

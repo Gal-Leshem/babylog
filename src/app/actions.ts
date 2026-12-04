@@ -6,7 +6,8 @@ import { openSleep } from '../shared/domain';
 import { formatLocal, parseLocal } from '../shared/tz';
 import type { BabyEvent } from '../shared/types';
 import { KIND_LABEL, errorText, fromKind, hm, kindOf, kindOfBottle, nowLocal, timeOf, type Kind } from './labels';
-import { type Suggest, type Toast, count, declineDefault, engine, getPrefs as prefs, showToast } from './state';
+import { type Suggest, type Toast, count, currentToast, declineDefault, engine, getPrefs as prefs, isToastGone, showToast, updateToast } from './state';
+import { doubleOf, doubleText, keptText } from './double';
 import { babyWords } from './words';
 
 const W = () => babyWords(engine.getState().settings.babySex);
@@ -67,6 +68,43 @@ export function earlierFor(id: string, field: 'start' | 'end', at: string, text:
   };
 }
 
+/** (owner, F1) How long the toast stays once it says the other parent already logged the same (a little longer: one more row to read). */
+export const DOUBLE_TOAST_MS = 6_000;
+/** After "מחיקת הרישום שלי": a moment to read whose entry stays, then gone. */
+export const DOUBLE_DONE_MS = 2_000;
+/** How long the toast's watch for a double lasts at most (the toast is gone long before). */
+const DOUBLE_WATCH_MS = 30_000;
+
+/**
+ * (owner, F1, 4 Dec 2026) Watches the toast on screen for the entry `id` just logged: when the other parent logged exactly the
+ * same a few minutes before (`doubleOf`), the toast says so and offers "מחיקת הרישום שלי". The other entry may already be on the
+ * phone, or arrive with this tap's own sync answer (both parents tapped at about the same time): so it is checked now and again
+ * at every change while this toast is still up and not taken back.
+ */
+function watchDouble(id: string): void {
+  const toastId = currentToast()?.id;
+  if (toastId === undefined) return;
+  let stop = (): void => {};
+  const check = (): boolean => {
+    const t = currentToast();
+    if (!t || t.id !== toastId || isToastGone() || t.done === 'undo' || t.double) return true;
+    const other = doubleOf(engine.getState().events, id, me());
+    if (!other) return false;
+    count('double.shown');
+    updateToast(toastId, { tone: 'warn', double: { text: doubleText(other, Date.now()), kept: keptText(other) }, done: undefined }, DOUBLE_TOAST_MS);
+    return true;
+  };
+  if (check()) return;
+  const unsubscribe = engine.subscribe(() => {
+    if (check()) stop();
+  });
+  const timer = setTimeout(() => stop(), DOUBLE_WATCH_MS);
+  stop = () => {
+    clearTimeout(timer);
+    unsubscribe();
+  };
+}
+
 /** One-tap logging of a kind "right now", with a 5 second undo. */
 export function quickLog(kind: Kind): void {
   const { type, detail } = fromKind(kind);
@@ -80,6 +118,7 @@ export function quickLog(kind: Kind): void {
   const toastFor = (text: (t: string) => string, extra: Partial<Parameters<typeof showToast>[0]> = {}, ms = TAP_TOAST_MS) => {
     const mv = earlierFor(id, 'start', start, text);
     showToast({ text: text(start), earlier: mv.earlier, undo: () => (mv.unmove(), undoOp(res.opId, { action: 'delete', id })), ...extra }, ms);
+    watchDouble(id);
   };
   // A feed or a diaper while the baby is marked asleep: often he really is still asleep (a night feed or change), so nothing
   // changes by itself; the toast says so and offers to mark him awake with one tap.
@@ -167,6 +206,7 @@ export function logBottle(kind: BottleKind, ml?: number): void {
   };
   const asleep = openSleep(engine.getState().events) ? { action: { label: W().markAwake, note: W().stillMarkedAsleep, run: toggleSleep } } : {};
   showToast({ text: text(), earlier: mv.earlier, amount: { ml: given, step, suggest: suggestDefault(kind, given, id) }, sticky: true, undo, ...asleep }, BOTTLE_TOAST_MS);
+  watchDouble(id);
 }
 
 /**
@@ -184,6 +224,7 @@ export function logTummy(minutes: number): void {
   const text = (t: string) => savedText(label, timeOf(t), offline);
   const mv = earlierFor(id, 'start', start, text);
   showToast({ text: text(start), earlier: mv.earlier, undo: () => (mv.unmove(), undoOp(res.opId, { action: 'delete', id })) }, TAP_TOAST_MS);
+  watchDouble(id);
 }
 
 /** The sleep button: falls asleep or wakes up depending on the current state. */
