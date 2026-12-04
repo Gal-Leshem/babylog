@@ -1,10 +1,10 @@
 {
   "job": "prod",
   "status": "success",
-  "sha": "af0a502",
+  "sha": "a75d5fb",
   "ref": "main",
-  "at": "2026-11-30T07:25:35.233Z",
-  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/46372805036",
+  "at": "2026-12-04T07:49:56.687Z",
+  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/47291586892",
   "logs": {
     "deploy-prod": [
       "+ npx tsx scripts/deploy-server.ts prod",
@@ -13,15 +13,15 @@
       "::add-mask::[deployment]",
       "::add-mask::[deployment]",
       "server bundle ready (production, 83 KB)",
-      "Pushed 2 files at 7:25:32 AM.",
+      "Pushed 2 files at 7:49:52 AM.",
       "└─ apps-script/dist/appsscript.json",
       "└─ apps-script/dist/Code.js",
-      "redeployed existing web app deployment (version 103)",
+      "redeployed existing web app deployment (version 104)",
       "::add-mask::[deployment]",
       "deployment version=HEAD entryPoints=[WEB_APP(access=ANYONE_ANONYMOUS, executeAs=USER_DEPLOYING)]",
       "deployment version=103 entryPoints=[WEB_APP(access=ANYONE_ANONYMOUS, executeAs=USER_DEPLOYING)]",
       "prod server deployed",
-      "took 7s"
+      "took 13s"
     ],
     "install": [
       "+ npm ci",
@@ -29,12 +29,12 @@
       "npm warn deprecated glob@11.1.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting [email]",
       "npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting [email]",
       "",
-      "added 657 packages, and audited 658 packages in 5s",
+      "added 657 packages, and audited 658 packages in 8s",
       "",
       "210 packages are looking for funding",
       "  run `npm fund` for details",
       "",
-      "10 vulnerabilities (8 moderate, 2 high)",
+      "12 vulnerabilities (9 moderate, 2 high, 1 critical)",
       "",
       "To address issues that do not require attention, run:",
       "  npm audit fix",
@@ -43,7 +43,7 @@
       "  npm audit fix --force",
       "",
       "Run `npm audit` for details.",
-      "took 5s"
+      "took 8s"
     ]
   }
 }
