@@ -63,6 +63,95 @@ export function sideLengths(events: readonly BabyEvent[], lo: number, hi: number
   return out;
 }
 
+/**
+ * (owner, F12, 4 Dec 2026) "כמה זמן ער בין שינות?": the awake time from a wake-up to the next sleep, from this family's own
+ * sleeps only, never an age table. Shown only from 3 months (MoH: no body clock before; CPS: more predictable after), counting
+ * only what was logged from that day, and only once the numbers are stable (enough gaps on enough days, a narrow middle half).
+ */
+export const AWAKE_FROM_MONTHS = 3;
+export const MIN_AWAKE_GAPS = 20;
+/** a gap shorter than this is a waking in the middle of a sleep, longer than this most likely a sleep that was not logged */
+export const AWAKE_MIN_GAP = 15;
+export const AWAKE_MAX_GAP = 6 * 60;
+/** a sleep shorter than this (a doze in the car, on a shoulder) is no clear boundary: the gaps on either side are not counted */
+export const AWAKE_MIN_SLEEP = 20;
+/** daytime, by the hour of the wake-up: three parts of 4 hours (night wakings are not wake windows) */
+export const AWAKE_DAY_FROM = 7;
+export const AWAKE_DAY_TO = 19;
+export const AWAKE_PART_HOURS = 4;
+/** stable: the middle half of all the gaps is no wider than this share of their median */
+export const AWAKE_MAX_SPREAD = 0.6;
+
+/** The day the baby turns `k` whole calendar months (born on the 31st: the last day of a shorter month), as in the age line. */
+export function monthsAfter(birth: string, k: number): string {
+  const [by, bm, bd] = birth.split('-').map(Number) as [number, number, number];
+  const y = by + Math.floor((bm - 1 + k) / 12);
+  const m = ((bm - 1 + k) % 12) + 1;
+  const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return `${y}-${String(m).padStart(2, '0')}-${String(Math.min(bd, last)).padStart(2, '0')}`;
+}
+
+export interface Awake {
+  /** the day of 3 months; null without a date of birth */
+  from: string | null;
+  ageOk: boolean;
+  /** the first awake time of the day, after the night's sleep */
+  first: Spread | null;
+  /** 07:00 to 11:00, 11:00 to 15:00, 15:00 to 19:00 by the wake-up; null usual: too few gaps in that part */
+  parts: { from: number; to: number; usual: Spread | null; n: number }[];
+  all: Spread | null;
+  n: number;
+  days: number;
+  stable: boolean;
+}
+
+/** (owner, F12) The awake gaps between finished sleeps in the window, from the day of 3 months on. */
+export function awakeTimes(events: readonly BabyEvent[], nowEpoch: number, birth: string | undefined): Awake {
+  const w = insightWindow(nowEpoch);
+  const from = birth ? monthsAfter(birth, AWAKE_FROM_MONTHS) : null;
+  const ageOk = from !== null && from <= localDate(nowEpoch);
+  const nParts = (AWAKE_DAY_TO - AWAKE_DAY_FROM) / AWAKE_PART_HOURS;
+  const byPart: number[][] = Array.from({ length: nParts }, () => []);
+  const first: number[] = [];
+  const all: number[] = [];
+  const days = new Set<string>();
+  if (ageOk) {
+    const lo = Math.max(w.lo, dayStart(from));
+    const sleeps = live(events)
+      .filter((e) => e.type === 'sleep' && e.start && e.end)
+      .map((e) => ({ s: parseLocal(e.start), e: parseLocal(e.end) }))
+      .filter((x) => x.e > x.s)
+      .sort((a, b) => a.s - b.s);
+    for (let i = 0; i + 1 < sleeps.length; i++) {
+      const a = sleeps[i]!;
+      const b = sleeps[i + 1]!;
+      if (a.e < lo || b.s >= w.hi || a.e > b.s) continue; // outside the days counted, or overlapping sleeps
+      if (a.e - a.s < AWAKE_MIN_SLEEP * MIN || b.e - b.s < AWAKE_MIN_SLEEP * MIN) continue;
+      const gap = (b.s - a.e) / MIN;
+      if (gap < AWAKE_MIN_GAP || gap > AWAKE_MAX_GAP) continue;
+      const h = localHour(a.e);
+      // the first awake time of the day: after a sleep of 2 hours or more that began at night, ending 05:00 to 10:00
+      if (isNightHour(localHour(a.s)) && a.e - a.s >= NIGHT_START_MIN_LEN * MIN && h >= 5 && h < 10) first.push(gap);
+      else if (h >= AWAKE_DAY_FROM && h < AWAKE_DAY_TO) byPart[Math.floor((h - AWAKE_DAY_FROM) / AWAKE_PART_HOURS)]!.push(gap);
+      else continue; // a night waking
+      all.push(gap);
+      days.add(localDate(a.e));
+    }
+  }
+  const allS = all.length ? spread(all) : null;
+  const stable = allS !== null && all.length >= MIN_AWAKE_GAPS && days.size >= MIN_DAYS && allS.high - allS.low <= AWAKE_MAX_SPREAD * allS.median;
+  return {
+    from,
+    ageOk,
+    first: first.length >= MIN_PART_GAPS ? spread(first) : null,
+    parts: byPart.map((g, k) => ({ from: AWAKE_DAY_FROM + k * AWAKE_PART_HOURS, to: AWAKE_DAY_FROM + (k + 1) * AWAKE_PART_HOURS, usual: g.length >= MIN_PART_GAPS ? spread(g) : null, n: g.length })),
+    all: allS,
+    n: all.length,
+    days: days.size,
+    stable,
+  };
+}
+
 const median = (xs: readonly number[]) => quantile([...xs].sort((a, b) => a - b), 0.5);
 /** A clear difference: at least `abs` and at least `rel` of the usual value. */
 const trendOf = (now: number, usual: number, abs: number, rel: number): Trend => {
@@ -130,7 +219,10 @@ export interface MoreAnswers {
   bottleSize: { kind: BottleKind; byDay: { date: string; ml: number }[]; usual: number; recent: number; before: number; trend: Trend }[] | null;
   /** (F18) feedings in the 7 full days with a bottle in them */
   bottleShare: { withBottle: number; total: number } | null;
-  progress: Record<'feedsToday' | 'sides' | 'nursingLength' | 'cluster' | 'nextFeed' | 'sleepDay' | 'nightStart' | 'nightTrend' | 'lastPoop' | 'diapersToday' | 'unusual' | 'bottlesToday' | 'bottleSize' | 'bottleShare', Progress>;
+  /** (owner, F12) null until 3 months, enough gaps and stable numbers; the gate's state is in `awakeGate` */
+  awake: Awake | null;
+  awakeGate: Awake;
+  progress: Record<'awake' | 'feedsToday' | 'sides' | 'nursingLength' | 'cluster' | 'nextFeed' | 'sleepDay' | 'nightStart' | 'nightTrend' | 'lastPoop' | 'diapersToday' | 'unusual' | 'bottlesToday' | 'bottleSize' | 'bottleShare', Progress>;
 }
 
 /** For each of the 7 full days: how many of `times` fell before the same time of day as now; the days that had any at all. */
@@ -178,7 +270,7 @@ function todayVsUsual(times: readonly number[], days: readonly string[], nowEpoc
  * `nursing` (F18): whether the family nurses; without nursing, the ml eaten from bottles is one of the things "היום חריג" looks
  * at (with nursing it is left out: a bottle day says little when most feeds are at the breast).
  */
-export function moreAnswers(events: readonly BabyEvent[], nowEpoch: number, mergeWindowMin: number, opts: { nursing?: boolean } = {}): MoreAnswers {
+export function moreAnswers(events: readonly BabyEvent[], nowEpoch: number, mergeWindowMin: number, opts: { nursing?: boolean; birth?: string } = {}): MoreAnswers {
   const w = insightWindow(nowEpoch);
   const days: string[] = [];
   for (let d = w.from; d <= w.to; d = addDays(d, 1)) days.push(d);
@@ -388,7 +480,11 @@ export function moreAnswers(events: readonly BabyEvent[], nowEpoch: number, merg
         }
       : null;
 
+  const awake = awakeTimes(evs, nowEpoch, opts.birth);
+
   return {
+    awake: awake.ageOk && awake.stable ? awake : null,
+    awakeGate: awake,
     feedsToday: ft.days >= MIN_DAYS ? { today: ft.today, usualByNow: ft.usualByNow, usualDay: ft.usualDay, trend: ft.trend, withBottle: withBottleToday } : null,
     bottlesToday: bCount.days >= MIN_DAYS ? { count: bCount, ml: bMl } : null,
     bottleSize,
@@ -405,6 +501,7 @@ export function moreAnswers(events: readonly BabyEvent[], nowEpoch: number, merg
     diapersToday,
     unusual,
     progress: {
+      awake: { have: awake.n, need: MIN_AWAKE_GAPS },
       feedsToday: { have: ft.days, need: MIN_DAYS },
       sides: { have: presses.length, need: MIN_SIDES },
       nursingLength: { have: sideList.length, need: MIN_SIDES },

@@ -3,6 +3,9 @@ import type { MoreAnswers } from '../shared/questions-data';
 import type { UsageQuestion } from '../shared/usage';
 import { type Feeding, bottleKindsOn } from '../shared/bottle';
 import type { BabyWords } from './words';
+import { AWAKE_SOURCES } from './sleep-sources';
+import type { Source } from './tummy-sources';
+import { AWAKE_DAY_FROM, AWAKE_DAY_TO, AWAKE_FROM_MONTHS, AWAKE_MAX_GAP, AWAKE_MAX_SPREAD, AWAKE_MIN_GAP, AWAKE_MIN_SLEEP, MIN_AWAKE_GAPS, MIN_DAYS } from '../shared/questions-data';
 
 /** Everything the questions are answered from. */
 export interface AllData {
@@ -16,7 +19,7 @@ export interface AllData {
  * may turn any question on or off by hand (per phone, `prefs.questions`); one turned on without enough data shows how much is
  * still missing. The words here are neutral (no "ישן" / "ישנה"): anything about the baby comes from words.ts.
  */
-export type QuestionId = 'feedsToday' | 'gaps' | 'nextFeed' | 'sides' | 'cluster' | 'night' | 'nightTrend' | 'sleepDay' | 'nightStart' | 'lastPoop' | 'diapersToday' | 'poop' | 'unusual' | 'bottlesToday' | 'bottleSize' | 'bottleShare' | 'nursingLength';
+export type QuestionId = 'feedsToday' | 'gaps' | 'nextFeed' | 'sides' | 'cluster' | 'night' | 'nightTrend' | 'sleepDay' | 'nightStart' | 'lastPoop' | 'diapersToday' | 'poop' | 'unusual' | 'bottlesToday' | 'bottleSize' | 'bottleShare' | 'nursingLength' | 'awake';
 export type Category = 'feed' | 'sleep' | 'diaper' | 'general';
 // the usage measurement knows every question by the same id (a question missing there does not compile)
 const sameIds: [QuestionId] extends [UsageQuestion] ? ([UsageQuestion] extends [QuestionId] ? true : never) : never = true;
@@ -53,6 +56,15 @@ export interface Question {
   manualOnly?: boolean;
   /** (owner, feedback #5) false when this family's kinds of feeding do not offer it (`allQuestions`): listed, off until turned on */
   fits?: boolean;
+  /**
+   * (owner, F12) a reason beyond the count why there is no answer yet (the baby's age, numbers not yet stable): while it gives
+   * one, the question is not ready, and a card turned on by hand shows the reason
+   */
+  gate?: (a: AllData) => string | null;
+  /** (owner, F12) in "בחירת שאלות" while it waits, instead of "תופיע לבד כשיהיו מספיק נתונים" */
+  waitShort?: string;
+  /** (owner, F12) public sources with their links, at the end of "מה זה אומר?" */
+  sources?: Source[];
 }
 
 const soFar = (p: Progress) => `עד עכשיו ${p.have}.`;
@@ -110,6 +122,7 @@ const FIRST: Question[] = [
 ];
 
 
+const pad = (h: number) => `${String(h).padStart(2, '0')}:00`;
 const days = (p: Progress) => `התשובה תופיע אחרי ${p.need} ימים של רישום. ${soFar(p)}`;
 const TODAY_HOW = (what: string, merge: number) => [
   `לכל אחד מ-7 הימים המלאים האחרונים נספרים ${what} עד אותה שעה ביום${merge ? ` (הנקות בהפרש של עד ${merge} דקות הן האכלה אחת)` : ''}. "יום רגיל" הוא האמצע של הימים האלה; יום שלא נרשם בו כלום לא נספר.`,
@@ -302,6 +315,51 @@ const MORE: Question[] = [
     ],
   },
   {
+    // (owner, F12, 4 Dec 2026) from 3 months only, from the family's own sleeps since then, once the numbers are stable
+    id: 'awake',
+    cat: 'sleep',
+    q: 'כמה זמן ערות בין שינה לשינה?',
+    term: 'Wake windows',
+    desc: 'זמן הערות הרגיל ביום, מהתעוררות ועד השינה הבאה',
+    waitShort: `תופיע לבד מגיל ${AWAKE_FROM_MONTHS} חודשים, כשיהיו מספיק נתונים והדפוס יציב`,
+    prog: (a) => a.more.progress.awake,
+    gate: (a) => {
+      const g = a.more.awakeGate;
+      if (g.from === null) return `השאלה מוצגת רק מגיל ${AWAKE_FROM_MONTHS} חודשים, ולכן היא צריכה את תאריך הלידה (הגדרות > פרטים).`;
+      if (!g.ageOk) return `השאלה מוצגת רק מגיל ${AWAKE_FROM_MONTHS} חודשים, ונספרות בה רק שינות מאותו יום. ${AWAKE_FROM_MONTHS} חודשים: ב-${g.from.split('-').reverse().join('.')}.`;
+      if (g.n >= MIN_AWAKE_GAPS && !g.stable)
+        return g.days < MIN_DAYS
+          ? `יש ${g.n} זמני ערות, אבל רק מ-${g.days} ימים. התשובה תופיע כשיהיו רישומים מ-${MIN_DAYS} ימים לפחות.`
+          : 'יש מספיק רישומים, אבל זמני הערות עוד משתנים מאוד מפעם לפעם. התשובה תופיע כשהדפוס יתייצב.';
+      return null;
+    },
+    wait: (p) => `נספרות רק שינות מגיל ${AWAKE_FROM_MONTHS} חודשים. התשובה תופיע אחרי ${p.need} זמני ערות ביום, מ-${MIN_DAYS} ימים לפחות, כשהדפוס יציב. ${soFar(p)}`,
+    how: () => [
+      `נמדד הזמן מסוף שינה אחת ועד תחילת השינה הבאה, ב-7 הימים המלאים האחרונים, ורק מהיום שבו מלאו ${AWAKE_FROM_MONTHS} חודשים.`,
+      `רק ביום, לפי שעת ההתעוררות: מ-${pad(AWAKE_DAY_FROM)} עד ${pad(AWAKE_DAY_TO)}, בשלושה חלקים של 4 שעות. התעוררויות בלילה לא נספרות.`,
+      'זמן הערות הראשון של הבוקר, אחרי שנת הלילה (שינה של שעתיים ומעלה שהתחילה בלילה והסתיימה בין 05:00 ל-10:00), מוצג בנפרד.',
+      `לא נספרים: ערות של פחות מ-${AWAKE_MIN_GAP} דקות (התעוררות באמצע שינה), של יותר מ-${AWAKE_MAX_GAP / 60} שעות (כנראה שינה שלא נרשמה), וזמנים לפני או אחרי שינה של פחות מ-${AWAKE_MIN_SLEEP} דקות (נמנום קצר הוא לא גבול ברור).`,
+      `השאלה מופיעה לבד רק כשהדפוס יציב: לפחות ${MIN_AWAKE_GAPS} זמני ערות מ-${MIN_DAYS} ימים לפחות, והחצי האמצעי שלהם לא רחב מ-${Math.round(AWAKE_MAX_SPREAD * 100)}% מהאמצע.`,
+      'מוצג האמצע (החציון) של הזמנים; "רוב הפעמים" הוא החצי האמצעי שלהם.',
+    ],
+    about: (w) => [
+      {
+        title: 'מה זה',
+        text: `כמה זמן ${w.baby} ${w.awake} בדרך כלל בין שינה לשינה ביום, מההתעוררות ועד השינה הבאה, לפי הרישומים שלכם בלבד. זה תיאור של הימים שלכם, לא לוח זמנים ולא המלצה. אף גוף רשמי לא מפרסם זמני ערות לפי גיל, והטבלאות שמופיעות ברשת שונות מאוד זו מזו, ולכן אין כאן השוואה לטבלה.`,
+      },
+      {
+        title: `למה רק מגיל ${AWAKE_FROM_MONTHS} חודשים`,
+        text: `לפי משרד הבריאות, "עד גיל 3 חודשים לתינוקות עדיין אין שעון ביולוגי ולכן אין מנוע פנימי שאומר להם מתי יום ומתי לילה". לפי איגוד רופאי הילדים בקנדה, בשלב כלשהו אחרי גיל 3 חודשים הרגלי השינה נעשים צפויים יותר, ואפשר לצפות לשנ״צים סדירים יותר (בתרגום שלנו). לכן השאלה מוצגת רק מגיל ${AWAKE_FROM_MONTHS} חודשים, נספרות בה רק שינות מאז, והיא מופיעה לבד רק כשהדפוס יציב.`,
+      },
+      {
+        title: 'למה כדאי לדעת',
+        text: `כשיודעים כמה זמן ${w.baby} ${w.awake} בדרך כלל בכל חלק של היום, קל יותר לתכנן יציאה, מקלחת או זמן משחק, וגם ההורה השני יודע למה לצפות. איגוד רופאי הילדים בקנדה כותב שיומן שינה יכול לעזור לזהות את דפוס השינה הקבוע (בתרגום שלנו). המספר הוא רק תיאור: לפי משרד הבריאות, "סימנים כמו עיניים אדומות או שפשוף העיניים, תנועות גוף ולפעמים גם בכי יכולים לסמן שהתינוק או התינוקת עייפים ובשלים לשינה".`,
+      },
+      { title: 'אם משהו מדאיג', text: 'אם משהו בשינה מדאיג אתכם, פנו לרופא או לטיפת חלב. לפי משרד הבריאות, בטיפת חלב יש יועצות שינה.' },
+    ],
+    sources: AWAKE_SOURCES,
+  },
+  {
     id: 'nightStart',
     cat: 'sleep',
     q: 'מתי מתחילה שנת הלילה?',
@@ -362,7 +420,7 @@ const MORE: Question[] = [
   },
 ];
 
-const ORDER: QuestionId[] = ['feedsToday', 'nextFeed', 'gaps', 'bottlesToday', 'bottleSize', 'bottleShare', 'sides', 'nursingLength', 'cluster', 'night', 'nightTrend', 'sleepDay', 'nightStart', 'lastPoop', 'diapersToday', 'poop', 'unusual'];
+const ORDER: QuestionId[] = ['feedsToday', 'nextFeed', 'gaps', 'bottlesToday', 'bottleSize', 'bottleShare', 'sides', 'nursingLength', 'cluster', 'night', 'nightTrend', 'sleepDay', 'nightStart', 'awake', 'lastPoop', 'diapersToday', 'poop', 'unusual'];
 /** Every question, in the order they are shown inside their topic. */
 export const QUESTIONS: Question[] = ORDER.map((id) => [...FIRST, ...MORE].find((q) => q.id === id)!);
 
@@ -376,7 +434,7 @@ export const NOT_MEDICAL =
 /** Whether the question has enough data, and whether it is shown (by hand, or automatically once ready, unless by hand only). */
 export function questionState(q: Question, a: AllData, choice: 'on' | 'off' | undefined): { ready: boolean; shown: boolean } {
   const p = q.prog(a);
-  const ready = p.have >= p.need;
+  const ready = p.have >= p.need && !q.gate?.(a);
   return { ready, shown: choice === 'on' || (choice === undefined && ready && !q.manualOnly && q.fits !== false) };
 }
 

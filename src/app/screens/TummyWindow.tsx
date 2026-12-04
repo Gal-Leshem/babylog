@@ -30,7 +30,7 @@ export function tummyDots(times: number, goal: number): JSX.Element | null {
   );
 }
 
-const sourceLink = (s: Source, testId?: string) => (
+export const sourceLink = (s: Source, testId?: string) => (
   <a class="src" href={s.url} target="_blank" rel="noopener noreferrer" data-testid={testId}>
     {s.who}
     {s.translated ? ' (בתרגום שלנו)' : ''} · <bdi>{s.what}</bdi> · {s.date} ↗

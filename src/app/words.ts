@@ -25,6 +25,8 @@ export interface BabyWords {
   aged: string;
   /** (owner, F19) "היום ה-67 שלו / שלה בעולם" */
   his: string;
+  /** (owner, F12) "כמה זמן התינוק ער" / "התינוקת ערה" */
+  awake: string;
 }
 
 const BOY: BabyWords = {
@@ -42,6 +44,7 @@ const BOY: BabyWords = {
   hungryAgain: 'יהיה שוב רעב',
   aged: 'בן',
   his: 'שלו',
+  awake: 'ער',
 };
 
 const GIRL: BabyWords = {
@@ -59,6 +62,7 @@ const GIRL: BabyWords = {
   hungryAgain: 'תהיה שוב רעבה',
   aged: 'בת',
   his: 'שלה',
+  awake: 'ערה',
 };
 
 export const babyWords = (sex: BabySex | undefined): BabyWords => (sex === 'girl' ? GIRL : BOY);

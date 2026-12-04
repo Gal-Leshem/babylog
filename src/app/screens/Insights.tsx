@@ -1,6 +1,6 @@
 import type { JSX } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { type Insights as InsightsData, LONG_STRETCH_MIN, insights } from '../../shared/insights';
+import { type Insights as InsightsData, LONG_STRETCH_MIN, type Spread, insights } from '../../shared/insights';
 import { FEED_PART_HOURS, type MoreAnswers, type Trend, moreAnswers } from '../../shared/questions-data';
 import { formatLocal, localHour as localHourOf } from '../../shared/tz';
 
@@ -14,6 +14,7 @@ import { type Feeding, bottleKindsOn, feedingOf } from '../../shared/bottle';
 import { count, engine, hideToast, setQuestion, showToast, useEngine, useNow, usePrefs } from '../state';
 import { Feedback } from './Feedback';
 import { overlay } from '../overlay';
+import { sourceLink } from './TummyWindow';
 import type { UsageName } from '../../shared/usage';
 import { type BabyWords, babyWords } from '../words';
 
@@ -26,6 +27,9 @@ const clockOf = (m: number) => {
 /** ranges in words: a dash between numbers reads backwards in right-to-left text */
 const range = (lo: number, hi: number) => (lo === hi ? `סביב ${hm(lo)}` : `בין ${hm(lo)} ל-${hm(hi)}`);
 /** the six 4-hour parts of the day for the next-feed estimate (FEED_PART_HOURS) */
+/** (owner, F12) the three daytime parts of the awake-time card, by the hour of the wake-up */
+const AWAKE_PART_NAMES = ['בבוקר', 'בצהריים', 'אחר הצהריים'];
+const clock = (h: number) => `${String(h).padStart(2, '0')}:00`;
 const PART_NAMES = ['אחרי חצות', 'לפנות בוקר', 'בבוקר', 'בצהריים', 'אחר הצהריים', 'בערב'];
 const partSpan = (k: number) => `${String(k * FEED_PART_HOURS).padStart(2, '0')}:00 עד ${String(((k + 1) * FEED_PART_HOURS) % 24).padStart(2, '0')}:00`;
 
@@ -253,6 +257,44 @@ function answerMore(q: Question, m: MoreAnswers, now: number, w: BabyWords, feed
             <span>שמאל {100 - right}%</span>
           </div>
           <div class="qbasis">לפי {s.left + s.right} הנקות ב-7 ימים</div>
+        </>
+      );
+    }
+    case 'awake': {
+      // (owner, F12) the family's own awake time by day: the usual, most times, the first of the morning and each part
+      const n = m.awake!;
+      const all = n.all!;
+      const rows: { k: string; r: string; v: Spread | null; id: string }[] = [
+        { k: 'אחרי שנת הלילה', r: 'הראשון בבוקר', v: n.first, id: 'first' },
+        ...n.parts.map((p, i) => ({ k: AWAKE_PART_NAMES[i]!, r: `${clock(p.from)} עד ${clock(p.to)}`, v: p.usual, id: String(i) })),
+      ];
+      return (
+        <>
+          <div class="qa">
+            כ-{withUnit(all.median)} <small>בדרך כלל, ביום</small>
+          </div>
+          <div class="qs">רוב הפעמים: {gapRange(all.low, all.high)}</div>
+          <div class="qsub">לפי חלקי היום</div>
+          <div class="parts two" data-testid="q-awake-parts">
+            {rows.map((x) => (
+              <div key={x.id} data-testid={`q-awake-${x.id}`}>
+                <div class="k">{x.k}</div>
+                <div class="r">{x.r}</div>
+                <div class="v">
+                  {x.v === null ? (
+                    'אין מספיק'
+                  ) : (
+                    <>
+                      כ-{x.v.median < 60 ? Math.round(x.v.median) : hm(x.v.median)} <small>{x.v.median < 60 ? 'דק׳' : 'שעות'}</small>
+                    </>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+          <div class="qbasis">
+            לפי {n.n} זמני ערות ב-{n.days} ימים · תיאור של הימים שלכם, לא לוח זמנים
+          </div>
         </>
       );
     }
@@ -486,10 +528,12 @@ function waiting(q: Question, a: AllData): JSX.Element {
   // (owner, feedback #5) a question this family's kinds of feeding do not offer, turned on by hand: no answer from data of
   // another kind (cluster feeding from bottles, a share of bottles without nursing), only why there is none
   const unfit = q.fits === false;
+  // (owner, F12) a reason beyond the count (the age, numbers not yet stable): said instead of the count when there is one
+  const gate = unfit ? null : (q.gate?.(a) ?? null);
   const p = unfit ? { have: 0, need: 1 } : q.prog(a);
   return (
     <div class="wait" data-testid={`q-${q.id}-wait`}>
-      {!unfit && (
+      {!unfit && !gate && (
         <div class="ring" style={{ '--p': String(Math.min(100, Math.round((p.have / p.need) * 100))) }}>
           <bdi>
             {p.have}/{p.need}
@@ -498,7 +542,7 @@ function waiting(q: Question, a: AllData): JSX.Element {
       )}
       <div class="t">
         עוד אין מספיק נתונים
-        <small>{unfit ? 'השאלה הזו לא בסוגי ההאכלה שבהגדרות (הגדרות > האכלה), ולכן אין לה נתונים מתאימים.' : q.wait(p)}</small>
+        <small data-testid={`q-${q.id}-wait-why`}>{unfit ? 'השאלה הזו לא בסוגי ההאכלה שבהגדרות (הגדרות > האכלה), ולכן אין לה נתונים מתאימים.' : (gate ?? q.wait(p))}</small>
       </div>
     </div>
   );
@@ -528,8 +572,8 @@ export function Insights() {
   // Recomputed only when the events change or a minute passes (the engine keeps `events` the same object while nothing changed).
   const feeding = feedingOf(settings);
   const a = useMemo<AllData>(
-    () => ({ ins: insights(events, now, settings.mergeWindowMin), more: moreAnswers(events, now, settings.mergeWindowMin, { nursing: feeding.breast }) }),
-    [events, now, settings.mergeWindowMin, feeding.breast],
+    () => ({ ins: insights(events, now, settings.mergeWindowMin), more: moreAnswers(events, now, settings.mergeWindowMin, { nursing: feeding.breast, birth: settings.babyBirth }) }),
+    [events, now, settings.mergeWindowMin, feeding.breast, settings.babyBirth],
   );
   const questions = allQuestions(feeding);
   const r = a.ins;
@@ -598,7 +642,7 @@ export function Insights() {
                         : !shown && q.manualOnly && choices[q.id] === undefined
                           ? `${q.desc}. מוצגת רק כשמדליקים אותה`
                           : !shown && !ready && choices[q.id] === undefined
-                            ? 'תופיע לבד כשיהיו מספיק נתונים'
+                            ? (q.waitShort ?? 'תופיע לבד כשיהיו מספיק נתונים')
                             : q.desc}
                     </small>
                   </div>
@@ -734,6 +778,14 @@ export function Insights() {
             {howQ.how(settings.mergeWindowMin).map((t) => (
               <p key={t}>{t}</p>
             ))}
+            {howQ.sources && (
+              <div class="qsrc" data-testid="q-sources">
+                <h3>מקורות</h3>
+                {howQ.sources.map((x) => (
+                  <div key={x.url}>{sourceLink(x, 'q-source')}</div>
+                ))}
+              </div>
+            )}
             {disclaimer('q-how-disclaimer')}
             <div class="actions">
               <button type="button" class="primary" data-testid="q-how-close" onClick={() => setHow(null)}>

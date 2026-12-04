@@ -82,6 +82,9 @@ const LABELS = {
   'log.tummy': 'רישום: זמן בטן',
   'tummy.window': 'חלון זמן בטן',
   'tummy.sources': 'זמן בטן: מקורות',
+  // (F20) missed when that question was added: its card views were not counted; (owner, F12) awake time between sleeps
+  'seen.nursingLength': 'נצפתה: כמה זמן נמשכת הנקה',
+  'seen.awake': 'נצפתה: זמן ערות',
 } as const;
 
 export type UsageName = keyof typeof LABELS;
@@ -109,6 +112,7 @@ export const USAGE_QUESTIONS = {
   bottleSize: 'כמה בבקבוק',
   bottleShare: 'האכלות עם בקבוק',
   nursingLength: 'כמה זמן נמשכת הנקה',
+  awake: 'זמן ערות בין שינות',
 } as const;
 export type UsageQuestion = keyof typeof USAGE_QUESTIONS;
 export const QUESTION_STATES = { shown: 'מוצגת', on: 'הודלקה ידנית', off: 'כובתה ידנית', waiting: 'ממתינה לנתונים' } as const;
