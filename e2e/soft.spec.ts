@@ -142,3 +142,31 @@ test('by day the recent list puts each icon in a light circle of its colour; at 
   await theme(page, 'always');
   for (const [, bg] of await dots()) expect(bg).toBe('rgba(0, 0, 0, 0)');
 });
+
+test('(owner, F24) the status card: "האכלה אחרונה" where there is room; sleep without a title, its sun on top; a dose not yet given in words, no dot', async ({ page, request }) => {
+  await seed(request, [
+    { type: 'feed', detail: 'right', start: nowLocal(-35), end: nowLocal(-20) },
+    { type: 'sleep', start: nowLocal(-200), end: nowLocal(-150) },
+  ]);
+  await api(request, { action: 'settings', set: { babySex: 'girl' } });
+  await install(page);
+  await theme(page, 'never');
+  const feedTitle = () => page.getByTestId('tile-feed').locator('.tl').innerText();
+  expect(await feedTitle()).toBe('האכלה אחרונה');
+  const sleep = page.getByTestId('tile-sleep');
+  await expect(sleep).not.toContainText('שינה');
+  await expect(sleep).toContainText('ערה כבר');
+  const [icon, value] = [await page.getByTestId('tile-sleep-icon').boundingBox(), await sleep.locator('.tv').boundingBox()];
+  expect(icon!.y + icon!.height, 'the sun above the words').toBeLessThanOrEqual(value!.y + 1);
+  await expect(page.getByTestId('tile-sleep-icon')).toHaveText('☀️');
+  const meds = page.getByTestId('tile-vitamin');
+  await expect(meds).toContainText('עדיין לא קיבלה');
+  await expect(meds).toHaveClass(/warn/);
+  expect(await meds.locator('.tl').evaluate((t) => getComputedStyle(t, '::before').content)).toBe('none');
+  await page.setViewportSize({ width: 320, height: 568 }); // a narrow tile: the short title
+  await expect.poll(feedTitle).toBe('האכלה');
+  await api(request, { action: 'settings', set: { babySex: 'boy' } });
+  await page.reload();
+  await expect(page.getByTestId('tile-vitamin')).toContainText('עדיין לא קיבל');
+  await expect(page.getByTestId('tile-vitamin')).not.toContainText('קיבלה');
+});

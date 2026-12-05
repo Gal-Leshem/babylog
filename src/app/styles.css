@@ -159,6 +159,10 @@ button.tile { font: inherit; color: inherit; width: 100%; cursor: pointer; }
 .tile.warn { border-color: var(--warn); }
 .tile.warn .ts { color: var(--warn); font-weight: 700; }
 .tl { font-size: 11px; color: var(--muted); }
+/* (owner, F24) "האכלה אחרונה" where the tile has room; the sleep tile's moon or sun in the title's place */
+.tile { container-type: inline-size; }
+@container (max-width: 84px) { .tlx { display: none; } }
+.tl .emo { font-size: 13px; line-height: 1; }
 .tv { font-size: 14px; font-weight: 700; line-height: 1.25; }
 .ts { font-size: 11px; color: var(--muted); min-height: 14px; }
 
@@ -657,7 +661,6 @@ html:not([data-theme='night']) .tile + .tile { border-inline-start: 1px solid va
 html:not([data-theme='night']) .tile.warn { border-color: var(--hair); }
 html:not([data-theme='night']) .tl { font-size: 12px; font-weight: 500; }
 html:not([data-theme='night']) .tv { font-size: 15px; font-weight: 600; margin-top: 2px; }
-html:not([data-theme='night']) .tile.warn .tl::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--warn); margin-inline-end: 5px; vertical-align: middle; }
 
 /* the big buttons: a tint, no outline, the icon in a circle (a longer pill for two or more) always above the label */
 html:not([data-theme='night']) .grid,

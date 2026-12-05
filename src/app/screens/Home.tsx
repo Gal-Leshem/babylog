@@ -49,13 +49,14 @@ function recentRows(events: readonly BabyEvent[], meds: readonly Medicine[], w: 
 }
 
 /** The medicines tile: one medicine shows its own state; several show what is missing, else the next allowed time, else "all given". */
-function medsTile(meds: readonly Medicine[], events: readonly BabyEvent[], now: number) {
+function medsTile(meds: readonly Medicine[], events: readonly BabyEvent[], now: number, w: BabyWords) {
   const st = meds.map((m) => ({ m, t: medicineToday(m, events, now) }));
   if (meds.length === 1) {
     const { m, t } = st[0]!;
     return {
       title: m.name,
-      value: todayText(m, t.count), // "ניתן היום" / "עדיין לא" once a day; "1 מתוך 2" several a day
+      // "ניתן היום" once a day; "1 מתוך 2" several a day; (owner, F24) none yet: "עדיין לא קיבל" / "קיבלה", not a bare "עדיין לא"
+      value: todayText(m, t.count) === 'עדיין לא' ? w.notYetGot : todayText(m, t.count),
       sub: t.nextAt !== null ? `הבאה מ-${clock(t.nextAt)}` : t.count > 0 && t.last ? timeOf(t.last.start) : '',
       warn: t.missing,
     };
@@ -107,8 +108,8 @@ export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onOpenTummy,
   const sleep = sleepState(events);
   useOlderDoses();
   const meds = withOlderDoses(settings.medicines.filter((m) => m.status === 'active')); // (long courses: their older doses from the server)
-  const tile = meds.length ? medsTile(meds, events, now) : null;
   const w = babyWords(settings.babySex);
+  const tile = meds.length ? medsTile(meds, events, now, w) : null;
   const recent = useMemo(() => recentRows(events, settings.medicines, w), [events, settings.medicines, w]);
 
   const feedValue = last ? `לפני ${elapsedHM(now - parseLocal(last.start))} · ${last.type === 'bottle' ? '🍼' : side(last.detail)}` : '—';
@@ -234,25 +235,32 @@ export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onOpenTummy,
     <section class="home" data-testid="home">
       <div class={`status ${meds.length ? '' : 'two'}`}>
         <div class="tile" data-testid="tile-feed">
-          <div class="tl">האכלה</div>
+          {/* (owner, F24) "האכלה אחרונה" where the tile has room, else "האכלה" */}
+          <div class="tl">
+            האכלה<span class="tlx"> אחרונה</span>
+          </div>
           <div class="tv">{feedValue}</div>
           <div class="ts" data-testid="tile-feed-sub">{feedSub}</div>
         </div>
         {forgotten ? (
           // (owner) open much longer than usual: probably a wake-up that was not logged; a tap opens it on waking up
           <button type="button" class="tile warn" data-testid="tile-sleep" onClick={() => onFixWake(forgotten)}>
-            <div class="tl">שינה</div>
+            <div class="tl">
+              <span class="emo">🌙</span>
+            </div>
             <div class="tv">{sleepValue}</div>
             <div class="ts" data-testid="tile-sleep-sub">שכחתם התעוררות?</div>
           </button>
         ) : (
           <div class="tile" data-testid="tile-sleep">
-            <div class="tl">שינה</div>
+            {/* (owner, F24) no title: the moon or the sun says it, then "ישן כבר" / "ער כבר" */}
+            <div class="tl">
+              <span class="emo" data-testid="tile-sleep-icon">{asleep ? '🌙' : '☀️'}</span>
+            </div>
             <div class="tv">{sleepValue}</div>
             <div class="ts" data-testid="tile-sleep-sub">
-              <span class="emo">{asleep ? '🌙' : '☀️'}</span>
               {/* (owner) while asleep: since when */}
-              {asleep && openStart && ` ${w.fellAsleep} ב-${timeOf(openStart)}`}
+              {asleep && openStart && `${w.fellAsleep} ב-${timeOf(openStart)}`}
             </div>
           </div>
         )}

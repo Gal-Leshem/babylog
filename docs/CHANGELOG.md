@@ -1061,14 +1061,16 @@ No names, addresses or secrets in this file (the repository is public).
   asleep"), tummy time as a button of the grid beside the medicines, its dots under the label (owner: in plain sight as a
   gentle reminder, the other parent forgets it; this replaces F21's "a quiet link, never a button"; first built as one
   white card shared with "הוספה בדיעבד", then the owner chose this, two white buttons side by side as the fallback),
-  "+ הוספה בדיעבד" as a white button the width of the screen, the recent list as a white card with a light colour circle per icon,
+  "+ הוספה בדיעבד" as a white button the width of the screen; the status card (owner): "האכלה אחרונה" where the tile has
+  room, the sleep tile without a title (its sun or moon on top), no dot on the medicine tile and "עדיין לא קיבל / קיבלה"
+  instead of a bare "עדיין לא" (both themes: words, not colours); the recent list as a white card with a light colour circle per icon,
   a softer toast and a frosted tab bar, and borderless cards, chips and switches on the other screens. Short screens: up to
   620 px the four button rows are equal and the list shows about two rows, so every button keeps 56 px.
 - Kept as they were **(owner)**: the order (buttons, then the list; the toast at the bottom: round 3 tried them the other way),
   the emoji (an icon set of our own is F25), no "time since" in the buttons (F2 / F3 already said no).
 - Tests: `tests/labels.test.ts` (tones), `e2e/soft.spec.ts` (by day: tint, circle and icon above the label for every button
   at 852 / 667 / 560 with two and three feed buttons, pill for two icons, the next tag clear of the icon, morning colours,
-  tummy time beside the medicines or alone in their row, the list's circles, the font loaded; at night none of it), each broken once. Found on the way: a rule that
+  tummy time beside the medicines or alone in their row, the status card's words, the list's circles, the font loaded; at night none of it), each broken once. Found on the way: a rule that
   removed the last row's line made a one-icon row 1 px shorter than a two-icon row (now a transparent line); a narrower icon
   column put two icons off centre (the 40 px column kept); a "fails without the change" check passed because the three-button
   feed row already stacked its icons: the test now covers two buttons too; the real build's screenshots showed the night's

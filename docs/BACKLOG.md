@@ -429,6 +429,10 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   **Owner, 5 Dec, after the first build's screenshots:** option 2 after all (the earlier "3" was a mix-up), option 1 as the
   fallback: tummy time a button of the grid beside the medicines (alone in their row when there are none), its dots under
   the label; "+ הוספה בדיעבד" a white button the width of the screen. This replaces F21's "a quiet link, never a button".
+  **Owner, 5 Dec, the status card:** the feed tile says "האכלה אחרונה" where the tile has room ("האכלה" on a narrow phone);
+  the sleep tile has no title, its sun or moon on top, then "ער כבר" / "ישן כבר"; the medicine tile's dot is gone (unclear),
+  and a dose not yet given reads "עדיין לא קיבל" / "עדיין לא קיבלה" instead of a bare "עדיין לא" (several medicines keep
+  "חסר: ..." and "ועוד N", which name what is missing).
 - **F25 The app's own icon set (owner, 5 Dec; the owner makes it with an image model)**: replace emoji with a set of our own,
   drawn in one style, for every activity and choice in the app. Needs, before drawing: the full list of icons in use (`KIND_ICON`
   in `src/app/labels.ts`, the medicine and tummy icon choices, Settings, the summary and question cards, the tab bar); one style
@@ -438,6 +442,11 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   (a medicine's or tummy time's icon) need either enough drawn choices or emoji kept for them; licence: our own drawings, or
   a free set (Tabler, MIT, was used in the round 2 mockup) as a base. Then mockups, then build: one icon component, an older
   phone keeps working (the stored data holds no icons, only types and the parents' emoji choices).
+- **F26 Light animations (owner, 5 Dec): to explore**: small, quick motion that makes the soft look feel alive without
+  slowing a tap: a button's press (a slight shrink and the circle's colour), the toast sliding in and out, a new entry
+  easing into the recent list (and one from the other phone, which glows today), the tummy dots filling, a tab's switch.
+  To check first: iOS PWA smoothness on older phones, `prefers-reduced-motion` honoured, nothing delays the log itself or
+  the double-tap guard, night kept calm. Then mockups (a short screen recording), the owner's choices, build.
 
 ### Not possible or not wanted
 - Home-screen / lock-screen widgets, Live Activities, Apple Watch app, haptic feedback, local scheduled reminders: not available to
