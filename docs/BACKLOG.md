@@ -426,6 +426,9 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   **Owner, 5 Dec, after round 4:** option 3 (one white card split in two; tummy time more present, as a gentle reminder: the
   other parent forgets it), option 1 as the fallback if 3 is not comfortable; the morning colours of "התעורר" are fine.
   Build order: Home with the shared look (colours, font, toast, tab bar, cards) first; History, Summary and Settings next.
+  **Owner, 5 Dec, after the first build's screenshots:** option 2 after all (the earlier "3" was a mix-up), option 1 as the
+  fallback: tummy time a button of the grid beside the medicines (alone in their row when there are none), its dots under
+  the label; "+ הוספה בדיעבד" a white button the width of the screen. This replaces F21's "a quiet link, never a button".
 - **F25 The app's own icon set (owner, 5 Dec; the owner makes it with an image model)**: replace emoji with a set of our own,
   drawn in one style, for every activity and choice in the app. Needs, before drawing: the full list of icons in use (`KIND_ICON`
   in `src/app/labels.ts`, the medicine and tummy icon choices, Settings, the summary and question cards, the tab bar); one style

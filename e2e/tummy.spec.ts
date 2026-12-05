@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { addDaysLocal, api, install, pinPageDay, resetServer, seed, serverEvents, todayLocal } from './helpers';
 
-// (owner, F21, 30 Nov 2026) Tummy time: off until the parents turn it on (shared), a quiet link on Home, a window where one tap on
+// (owner, F21, 30 Nov 2026) Tummy time: off until the parents turn it on (shared), a quiet link on Home (F24, 5 Dec: a button of the grid), a window where one tap on
 // about how long it was logs it now (no timer), the parents' own goal as dots, a Summary row, the sources by age, an icon per phone.
 test.beforeEach(async ({ request }) => {
   await resetServer(request);
@@ -69,7 +69,7 @@ test('without a goal the link shows only how many times today; Summary and Histo
     { type: 'activity', detail: 'tummy:1', start: `${addDaysLocal(day, -1)} 10:00` },
   ]);
   await install(page);
-  await expect(page.getByTestId('tummy-count')).toHaveText('· 2');
+  await expect(page.getByTestId('tummy-count')).toHaveText('2 היום');
   await expect(page.getByTestId('tummy-dots')).toHaveCount(0);
   await page.getByTestId('tab-summary').click();
   await expect(page.getByTestId('sum-tummy').locator('td').first()).toContainText('2 פעמים7 דק׳');
@@ -141,19 +141,25 @@ test('each phone picks its own icon; the seal by default', async ({ page, reques
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('bl.prefs.v1')!).tummyIcon)).toBe('🐢');
 });
 
-// (owner) Home is fixed and calm: the link shares the "הוספה בדיעבד" line, buttons stay 56 px or more, nothing scrolls
-for (const [width, height] of [[393, 852], [375, 667], [360, 560]] as const) {
-  test(`the link takes no row of its own at ${width} x ${height}, with a goal and a medicine`, async ({ page, request }) => {
+// (owner) Home is fixed and calm: buttons stay 56 px or more, nothing scrolls. (owner, F24 option 2) tummy time is a button
+// of the grid: beside the medicines, or alone in their row when there are none
+for (const [width, height] of [[393, 852], [375, 667], [360, 560]] as const) for (const meds of [true, false]) {
+  test(`tummy time is a button in the grid at ${width} x ${height}, with a goal, ${meds ? 'beside a medicine' : 'without medicines'}`, async ({ page, request }) => {
     await page.setViewportSize({ width, height });
     await turnOn(request, 8);
+    if (!meds) await api(request, { action: 'settings', set: { medicines: [{ id: 'vitamin_d', name: 'ויטמין D', icon: '☀️', schedule: 'daily', status: 'archived' }] } });
     await install(page);
-    const link = page.getByTestId('open-tummy');
-    await expect(link).toBeVisible();
-    const [a, b] = [await page.getByTestId('add-late').boundingBox(), await link.boundingBox()];
-    expect(Math.abs(a!.y + a!.height / 2 - (b!.y + b!.height / 2)), 'on one line with "הוספה בדיעבד"').toBeLessThan(4);
-    expect(b!.height).toBeLessThan(32);
+    const btn = page.getByTestId('open-tummy');
+    await expect(btn).toBeVisible();
+    expect(await btn.evaluate((b) => b.matches('.grid .big'))).toBe(true);
+    const b = await btn.boundingBox();
     expect(b!.x).toBeGreaterThanOrEqual(0);
     expect(b!.x + b!.width).toBeLessThanOrEqual(width);
+    const late = await page.getByTestId('add-late').boundingBox();
+    expect(late!.y, '"הוספה בדיעבד" under the grid').toBeGreaterThan(b!.y + b!.height);
+    const med = page.locator('.row1 .big:not([data-testid="open-tummy"])');
+    if (meds) expect(Math.abs((await med.boundingBox())!.y - b!.y)).toBeLessThan(1);
+    else expect(await med.count()).toBe(0);
     const small = await page.locator('.grid button.big').evaluateAll((bs) => bs.map((x) => x.getBoundingClientRect().height).filter((h) => h < 56));
     expect(small).toEqual([]);
     const scrolls = await page.evaluate(() => {

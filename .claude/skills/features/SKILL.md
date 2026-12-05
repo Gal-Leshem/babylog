@@ -88,7 +88,7 @@ is reviewed against every skill that owns the file.
   says why 3 months with the MoH and CPS links (`sleep-sources.ts`); never an age table; no forecast card, nothing on Home,
   no toast. A question's `gate` (age, stability) blocks "ready" beyond the count and is said instead of the count.
 - Tummy time (F21, owner, 30 Nov): type `activity`, detail `tummy:<minutes>` (0 = under a minute); off until the parents turn it
-  on (Settings "פעילות", shared `tummy: {on, goal}`); a quiet link beside "הוספה בדיעבד", never a button; one tap on about how
+  on (Settings "פעילות", shared `tummy: {on, goal}`); (F24, owner 5 Dec) a button of the grid beside the medicines, its dots under the label (it was a quiet link before); one tap on about how
   long it was logs it now, no timer; the goal = times a day as dots, never red; icon per phone (🦭 default); sources only from
   authorities with link and date, the baby's age band first but every band browsable, only ways to encourage, never
   milestone lists or norms (`src/app/tummy-sources.ts`; F21b keeps them current).

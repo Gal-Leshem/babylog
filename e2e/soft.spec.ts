@@ -87,34 +87,44 @@ test('by day "התעורר" has the colours of a morning; at night it keeps the 
   expect(night.circle).toBe('rgba(0, 0, 0, 0)');
 });
 
-test('by day "הוספה בדיעבד" and tummy time share one white card, half each; without tummy time it takes the whole card', async ({ page, request }) => {
+test('(owner, option 2) tummy time is a button beside the medicines; "הוספה בדיעבד" a white button the width of the screen', async ({ page, request }) => {
   await install(page);
   await theme(page, 'never');
-  const halves = () =>
-    page.evaluate(() => {
-      const card = document.querySelector('.lrow')!.getBoundingClientRect();
-      return {
-        card: { w: card.width, bg: getComputedStyle(document.querySelector('.lrow')!).backgroundColor },
-        links: [...document.querySelectorAll('.lrow .link')].map((l) => {
-          const r = l.getBoundingClientRect();
-          return { id: l.getAttribute('data-testid'), w: r.width, h: r.height, top: r.top };
-        }),
-      };
+  const late = () =>
+    page.getByTestId('add-late').evaluate((l) => {
+      const card = l.closest('.lrow')!;
+      return { w: l.getBoundingClientRect().width, h: l.getBoundingClientRect().height, cardW: card.getBoundingClientRect().width, bg: getComputedStyle(card).backgroundColor, main: document.querySelector('.home')!.getBoundingClientRect().width };
     });
-  let m = await halves();
-  expect(m.card.bg).toBe('rgb(255, 255, 255)');
-  expect(m.links.map((l) => l.id)).toEqual(['add-late']);
-  expect(m.links[0]!.w).toBeGreaterThan(m.card.w - 2);
-  expect(m.links[0]!.h).toBeGreaterThanOrEqual(36);
-  await api(request, { action: 'settings', set: { tummy: { on: true, goal: 3 } } });
+  let l = await late();
+  expect(l.bg).toBe('rgb(255, 255, 255)');
+  expect(l.w).toBeGreaterThan(l.cardW - 2);
+  expect(l.cardW).toBeGreaterThan(l.main - 2);
+  expect(l.h).toBeGreaterThanOrEqual(36);
+  await expect(page.getByTestId('open-tummy')).toHaveCount(0);
+  await api(request, { action: 'settings', set: { tummy: { on: true, goal: 3 }, medicines: [{ id: 'vitamin_d', name: 'ויטמין D', icon: '☀️', schedule: 'daily' }, { id: 'm1', name: 'ברזל', icon: '🍓', schedule: 'daily' }] } });
   await page.reload();
   await expect(page.getByTestId('open-tummy')).toBeVisible();
-  m = await halves();
-  expect(m.links.map((l) => l.id)).toEqual(['add-late', 'open-tummy']);
-  for (const l of m.links) expect(Math.abs(l.w - m.card.w / 2)).toBeLessThan(2);
-  expect(Math.abs(m.links[0]!.top - m.links[1]!.top)).toBeLessThan(1);
+  for (const [w, h] of [[393, 852], [375, 667], [360, 560]] as const) {
+    await page.setViewportSize({ width: w, height: h });
+    const all = await buttons(page);
+    const by = Object.fromEntries(all.map((b) => [b.id, b]));
+    const t = by['open-tummy']!;
+    expect.soft(t.h, `tummy at ${h}`).toBeGreaterThanOrEqual(56);
+    expect.soft(t.above && t.inside, `tummy icon above the label and inside at ${h}`).toBe(true);
+    expect.soft(t.bg).not.toBe('rgb(255, 255, 255)');
+    expect.soft(t.circle).not.toBe('rgba(0, 0, 0, 0)');
+    expect.soft(new Set(all.map((b) => b.bg)).size, 'its own colour').toBe(new Set(all.filter((b) => b.id !== 'open-tummy').map((b) => b.bg)).size + 1);
+    const [m, tb] = [await page.getByTestId('btn-meds').boundingBox(), await page.getByTestId('open-tummy').boundingBox()];
+    expect(Math.abs(m!.y - tb!.y), 'one row with the medicines').toBeLessThan(1);
+    expect(Math.abs(m!.width - tb!.width), 'half each').toBeLessThan(2);
+    expect(m!.x, 'the medicines on the right').toBeGreaterThan(tb!.x);
+    const dots = await page.getByTestId('tummy-dots').boundingBox();
+    expect(dots!.y, 'the dots inside the button').toBeLessThan(tb!.y + tb!.height);
+    l = await late();
+    expect(l.w).toBeGreaterThan(l.main - 2);
+  }
   await theme(page, 'always');
-  expect((await halves()).card.bg).toBe('rgba(0, 0, 0, 0)'); // night: the quiet links as before
+  expect((await late()).bg).toBe('rgba(0, 0, 0, 0)'); // night: the quiet link as before
 });
 
 test('by day the recent list puts each icon in a light circle of its colour; at night there is none', async ({ page, request }) => {

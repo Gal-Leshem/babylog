@@ -167,6 +167,8 @@ button.tile { font: inherit; color: inherit; width: 100%; cursor: pointer; }
 .feedrow { direction: ltr; grid-template-columns: 1fr 1fr; }
 .row2 { grid-template-columns: 1fr 1fr; }
 .row1 { grid-template-columns: 1fr; }
+/* (owner, F24) tummy time beside the medicines, half each */
+.row1.two { grid-template-columns: 1fr 1fr; }
 .big {
   direction: rtl;
   min-height: 0;
@@ -599,6 +601,8 @@ button.prow .t small { display: block; }
 .tdots .off { opacity: 0.35; }
 .tdots .more { letter-spacing: 0; margin-inline-start: 4px; font-size: 13px; }
 .tcount { font-size: 14px; }
+.big .tdots { line-height: 1; }
+.big .tcount { font-size: 13px; font-weight: 500; color: var(--muted); }
 .tday { margin: 0 0 6px; font-size: 15px; }
 .th { margin-bottom: 2px; }
 .tsrc h3 { margin: 14px 0 2px; font-size: 15px; }
@@ -643,7 +647,7 @@ html:not([data-theme='night']) .t-both { --c: #cdeadd; --t: #ebf6f0; --d: #ebf6f
 html:not([data-theme='night']) .t-sleep { --c: #d7daf5; --t: #eeeffb; --d: #ecedfa; }
 html:not([data-theme='night']) .t-wake { --d: #fdf6e1; }
 html:not([data-theme='night']) .t-meds { --c: #f5e3a3; --t: #fcf7e4; --d: #fdf6e1; }
-html:not([data-theme='night']) .t-tummy { --c: #cfebe6; --d: #e6f4f2; }
+html:not([data-theme='night']) .t-tummy { --c: #cfebe6; --t: #ecf7f5; --d: #e6f4f2; }
 html:not([data-theme='night']) .t-other { --d: #f3f0f5; }
 
 /* the status tiles: one white card, three columns with hairlines */
@@ -724,16 +728,12 @@ html:not([data-theme='night']) .big.sleep.asleep .ico { background: #ffd27a; }
   html:not([data-theme='night']) .feedrow .big .nexttag { font-size: 9px; padding: 1px 5px; margin-bottom: 0; }
 }
 
-/* (owner) "הוספה בדיעבד" and tummy time: one white card split in two by a hairline (a gentle reminder in plain sight) */
-html:not([data-theme='night']) .lrow { display: grid; grid-template-columns: 1fr; gap: 0; background: var(--surface); border-radius: 18px; box-shadow: var(--soft-shadow); }
-html:not([data-theme='night']) .lrow.two { grid-template-columns: 1fr 1fr; }
+/* (owner, F24) tummy time's dots under its label, in its teal */
+html:not([data-theme='night']) .big .tdots { font-size: 10px; letter-spacing: 3px; color: #3e9c8c; }
+/* (owner, F24) "הוספה בדיעבד": a white button the width of the screen, the "+" in a lilac circle */
+html:not([data-theme='night']) .lrow { display: grid; grid-template-columns: 1fr; background: var(--surface); border-radius: 18px; box-shadow: var(--soft-shadow); }
 html:not([data-theme='night']) .lrow .link { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 10px; color: var(--fg); font-size: 15px; font-weight: 600; }
-html:not([data-theme='night']) .lrow .link + .link { border-inline-start: 1px solid var(--hair); }
-html:not([data-theme='night']) .lrow .pic,
-html:not([data-theme='night']) .lrow .tlink .emo { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 30px; height: 30px; border-radius: 50%; font-size: 16px; }
-html:not([data-theme='night']) .lrow .pic { background: #e3dbf8; color: #5a479e; font-size: 19px; font-weight: 500; }
-html:not([data-theme='night']) .lrow .tlink .emo { background: #cfebe6; }
-html:not([data-theme='night']) .lrow .tdots { font-size: 11px; letter-spacing: 3px; color: #3e9c8c; }
+html:not([data-theme='night']) .lrow .pic { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: #e3dbf8; color: #5a479e; font-size: 19px; font-weight: 500; }
 
 /* the recent list: a white card, each icon in a light circle of its colour */
 /* (both themes) the icon's own box: one icon and two icons make rows of the same height */
@@ -760,8 +760,7 @@ html:not([data-theme='night']) .ri .dot { display: inline-flex; align-items: cen
   html:not([data-theme='night']) .recent { max-height: 70px; }
   html:not([data-theme='night']) .rrow { padding: 2px 0; }
   html:not([data-theme='night']) .lrow .link { min-height: 36px; font-size: 14px; }
-  html:not([data-theme='night']) .lrow .pic,
-  html:not([data-theme='night']) .lrow .tlink .emo { width: 24px; height: 24px; font-size: 14px; }
+  html:not([data-theme='night']) .lrow .pic { width: 24px; height: 24px; font-size: 14px; }
 }
 
 /* the toast and the tab bar */

@@ -93,8 +93,8 @@ export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onOpenTummy,
 
   const today = localDate(now);
   const monthDay = monthDayText(settings.babyBirth, today);
-  // (owner, F21) tummy time, while the family has it on: beside "הוספה בדיעבד", never a button of the grid; (owner, F24) by day
-  // the two share one white card, half each, so tummy time is a gentle reminder in plain sight
+  // (owner, F21) tummy time, while the family has it on. (owner, F24, 5 Dec: this replaces F21's "a quiet link, never a
+  // button") a button of the grid beside the medicines, in plain sight as a gentle reminder; its dots under the label
   const tummy = tummyOf(settings);
   const tday = tummy.on ? tummyDay(events, today) : null;
   const feeding = feedingOf(settings);
@@ -265,7 +265,7 @@ export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onOpenTummy,
         )}
       </div>
 
-      <div class={`grid ${meds.length ? '' : 'nomeds'}`}>
+      <div class={`grid ${meds.length || tday ? '' : 'nomeds'}`}>
         {/* feed buttons keep their physical side: left on the left */}
         {/* (owner, F18) bottles: a third button beside the nursing buttons ("בקבוק"), or, without breastfeeding, a button per
             bottle kind in their place */}
@@ -287,23 +287,30 @@ export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onOpenTummy,
             <span class="lbl">{asleep ? w.wokeUp : w.fellAsleep}</span>
           </button>
         </div>
-        {meds.length > 0 && <div class="row1">{medsButton(meds)}</div>}
+        {(meds.length > 0 || tday) && (
+          <div class={`row1 ${meds.length > 0 && tday ? 'two' : ''}`}>
+            {meds.length > 0 && medsButton(meds)}
+            {tday && (
+              <button type="button" class="big t-tummy" data-testid="open-tummy" onClick={onOpenTummy}>
+                <span class="inner">
+                  <span class="ico">{KIND_ICON.tummy}</span>
+                  <span class="lbl">זמן בטן</span>
+                  {tummyDots(tday.times, tummy.goal) ?? (tday.times > 0 && <span class="tcount" data-testid="tummy-count">{tday.times} היום</span>)}
+                </span>
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
-      <div class={`lrow ${tday ? 'two' : ''}`}>
+      <div class="lrow">
         <button type="button" class="link" data-testid="add-late" onClick={onAddLate}>
-          {/* (owner, F24) by day the "+" sits in a small circle; the words are the same */}
+          {/* (owner, F24) by day a white button the width of the screen, the "+" in a small circle; the words are the same */}
           <span class="pic" aria-hidden="true">
             +
           </span>{' '}
           הוספה בדיעבד
         </button>
-        {tday && (
-          <button type="button" class="link tlink" data-testid="open-tummy" onClick={onOpenTummy}>
-            <span class="emo">{KIND_ICON.tummy}</span> זמן בטן{' '}
-            {tummyDots(tday.times, tummy.goal) ?? (tday.times > 0 && <span class="tcount" data-testid="tummy-count">· {tday.times}</span>)}
-          </button>
-        )}
       </div>
 
       <ul class="recent" data-testid="recent">
