@@ -32,8 +32,8 @@ data in the owner's private Google Sheet, server = Google Apps Script web app, h
 ## Where we are (open items with the owner; one list for every area, 29 November 2026)
 Everything built is live; the three parallel sessions are closed and their knowledge is in the skills (`CLAUDE.md`).
 `dev` may be ahead of `main` by guides and docs only; they reach `main` with the next app change (owner: docs alone are not
-shipped). Last ship: F1 double entry and F12 awake time (4 Dec, `44142fd`, live, prod and the family server deployed);
-F21 tummy time before them (`af0a502`).
+shipped). Last ship: F22 bottle without a measured amount (4 Dec, `5a0dd37`, live, prod and the family server deployed);
+F1 double entry and F12 awake time before it (`44142fd`).
 
 Next up: nothing in progress. **F21 tummy time** is live (30 Nov): off until the owner turns it on in Settings > "פעילות"
 (shared by both phones; goal and icon there); decisions and what is not in this version in `docs/BACKLOG.md` F21; F21b
@@ -42,9 +42,9 @@ Next up: nothing in progress. **F21 tummy time** is live (30 Nov): off until the
 F9 is part of F17 (owner, 3 Dec). **F12 awake time** ("כמה זמן ערות בין שינה לשינה?", 4 Dec): built and shipped; shows by
 itself only from 3 months and once stable (`BACKLOG.md` F12). Next: hear from the owner whether F1 helps at night and whether
 F12 appears and reads right once the baby is 3 months.
-**F22 bottle without a measured amount** (feedback #12, 4 Dec): the owner took the three recommendations (`docs/BACKLOG.md`
-F22); built and tested on branch `claude/vigilant-knuth-0rbjg5` (not on `dev`), screenshots sent, waiting for the owner's
-go-ahead to ship (merge into `dev`, push, `scripts/ship.sh`, then `close-task`). **F23 pumping** (feedback #11): dropped by the owner (4 Dec).
+**F22 bottle without a measured amount** (feedback #12, 4 Dec): live (`5a0dd37`, LIVE TEST PASSED, prod and the family
+server deployed). Kinds already on keep measuring; the owner switches "ללא מדידה" per kind in Settings > האכלה. Next: hear
+whether it reads right in daily use. **F23 pumping** (feedback #11): dropped by the owner (4 Dec).
 
 Waiting for the owner (ask when it fits, do not build before):
 1. **Families, consent at install**: on hold until the owner's legal research (`docs/BACKLOG.md`).
