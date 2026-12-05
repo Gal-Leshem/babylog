@@ -391,6 +391,36 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   "+ כמות" in the toast, the Settings switch per kind that hides the amount); the window stays for choosing the kind.
 - **F23 Pumping (feedback #11): dropped (owner, 4 Dec)**: #11 asked for a pumping entry (side, length, ml); the owner then
   said it is not really a bug and the app does not need it. Not built; F18's "the owner decides later" on pumping is decided: no.
+- **F24 A soft, pastel look (owner, 5 Dec): mockups in progress**: the owner saw another parent's baby app and asked for a
+  softer, friendlier look that feels like a professional app for parents. Research: App Store screenshots of eight leading
+  trackers (Huckleberry, Nara, Glow, Sprout, Baby Tracker, PiyoLog, Baby Daybook, My Baby): none uses emoji (each has its own
+  drawn icon set in a coloured circle); one colour per activity everywhere; colour in the icon and a light tint, text a neutral
+  dark grey; warm off-white background with white cards and no outlines; several sell a dark night mode. Round 1 (borders to
+  shadows, colour rings) was "clunky, web app" (owner); round 2 (pastel tint per button, the icon in a coloured circle, one white
+  status card with hairlines, the recent list in a white card, a softer toast, Rubik font, line icons in the tab bar) was liked.
+  **Owner, 5 Dec:** (a) keep emoji for now (medicines and tummy time let parents pick emoji), each inside the coloured circle;
+  drawn icons wait for F25. (b) Every button alike: the icon above the label, inside the circle; two emoji (pee + poop, several
+  medicines) make the circle a longer pill. (c) The toast and the top status card as in round 2. (d) Try the buttons at the
+  bottom (one-handed reach) and the recent list above them, with a title; see whether "הוספה בדיעבד" and tummy time need room.
+  (e) Mockups at iPhone 14 Pro size (393 x 852) only; the other sizes are checked but not sent. Night stays as it is.
+  Open: time since the last one inside the buttons (round 2 research): F2 and F3 (3 Dec) already said no for diapers.
+  Round 3 (5 Dec, sent): order status card, then the recent list in a card titled "רישומים אחרונים" with "+ הוספה בדיעבד"
+  and tummy time (the seal and its dots only, no words) as small pills in its header, then the buttons at the bottom; every
+  button the emoji in a coloured circle (a pill for two) above the label, at every height. Checked at 393 x 852, 390 x 844,
+  430 x 932, 375 x 700, 375 x 667, 360 x 560, plain and with tummy time and two medicines: home never scrolls; at 560 the list
+  shows about two rows and the medicines row is 54 px (2 short of the 56 px rule: to fix when building). Found: with the
+  buttons at the bottom the toast (bottom today) covers the sleep and medicine buttons for its seconds -> mocked at the top
+  (over the status card and the list; its buttons are then further from the thumb). Waiting for the owner on: the order, the
+  toast at the top, and whether time-since in the buttons is dropped as F2 / F3 decided.
+- **F25 The app's own icon set (owner, 5 Dec; the owner makes it with an image model)**: replace emoji with a set of our own,
+  drawn in one style, for every activity and choice in the app. Needs, before drawing: the full list of icons in use (`KIND_ICON`
+  in `src/app/labels.ts`, the medicine and tummy icon choices, Settings, the summary and question cards, the tab bar); one style
+  (line or soft filled, stroke width, corner radius, a 24 px grid) that reads both on the pastel circles by day and in amber or
+  red at night (one colour, so the night tint works without the emoji filter); SVG output (an image model draws a picture, so a
+  vector pass is needed: trace and clean by hand, or redraw as paths), checked at 18 px and 30 px; the parents' own choices
+  (a medicine's or tummy time's icon) need either enough drawn choices or emoji kept for them; licence: our own drawings, or
+  a free set (Tabler, MIT, was used in the round 2 mockup) as a base. Then mockups, then build: one icon component, an older
+  phone keeps working (the stored data holds no icons, only types and the parents' emoji choices).
 
 ### Not possible or not wanted
 - Home-screen / lock-screen widgets, Live Activities, Apple Watch app, haptic feedback, local scheduled reminders: not available to
