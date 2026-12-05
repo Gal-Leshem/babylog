@@ -423,6 +423,9 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   split in two by a hairline, like the status card. Checked at the six sizes, plain and busy: home never scrolls, buttons >= 56
   px, the next tag never covers the icon; for that, at heights up to 620 px the grid's four rows are equal and the list shows
   about two rows. Option 2 changes F21's "a quiet link, never a button" (owner, 30 Nov), so it needs the owner's word.
+  **Owner, 5 Dec, after round 4:** option 3 (one white card split in two; tummy time more present, as a gentle reminder: the
+  other parent forgets it), option 1 as the fallback if 3 is not comfortable; the morning colours of "התעורר" are fine.
+  Build order: Home with the shared look (colours, font, toast, tab bar, cards) first; History, Summary and Settings next.
 - **F25 The app's own icon set (owner, 5 Dec; the owner makes it with an image model)**: replace emoji with a set of our own,
   drawn in one style, for every activity and choice in the app. Needs, before drawing: the full list of icons in use (`KIND_ICON`
   in `src/app/labels.ts`, the medicine and tummy icon choices, Settings, the summary and question cards, the tab bar); one style

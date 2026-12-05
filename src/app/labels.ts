@@ -73,6 +73,32 @@ export function kindOf(e: Pick<BabyEvent, 'type' | 'detail'>): Kind {
   return 'other';
 }
 
+/**
+ * (owner, F24) The colour family of a kind by day: a button's tint and its icon's circle, and the circle behind the icon in
+ * the recent list. Both nursing sides share one; "wake" is the morning colour of a wake-up. Night ignores it.
+ */
+export type Tone = 'feed' | 'bottle' | 'wet' | 'poop' | 'both' | 'sleep' | 'wake' | 'meds' | 'tummy' | 'other';
+export function toneOf(k: Kind): Tone {
+  switch (k) {
+    case 'feed_left':
+    case 'feed_right':
+      return 'feed';
+    case 'bottle_expressed':
+    case 'bottle_formula':
+      return 'bottle';
+    case 'wet':
+    case 'poop':
+    case 'both':
+    case 'sleep':
+    case 'tummy':
+    case 'other':
+      return k;
+    case 'vitamin_d':
+    case 'medicine':
+      return 'meds';
+  }
+}
+
 export function fromKind(k: Kind): { type: EventType; detail: string } {
   switch (k) {
     case 'feed_left':

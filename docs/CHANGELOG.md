@@ -1048,6 +1048,30 @@ No names, addresses or secrets in this file (the repository is public).
   browser (`e2e/no-measure.spec.ts`), each new test broken once; three F18 tests updated where F22 replaced their rule. The
   `change-reviewer` agent found that one unmeasured bottle broke the run behind the default-update offer: fixed with a test.
 
+## 5 December 2026: F24 a soft, pastel look by day (Home and the shared pieces)
+- Why **(owner)**: another parent's baby app looked friendlier; the owner asked for a softer look that feels like a
+  professional app for parents. Research: App Store screenshots of eight leading trackers (none uses emoji; one colour per
+  activity everywhere; colour in the icon and a light tint, the text neutral; white cards on a warm off-white background).
+  Four rounds of mockups on the real app (round 1 "clunky, web app"; the owner's choices after each in `docs/BACKLOG.md` F24).
+- Built, by day only (night keeps its look; every rule is under `html:not([data-theme='night'])`): new colours (ink text,
+  soft violet accent), the Rubik font (SIL OFL, bundled in `src/app/fonts/` and precached for offline use: `globPatterns` now
+  takes `woff2`), the status tiles as one white card with hairlines, each big button in its colour family (`toneOf` in
+  `labels.ts`, classes `t-*`) with the emoji in a coloured circle (a pill for two) above the label at every height, the next
+  side's tag as a white pill and a violet ring, "התעורר" in morning colours (owner: the night colours read as "still
+  asleep"), "+ הוספה בדיעבד" and tummy time as one white card split in two (owner: tummy time in plain sight as a gentle
+  reminder; two buttons side by side is the fallback), the recent list as a white card with a light colour circle per icon,
+  a softer toast and a frosted tab bar, and borderless cards, chips and switches on the other screens. Short screens: up to
+  620 px the four button rows are equal and the list shows about two rows, so every button keeps 56 px.
+- Kept as they were **(owner)**: the order (buttons, then the list; the toast at the bottom: round 3 tried them the other way),
+  the emoji (an icon set of our own is F25), no "time since" in the buttons (F2 / F3 already said no).
+- Tests: `tests/labels.test.ts` (tones), `e2e/soft.spec.ts` (by day: tint, circle and icon above the label for every button
+  at 852 / 667 / 560 with two and three feed buttons, pill for two icons, the next tag clear of the icon, morning colours,
+  the split card, the list's circles, the font loaded; at night none of it), each broken once. Found on the way: a rule that
+  removed the last row's line made a one-icon row 1 px shorter than a two-icon row (now a transparent line); a narrower icon
+  column put two icons off centre (the 40 px column kept); a "fails without the change" check passed because the three-button
+  feed row already stacked its icons: the test now covers two buttons too; the real build's screenshots showed the night's
+  violet border still around the morning "התעורר" (a rule of its own outranks the day's `.big`): now transparent, tested.
+
 ## Habits that paid off
 - After adding a regression test, break the fix temporarily and confirm the test fails.
 - Run the browser suite against a slow server; timing bugs only show there.

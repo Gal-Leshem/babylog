@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { KINDS, KIND_ICON, KIND_LABEL, eventLabel, kindOf, mlWithUnmeasured } from '../src/app/labels';
+import { KINDS, KIND_ICON, KIND_LABEL, eventLabel, kindOf, mlWithUnmeasured, toneOf } from '../src/app/labels';
 import { EVENT_TYPES, type BabyEvent, type EventType } from '../src/shared/types';
 
 const ev = (type: string, detail = ''): BabyEvent =>
@@ -26,5 +26,23 @@ describe('kinds', () => {
     expect(mlWithUnmeasured(180, 2, 5)).toBe('180 (ועוד 2 ללא מדידה)');
     expect(mlWithUnmeasured(180, 1, 3)).toBe('180 (ועוד בקבוק ללא מדידה)');
     expect(mlWithUnmeasured(0, 3, 3)).toBe('ללא מדידה');
+  });
+});
+
+// (owner, F24) by day each kind has its own colour family; both nursing sides one, every medicine one
+describe('tones', () => {
+  it('each kind maps to its colour family', () => {
+    expect(toneOf(kindOf(ev('feed', 'left')))).toBe('feed');
+    expect(toneOf(kindOf(ev('feed', 'right')))).toBe('feed');
+    expect(toneOf(kindOf(ev('bottle', 'formula:120')))).toBe('bottle');
+    expect(toneOf(kindOf(ev('bottle', 'expressed')))).toBe('bottle');
+    expect(toneOf(kindOf(ev('diaper', 'wet')))).toBe('wet');
+    expect(toneOf(kindOf(ev('diaper', 'poop')))).toBe('poop');
+    expect(toneOf(kindOf(ev('diaper', 'both')))).toBe('both');
+    expect(toneOf(kindOf(ev('sleep')))).toBe('sleep');
+    expect(toneOf(kindOf(ev('vitamin_d')))).toBe('meds');
+    expect(toneOf(kindOf(ev('medicine', 'm1')))).toBe('meds');
+    expect(toneOf(kindOf(ev('activity', 'tummy:5')))).toBe('tummy');
+    expect(toneOf(kindOf(ev('something_new')))).toBe('other');
   });
 });

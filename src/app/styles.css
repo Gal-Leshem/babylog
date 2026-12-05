@@ -1,3 +1,13 @@
+/* (owner, F24) Rubik, a rounded Hebrew font (SIL OFL, src/app/fonts/OFL.txt), bundled and cached for offline use */
+@font-face { font-family: 'Rubik'; font-weight: 400; font-display: swap; src: url('./fonts/rubik-hebrew-400-normal.woff2') format('woff2'); unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+@font-face { font-family: 'Rubik'; font-weight: 400; font-display: swap; src: url('./fonts/rubik-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Rubik'; font-weight: 500; font-display: swap; src: url('./fonts/rubik-hebrew-500-normal.woff2') format('woff2'); unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+@font-face { font-family: 'Rubik'; font-weight: 500; font-display: swap; src: url('./fonts/rubik-latin-500-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Rubik'; font-weight: 600; font-display: swap; src: url('./fonts/rubik-hebrew-600-normal.woff2') format('woff2'); unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+@font-face { font-family: 'Rubik'; font-weight: 600; font-display: swap; src: url('./fonts/rubik-latin-600-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Rubik'; font-weight: 700; font-display: swap; src: url('./fonts/rubik-hebrew-700-normal.woff2') format('woff2'); unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+@font-face { font-family: 'Rubik'; font-weight: 700; font-display: swap; src: url('./fonts/rubik-latin-700-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
 :root {
   /* extra space under the iPhone status bar, where iOS fades content; applies to every screen */
   --top-gap: 22px;
@@ -59,7 +69,7 @@ html, body {
   overflow: hidden;
   background: var(--bg);
   color: var(--fg);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Heebo, Arial, sans-serif;
+  font-family: Rubik, -apple-system, BlinkMacSystemFont, 'Segoe UI', Heebo, Arial, sans-serif;
   font-size: 16px;
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
@@ -602,3 +612,168 @@ button.prow .t small { display: block; }
 .qsrc .src { display: block; padding: 3px 0; font-size: 13px; color: var(--accent); }
 .muted.small { font-size: 12px; }
 .sum td .sub { font-size: 13px; font-weight: 500; color: var(--muted); }
+
+/* ---- (owner, F24) the soft look by day: pastel tints, white cards without outlines, the icon in a coloured circle ----
+   Every rule here is for the day theme only (html:not([data-theme='night'])); night keeps its own look as it was.
+   Research and the owner's choices: docs/BACKLOG.md F24. */
+html:not([data-theme='night']) {
+  --bg: #f8f5f8;
+  --fg: #2e2a3d;
+  --muted: #8c8698;
+  --surface: #ffffff;
+  --line: #eeeaf1;
+  --accent: #7a5fd0;
+  --accent-fg: #ffffff;
+  --warn: #c27a1a;
+  --toast-bg: #2e2a3d;
+  --toast-fg: #fbf8ff;
+  --soft-shadow: 0 1px 2px rgba(46, 42, 61, 0.04), 0 6px 18px rgba(46, 42, 61, 0.06);
+  --hair: #f0ecf3;
+}
+html:not([data-theme='night']) #app { background: linear-gradient(180deg, #fbf7f3 0%, #f7f3fa 55%, #f3f0fa 100%); }
+html:not([data-theme='night']) .main { padding-left: 16px; padding-right: 16px; }
+html:not([data-theme='night']) .home { gap: 10px; }
+
+/* colour families: --c the icon's circle, --t the button's tint, --d the list's lighter circle */
+html:not([data-theme='night']) .t-feed { --c: #dcd2f7; --t: #f2eefc; --d: #efeafb; }
+html:not([data-theme='night']) .t-bottle { --c: #f7d3e0; --t: #fcf0f4; --d: #fcedf2; }
+html:not([data-theme='night']) .t-wet { --c: #cfe5f8; --t: #ebf4fc; --d: #e8f3fc; }
+html:not([data-theme='night']) .t-poop { --c: #f0dec4; --t: #faf3e8; --d: #fbf1e4; }
+html:not([data-theme='night']) .t-both { --c: #cdeadd; --t: #ebf6f0; --d: #ebf6f0; }
+html:not([data-theme='night']) .t-sleep { --c: #d7daf5; --t: #eeeffb; --d: #ecedfa; }
+html:not([data-theme='night']) .t-wake { --d: #fdf6e1; }
+html:not([data-theme='night']) .t-meds { --c: #f5e3a3; --t: #fcf7e4; --d: #fdf6e1; }
+html:not([data-theme='night']) .t-tummy { --c: #cfebe6; --d: #e6f4f2; }
+html:not([data-theme='night']) .t-other { --d: #f3f0f5; }
+
+/* the status tiles: one white card, three columns with hairlines */
+html:not([data-theme='night']) .status { gap: 0; background: var(--surface); border-radius: 22px; box-shadow: var(--soft-shadow); padding: 8px 2px; }
+html:not([data-theme='night']) .tile { background: transparent; border: none; border-radius: 0; padding: 2px 6px; }
+html:not([data-theme='night']) .tile + .tile { border-inline-start: 1px solid var(--hair); }
+html:not([data-theme='night']) .tile.warn { border-color: var(--hair); }
+html:not([data-theme='night']) .tl { font-size: 12px; font-weight: 500; }
+html:not([data-theme='night']) .tv { font-size: 15px; font-weight: 600; margin-top: 2px; }
+html:not([data-theme='night']) .tile.warn .tl::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--warn); margin-inline-end: 5px; vertical-align: middle; }
+
+/* the big buttons: a tint, no outline, the icon in a circle (a longer pill for two or more) always above the label */
+html:not([data-theme='night']) .grid,
+html:not([data-theme='night']) .feedrow,
+html:not([data-theme='night']) .row2 { gap: 10px; }
+html:not([data-theme='night']) :is(.feedrow, .row2, .row1) { container-type: size; }
+html:not([data-theme='night']) .big {
+  border-color: transparent;
+  border-radius: 24px;
+  box-shadow: var(--soft-shadow);
+  background: var(--t, var(--surface));
+  color: var(--fg);
+  font-size: 16px;
+  font-weight: 600;
+  flex-direction: column;
+  gap: 7px;
+  padding: 6px;
+}
+/* (owner) the icon above the label on every button, short ones too (night's feed row puts them side by side) */
+html:not([data-theme='night']) .big .inner { flex-direction: column; gap: 7px; }
+html:not([data-theme='night']) .feedrow .big .inner { padding-top: 12px; }
+html:not([data-theme='night']) .big .ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-width: 52px;
+  height: 52px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--c, var(--line));
+  font-size: 25px;
+  letter-spacing: -1px;
+  white-space: nowrap;
+}
+html:not([data-theme='night']) .big .sub { font-size: 12px; font-weight: 500; }
+html:not([data-theme='night']) .big .nexttag { top: 8px; inset-inline-start: 50%; transform: translateX(50%); background: var(--surface); color: var(--accent); font-weight: 600; padding: 3px 9px; box-shadow: 0 1px 3px rgba(46, 42, 61, 0.1); }
+html:not([data-theme='night']) .big.next { outline: none; box-shadow: inset 0 0 0 2px var(--accent), var(--soft-shadow); }
+html:not([data-theme='night']) .big.flash { background: var(--c, var(--accent)); color: var(--fg); }
+/* (owner) everything due today given: quiet and dashed, still a button */
+html:not([data-theme='night']) .big.done { background: transparent; border: 1.5px dashed #ded7e6; box-shadow: none; color: var(--muted); }
+/* (owner) "התעורר" by day: the colours of a morning, not of the night */
+html:not([data-theme='night']) .big.sleep.asleep { background: linear-gradient(160deg, #fff4d8 0%, #ffe2be 100%); color: #5b3a12; border-color: transparent; box-shadow: inset 0 0 0 2px #f3be6a, var(--soft-shadow); }
+html:not([data-theme='night']) .big.sleep.asleep .ico { background: #ffd27a; }
+@container (min-height: 140px) {
+  html:not([data-theme='night']) .big .ico { min-width: 58px; height: 58px; font-size: 28px; }
+}
+@container (max-height: 130px) {
+  html:not([data-theme='night']) .big { gap: 4px; font-size: 15px; }
+  html:not([data-theme='night']) .big .inner { gap: 4px; }
+  html:not([data-theme='night']) .big .ico { min-width: 40px; height: 40px; font-size: 20px; }
+  html:not([data-theme='night']) .feedrow .big .inner { padding-top: 10px; }
+  html:not([data-theme='night']) .big .nexttag { top: 5px; font-size: 10px; padding: 2px 7px; }
+}
+@container (max-height: 92px) {
+  html:not([data-theme='night']) .big { gap: 2px; font-size: 14px; }
+  html:not([data-theme='night']) .big .inner { gap: 2px; }
+  html:not([data-theme='night']) .big .ico { min-width: 32px; height: 32px; font-size: 17px; }
+  html:not([data-theme='night']) .feedrow .big { padding: 3px; }
+  html:not([data-theme='night']) .feedrow .big .inner { padding-top: 0; }
+  html:not([data-theme='night']) .feedrow .big .ico { min-width: 28px; height: 28px; font-size: 15px; }
+  html:not([data-theme='night']) .big .nexttag { position: static; transform: none; font-size: 9.5px; padding: 1px 6px; margin-bottom: 1px; }
+}
+@container (max-height: 72px) {
+  html:not([data-theme='night']) .feedrow .big { padding: 2px; font-size: 13px; line-height: 1.1; }
+  html:not([data-theme='night']) .feedrow .big .inner { gap: 1px; }
+  html:not([data-theme='night']) .feedrow .big .ico { min-width: 24px; height: 24px; font-size: 13px; padding: 0 3px; }
+  html:not([data-theme='night']) .feedrow .big .nexttag { font-size: 9px; padding: 1px 5px; margin-bottom: 0; }
+}
+
+/* (owner) "הוספה בדיעבד" and tummy time: one white card split in two by a hairline (a gentle reminder in plain sight) */
+html:not([data-theme='night']) .lrow { display: grid; grid-template-columns: 1fr; gap: 0; background: var(--surface); border-radius: 18px; box-shadow: var(--soft-shadow); }
+html:not([data-theme='night']) .lrow.two { grid-template-columns: 1fr 1fr; }
+html:not([data-theme='night']) .lrow .link { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 10px; color: var(--fg); font-size: 15px; font-weight: 600; }
+html:not([data-theme='night']) .lrow .link + .link { border-inline-start: 1px solid var(--hair); }
+html:not([data-theme='night']) .lrow .pic,
+html:not([data-theme='night']) .lrow .tlink .emo { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 30px; height: 30px; border-radius: 50%; font-size: 16px; }
+html:not([data-theme='night']) .lrow .pic { background: #e3dbf8; color: #5a479e; font-size: 19px; font-weight: 500; }
+html:not([data-theme='night']) .lrow .tlink .emo { background: #cfebe6; }
+html:not([data-theme='night']) .lrow .tdots { font-size: 11px; letter-spacing: 3px; color: #3e9c8c; }
+
+/* the recent list: a white card, each icon in a light circle of its colour */
+/* (both themes) the icon's own box: one icon and two icons make rows of the same height */
+.ri .dot { display: inline-flex; align-items: center; justify-content: center; height: 28px; }
+html:not([data-theme='night']) .recent { background: var(--surface); border-radius: 22px; box-shadow: var(--soft-shadow); padding: 0 12px; }
+html:not([data-theme='night']) .rrow { border-bottom-color: #f3f0f5; padding: 4px 0; font-size: 15px; }
+html:not([data-theme='night']) .recent li:last-child .rrow { border-bottom-color: transparent; }
+html:not([data-theme='night']) .rl { font-weight: 500; }
+html:not([data-theme='night']) .ri .dot { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; padding: 0 5px; border-radius: 999px; background: var(--d, transparent); font-size: 14px; letter-spacing: -1px; }
+
+/* short screens: tighter gaps, a shorter list, four equal button rows, so every button keeps 56 px */
+@media (max-height: 700px) {
+  html:not([data-theme='night']) .lrow .link { min-height: 40px; }
+  html:not([data-theme='night']) .recent { max-height: 112px; }
+}
+@media (max-height: 620px) {
+  html:not([data-theme='night']) .home,
+  html:not([data-theme='night']) .grid,
+  html:not([data-theme='night']) .feedrow,
+  html:not([data-theme='night']) .row2 { gap: 7px; }
+  html:not([data-theme='night']) .grid:not(.nomeds) { grid-template-rows: repeat(4, minmax(0, 1fr)); }
+  html:not([data-theme='night']) .status { padding: 5px 2px; }
+  html:not([data-theme='night']) .tv { font-size: 14px; line-height: 1.2; }
+  html:not([data-theme='night']) .recent { max-height: 70px; }
+  html:not([data-theme='night']) .rrow { padding: 2px 0; }
+  html:not([data-theme='night']) .lrow .link { min-height: 36px; font-size: 14px; }
+  html:not([data-theme='night']) .lrow .pic,
+  html:not([data-theme='night']) .lrow .tlink .emo { width: 24px; height: 24px; font-size: 14px; }
+}
+
+/* the toast and the tab bar */
+html:not([data-theme='night']) .toast { border-radius: 22px; box-shadow: 0 10px 30px rgba(46, 42, 61, 0.25); }
+html:not([data-theme='night']) .tabs { background: rgba(255, 255, 255, 0.85); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border-top: none; box-shadow: 0 -1px 0 rgba(46, 42, 61, 0.05); }
+html:not([data-theme='night']) .tabs button { color: #a39dae; font-weight: 500; }
+html:not([data-theme='night']) .tabs button.on { color: var(--accent); font-weight: 600; }
+
+/* the other screens, for now only the shared pieces: cards without outlines, soft chips and switches */
+html:not([data-theme='night']) .seg { background: #efebf3; border-radius: 14px; }
+html:not([data-theme='night']) .seg button.on { background: var(--surface); color: var(--fg); box-shadow: 0 1px 4px rgba(46, 42, 61, 0.1); }
+html:not([data-theme='night']) .chip { border-color: transparent; box-shadow: 0 1px 3px rgba(46, 42, 61, 0.06); font-weight: 500; }
+html:not([data-theme='night']) .chip.on { box-shadow: none; }
+html:not([data-theme='night']) .daynav > button { border-color: transparent; border-radius: 50%; box-shadow: 0 1px 4px rgba(46, 42, 61, 0.08); }
+html:not([data-theme='night']) :is(.sect, .ins, .q, .cnt, .med, .medbtn) { border-color: transparent; border-radius: 20px; box-shadow: var(--soft-shadow); }

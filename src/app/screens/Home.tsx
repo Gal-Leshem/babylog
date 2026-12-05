@@ -6,7 +6,7 @@ import { GENERIC_ICON, type Medicine, VITAMIN_D_ID, allDoneToday, doneToday, dos
 import { localDate, parseLocal } from '../../shared/tz';
 import type { BabyEvent } from '../../shared/types';
 import { archiveMedicine, logBottle, logMedicine, quickLog, toggleSleep } from '../actions';
-import { KIND_ICON, KIND_LABEL, type Kind, eventIcon, eventLabel, kindOfBottle, monthDayText, timeOf } from '../labels';
+import { KIND_ICON, KIND_LABEL, type Kind, type Tone, eventIcon, eventLabel, kindOf, kindOfBottle, monthDayText, timeOf, toneOf } from '../labels';
 import { useEngine, useNow, useOlderDoses, withOlderDoses } from '../state';
 import { ConfirmDose } from './ConfirmDose';
 import { tummyDots } from './TummyWindow';
@@ -25,6 +25,8 @@ interface RecentRow {
   /** local time of this row */
   at: string;
   icon: string;
+  /** (F24) the colour family of the circle behind the icon, by day */
+  tone: Tone;
   label: string;
   /** who marked this moment (feedback #4: a wake-up can be marked by the other parent) */
   who: string;
@@ -39,9 +41,9 @@ function recentRows(events: readonly BabyEvent[], meds: readonly Medicine[], w: 
   // walk the newest entries first: the sort below is stable, so rows in the same minute stay newest-entered first
   for (const e of [...events].reverse()) {
     if (e.type === 'sleep') {
-      if (e.start) rows.push({ key: `${e.id}:s`, e, at: e.start, icon: '🌙', label: w.fellAsleep, who: e.user });
-      if (e.end) rows.push({ key: `${e.id}:e`, e, at: e.end, icon: '☀️', label: w.wokeUp, who: wokeBy(e) });
-    } else rows.push({ key: e.id, e, at: e.start, icon: eventIcon(e, meds), label: eventLabel(e, meds), who: e.user });
+      if (e.start) rows.push({ key: `${e.id}:s`, e, at: e.start, icon: '🌙', tone: 'sleep', label: w.fellAsleep, who: e.user });
+      if (e.end) rows.push({ key: `${e.id}:e`, e, at: e.end, icon: '☀️', tone: 'wake', label: w.wokeUp, who: wokeBy(e) });
+    } else rows.push({ key: e.id, e, at: e.start, icon: eventIcon(e, meds), tone: toneOf(kindOf(e)), label: eventLabel(e, meds), who: e.user });
   }
   return rows.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0)).slice(0, 10);
 }
@@ -91,7 +93,8 @@ export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onOpenTummy,
 
   const today = localDate(now);
   const monthDay = monthDayText(settings.babyBirth, today);
-  // (owner, F21) tummy time, while the family has it on: a quiet link beside "הוספה בדיעבד" (no button, no row of its own)
+  // (owner, F21) tummy time, while the family has it on: beside "הוספה בדיעבד", never a button of the grid; (owner, F24) by day
+  // the two share one white card, half each, so tummy time is a gentle reminder in plain sight
   const tummy = tummyOf(settings);
   const tday = tummy.on ? tummyDay(events, today) : null;
   const feeding = feedingOf(settings);
@@ -120,7 +123,7 @@ export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onOpenTummy,
     <button
       key={kind}
       type="button"
-      class={`big ${extra} ${flash === kind ? 'flash' : ''} ${isNext(kind) ? 'next' : ''}`}
+      class={`big t-${toneOf(kind)} ${extra} ${flash === kind ? 'flash' : ''} ${isNext(kind) ? 'next' : ''}`}
       data-testid={`btn-${kind}`}
       disabled={locked || held === kind}
       onClick={() => press(kind, () => quickLog(kind))}
@@ -152,7 +155,7 @@ export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onOpenTummy,
       return (
         <button
           type="button"
-          class={`big ${flash === id ? 'flash' : ''} ${done ? 'done' : ''}`}
+          class={`big t-meds ${flash === id ? 'flash' : ''} ${done ? 'done' : ''}`}
           data-testid={`btn-${id}`}
           data-done={done ? '1' : undefined}
           disabled={locked || held === id}
@@ -174,7 +177,7 @@ export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onOpenTummy,
       );
     }
     return (
-      <button type="button" class={`big ${done ? 'done' : ''}`} data-testid="btn-meds" data-done={done ? '1' : undefined} onClick={onOpenMeds}>
+      <button type="button" class={`big t-meds ${done ? 'done' : ''}`} data-testid="btn-meds" data-done={done ? '1' : undefined} onClick={onOpenMeds}>
         {!done && (
           <span class="ico" data-testid="btn-meds-icons">
             {/* (owner) a medicine done for today: its icon half transparent (the window shows a ✓ instead) */}
@@ -202,7 +205,7 @@ export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onOpenTummy,
 
   // (owner, F18) the feed row: nursing left and right, and a bottle button for the bottle kinds the family uses
   const bottleButton = (testId: string, label: string, onClick: () => void) => (
-    <button key={testId} type="button" class={`big ${flash === testId ? 'flash' : ''}`} data-testid={`btn-${testId}`} disabled={locked || held === testId} onClick={onClick}>
+    <button key={testId} type="button" class={`big t-bottle ${flash === testId ? 'flash' : ''}`} data-testid={`btn-${testId}`} disabled={locked || held === testId} onClick={onClick}>
       <span class="inner">
         <span class="ico">🍼</span>
         <span class="lbl">{label}</span>
@@ -275,7 +278,7 @@ export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onOpenTummy,
           {kindButton('both')}
           <button
             type="button"
-            class={`big sleep ${asleep ? 'asleep' : ''} ${flash === 'sleep' ? 'flash' : ''}`}
+            class={`big t-sleep sleep ${asleep ? 'asleep' : ''} ${flash === 'sleep' ? 'flash' : ''}`}
             data-testid="btn-sleep"
             disabled={locked || held === 'sleep'}
             onClick={() => press('sleep', toggleSleep)}
@@ -289,7 +292,11 @@ export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onOpenTummy,
 
       <div class={`lrow ${tday ? 'two' : ''}`}>
         <button type="button" class="link" data-testid="add-late" onClick={onAddLate}>
-          + הוספה בדיעבד
+          {/* (owner, F24) by day the "+" sits in a small circle; the words are the same */}
+          <span class="pic" aria-hidden="true">
+            +
+          </span>{' '}
+          הוספה בדיעבד
         </button>
         {tday && (
           <button type="button" class="link tlink" data-testid="open-tummy" onClick={onOpenTummy}>
@@ -306,10 +313,12 @@ export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onOpenTummy,
             <span class="emo">🎉</span> היום {settings.babyName} {settings.babySex === 'girl' ? 'בת' : 'בן'} {monthDay}
           </li>
         )}
-        {recent.map(({ key, e, at, icon, label, who }) => (
+        {recent.map(({ key, e, at, icon, tone, label, who }) => (
           <li key={key}>
             <button type="button" class={`rrow ${isNew(e.id) ? 'new' : ''}`} data-testid="recent-row" onClick={() => onEdit(e, key.endsWith(':e') ? 'end' : key.endsWith(':s') ? 'start' : undefined)}>
-              <span class="ri emo">{icon}</span>
+              <span class="ri emo">
+                <span class={`dot t-${tone}`}>{icon}</span>
+              </span>
               <span class="rl">{label}</span>
               <span class="rt">{timeOf(at)}</span>
               <span class="rm">
