@@ -75,6 +75,13 @@ is reviewed against every skill that owns the file.
   made "90 ml", a bottle nobody gave).
 
 ## Owner decisions in force (newest first; history in `docs/CHANGELOG.md`, F15-F18 rounds in `docs/BACKLOG.md`)
+- Soft look by day (F24, owner, 5 Dec): one colour family per kind (`toneOf` in `labels.ts`, `t-<tone>` classes: both nursing
+  sides one, every medicine one); every big button its emoji in a coloured circle above the label (a pill for two emoji);
+  white cards without outlines, Rubik bundled; "התעורר" in morning colours; tummy time a grid button beside the medicines;
+  "+ הוספה בדיעבד" a full-width white button; status card: "האכלה אחרונה" where it fits, sleep tile without a title (sun /
+  moon on top), "עדיין לא קיבל / קיבלה". Kept: the order (buttons, list, toast at the bottom), emoji (own icons are F25),
+  no time-since in buttons, night as it was. The old look and the way back: `docs/design/README.md`. Next: History,
+  Summary (insights) and Settings in the same look; F26 light animations to explore.
 - Bottle without an amount (F22, owner, 4 Dec): per kind in Settings "ללא מדידה" (amount control hidden) or a default amount;
   missing choice = measured (a kind already on never changes by itself); turning a kind on writes "ללא מדידה". Detail = the kind
   alone (`formula`). Toast "+ כמות"; window and edit form "ללא מדידה" / "עם כמות" (the window stays for the kind). Counts take
@@ -180,6 +187,16 @@ is reviewed against every skill that owns the file.
 - (F22) A new detail format is refused by the server a version behind (`invalid_event`) and the pages ship before the servers
   (families last) -> say the window in the changelog; a new setting the old server drops keeps the old behaviour meanwhile.
 
+- (F24) Day-only styling is the section at the end of `styles.css`, every rule prefixed `html:not([data-theme='night'])`; a
+  base rule with its own selector outranks the day `.big` (the night's violet border stayed around "התעורר") -> set the
+  property again in the day rule, and look at real-build screenshots, not only the tests.
+- (F24) Removing a border changed a row's height by 1 px and broke an alignment test -> keep `border-color: transparent`, never
+  `border: none` (a medicines test also reads the border style).
+- (F24) A "fails without the change" check passed: the three-button feed row already stacked its icons -> test layouts at two
+  and three feed buttons, with and without medicines and tummy time.
+- (F24) Screenshots taken right after a tap show the global toast on every tab and the other buttons dimmed by the tap lock
+  -> wait for the toast to go (`toast` count 0) and the button to be enabled before a screenshot.
+
 ## Verify
 `npm test`, `npm run typecheck`, `npm run build && npx playwright test --trace off` (one Playwright run at a time), and for layout
 or timing also `MOCK_DELAY=250` and the three heights. Screenshots of the change to the owner: day, night, 560.
@@ -188,6 +205,8 @@ or timing also `MOCK_DELAY=250` and the three heights. Screenshots of the change
 - F17 visit journal: parked at low priority by the owner, open decisions in `docs/BACKLOG.md`; mockups before building.
 - F11 Siri shortcuts: built and signed; the owner's test on the phones is on hold (owner).
 - F8: which questions get used (usage counts per question in the "שימוש" tab).
+- F24 stage 2: History, Summary (insights) and Settings in the soft look (mockups first); F25 own icon set (the owner with an
+  image model); F26 light animations (research first).
 - F21b: keeping the tummy time sources current (a monthly check of links and quotes; research first, `docs/BACKLOG.md`).
 
-Last reviewed: 4 December 2026 (F22 bottle without a measured amount).
+Last reviewed: 5 December 2026 (F24 soft look by day, Home and the shared pieces).

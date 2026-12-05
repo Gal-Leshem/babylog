@@ -32,8 +32,13 @@ data in the owner's private Google Sheet, server = Google Apps Script web app, h
 ## Where we are (open items with the owner; one list for every area, 29 November 2026)
 Everything built is live; the three parallel sessions are closed and their knowledge is in the skills (`CLAUDE.md`).
 `dev` may be ahead of `main` by guides and docs only; they reach `main` with the next app change (owner: docs alone are not
-shipped). Last ship: F22 bottle without a measured amount (4 Dec, `5a0dd37`, live, prod and the family server deployed);
-F1 double entry and F12 awake time before it (`44142fd`).
+shipped). Last ship: F24 soft look by day, Home and the shared pieces (5 Dec, `a583427`); F22 bottle without a measured
+amount before it (4 Dec, `5a0dd37`, the last version with the old look: `docs/design/README.md` says how to go back).
+
+**F24 soft look** (5 Dec, owner): stage 1 shipped (decisions in `docs/BACKLOG.md` F24 and the `features` skill). Next, when
+the owner wants: stage 2, History, Summary (insights) and Settings in the same look, mockups first; F25 own icon set (the
+owner with an image model); F26 light animations (research first). The features skill is over 150 lines: move its older
+history to the changelog at the next close.
 
 Next up: nothing in progress. **F21 tummy time** is live (30 Nov): off until the owner turns it on in Settings > "פעילות"
 (shared by both phones; goal and icon there); decisions and what is not in this version in `docs/BACKLOG.md` F21; F21b
