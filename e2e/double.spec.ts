@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { api, install, nowLocal, resetServer, seed, serverEvents } from './helpers';
+import { api, control, install, nowLocal, resetServer, seed, serverEvents } from './helpers';
 
 // (owner, F1, 4 Dec 2026) Both parents logged the same thing: when the other parent logged exactly the same kind up to 5 minutes
 // before, the toast says so ("כבר נרשם ע״י ... לפני 2 דק׳") and offers "מחיקת הרישום שלי"; theirs stays. No blocking dialog.
@@ -50,11 +50,14 @@ test('no warning: another kind, this parent\'s own entry, or more than 5 minutes
 
 test('both tapped at about the same time: the other entry arrives with the tap\'s own sync answer and the toast is updated', async ({ page, request }) => {
   await install(page);
-  // logged by the other phone just now; this phone has not seen it yet
+  // (CI, 5 Dec) seeding before the tap raced the phone's own checks just after install, which could bring the entry before
+  // the tap: now the tap comes first, its sync is held at the server, and the other phone logs its entry meanwhile
+  await control(request, 'opsDelay=1500');
+  await page.getByTestId('btn-feed_left').click();
+  await expect(page.getByTestId('toast-text')).toContainText('הנקה שמאל');
+  await expect(page.getByTestId('toast-double')).toHaveCount(0); // not on this phone at the tap
   // (a minute before: in the same minute the later id is the one warned, and that may be theirs)
   await seed(request, [{ type: 'feed', detail: 'left', start: nowLocal(-1), user: 'Parent Two' }]);
-  await expect(page.getByTestId('recent-row')).toHaveCount(0);
-  await page.getByTestId('btn-feed_left').click();
   await expect(page.getByTestId('toast-double-text')).toContainText('Parent Two');
   await expect(page.getByTestId('toast-earlier')).toHaveCount(0);
 });

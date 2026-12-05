@@ -194,6 +194,9 @@ is reviewed against every skill that owns the file.
   `border: none` (a medicines test also reads the border style).
 - (F24) A "fails without the change" check passed: the three-button feed row already stacked its icons -> test layouts at two
   and three feed buttons, with and without medicines and tummy time.
+- (F1 test, failed on `main` 5 Dec) "the other phone logs while this one has not seen it yet" seeded after install, but the
+  phone's own checks just after install could bring it before the tap -> order it explicitly (tap first, `opsDelay` holds the
+  tap's sync, seed meanwhile); a race is forced by holding one browser request with `page.route` until the step it races.
 - (F24) Screenshots taken right after a tap show the global toast on every tab and the other buttons dimmed by the tap lock
   -> wait for the toast to go (`toast` count 0) and the button to be enabled before a screenshot.
 
