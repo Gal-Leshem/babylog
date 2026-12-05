@@ -1066,6 +1066,7 @@ No names, addresses or secrets in this file (the repository is public).
   instead of a bare "עדיין לא" (both themes: words, not colours); the recent list as a white card with a light colour circle per icon,
   a softer toast and a frosted tab bar, and borderless cards, chips and switches on the other screens. Short screens: up to
   620 px the four button rows are equal and the list shows about two rows, so every button keeps 56 px.
+- The way back **(owner)**: the old look and the steps to restore it are in `docs/design/README.md` (with screenshots).
 - Kept as they were **(owner)**: the order (buttons, then the list; the toast at the bottom: round 3 tried them the other way),
   the emoji (an icon set of our own is F25), no "time since" in the buttons (F2 / F3 already said no).
 - Tests: `tests/labels.test.ts` (tones), `e2e/soft.spec.ts` (by day: tint, circle and icon above the label for every button
