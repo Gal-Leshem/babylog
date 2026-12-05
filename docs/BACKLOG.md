@@ -412,6 +412,17 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   buttons at the bottom the toast (bottom today) covers the sleep and medicine buttons for its seconds -> mocked at the top
   (over the status card and the list; its buttons are then further from the thumb). Waiting for the owner on: the order, the
   toast at the top, and whether time-since in the buttons is dropped as F2 / F3 decided.
+  **Owner, 5 Dec, after round 3:** (a) back to the old order: buttons on top, the recent list at the bottom, the toast at the
+  bottom (no trouble one-handed so far). (b) No time-since in the buttons (not worth the noise). (c) "הוספה בדיעבד" and
+  tummy time as pills in the list's header felt awkward: show clearer ways for them. (d) "התעורר" looked like night (still
+  asleep): use day / waking colours.
+  Round 4 (5 Dec, sent): the old order; "התעורר" in sunrise colours (a light yellow-to-peach tint, a golden ring and circle).
+  Three ways for the two links: 1. two white buttons side by side under the grid ("+ הוספה בדיעבד" with a lilac "+" circle,
+  tummy time with its seal in a teal circle and its dots), one full-width when tummy time is off; 2. tummy time as a button in
+  the grid beside the medicines (its dots under the label) and "+ הוספה בדיעבד" as a full-width white button; 3. one white card
+  split in two by a hairline, like the status card. Checked at the six sizes, plain and busy: home never scrolls, buttons >= 56
+  px, the next tag never covers the icon; for that, at heights up to 620 px the grid's four rows are equal and the list shows
+  about two rows. Option 2 changes F21's "a quiet link, never a button" (owner, 30 Nov), so it needs the owner's word.
 - **F25 The app's own icon set (owner, 5 Dec; the owner makes it with an image model)**: replace emoji with a set of our own,
   drawn in one style, for every activity and choice in the app. Needs, before drawing: the full list of icons in use (`KIND_ICON`
   in `src/app/labels.ts`, the medicine and tummy icon choices, Settings, the summary and question cards, the tab bar); one style
