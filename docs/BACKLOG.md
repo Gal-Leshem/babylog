@@ -472,6 +472,24 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   easing into the recent list (and one from the other phone, which glows today), the tummy dots filling, a tab's switch.
   To check first: iOS PWA smoothness on older phones, `prefers-reduced-motion` honoured, nothing delays the log itself or
   the double-tap guard, night kept calm. Then mockups (a short screen recording), the owner's choices, build.
+  **Research (6 Dec):** no tracker's motion is described anywhere public (reviews complain of taps and speed; one app's
+  review says slow fade-ins made it feel worse). iOS shows `:active` only when the page has a touch listener (WebKit bug
+  138816 and later reports; never fixed as far as found), so today's `.big:active` shrink most likely never shows on the
+  phones. `prefers-reduced-motion` follows iOS "Reduce Motion" (standalone not confirmed). Only transform and opacity
+  (composited, smooth at 60 fps); no height, shadow or filter animation; View Transitions need iOS 18 and are not needed
+  (`<main>` already remounts per tab). The toast's box must not move during `TOAST_SHIELD_MS` (a late tap must still land
+  on it): it fades out only. Durations: press about 120 ms, toast and row about 200 to 300 ms, tab fade at most 180 ms.
+  **Prototype and recording (6 Dec, sent; not committed):** `src/app/motion.css`, all inside `prefers-reduced-motion:
+  no-preference`: (1) press: the button shrinks to 0.95 and its circle to 0.9, a passive `touchstart` listener so iOS
+  shows it, the circle pops back after the tap (with the existing `flash`); (2) toast rises 12 px and fades in (220 ms),
+  fades out in place (180 ms); (3) a new row of the recent list (own or the other phone's) slides 10 px down and fades in
+  (300 ms), the other phone's keeps its glow; (4) the tummy dot that just filled pops (500 ms; each dot its own element);
+  (5) a tab fades in (180 ms, opacity only). Night: the same motion, no new colour. Open for the owner: which of the five,
+  tab fade or not (research: skip it, tabs are used all day), night the same or press and toast only, and whether an
+  in-app switch is wanted (recommended: no, the phone's Reduce Motion is enough).
+  **Owner, 6 Dec, after the recording:** (a) the press, the toast, a new row in the recent list and the tummy dot: yes;
+  (b) also the windows that rise from below (medicines, tummy time, bottle, the forms) need a gentle motion like the toast;
+  (c) no tab fade; (d) night the same as day; (e) a switch in Settings to turn the motion off (per phone).
 
 ### Not possible or not wanted
 - Home-screen / lock-screen widgets, Live Activities, Apple Watch app, haptic feedback, local scheduled reminders: not available to

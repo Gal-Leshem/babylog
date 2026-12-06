@@ -34,6 +34,8 @@ export interface Prefs {
   tummyIcon?: string;
   /** (owner, F24 stage 2) the timeline's layers this parent has on; missing = sleep and feeds */
   timelineLayers?: Layer[];
+  /** (owner, F26) light motion on this phone; missing = on. The phone's own Reduce Motion turns it off as well. */
+  motion?: 'on' | 'off';
 }
 
 /** (owner, F24 stage 2) the timeline's layers: several on together, sleep and feeds by default (most of the value) */

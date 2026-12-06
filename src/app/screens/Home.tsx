@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'preact/hooks';
+import { useMemo, useRef, useState } from 'preact/hooks';
 import { tummyDay, tummyOf } from '../../shared/activity';
 import { bottleKindsOn, feedingOf } from '../../shared/bottle';
 import { byTimeDesc, clock, elapsedHM, eventTime, forgottenWake, lastBottle, lastFeed, nextSide, openSleep, sleepState, wokeBy } from '../../shared/domain';
@@ -16,6 +16,12 @@ import { type BabyWords, babyWords } from '../words';
 const LOCK_SAME_MS = 1500;
 const LOCK_OTHERS_MS = 400;
 const NEW_FOR_MS = 6_000;
+/** (F26) how long a row just added keeps its easing-in class (longer than the motion itself) */
+const ROW_IN_MS = 1_000;
+/** (F26) more rows than this new at once (the first list on a new phone) do not ease in */
+const MAX_ROWS_IN = 3;
+/** How many rows the recent list shows. */
+const RECENT_ROWS = 10;
 
 const side = (s: string | null) => (s === 'left' ? 'שמאל' : s === 'right' ? 'ימין' : '');
 
@@ -45,7 +51,7 @@ function recentRows(events: readonly BabyEvent[], meds: readonly Medicine[], w: 
       if (e.end) rows.push({ key: `${e.id}:e`, e, at: e.end, icon: '☀️', tone: 'wake', label: w.wokeUp, who: wokeBy(e) });
     } else rows.push({ key: e.id, e, at: e.start, icon: eventIcon(e, meds), tone: toneOf(kindOf(e)), label: eventLabel(e, meds), who: e.user });
   }
-  return rows.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0)).slice(0, 10);
+  return rows.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0)).slice(0, RECENT_ROWS);
 }
 
 /** The medicines tile: one medicine shows its own state; several show what is missing, else the next allowed time, else "all given". */
@@ -80,6 +86,8 @@ export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onOpenTummy,
   const [held, setHeld] = useState<string | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<Medicine | null>(null);
+  // (F26) rows and tummy dots that appeared since the last render ease in (for a moment); nothing moves when Home first shows
+  const seen = useRef<{ keys: Set<string> | null; oldest: string; full: boolean; added: Map<string, number>; dots: number | null; pop: number | null }>({ keys: null, oldest: '', full: false, added: new Map(), dots: null, pop: null });
 
   const press = (id: string, fn: () => void) => {
     if (locked || held === id) return;
@@ -98,6 +106,14 @@ export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onOpenTummy,
   // button") a button of the grid beside the medicines, in plain sight as a gentle reminder; its dots under the label
   const tummy = tummyOf(settings);
   const tday = tummy.on ? tummyDay(events, today) : null;
+  {
+    // the dot that pops is the one that just filled: counted on the drawn dots (up to the goal), not on the times logged
+    const m = seen.current;
+    const filled = tday ? Math.min(tday.times, tummy.goal) : null;
+    if (filled === null || m.dots === null || filled < m.dots) m.pop = null;
+    else if (filled > m.dots) m.pop = filled - 1;
+    m.dots = filled;
+  }
   const feeding = feedingOf(settings);
   const bottleKinds = bottleKindsOn(feeding);
   // (F18) the feed tile shows the last feeding of any kind; the next side comes from nursing only
@@ -111,6 +127,21 @@ export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onOpenTummy,
   const w = babyWords(settings.babySex);
   const tile = meds.length ? medsTile(meds, events, now, w) : null;
   const recent = useMemo(() => recentRows(events, settings.medicines, w), [events, settings.medicines, w]);
+  {
+    // A row is new when it was not shown before, unless it only came into view: an older row that a delete or an undo
+    // brought up from below the ten shown. Many rows at once (the first list on a new phone) do not move.
+    const m = seen.current;
+    const t = Date.now();
+    if (m.keys) {
+      const prev = m.keys;
+      const fresh = recent.filter((r) => !prev.has(r.key) && (!m.full || r.at >= m.oldest));
+      if (fresh.length <= MAX_ROWS_IN) for (const r of fresh) m.added.set(r.key, t);
+    }
+    for (const [k, at] of m.added) if (t - at > ROW_IN_MS) m.added.delete(k);
+    m.keys = new Set(recent.map((r) => r.key));
+    m.oldest = recent.length ? recent[recent.length - 1]!.at : '';
+    m.full = recent.length >= RECENT_ROWS;
+  }
 
   const feedValue = last ? `לפני ${elapsedHM(now - parseLocal(last.start))} · ${last.type === 'bottle' ? '🍼' : side(last.detail)}` : '—';
   const feedSub = feeding.breast ? (next ? `הבאה: ${side(next)}` : 'אין עדיין') : lastB ? eventLabel(lastB) : 'אין עדיין';
@@ -303,7 +334,7 @@ export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onOpenTummy,
                 <span class="inner">
                   <span class="ico">{KIND_ICON.tummy}</span>
                   <span class="lbl">זמן בטן</span>
-                  {tummyDots(tday.times, tummy.goal) ?? (tday.times > 0 && <span class="tcount" data-testid="tummy-count">{tday.times} היום</span>)}
+                  {tummyDots(tday.times, tummy.goal, seen.current.pop !== null && seen.current.pop === Math.min(tday.times, tummy.goal) - 1) ?? (tday.times > 0 && <span class="tcount" data-testid="tummy-count">{tday.times} היום</span>)}
                 </span>
               </button>
             )}
@@ -330,7 +361,7 @@ export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onOpenTummy,
         )}
         {recent.map(({ key, e, at, icon, tone, label, who }) => (
           <li key={key}>
-            <button type="button" class={`rrow ${isNew(e.id) ? 'new' : ''}`} data-testid="recent-row" onClick={() => onEdit(e, key.endsWith(':e') ? 'end' : key.endsWith(':s') ? 'start' : undefined)}>
+            <button type="button" class={`rrow ${isNew(e.id) ? 'new' : seen.current.added.has(key) ? 'in' : ''}`} data-testid="recent-row" onClick={() => onEdit(e, key.endsWith(':e') ? 'end' : key.endsWith(':s') ? 'start' : undefined)}>
               <span class="ri emo">
                 <span class={`dot t-${tone}`}>{icon}</span>
               </span>

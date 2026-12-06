@@ -3,6 +3,10 @@ import { encodeSetupCode } from '../src/app/config';
 import { formatLocal, parseLocal } from '../src/shared/tz';
 import { MOCK, api, control, install, installExisting, nowLocal, pinPageDay, resetServer, seed, serverEvents, todayLocal } from './helpers';
 
+// (F26) Home's taps, toast and its shield, and the double-tap guard are tested with the motion on (the suite's default is
+// Reduce Motion, playwright.config.ts)
+test.use({ reducedMotion: 'no-preference' });
+
 test.beforeEach(async ({ request }) => {
   await resetServer(request);
 });
@@ -526,7 +530,8 @@ test("an entry that arrives from the other phone glows briefly in the recent lis
   await api(request, { action: 'log', id: 'theirs-1', type: 'feed', detail: 'right', start: nowLocal(), user: 'Parent Two', source: 'app' });
   await expect(page.locator('.rrow.new')).toHaveCount(1, { timeout: 8_000 });
   await expect(page.locator('.rrow.new')).toContainText('Parent Two');
-  expect(await page.locator('.rrow.new').evaluate((e) => getComputedStyle(e).animationName)).toBe('arrived');
+  // (F26) it also eases in like every new row (`m-row-in`); the glow is still there
+  expect(await page.locator('.rrow.new').evaluate((e) => getComputedStyle(e).animationName)).toContain('arrived');
 });
 
 

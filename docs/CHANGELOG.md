@@ -1081,6 +1081,30 @@ No names, addresses or secrets in this file (the repository is public).
   feed row already stacked its icons: the test now covers two buttons too; the real build's screenshots showed the night's
   violet border still around the morning "התעורר" (a rule of its own outranks the day's `.big`): now transparent, tested.
 
+## 6 December 2026: F26 light motion
+- Research (an agent, checked against the code): no tracker's motion is described anywhere public; iOS applies `:active`
+  only when the page has a touch listener, so the old `.big:active` shrink most likely never showed on the phones;
+  `prefers-reduced-motion` follows iOS Reduce Motion; transform and opacity only. A prototype was recorded on the real app
+  (day before / after side by side, three times slower, night) **(owner request: a short screen recording)**.
+- Decided **(owner, 6 Dec)**: the press, the toast, a new row in the recent list and the tummy dot; the windows rise like
+  the toast; no tab fade; night the same as day; a switch per phone in Settings.
+- Built: `src/app/motion.css` (all under `prefers-reduced-motion: no-preference` and `html:not([data-motion='off'])`):
+  press 0.95 / circle 0.9 and a pop with the existing `flash`; the toast rises 12 px in 220 ms and fades out in place (its
+  box never moves during the tap shield); a row new since the last render slides 10 px and fades in (300 ms; the other
+  phone's keeps its glow); the tummy dot that just filled pops (each dot its own `<i>`); a window's backdrop fades in and
+  its sheet rises 40 px (260 ms), a centred confirm grows from 0.96. A passive `touchstart` listener on the document so
+  iOS shows `:active`. Settings > "תצוגה והתנהגות" > "תנועות עדינות" ("פועלות" / "כבויות", `prefs.motion`, this phone
+  only). Home first shown (opening, a tab) moves nothing; a row or dot that comes with the first sync after opening does.
+- Tests: `e2e/motion.spec.ts` (each motion, the toast box not moving, no tab fade, night, the switch kept after a reload,
+  Reduce Motion); proven to fail without `motion.css` (all six) and with the switch disconnected. The suite now runs with
+  Reduce Motion (`playwright.config.ts`): five layout tests measured a window while it was still rising; `motion.spec.ts`
+  and `home.spec.ts` (taps, the toast and its shield, the double-tap guard) turn the motion back on.
+- Review (change-reviewer agent, checked by reproducing): a dot popped on a log beyond the goal, and a row that only came
+  into view (a delete brought up the 11th) slid in; fixed (the filled dots, not the times; a row older than the oldest
+  shown in a full list, or more than three at once, does not move); each proven by a test that failed without it. The
+  switch "כבויות" now also stops the older press shrink; the other phone's glow stays (a colour, not a motion).
+- Not shipped yet: F24 stage 2 (another session) is on `dev` waiting for the owner, and a ship takes all of `dev`.
+
 ## Habits that paid off
 - After adding a regression test, break the fix temporarily and confirm the test fails.
 - Run the browser suite against a slow server; timing bugs only show there.

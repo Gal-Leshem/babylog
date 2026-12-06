@@ -75,6 +75,11 @@ is reviewed against every skill that owns the file.
   made "90 ml", a bottle nobody gave).
 
 ## Owner decisions in force (newest first; history in `docs/CHANGELOG.md`, F15-F18 rounds in `docs/BACKLOG.md`)
+- Light motion (F26, owner, 6 Dec): the press (button 0.95, circle pops with `flash`), the toast rises and fades out in place,
+  a new row of the recent list eases in, the tummy dot that just filled pops, windows rise (`.sheet-backdrop` / `.sheet`);
+  no tab fade; night the same as day; off by this phone's switch (Settings "תנועות עדינות", `prefs.motion`,
+  `data-motion="off"`) or the phone's Reduce Motion. All in `src/app/motion.css`: transform and opacity only, never in the
+  way of a log or the double-tap guard; the toast's box never moves during the tap shield.
 - Soft look by day (F24, owner, 5 Dec): one colour family per kind (`toneOf` in `labels.ts`, `t-<tone>` classes: both nursing
   sides one, every medicine one); every big button its emoji in a coloured circle above the label (a pill for two emoji);
   white cards without outlines, Rubik bundled; "התעורר" in morning colours; tummy time a grid button beside the medicines;
@@ -84,7 +89,7 @@ is reviewed against every skill that owns the file.
   History: filters are toggles (several kinds; "הכל" clears), "תרופות ותוספים", "הכל" on its own row when the chips do not
   fit, each day one white card, icon pills in their colour; Summary: the table as cards by subject, the timeline's layers
   (sleep / feeds / diapers, several on, sleep and feeds by default, remembered per phone, the last one stays on), count
-  cards and insight sections in their colours (option A: the heading a band in its tint). Next: Settings; F26 animations.
+  cards and insight sections in their colours (option A: the heading a band in its tint). Next: Settings.
 - Bottle without an amount (F22, owner, 4 Dec): per kind in Settings "ללא מדידה" (amount control hidden) or a default amount;
   missing choice = measured (a kind already on never changes by itself); turning a kind on writes "ללא מדידה". Detail = the kind
   alone (`formula`). Toast "+ כמות"; window and edit form "ללא מדידה" / "עם כמות" (the window stays for the kind). Counts take
@@ -208,6 +213,16 @@ is reviewed against every skill that owns the file.
   `direction: ltr`; test the glyph by its ink in an element screenshot, not by its text.
 - (F24 s2) A timeline layer off by default (diapers) broke older tests that counted its marks -> a test of a mark that can
   be hidden turns its layer on first, and says which decision made it optional.
+- (F26) iOS shows `:active` only when the page has a touch listener (WebKit 138816): the old `.big:active` shrink most
+  likely never showed -> a passive `touchstart` on the document (`main.tsx`); a press that must be seen goes with `flash` too.
+- (F26) A "just changed" motion fired on the raw counter and on rows only entering a capped list (a dot popped beyond the
+  goal, a delete brought up an older row that slid in; the reviewer found both) -> trigger on what is drawn (filled dots =
+  min(times, goal); a row older than the oldest shown in a full list is not new; many rows at once, none).
+- (F26) Five layout tests measured a window while it was still rising -> the suite runs with Reduce Motion
+  (`playwright.config.ts`); `motion.spec.ts` and `home.spec.ts` (taps, toast, shield, double tap) turn the motion on. A new
+  test of something animated or of positions just after a tap on Home says which it needs.
+- (F26) Motion mockups: a temporary spec with `recordVideo` (viewport size), CDP `Animation.setPlaybackRate` for slow motion,
+  ffmpeg to H.264 mp4 with `drawtext` (DejaVu does the Hebrew order itself: never reverse the string).
 
 ## Verify
 `npm test`, `npm run typecheck`, `npm run build && npx playwright test --trace off` (one Playwright run at a time), and for layout
@@ -217,8 +232,10 @@ or timing also `MOCK_DELAY=250` and the three heights. Screenshots of the change
 - F17 visit journal: parked at low priority by the owner, open decisions in `docs/BACKLOG.md`; mockups before building.
 - F11 Siri shortcuts: built and signed; the owner's test on the phones is on hold (owner).
 - F8: which questions get used (usage counts per question in the "שימוש" tab).
-- F24: Settings in the soft look (mockups first); F25 own icon set (the owner with an
-  image model); F26 light animations (research first).
+- F24: Settings in the soft look (mockups first); F25 own icon set (the owner with an image model, after F24 and F26).
+  F26: check on the phones that the press shows (`:active` with the touch listener) and that Reduce Motion turns it off in
+  the installed app (neither can be checked in Chromium).
 - F21b: keeping the tummy time sources current (a monthly check of links and quotes; research first, `docs/BACKLOG.md`).
 
-Last reviewed: 6 December 2026 (F24 stage 2, History and Summary). Over 150 lines: move older decisions to the changelog.
+Last reviewed: 6 December 2026 (F26 light motion; F24 stage 2, History and Summary). Over 150 lines: move older decisions
+to the changelog.

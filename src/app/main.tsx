@@ -2,9 +2,12 @@ import { render } from 'preact';
 import { App } from './App';
 import { count, engine, leaveUsage } from './state';
 import './styles.css';
+import './motion.css';
 import { applyWhenAway, cameFromUpdateReload, markUpdateReload } from './update';
 
 render(<App />, document.getElementById('app')!);
+// (F26) iOS applies :active (the press) only when a touchstart listener exists somewhere on the page
+document.addEventListener('touchstart', () => undefined, { passive: true });
 engine.start();
 
 // (owner, F15) usage: an opening and every return count; leaving keeps the counts and sends whole past days once.

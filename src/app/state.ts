@@ -96,6 +96,17 @@ export const setTummyIconPref = (icon: string): void => {
   setTummyIcon(icon);
 };
 setTummyIcon(prefs.tummyIcon);
+/** (owner, F26) this phone's switch for the light motion: `data-motion="off"` on <html> turns every rule of motion.css off */
+const applyMotion = (v: Prefs['motion']): void => {
+  if (typeof document === 'undefined') return;
+  if (v === 'off') document.documentElement.dataset.motion = 'off';
+  else delete document.documentElement.dataset.motion;
+};
+export const setMotion = (v: 'on' | 'off'): void => {
+  setPrefs({ motion: v });
+  applyMotion(v);
+};
+applyMotion(prefs.motion);
 export const getPrefs = (): Prefs => prefs;
 export const usePrefs = (): Prefs =>
   useSyncExternalStore(
