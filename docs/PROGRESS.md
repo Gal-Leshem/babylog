@@ -37,11 +37,12 @@ PASSED, pages deployed; the servers unchanged since `5a0dd37`); F22 bottle witho
 amount before it (4 Dec, `5a0dd37`, the last version with the old look: `docs/design/README.md` says how to go back).
 
 **F24 soft look** (5 Dec, owner): stage 1 shipped (decisions in `docs/BACKLOG.md` F24 and the `features` skill). **Stage 2 in
-progress (6 Dec):** History and Summary (without insights) built and on `dev` (`d6ab421`), not shipped: waiting for the owner's
-go-ahead on the real-build screenshots and his choice for insights (A heading band in its tint, B a stripe along each card,
+progress (6 Dec, another session):** History and Summary (without insights) built and on `dev` (`d6ab421`), not shipped: waiting for the owner's
+go-ahead on the real-build screenshots and the owner's choice for insights (A heading band in its tint, B a stripe along each card,
 C the question line in its colour; the mock CSS was in the session's scratchpad, rebuild it from `docs/BACKLOG.md` F24). Then
-ship, close-task, and Settings in the same look; F25 own icon set (the
-owner with an image model); F26 light animations (research first). The features skill is over 150 lines: move its older
+ship, close-task, and Settings in the same look; F25 own icon set (the owner with an image model).
+**F26 light motion** (6 Dec, this conversation): researched, recorded, the owner chose, built and on `dev` (`docs/BACKLOG.md`
+F26, `docs/CHANGELOG.md`); not shipped while F24 stage 2 on `dev` waits for the owner (a ship takes all of `dev`). The features skill is over 150 lines: move its older
 history to the changelog at the next close.
 
 Next up: nothing in progress. **F21 tummy time** is live (30 Nov): off until the owner turns it on in Settings > "פעילות"

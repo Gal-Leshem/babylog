@@ -18,12 +18,17 @@ export function tummyDayText(d: { times: number; minutes: number }): string {
  * (owner, F21) The parents' own goal as dots: one per time, filled as they go, and "+N" past it. No goal: no dots.
  * Nothing turns red or counts down: a day that ends below the goal shows nothing more.
  */
-export function tummyDots(times: number, goal: number): JSX.Element | null {
+export function tummyDots(times: number, goal: number, popLast = false): JSX.Element | null {
   if (goal <= 0) return null;
   const done = Math.min(times, goal);
   return (
     <span class="tdots" data-testid="tummy-dots" data-done={done} aria-label={`${times} מתוך ${goal}`}>
-      {'●'.repeat(done)}
+      {/* (F26) one element a dot, so the one that just filled can pop */}
+      {Array.from({ length: done }, (_, i) => (
+        <i key={i} class={popLast && i === done - 1 ? 'pop' : undefined}>
+          ●
+        </i>
+      ))}
       <span class="off">{'●'.repeat(goal - done)}</span>
       {times > goal && <span class="more">+{times - goal}</span>}
     </span>

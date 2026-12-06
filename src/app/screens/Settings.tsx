@@ -1,7 +1,7 @@
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { NightMode, NightTint } from '../config';
-import { count, engine, setNightMode, setNightTint, setTummyIconPref, useEngine, usePrefs } from '../state';
+import { count, engine, setNightMode, setMotion, setNightTint, setTummyIconPref, useEngine, usePrefs } from '../state';
 import { TUMMY_GOALS, TUMMY_ICONS, tummyOf } from '../../shared/activity';
 import { KIND_ICON } from '../labels';
 import { Medicines } from './Medicines';
@@ -341,6 +341,22 @@ export function Settings() {
         </div>,
         <p class="muted" key="tm">
           אדום עמום: פחות אור בחדר חשוך. נשמר רק במכשיר הזה.
+        </p>,
+        <h3 key="h-motion">תנועות עדינות</h3>,
+        <div class="chips" role="radiogroup" key="motion">
+          {(
+            [
+              ['on', 'פועלות'],
+              ['off', 'כבויות'],
+            ] as const
+          ).map(([id, label]) => (
+            <button type="button" key={id} class={`chip ${(prefs.motion ?? 'on') === id ? 'on' : ''}`} data-testid={`motion-${id}`} onClick={() => setMotion(id)}>
+              {label}
+            </button>
+          ))}
+        </div>,
+        <p class="muted" key="mm">
+          כפתור שנלחץ, הודעה וחלון שעולים, רישום חדש ברשימה. כבויות תמיד כשהאייפון מוגדר להפחתת תנועה (בהגדרות הנגישות). נשמר רק במכשיר הזה.
         </p>,
         <h3 key="h3">חלון איחוד הנקות (דקות)</h3>,
         <input key="w" data-testid="merge-window" type="number" inputMode="numeric" min={0} max={180} value={win} onInput={edit(setWin)} />,

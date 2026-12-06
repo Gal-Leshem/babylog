@@ -1,0 +1,43 @@
+/*
+ * F26 light motion (owner, 6 Dec). Only transform and opacity, which the phone draws without laying the page out again;
+ * every motion is short and starts after the tap has already logged (nothing here delays a log or the double-tap guard).
+ * Night is the same as day (owner): the motion adds no light. Off when the phone asks for less motion (iOS: Accessibility >
+ * Motion > Reduce Motion) or when this phone's switch in Settings is off (`data-motion="off"` on <html>).
+ * Not animated (owner): the tab switch.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  /* 1. a press: the button gives a little, its circle a little more; after the tap the circle pops back (with `flash`) */
+  html:not([data-motion='off']) .big { transition: transform 0.12s ease-out, background-color 0.2s; }
+  html:not([data-motion='off']) .big:active:not(:disabled) { transform: scale(0.95); }
+  html:not([data-motion='off']) .big .ico { transition: transform 0.12s ease-out; }
+  html:not([data-motion='off']) .big:active:not(:disabled) .ico { transform: scale(0.9); }
+  html:not([data-motion='off']) .big.flash .ico { animation: m-pop 0.34s ease-out; }
+
+  /* 2. the toast rises in and fades away; its box never moves while it still guards a late tap (TOAST_SHIELD_MS) */
+  html:not([data-motion='off']) .toast { animation: m-rise 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  html:not([data-motion='off']) .toast.gone { transition: opacity 0.18s ease-in; }
+
+  /* 3. a new entry eases into the recent list (one from the other phone keeps its glow too) */
+  html:not([data-motion='off']) .rrow.in { animation: m-row-in 0.3s ease-out; }
+  html:not([data-motion='off']) .rrow.new { animation: m-row-in 0.3s ease-out, arrived 3s ease-out; }
+
+  /* 4. the tummy-time dot that just filled */
+  html:not([data-motion='off']) .tdots i.pop { display: inline-block; animation: m-dot 0.5s ease-out; }
+
+  /* 5. (owner) a window rises from below like the toast, its dark backdrop fades in; a centred confirm grows a little */
+  html:not([data-motion='off']) .sheet-backdrop { animation: m-fade 0.2s ease-out; }
+  html:not([data-motion='off']) .sheet-backdrop > .sheet { animation: m-sheet 0.26s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  html:not([data-motion='off']) .sheet-backdrop.confirm > .sheet { animation: m-grow 0.2s ease-out; }
+}
+@keyframes m-pop { 0% { transform: scale(0.9); } 55% { transform: scale(1.14); } 100% { transform: scale(1); } }
+@keyframes m-rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes m-row-in { from { opacity: 0; transform: translateY(-10px); } }
+@keyframes m-dot { 0% { transform: scale(0.3); opacity: 0.35; } 60% { transform: scale(1.4); } 100% { transform: scale(1); } }
+@keyframes m-fade { from { opacity: 0; } }
+@keyframes m-sheet { from { opacity: 0.6; transform: translateY(40px); } }
+@keyframes m-grow { from { opacity: 0; transform: scale(0.96); } }
+.tdots i { font-style: normal; }
+/* off (this phone's switch, or the phone's Reduce Motion): the older press shrink of styles.css goes too. The other phone's
+   glow is a colour, not a motion: the switch keeps it (Reduce Motion turns it off, styles.css) */
+html[data-motion='off'] .big:active:not(:disabled) { transform: none; }
+@media (prefers-reduced-motion: reduce) { .big:active:not(:disabled) { transform: none; } }

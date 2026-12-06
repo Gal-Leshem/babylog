@@ -25,6 +25,9 @@ export default defineConfig({
     locale: 'he-IL',
     timezoneId: 'Asia/Jerusalem',
     serviceWorkers: 'allow',
+    // (F26) the phone's "Reduce Motion": tests click and measure without waiting for a window to finish rising; e2e/motion.spec.ts
+    // turns the motion on to test it (and every test that needs it calls page.emulateMedia({ reducedMotion: 'no-preference' }))
+    reducedMotion: 'reduce',
   },
   webServer: [
     { command: 'npx vite preview --port 4173 --strictPort --host 127.0.0.1', url: 'http://127.0.0.1:4173/', reuseExistingServer: true, timeout: 60_000 },
