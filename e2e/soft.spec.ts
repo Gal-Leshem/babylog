@@ -326,3 +326,46 @@ test('the status tiles hold their lines in the middle, across and down, by day a
     }
   }
 });
+
+// (owner, 7 Dec 2026) the base buttons, nursing, diapers and sleep, are tiles of one size (the nursing row was taller);
+// medicines and tummy time may be smaller
+test('nursing, diaper and sleep buttons are all one size, at every height; medicines and tummy time no bigger', async ({ page, request }) => {
+  await api(request, { action: 'settings', set: { tummy: { on: true, goal: 3 } } });
+  await seed(request, Array.from({ length: 12 }, (_, i) => ({ type: 'diaper' as const, detail: 'wet', start: nowLocal(-10 - i * 15) })));
+  await install(page);
+  for (const mode of ['never', 'always'] as const) {
+    await theme(page, mode);
+    for (const [w, h] of [[393, 852], [375, 667], [360, 560]] as const) {
+      await page.setViewportSize({ width: w, height: h });
+      const size = (id: string) => page.getByTestId(id).evaluate((b) => [Math.round(b.getBoundingClientRect().width), Math.round(b.getBoundingClientRect().height)]);
+      const base = await Promise.all(['btn-feed_left', 'btn-feed_right', 'btn-wet', 'btn-poop', 'btn-sleep', 'btn-both'].map(size));
+      for (const [bw, bh] of base) {
+        expect.soft(Math.abs(bw! - base[0]![0]!), `${mode} ${h}: one width`).toBeLessThanOrEqual(1);
+        expect.soft(Math.abs(bh! - base[0]![1]!), `${mode} ${h}: one height`).toBeLessThanOrEqual(1);
+      }
+      for (const id of ['btn-vitamin_d', 'open-tummy']) expect.soft((await size(id))[1]!, `${mode} ${h}: ${id}`).toBeLessThanOrEqual(base[0]![1]! + 1);
+    }
+  }
+});
+
+// (owner, 7 Dec 2026) "הנקה הבאה" must be easy to see at a glance: the side to nurse next stands out from the other side
+test('the side to nurse next stands out at a glance: a stronger shade, a thick ring, a filled tag, by day and at night', async ({ page, request }) => {
+  await seed(request, [{ type: 'feed', detail: 'right', start: nowLocal(-40) }]);
+  await install(page);
+  for (const mode of ['never', 'always'] as const) {
+    await theme(page, mode);
+    const look = (id: string) =>
+      page.getByTestId(id).evaluate((b) => {
+        const t = b.querySelector('.nexttag');
+        return { bg: getComputedStyle(b).backgroundColor, ring: getComputedStyle(b).boxShadow, tag: t && { bg: getComputedStyle(t).backgroundColor, fg: getComputedStyle(t).color, size: parseFloat(getComputedStyle(t).fontSize) } };
+      });
+    const [next, other] = [await look('btn-feed_left'), await look('btn-feed_right')];
+    expect(next.tag, mode).not.toBeNull();
+    expect(other.tag).toBeNull();
+    expect(next.bg, `${mode}: the next side in another shade`).not.toBe(other.bg);
+    expect(next.ring, `${mode}: a thick ring`).toMatch(/inset 0px 0px 0px 3px|0px 0px 0px 3px .*inset/);
+    expect(next.ring).toContain(next.tag!.bg); // the tag is filled in the ring's colour
+    expect(deltaE(next.tag!.bg, next.tag!.fg), `${mode}: the tag's words stand out on it`).toBeGreaterThan(40);
+    expect(next.tag!.size).toBeGreaterThanOrEqual(12);
+  }
+});

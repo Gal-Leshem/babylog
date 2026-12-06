@@ -166,7 +166,8 @@ button.tile { font: inherit; color: inherit; width: 100%; cursor: pointer; }
 .tv { font-size: 14px; font-weight: 700; line-height: 1.25; }
 .ts { font-size: 11px; color: var(--muted); min-height: 14px; }
 
-.grid { flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.8fr); gap: 8px; }
+/* (owner, 7 Dec) the feeding, diaper and sleep rows one size (the feed row was taller); medicines and tummy time smaller */
+.grid { flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.8fr); gap: 8px; }
 .feedrow, .row2, .row1 { display: grid; gap: 8px; min-height: 0; }
 .feedrow { direction: ltr; grid-template-columns: 1fr 1fr; }
 .row2 { grid-template-columns: 1fr 1fr; }
@@ -433,7 +434,7 @@ input, textarea, select {
 
 /* ---- medicines on Home: no medicine -> no button and two tiles; the window ---- */
 .status.two { grid-template-columns: repeat(2, 1fr); }
-.grid.nomeds { grid-template-rows: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr); }
+.grid.nomeds { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); }
 .medpick { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .medbtn { width: 100%; min-height: 64px; display: flex; align-items: center; gap: 12px; text-align: start; background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; padding: 10px 12px; }
 .medbtn .mi { font-size: 28px; line-height: 1; width: 36px; text-align: center; flex: none; }
@@ -659,6 +660,7 @@ html:not([data-theme='night']) {
   --sage-c: #d9f0dc;
   --soft-danger: #c94a4a;
   --list-shadow: drop-shadow(0 2px 8px rgba(46, 42, 61, 0.05));
+  --tag-fg: #ffffff;
 }
 /* (owner, 7 Dec) night: the same shapes in the night's colours. No shadows (nothing shows on black): a hairline instead;
    every kind the same dark circle (nothing bright in a dark room); the red tint follows through --line / --surface / --fg */
@@ -685,6 +687,7 @@ html[data-theme='night'] {
   --sage-c: var(--line);
   --soft-danger: var(--danger);
   --list-shadow: drop-shadow(0 0 1px var(--line)) drop-shadow(0 0 1px var(--line));
+  --tag-fg: var(--bg);
   --c: var(--line);
   --t: var(--surface);
   --d: var(--line);
@@ -755,8 +758,11 @@ html:not([data-look='old']) .big .ico {
   white-space: nowrap;
 }
 html:not([data-look='old']) .big .sub { font-size: 12px; font-weight: 500; }
-html:not([data-look='old']) .big .nexttag { top: 8px; inset-inline-start: 50%; transform: translateX(50%); background: var(--surface); color: var(--k, var(--accent)); font-weight: 600; padding: 3px 9px; box-shadow: 0 1px 3px rgba(46, 42, 61, 0.1); }
-html:not([data-look='old']) .big.next { outline: none; box-shadow: inset 0 0 0 2px var(--k, var(--accent)), var(--soft-shadow); }
+html:not([data-look='old']) .big .nexttag { top: 8px; inset-inline-start: 50%; transform: translateX(50%); background: var(--k, var(--accent)); color: var(--tag-fg); font-size: 12px; font-weight: 700; padding: 4px 10px; box-shadow: none; }
+/* (owner, 7 Dec) the side to nurse next must stand out at a glance: its button in the stronger shade of its colour, a thick
+   ring and a filled tag in the dark shade, the icon on a light circle */
+html:not([data-look='old']) .big.next { outline: none; background: var(--c, var(--t)); box-shadow: inset 0 0 0 3px var(--k, var(--accent)), var(--soft-shadow); }
+html:not([data-look='old']) .big.next .ico { background: var(--card); }
 html:not([data-look='old']) .big.flash { background: var(--c, var(--accent)); color: var(--fg); }
 /* (owner) everything due today given: quiet and dashed, still a button */
 html:not([data-look='old']) .big.done { background: transparent; border: 1.5px dashed var(--dash); box-shadow: none; color: var(--muted); }
@@ -768,7 +774,7 @@ html[data-theme='night'] .big.sleep.asleep .ico { background: color-mix(in srgb,
 @container (min-height: 140px) {
   html:not([data-look='old']) .big .ico { min-width: 58px; height: 58px; font-size: 28px; }
 }
-@container (max-height: 130px) {
+@container (max-height: 112px) { /* (owner, 7 Dec) rows of one size: about 120 px on a tall phone keep the full size */
   html:not([data-look='old']) .big { gap: 4px; font-size: 15px; }
   html:not([data-look='old']) .big .inner { gap: 4px; }
   html:not([data-look='old']) .big .ico { min-width: 40px; height: 40px; font-size: 20px; }
