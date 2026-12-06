@@ -391,7 +391,7 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   "+ כמות" in the toast, the Settings switch per kind that hides the amount); the window stays for choosing the kind.
 - **F23 Pumping (feedback #11): dropped (owner, 4 Dec)**: #11 asked for a pumping entry (side, length, ml); the owner then
   said it is not really a bug and the app does not need it. Not built; F18's "the owner decides later" on pumping is decided: no.
-- **F24 A soft, pastel look (owner, 5 Dec): Home and the shared pieces shipped 5 Dec; History, Summary and Settings next**: the owner saw another parent's baby app and asked for a
+- **F24 A soft, pastel look (owner, 5 Dec): Home and the shared pieces shipped 5 Dec; History and Summary (with insights) 6 Dec; Settings next**: the owner saw another parent's baby app and asked for a
   softer, friendlier look that feels like a professional app for parents. Research: App Store screenshots of eight leading
   trackers (Huckleberry, Nara, Glow, Sprout, Baby Tracker, PiyoLog, Baby Daybook, My Baby): none uses emoji (each has its own
   drawn icon set in a coloured circle); one colour per activity everywhere; colour in the icon and a light tint, text a neutral
@@ -463,6 +463,9 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   card's edge), C (the question line in the section's colour). Waiting for the owner on (3); building (1), (2) and the
   Summary cards meanwhile. Built choices of ours: the timeline's layers are remembered on the phone; the last layer on
   cannot be turned off; "הכל" on = every kind, a kind turned on turns "הכל" off, the last kind turned off turns it back on.
+  **Owner, 6 Dec, after the real-build screenshots:** insights option A (as recommended: the heading a soft band in its
+  tint, the chips, bars and "מה זה אומר?" in the section's colour); ship. Shipped 6 Dec. Our wording for the fourth Summary
+  card: "תרופות ופעילות" with tummy time, "תרופות ותוספים" without, "פעילות" with tummy time alone. Next: Settings.
   **The look before F24, to go back if the owner wants (owner, 5 Dec):** see "Going back" in `docs/design/README.md`.
 - **F26 Light animations (owner, 5 Dec): to explore**: small, quick motion that makes the soft look feel alive without
   slowing a tap: a button's press (a slight shrink and the circle's colour), the toast sliding in and out, a new entry

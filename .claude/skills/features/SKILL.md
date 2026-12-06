@@ -80,8 +80,11 @@ is reviewed against every skill that owns the file.
   white cards without outlines, Rubik bundled; "התעורר" in morning colours; tummy time a grid button beside the medicines;
   "+ הוספה בדיעבד" a full-width white button; status card: "האכלה אחרונה" where it fits, sleep tile without a title (sun /
   moon on top), "עדיין לא קיבל / קיבלה". Kept: the order (buttons, list, toast at the bottom), emoji (own icons are F25),
-  no time-since in buttons, night as it was. The old look and the way back: `docs/design/README.md`. Next: History,
-  Summary (insights) and Settings in the same look; F26 light animations to explore.
+  no time-since in buttons, night as it was. The old look and the way back: `docs/design/README.md`. (Stage 2, owner, 6 Dec)
+  History: filters are toggles (several kinds; "הכל" clears), "תרופות ותוספים", "הכל" on its own row when the chips do not
+  fit, each day one white card, icon pills in their colour; Summary: the table as cards by subject, the timeline's layers
+  (sleep / feeds / diapers, several on, sleep and feeds by default, remembered per phone, the last one stays on), count
+  cards and insight sections in their colours (option A: the heading a band in its tint). Next: Settings; F26 animations.
 - Bottle without an amount (F22, owner, 4 Dec): per kind in Settings "ללא מדידה" (amount control hidden) or a default amount;
   missing choice = measured (a kind already on never changes by itself); turning a kind on writes "ללא מדידה". Detail = the kind
   alone (`formula`). Toast "+ כמות"; window and edit form "ללא מדידה" / "עם כמות" (the window stays for the kind). Counts take
@@ -199,6 +202,12 @@ is reviewed against every skill that owns the file.
   tap's sync, seed meanwhile); a race is forced by holding one browser request with `page.route` until the step it races.
 - (F24) Screenshots taken right after a tap show the global toast on every tab and the other buttons dimmed by the tap lock
   -> wait for the toast to go (`toast` count 0) and the button to be enabled before a screenshot.
+- (F24 s2) Proving a test with `git stash push src/` failed the build (tests import the new names; `npm run build` runs
+  `tsc` over them) and the old build "passed" the new tests -> stash `src/` and `tests/` together and read `build=0` first.
+- (F24 s2) An RTL line mirrors "‹" / "›" (and brackets): the day arrows pointed inward for months -> such buttons are
+  `direction: ltr`; test the glyph by its ink in an element screenshot, not by its text.
+- (F24 s2) A timeline layer off by default (diapers) broke older tests that counted its marks -> a test of a mark that can
+  be hidden turns its layer on first, and says which decision made it optional.
 
 ## Verify
 `npm test`, `npm run typecheck`, `npm run build && npx playwright test --trace off` (one Playwright run at a time), and for layout
@@ -208,8 +217,8 @@ or timing also `MOCK_DELAY=250` and the three heights. Screenshots of the change
 - F17 visit journal: parked at low priority by the owner, open decisions in `docs/BACKLOG.md`; mockups before building.
 - F11 Siri shortcuts: built and signed; the owner's test on the phones is on hold (owner).
 - F8: which questions get used (usage counts per question in the "שימוש" tab).
-- F24 stage 2: History, Summary (insights) and Settings in the soft look (mockups first); F25 own icon set (the owner with an
+- F24: Settings in the soft look (mockups first); F25 own icon set (the owner with an
   image model); F26 light animations (research first).
 - F21b: keeping the tummy time sources current (a monthly check of links and quotes; research first, `docs/BACKLOG.md`).
 
-Last reviewed: 5 December 2026 (F24 soft look by day, Home and the shared pieces).
+Last reviewed: 6 December 2026 (F24 stage 2, History and Summary). Over 150 lines: move older decisions to the changelog.

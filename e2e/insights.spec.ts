@@ -534,3 +534,27 @@ test('timeline layers: sleep and feeds by default, each on or off, the last one 
   expect(await pressed()).toEqual(['false', 'false', 'true']);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('bl.prefs.v1')!).timelineLayers)).toEqual(['diaper']);
 });
+
+// (owner, F24 stage 2 option A, 6 Dec 2026) by day each section's heading is a soft band in its tint, and its chips and
+// "מה זה אומר?" are in its colour; night keeps the plain heading
+test('insights by day: each section heading a band in its tint, "מה זה אומר?" in its colour; night as it was', async ({ page, request }) => {
+  await seed(request, week());
+  await page.clock.setFixedTime(NOW);
+  await install(page);
+  await page.getByTestId('tab-settings').click();
+  await page.getByTestId('night-never').click();
+  await page.getByTestId('tab-summary').click();
+  await page.getByTestId('view-insights').click();
+  const look = (id: string) =>
+    page.getByTestId(`sec-${id}`).evaluate((s) => ({
+      band: getComputedStyle(s.querySelector('.qsec')!).backgroundColor,
+      title: getComputedStyle(s.querySelector('.qsec')!).color,
+      about: getComputedStyle(s.querySelector('.qabout')!).color,
+    }));
+  expect(await look('sleep')).toEqual({ band: 'rgb(238, 239, 251)', title: 'rgb(85, 96, 201)', about: 'rgb(85, 96, 201)' });
+  expect(await look('feed')).toEqual({ band: 'rgb(242, 238, 252)', title: 'rgb(107, 82, 196)', about: 'rgb(107, 82, 196)' });
+  await page.getByTestId('tab-settings').click();
+  await page.getByTestId('night-always').click();
+  await page.getByTestId('tab-summary').click();
+  expect((await look('sleep')).band).toBe('rgba(0, 0, 0, 0)');
+});

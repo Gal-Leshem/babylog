@@ -1085,3 +1085,25 @@ No names, addresses or secrets in this file (the repository is public).
 - After adding a regression test, break the fix temporarily and confirm the test fails.
 - Run the browser suite against a slow server; timing bugs only show there.
 - Read real screenshots / the owner's screen recordings before changing layout code.
+
+## 6 December 2026: F24 stage 2, History and Summary (with insights) in the soft look
+- Why **(owner)**: the same look as Home on the screens parents read; three rounds of mockups on the real app, the owner's
+  choices in `docs/BACKLOG.md` F24.
+- History: the filters are toggles, several kinds together; "הכל" clears them (labels `toggleFilter` / `inFilter`);
+  "תרופות ותוספים" in place of "ויטמין D ותרופות" **(owner)**. When the chips do not fit one row (measured with a
+  ResizeObserver), "הכל" stands on a row of its own and the kinds below, no sideways scroll **(owner)**. The day arrows
+  pointed inward in both themes since the start (an RTL line mirrors "‹" / "›"): the buttons are set LTR. By day each
+  day's entries are one white card (`gfirst` / `glast` on the rows), the icon in its colour family in a pill as wide as two
+  emoji need, the column as wide as the pill, the time bold on the left.
+- Summary by day: the age in a white card; the table as cards by subject (האכלה, חיתולים, שינה, תרופות ופעילות) with a
+  heading in the subject's colour, "היום / אתמול" once above, the numbers in the same two columns (night: one table, the
+  headings hidden). The timeline in a white card with a layer switch **(owner)**: sleep, feeds and diapers, several together,
+  sleep and feeds by default, each on or off; ours: remembered on the phone (`timelineLayers` in prefs), the last one on stays
+  on, the key shows only what is on. The count cards in their colours. Insights option A **(owner)**: each section's heading
+  a soft band in its tint, its chips, bars and "מה זה אומר?" in its colour (`CAT_TONE` in `questions.ts`, class `isec`).
+- Tests (each failed without its change): `e2e/history.spec.ts` (toggles, the chips at 393 / 360 / 700, the arrows by the
+  ink of the glyph in a screenshot, the day cards, pills and alignment), `e2e/soft.spec.ts` (Summary cards, age, timeline card,
+  count colours; night as before), `e2e/insights.spec.ts` (layers; section colours; the older diaper-dot tests now turn the
+  diaper layer on, since it is off by default), `tests/labels.test.ts`, `tests/config.test.ts`.
+- Left for later: Settings in the same look; F25 icons, F26 animations.
+

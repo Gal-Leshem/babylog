@@ -31,6 +31,8 @@ export const CATEGORIES: { id: Category; icon: string; title: string }[] = [
   { id: 'diaper', icon: '💧', title: 'חיתולים' },
   { id: 'general', icon: '📅', title: 'כללי' },
 ];
+/** (owner, F24 stage 2) each section's colour family by day (its heading band, chips and "מה זה אומר?") */
+export const CAT_TONE: Record<Category, 'feed' | 'sleep' | 'wet' | 'other'> = { feed: 'feed', sleep: 'sleep', diaper: 'wet', general: 'other' };
 
 export interface Question {
   id: QuestionId;

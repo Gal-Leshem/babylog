@@ -856,3 +856,22 @@ html:not([data-theme='night']) .cnt .bar.today .bd { color: var(--k); }
 html:not([data-theme='night']) .cnt .bar .bn { color: var(--fg); font-weight: 500; }
 html:not([data-theme='night']) .cnt :is(.bv.mx i.p1, .mleg i.p1) { background: var(--k); opacity: 0.55; }
 html:not([data-theme='night']) .cnt :is(.bv.mx i.p2, .mleg i.p2) { background: var(--c); opacity: 1; }
+
+/* ---------- (owner, F24 stage 2, option A) insights: the subtle look with each section's colour: its heading a soft band in
+   its tint, the chips, bars and "מה זה אומר?" in its colour ---------- */
+html:not([data-theme='night']) .isec .qsec { color: var(--k); background: var(--t); border-radius: 16px; padding: 8px 10px; margin: 20px 0 10px; font-size: 15px; gap: 8px; }
+html:not([data-theme='night']) .isec .qsec::after { display: none; }
+html:not([data-theme='night']) .isec .qsec .emo { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: #fff; font-size: 15px; }
+html:not([data-theme='night']) .isec .q { border-radius: 22px; }
+html:not([data-theme='night']) .isec .vbar { background: var(--t); }
+html:not([data-theme='night']) .isec .vbar i { background: var(--k); opacity: 0.75; }
+html:not([data-theme='night']) .isec .tr.same { background: var(--t); color: var(--k); }
+html:not([data-theme='night']) .isec :is(.pair, .parts) > div { background: var(--t); }
+html:not([data-theme='night']) .isec .parts > div.cur { box-shadow: inset 0 0 0 2px var(--k); }
+html:not([data-theme='night']) .isec .split i:first-child { background: var(--k); opacity: 0.75; }
+html:not([data-theme='night']) .isec .split i + i { background: var(--c); }
+html:not([data-theme='night']) .isec .spark span { background: var(--c); }
+html:not([data-theme='night']) .isec .spark div.last span { background: var(--k); opacity: 0.8; }
+html:not([data-theme='night']) .isec .dots i { border-color: var(--c); }
+html:not([data-theme='night']) .isec .dots .on i { background: var(--k); border-color: var(--k); }
+html:not([data-theme='night']) .isec .q .qabout { color: var(--k); }

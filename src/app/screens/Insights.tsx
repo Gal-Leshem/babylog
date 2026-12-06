@@ -9,7 +9,7 @@ const hhmm = (t: number) => formatLocal(t).slice(11, 16);
 import { addDays } from '../../shared/tz';
 import { hm } from '../labels';
 import { durationHe } from '../../shared/speech';
-import { type AllData, CATEGORIES, IF_WORRIED, NOT_MEDICAL, type Question, type QuestionId, allQuestions, questionState } from '../questions';
+import { type AllData, CAT_TONE, CATEGORIES, IF_WORRIED, NOT_MEDICAL, type Question, type QuestionId, allQuestions, questionState } from '../questions';
 import { type Feeding, bottleKindsOn, feedingOf } from '../../shared/bottle';
 import { count, engine, hideToast, setQuestion, showToast, useEngine, useNow, usePrefs } from '../state';
 import { Feedback } from './Feedback';
@@ -635,7 +635,7 @@ export function Insights() {
         <h2>בחירת שאלות</h2>
         <p class="muted">הבחירה נשמרת בטלפון הזה בלבד: להורה השני יש בחירה משלו. שאלה שעוד אין לה מספיק נתונים תופיע לבד כשיהיו.</p>
         {CATEGORIES.map((c) => (
-          <div key={c.id}>
+          <div key={c.id} class={`isec t-${CAT_TONE[c.id]}`}>
             <div class="qsec">
               <span class="emo">{c.icon}</span> {c.title}
             </div>
@@ -715,7 +715,7 @@ export function Insights() {
         </p>
       )}
       {CATEGORIES.filter((c) => shown.some((s) => s.q.cat === c.id)).map((c) => (
-        <div key={c.id}>
+        <div key={c.id} class={`isec t-${CAT_TONE[c.id]}`} data-testid={`sec-${c.id}`}>
           <div class="qsec">
             <span class="emo">{c.icon}</span> {c.title}
           </div>
