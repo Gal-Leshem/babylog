@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'preact/compat';
 import { useEffect, useState } from 'preact/hooks';
-import { DEFAULT_PREFS, type NightMode, type NightTint, type Prefs, type SummaryView, type HistoryView } from './config';
+import { DEFAULT_PREFS, type NightMode, type NightTint, type Prefs, type SummaryView, type HistoryView, type Layer } from './config';
 import { Engine } from './engine';
 import { browserStorage } from './storage';
 import { setTummyIcon } from './labels';
@@ -79,6 +79,7 @@ export const setNightMode = (mode: NightMode): void => setPrefs({ nightMode: mod
 export const setNightTint = (tint: NightTint): void => setPrefs({ nightTint: tint });
 export const setSummaryView = (view: SummaryView): void => setPrefs({ summaryView: view });
 export const setHistoryView = (view: HistoryView): void => setPrefs({ historyView: view });
+export const setTimelineLayers = (layers: Layer[]): void => setPrefs({ timelineLayers: layers });
 /** (owner, F16) 'on' / 'off' by hand, or undefined: back to automatic (shown once there is enough data). */
 export const setQuestion = (id: string, v: 'on' | 'off' | undefined): void => {
   const questions = { ...prefs.questions };

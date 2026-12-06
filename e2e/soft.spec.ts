@@ -170,3 +170,47 @@ test('(owner, F24) the status card: "האכלה אחרונה" where there is roo
   await expect(page.getByTestId('tile-vitamin')).toContainText('עדיין לא קיבל');
   await expect(page.getByTestId('tile-vitamin')).not.toContainText('קיבלה');
 });
+
+// (owner, F24 stage 2, 6 Dec 2026) Summary by day: the age in a white card and the table as cards by subject, "היום / אתמול"
+// once above them, the numbers in the same two columns in every card. Night: one table as before.
+test('by day the summary table is four cards by subject; at night one table as before', async ({ page, request }) => {
+  await api(request, { action: 'settings', set: { tummy: { on: true, goal: 0 }, babyBirth: '2026-10-01' } });
+  await seed(request, [{ type: 'diaper', detail: 'wet', start: nowLocal(-30) }]);
+  await install(page);
+  await theme(page, 'never');
+  await page.getByTestId('tab-summary').click();
+  await expect(page.getByTestId('day-summary')).toBeVisible();
+  const groups = () =>
+    page.locator('table.sum tbody').evaluateAll((bs) =>
+      bs.map((b) => {
+        const h = b.querySelector('.shead');
+        const cs = getComputedStyle(b);
+        return { title: h?.textContent, shown: !!h && getComputedStyle(h).display !== 'none', bg: cs.backgroundColor, r: cs.borderTopLeftRadius };
+      }),
+    );
+  const day = await groups();
+  expect(day.map((g) => g.title)).toEqual(['🍼האכלה', '💧חיתולים', '🌙שינה', '💊תרופות ופעילות']);
+  for (const g of day) expect(g).toMatchObject({ shown: true, bg: 'rgb(255, 255, 255)', r: '20px' });
+  expect(await page.getByTestId('sum-group-wet').locator('th').evaluate((t) => getComputedStyle(t).color)).toBe('rgb(61, 135, 200)');
+  // the two day columns line up under "היום" and "אתמול" in every card
+  const col = (sel: string) => page.locator(sel).evaluateAll((cs) => cs.map((c) => Math.round(c.getBoundingClientRect().left)));
+  const a = await col('table.sum tbody tr:not(.shead) td:nth-of-type(1)');
+  const b = await col('table.sum tbody tr:not(.shead) td:nth-of-type(2)');
+  expect(new Set(a).size).toBe(1);
+  expect(new Set(b).size).toBe(1);
+  expect(Math.abs(a[0]! - (await col('[data-testid="sum-col-a"]'))[0]!)).toBeLessThan(2);
+  const age = await page.getByTestId('summary-age').evaluate((p) => ({ bg: getComputedStyle(p).backgroundColor, circle: getComputedStyle(p.querySelector('.ico')!).backgroundColor }));
+  expect(age).toEqual({ bg: 'rgb(255, 255, 255)', circle: 'rgb(217, 240, 220)' });
+  // the timeline in a white card; each count card titled in its colour, its bars in its tint
+  expect(await page.locator('.tlcard').evaluate((c) => getComputedStyle(c).backgroundColor)).toBe('rgb(255, 255, 255)');
+  const cnt = (id: string) => page.getByTestId(`cnt-${id}`).evaluate((c) => [getComputedStyle(c.querySelector('.ie')!).color, getComputedStyle(c.querySelector('.bar .bv')!).backgroundColor]);
+  expect(await cnt('wet')).toEqual(['rgb(61, 135, 200)', 'rgb(207, 229, 248)']);
+  expect(await cnt('sleep')).toEqual(['rgb(85, 96, 201)', 'rgb(215, 218, 245)']);
+
+  await theme(page, 'always');
+  await page.getByTestId('tab-summary').click();
+  const night = await groups();
+  for (const g of night) expect(g.shown).toBe(false);
+  expect(await page.locator('.tlcard').evaluate((c) => getComputedStyle(c).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
+  expect(await page.locator('table.sum').evaluate((t) => getComputedStyle(t).display)).toBe('table');
+});

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decodeSetupCode, encodeSetupCode, isEditorTestUrl, isServerUrl } from '../src/app/config';
+import { decodeSetupCode, encodeSetupCode, isEditorTestUrl, isServerUrl, layersOn, toggleLayer } from '../src/app/config';
 import { encodeInstallCode } from '../src/server/auth';
 
 describe('setup code', () => {
@@ -68,5 +68,21 @@ describe('admin code (family servers)', () => {
     expect(loadFamilies(kv)).toEqual([{ label: 'א', url: 'https://x/exec', key: 'k'.repeat(10) }]);
     saveFamilies([], kv);
     expect(kv.data.has(FAMILIES_KEY)).toBe(false);
+  });
+});
+
+// (owner, F24 stage 2) the timeline's layers: several together, sleep and feeds by default, the last one on stays on
+describe('timeline layers', () => {
+  it('starts with sleep and feeds, and reads what was stored', () => {
+    expect(layersOn(undefined)).toEqual(['sleep', 'feed']);
+    expect(layersOn([])).toEqual(['sleep', 'feed']);
+    expect(layersOn(['diaper', 'nope'])).toEqual(['diaper']);
+    expect(layersOn('sleep')).toEqual(['sleep', 'feed']);
+  });
+  it('turns each one on or off, keeping the order, but never the last one off', () => {
+    expect(toggleLayer(['sleep', 'feed'], 'diaper')).toEqual(['sleep', 'feed', 'diaper']);
+    expect(toggleLayer(['diaper'], 'sleep')).toEqual(['sleep', 'diaper']);
+    expect(toggleLayer(['sleep', 'feed'], 'sleep')).toEqual(['feed']);
+    expect(toggleLayer(['feed'], 'feed')).toEqual(['feed']);
   });
 });

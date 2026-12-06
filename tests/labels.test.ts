@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { KINDS, KIND_ICON, KIND_LABEL, eventLabel, kindOf, mlWithUnmeasured, toneOf } from '../src/app/labels';
+import { KINDS, KIND_ICON, KIND_LABEL, eventLabel, kindOf, mlWithUnmeasured, toneOf, toggleFilter, inFilter } from '../src/app/labels';
 import { EVENT_TYPES, type BabyEvent, type EventType } from '../src/shared/types';
 
 const ev = (type: string, detail = ''): BabyEvent =>
@@ -44,5 +44,23 @@ describe('tones', () => {
     expect(toneOf(kindOf(ev('medicine', 'm1')))).toBe('meds');
     expect(toneOf(kindOf(ev('activity', 'tummy:5')))).toBe('tummy');
     expect(toneOf(kindOf(ev('something_new')))).toBe('other');
+  });
+});
+
+// (owner, F24, 6 Dec) history filters: toggles, several kinds together
+describe('history filters', () => {
+  it('none on is everything; "הכל" turns every kind off; the last kind turned off is "הכל" again', () => {
+    expect(toggleFilter([], 'feed')).toEqual(['feed']);
+    expect(toggleFilter(['feed'], 'sleep')).toEqual(['feed', 'sleep']);
+    expect(toggleFilter(['feed', 'sleep'], 'feed')).toEqual(['sleep']);
+    expect(toggleFilter(['sleep'], 'sleep')).toEqual([]);
+    expect(toggleFilter(['feed', 'sleep'], 'all')).toEqual([]);
+  });
+  it('an entry shows when any kind that is on holds it', () => {
+    expect(inFilter([], ev('diaper', 'wet'))).toBe(true);
+    expect(inFilter(['feed', 'sleep'], ev('sleep'))).toBe(true);
+    expect(inFilter(['feed', 'sleep'], ev('bottle', 'formula'))).toBe(true);
+    expect(inFilter(['feed', 'sleep'], ev('diaper', 'wet'))).toBe(false);
+    expect(inFilter(['vitamin_d'], ev('medicine', 'm1'))).toBe(true);
   });
 });

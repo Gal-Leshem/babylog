@@ -1,11 +1,11 @@
 import type { JSX } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { byTimeDesc, eventTime } from '../../shared/domain';
 import { formatLocal, localDate } from '../../shared/tz';
 import type { BabyEvent } from '../../shared/types';
 import { bottleKindsOn, feedingOf } from '../../shared/bottle';
 import { tummyOf } from '../../shared/activity';
-import { FILTERS, dayName, eventIcon, eventLabel, eventTimeText, isBackfilled, sleepDurationText } from '../labels';
+import { FILTERS, type FilterId, dayName, eventIcon, eventLabel, eventTimeText, inFilter, isBackfilled, kindOf, sleepDurationText, toneOf, toggleFilter } from '../labels';
 import { count, engine, setHistoryView, useEngine, useNow, usePrefs } from '../state';
 import { DayNav } from './DayNav';
 import { babyWords } from '../words';
@@ -13,10 +13,10 @@ import { babyWords } from '../words';
 const DAY_MS = 24 * 3_600_000;
 
 /** One history row (a plain function, not a component). */
-function historyRow(e: BabyEvent, settings: ReturnType<typeof useEngine>['settings'], onEdit: (e: BabyEvent) => void) {
+function historyRow(e: BabyEvent, settings: ReturnType<typeof useEngine>['settings'], onEdit: (e: BabyEvent) => void, edge: string) {
   return (
-    <li key={e.id}>
-      <button type="button" class="hrow" data-testid="history-row" onClick={() => onEdit(e)}>
+    <li key={e.id} class={edge || undefined}>
+      <button type="button" class={`hrow t-${toneOf(kindOf(e))}`} data-testid="history-row" onClick={() => onEdit(e)}>
         <span class="ht">{eventTimeText(e)}</span>
         <span class="hi">{eventIcon(e, settings.medicines)}</span>
         <span class="hl">
@@ -47,7 +47,7 @@ export function History({ onEdit }: { onEdit: (e: BabyEvent) => void }) {
   const view = usePrefs().historyView;
   useEffect(() => count(view === 'last24' ? 'history.24h' : 'history.day'), [view]); // (owner, F15)
   const [date, setDate] = useState(today);
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]['id']>('all');
+  const [on, setOn] = useState<FilterId[]>([]);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -56,8 +56,7 @@ export function History({ onEdit }: { onEdit: (e: BabyEvent) => void }) {
     void engine.ensureRange(date, date).finally(() => setLoading(false));
   }, [date, view]);
 
-  // (F18) "האכלה" holds nursing and bottles
-  const kind = (e: BabyEvent) => filter === 'all' || e.type === filter || (filter === 'vitamin_d' && e.type === 'medicine') || (filter === 'feed' && e.type === 'bottle');
+  const kind = (e: BabyEvent) => inFilter(on, e);
   const bottles = bottleKindsOn(feedingOf(settings)).length > 0;
   const inView = (e: BabyEvent) => {
     if (view === 'day') return localDate(eventTime(e)) === date;
@@ -65,12 +64,32 @@ export function History({ onEdit }: { onEdit: (e: BabyEvent) => void }) {
     return t > now - DAY_MS && t <= now + 60_000; // a minute ahead: a phone clock a little behind the other one
   };
   const rows = events.filter((e) => inView(e) && kind(e)).sort(byTimeDesc);
+  const shown = FILTERS.filter((f) => f.id !== 'activity' || tummyOf(settings).on || events.some((e) => e.type === 'activity'));
+  // (owner, F24) do the chips fit one row? Measured from the chips themselves (the break does not change their widths)
+  const chipsRef = useRef<HTMLDivElement>(null);
+  const [split, setSplit] = useState(false);
+  useLayoutEffect(() => {
+    const el = chipsRef.current;
+    if (!el) return;
+    const fit = () => {
+      const cs = [...el.querySelectorAll<HTMLElement>('.chip')];
+      const gap = parseFloat(getComputedStyle(el).columnGap) || 0;
+      const need = cs.reduce((w, c) => w + c.getBoundingClientRect().width, 0) + gap * (cs.length - 1);
+      setSplit(need > el.clientWidth + 1);
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [shown.length, bottles]);
 
   // the last 24 hours: a line with the day's name where the day changes
   const items: JSX.Element[] = [];
   let shownDay = '';
-  for (const e of rows) {
-    const d = localDate(eventTime(e));
+  // (owner, F24) each day's entries are one card by day: its first and last rows carry the card's corners
+  const dayOf = (e: BabyEvent) => localDate(eventTime(e));
+  rows.forEach((e, i) => {
+    const d = dayOf(e);
     if (view === 'last24' && d !== shownDay) {
       items.push(
         <li key={`day-${d}`} class="hday" data-testid="history-day">
@@ -79,8 +98,9 @@ export function History({ onEdit }: { onEdit: (e: BabyEvent) => void }) {
       );
       shownDay = d;
     }
-    items.push(historyRow(e, settings, onEdit));
-  }
+    const edge = [i === 0 || dayOf(rows[i - 1]!) !== d ? 'gfirst' : '', i === rows.length - 1 || dayOf(rows[i + 1]!) !== d ? 'glast' : ''].filter(Boolean).join(' ');
+    items.push(historyRow(e, settings, onEdit, edge));
+  });
 
   return (
     <section class="page" data-testid="history">
@@ -99,12 +119,17 @@ export function History({ onEdit }: { onEdit: (e: BabyEvent) => void }) {
           מ{dayName(localDate(now - DAY_MS), today)} {formatLocal(now - DAY_MS).slice(11)} עד עכשיו
         </p>
       )}
-      <div class="chips small" role="tablist" aria-label="סינון">
-        {FILTERS.filter((f) => f.id !== 'activity' || tummyOf(settings).on || events.some((e) => e.type === 'activity')).map((f) => (
-          <button type="button" key={f.id} class={`chip ${filter === f.id ? 'on' : ''}`} data-testid={`filter-${f.id}`} onClick={() => (count('history.filter'), setFilter(f.id))}>
-            {f.id === 'feed' && bottles ? 'האכלה' : f.label}
-          </button>
-        ))}
+      {/* (owner, F24) toggles, several kinds together; one row when they fit, else "הכל" on a row of its own and the kinds below */}
+      <div class="chips small" role="group" aria-label="סינון" ref={chipsRef}>
+        {shown.map((f, i) => {
+          const isOn = f.id === 'all' ? on.length === 0 : on.includes(f.id);
+          return [
+            <button type="button" key={f.id} class={`chip ${isOn ? 'on' : ''}`} aria-pressed={isOn} data-testid={`filter-${f.id}`} onClick={() => (count('history.filter'), setOn((v) => toggleFilter(v, f.id)))}>
+              {f.id === 'feed' && bottles ? 'האכלה' : f.label}
+            </button>,
+            i === 0 && split ? <span key="break" class="cbreak" data-testid="filter-break" /> : null,
+          ];
+        })}
       </div>
       {loading && <p class="muted">טוען…</p>}
       <ul class="list" data-testid="history-list">

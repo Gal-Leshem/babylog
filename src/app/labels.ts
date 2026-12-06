@@ -149,10 +149,26 @@ export const FILTERS: { id: 'all' | EventType; label: string }[] = [
   { id: 'feed', label: 'הנקה' },
   { id: 'diaper', label: 'חיתולים' },
   { id: 'sleep', label: 'שינה' },
-  { id: 'vitamin_d', label: 'ויטמין D ותרופות' },
+  { id: 'vitamin_d', label: 'תרופות ותוספים' }, // (owner, F24) was "ויטמין D ותרופות"
   // (F21) shown only while tummy time is on, or when the days shown hold some
   { id: 'activity', label: 'זמן בטן' },
 ];
+
+export type FilterId = (typeof FILTERS)[number]['id'];
+
+/**
+ * (owner, F24, 6 Dec) The history filters are toggles, several kinds together: none on is "הכל"; "הכל" turns every kind off;
+ * a kind turns on and off; the last kind turned off is "הכל" again.
+ */
+export function toggleFilter(on: readonly FilterId[], id: FilterId): FilterId[] {
+  if (id === 'all') return [];
+  return on.includes(id) ? on.filter((x) => x !== id) : [...on, id];
+}
+
+/** An entry is shown under a filter: "האכלה" holds nursing and bottles (F18), "תרופות ותוספים" every medicine. */
+export function inFilter(on: readonly FilterId[], e: Pick<BabyEvent, 'type'>): boolean {
+  return on.length === 0 || on.some((f) => f === e.type || (f === 'vitamin_d' && e.type === 'medicine') || (f === 'feed' && e.type === 'bottle'));
+}
 
 const WEEKDAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
 const MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];

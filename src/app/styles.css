@@ -652,7 +652,17 @@ html:not([data-theme='night']) .t-sleep { --c: #d7daf5; --t: #eeeffb; --d: #eced
 html:not([data-theme='night']) .t-wake { --d: #fdf6e1; }
 html:not([data-theme='night']) .t-meds { --c: #f5e3a3; --t: #fcf7e4; --d: #fdf6e1; }
 html:not([data-theme='night']) .t-tummy { --c: #cfebe6; --t: #ecf7f5; --d: #e6f4f2; }
-html:not([data-theme='night']) .t-other { --d: #f3f0f5; }
+html:not([data-theme='night']) .t-other { --c: #e6def7; --t: #f4f0fb; --d: #f3f0f5; }
+/* (F24 stage 2) the dark text colour of each family: section headings, chips, count titles */
+html:not([data-theme='night']) .t-feed { --k: #6b52c4; }
+html:not([data-theme='night']) .t-bottle { --k: #c0517a; }
+html:not([data-theme='night']) .t-wet { --k: #3d87c8; }
+html:not([data-theme='night']) .t-poop { --k: #a0703a; }
+html:not([data-theme='night']) .t-both { --k: #3f9a72; }
+html:not([data-theme='night']) .t-sleep { --k: #5560c9; }
+html:not([data-theme='night']) .t-meds { --k: #b0860f; }
+html:not([data-theme='night']) .t-tummy { --k: #3e9c8c; }
+html:not([data-theme='night']) .t-other { --k: #7a5fd0; }
 
 /* the status tiles: one white card, three columns with hairlines */
 html:not([data-theme='night']) .status { gap: 0; background: var(--surface); border-radius: 22px; box-shadow: var(--soft-shadow); padding: 8px 2px; }
@@ -779,3 +789,70 @@ html:not([data-theme='night']) .chip { border-color: transparent; box-shadow: 0 
 html:not([data-theme='night']) .chip.on { box-shadow: none; }
 html:not([data-theme='night']) .daynav > button { border-color: transparent; border-radius: 50%; box-shadow: 0 1px 4px rgba(46, 42, 61, 0.08); }
 html:not([data-theme='night']) :is(.sect, .ins, .q, .cnt, .med, .medbtn) { border-color: transparent; border-radius: 20px; box-shadow: var(--soft-shadow); }
+
+/* ---------- (owner, F24 stage 2) History: the chips, each day's entries in one white card, icons in their colour ---------- */
+.chips .cbreak { flex-basis: 100%; height: 0; }
+html:not([data-theme='night']) .chips.small { margin: 10px 0 4px; gap: 5px; }
+html:not([data-theme='night']) .chips.small .chip { flex: none; padding: 6px 10px; font-size: 13px; background: #fff; box-shadow: 0 1px 2px rgba(46, 42, 61, 0.05), 0 3px 10px rgba(46, 42, 61, 0.05); }
+html:not([data-theme='night']) .chips.small .chip.on { background: #2e2a3d; color: #fff; box-shadow: none; }
+html:not([data-theme='night']) .hsince { text-align: center; margin: 8px 0 0; font-size: 13px; }
+html:not([data-theme='night']) [data-testid='history-list'] { margin: 4px 0 10px; filter: drop-shadow(0 2px 8px rgba(46, 42, 61, 0.05)); }
+html:not([data-theme='night']) [data-testid='history-list'] .hday { border-bottom-color: transparent; padding: 14px 6px 6px; font-weight: 600; }
+html:not([data-theme='night']) [data-testid='history-list'] > li:not(.hday, .empty) { background: #fff; padding: 0 14px; }
+html:not([data-theme='night']) [data-testid='history-list'] > li.gfirst { border-radius: 20px 20px 0 0; padding-top: 4px; }
+html:not([data-theme='night']) [data-testid='history-list'] > li.glast { border-radius: 0 0 20px 20px; padding-bottom: 4px; }
+html:not([data-theme='night']) [data-testid='history-list'] > li.gfirst.glast { border-radius: 20px; }
+html:not([data-theme='night']) .hrow { grid-template-columns: 58px 1fr auto; grid-template-areas: 'i l t' 'i m t'; gap: 1px 12px; align-items: center; padding: 10px 0; border-bottom-color: #f3f0f5; }
+html:not([data-theme='night']) li.glast > .hrow { border-bottom-color: transparent; }
+/* a pill as wide as two emoji need; the column is as wide as the pill, so the rows stay aligned */
+html:not([data-theme='night']) .hrow .hi { grid-area: i; justify-self: center; display: inline-flex; align-items: center; justify-content: center; min-width: 40px; height: 40px; padding: 0 8px; box-sizing: border-box; border-radius: 999px; background: var(--d, #f3f0f5); font-size: 19px; }
+html:not([data-theme='night']) .hrow .hl { grid-area: l; font-size: 15.5px; font-weight: 600; }
+html:not([data-theme='night']) .hrow .hl small { font-weight: 500; }
+html:not([data-theme='night']) .hrow .hm { grid-area: m; grid-column: auto; font-size: 12.5px; }
+html:not([data-theme='night']) .hrow .ht { grid-area: t; font-size: 15px; font-weight: 600; }
+html:not([data-theme='night']) [data-testid='history-list'] .empty { background: #fff; border-radius: 20px; padding: 28px 14px; text-align: center; color: var(--muted); }
+
+/* (owner, F24) the day arrows point outward, the earlier day to the right: an RTL line mirrors ‹ and ›, so they are set LTR */
+.daynav > button:not(.today) { direction: ltr; unicode-bidi: isolate; }
+
+/* ---------- (owner, F24 stage 2) Summary: the age in a white card, the table in cards by subject ---------- */
+html[data-theme='night'] .sum .shead { display: none; } /* night as it was: one table */
+html:not([data-theme='night']) .sage { background: #fff; border-radius: 22px; box-shadow: var(--soft-shadow); padding: 12px 14px; margin: 10px 0 4px; }
+html:not([data-theme='night']) .sage .ico { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: #d9f0dc; font-size: 17px; vertical-align: middle; margin-inline-end: 4px; }
+html:not([data-theme='night']) table.sum { display: block; margin-top: 6px; }
+html:not([data-theme='night']) .sum :is(thead, tbody) { display: block; }
+html:not([data-theme='night']) .sum thead { padding: 0 14px; }
+html:not([data-theme='night']) .sum tr { display: grid; grid-template-columns: 1fr 74px 74px; align-items: center; }
+html:not([data-theme='night']) .sum :is(th, td) { border-bottom: none; padding: 9px 4px; }
+html:not([data-theme='night']) .sum thead th { padding: 2px 4px; font-size: 12px; text-align: center; }
+html:not([data-theme='night']) .sum td { text-align: center; font-size: 16px; }
+html:not([data-theme='night']) .sum tbody { background: #fff; border-radius: 20px; box-shadow: var(--soft-shadow); padding: 4px 14px 6px; margin: 8px 0 10px; }
+html:not([data-theme='night']) .sum tbody tr:not(.shead) + tr :is(th, td) { border-top: 1px solid #f3f0f5; }
+html:not([data-theme='night']) .sum tr.shead { display: block; }
+html:not([data-theme='night']) .sum tr.shead th { display: flex; align-items: center; gap: 8px; padding: 8px 0 4px; font-size: 14px; font-weight: 700; color: var(--k); }
+html:not([data-theme='night']) .sum .sc { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: var(--c); font-size: 15px; }
+html:not([data-theme='night']) .sum tbody th { font-size: 15px; }
+html:not([data-theme='night']) .sum tbody th .emo { display: none; } /* the card's heading carries the icon */
+html:not([data-theme='night']) [data-testid='day-summary'] > p.muted { font-size: 12px; line-height: 1.45; padding: 0 6px; }
+
+/* ---------- (owner, F24 stage 2) the timeline: its layers (several on together), by day a white card; counts in their colour ---------- */
+.seg.layers { margin: 4px 0 8px; }
+.seg.layers button { font-size: 14px; font-weight: 500; }
+.seg.layers button.on { font-weight: 600; }
+html:not([data-theme='night']) .week h3 { font-size: 16px; margin: 18px 4px 2px; }
+html:not([data-theme='night']) .week .wk-sub { padding: 0 4px; font-size: 12px; }
+html:not([data-theme='night']) .week { --pee: #5aa3e6; --poop: #b98a55; }
+html:not([data-theme='night']) .tlcard { background: #fff; border-radius: 20px; box-shadow: var(--soft-shadow); padding: 10px 12px 6px; margin: 8px 0 4px; }
+html:not([data-theme='night']) .rib { border-color: transparent; background: #f6f3f8; border-radius: 8px; height: 26px; }
+html:not([data-theme='night']) :is(.rib, .tl-legend) .s { background: #b9bdf0; opacity: 1; }
+html:not([data-theme='night']) :is(.rib, .tl-legend) .f { background: #8d73dd; width: 3px; height: 12px; border-radius: 2px; }
+html:not([data-theme='night']) .tl-day { font-weight: 500; }
+html:not([data-theme='night']) .tl-legend { gap: 12px; }
+html:not([data-theme='night']) .cnt { padding: 10px 12px 8px; }
+html:not([data-theme='night']) .cnt .ie { color: var(--k); font-weight: 600; font-size: 12.5px; }
+html:not([data-theme='night']) .cnt .bar .bv:not(.mx) { background: var(--c, #dcd2f7); opacity: 1; border-radius: 5px 5px 2px 2px; }
+html:not([data-theme='night']) .cnt .bar.today .bv:not(.mx) { background: var(--t); box-shadow: inset 0 0 0 1.5px var(--c); }
+html:not([data-theme='night']) .cnt .bar.today .bd { color: var(--k); }
+html:not([data-theme='night']) .cnt .bar .bn { color: var(--fg); font-weight: 500; }
+html:not([data-theme='night']) .cnt :is(.bv.mx i.p1, .mleg i.p1) { background: var(--k); opacity: 0.55; }
+html:not([data-theme='night']) .cnt :is(.bv.mx i.p2, .mleg i.p2) { background: var(--c); opacity: 1; }

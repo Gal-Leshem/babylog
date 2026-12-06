@@ -4,7 +4,8 @@ import { bottleKindsOn, feedingOf } from '../../shared/bottle';
 import { dailySummary } from '../../shared/domain';
 import { type TimelineRow, insightWindow, timeline } from '../../shared/insights';
 import { addDays, localDate } from '../../shared/tz';
-import { count, engine, useEngine, useNow } from '../state';
+import { type Layer, layersOn, toggleLayer } from '../config';
+import { count, engine, setTimelineLayers, useEngine, useNow, usePrefs } from '../state';
 
 /**
  * The last week at a glance, under the day table in "סיכום" (owner: a dashboard, not an insight): a timeline row per day from
@@ -24,7 +25,7 @@ interface Split {
 }
 
 /** One day from 06:00 to 06:00; time runs right to left like the text. */
-function timelineRow(r: TimelineRow, today: string): JSX.Element {
+function timelineRow(r: TimelineRow, today: string, on: readonly Layer[]): JSX.Element {
   const label = r.date === today ? 'היום' : r.date === addDays(today, -1) ? 'אתמול' : `${weekdayOf(r.date)} ${shortDate(r.date)}`;
   return (
     <div class="tl-row" key={r.date} data-testid="tl-row">
@@ -33,13 +34,13 @@ function timelineRow(r: TimelineRow, today: string): JSX.Element {
         {r.until < 1 && <div class="rest" style={{ right: pct(r.until), width: pct(1 - r.until) }} />}
         {/* (owner, feedback #3) midnight: where the daily counts below and the day table start a new day */}
         <div class="mid" data-testid="tl-midnight" style={{ right: pct(r.midnight) }} />
-        {r.sleeps.map((s) => (
+        {on.includes('sleep') && r.sleeps.map((s) => (
           <div key={`s${s.from}`} class="s" data-testid="tl-sleep" style={{ right: pct(s.from), width: pct(s.to - s.from) }} />
         ))}
-        {r.feeds.map((f) => (
+        {on.includes('feed') && r.feeds.map((f) => (
           <div key={`f${f}`} class="f" data-testid="tl-feed" style={{ right: pct(f) }} />
         ))}
-        {r.diapers.map((d) => (
+        {on.includes('diaper') && r.diapers.map((d) => (
           <div key={`d${d.at}`} class={`d ${DOT_CLASS[d.kind]}`} data-kind={d.kind} data-testid="tl-diaper" style={{ right: pct(d.at) }} />
         ))}
       </div>
@@ -51,10 +52,20 @@ function timelineRow(r: TimelineRow, today: string): JSX.Element {
  * Small bars, oldest on the right (time runs right to left), with the number above and the weekday below: the seven full
  * days and then today so far (owner), set a little apart, labelled "היום" and drawn lighter (the day is not over).
  */
+/** (owner, F24 stage 2) each count card in its family's colour by day */
+const CARD_TONE: Record<string, string> = { feeds: 'feed', wet: 'wet', poop: 'poop', sleep: 'sleep', bottleMl: 'bottle', bottles: 'bottle' };
+
+/** (owner, F24 stage 2) the timeline's layers: several on together; the last one on stays on */
+const LAYER_BUTTONS: [Layer, string, string][] = [
+  ['sleep', '🌙', 'שינה'],
+  ['feed', '🍼', 'האכלה'],
+  ['diaper', '💧', 'חיתולים'],
+];
+
 function countCard(id: string, title: string, days: string[], values: number[], today: string, wide = false, split?: Split): JSX.Element {
   const max = Math.max(1, ...values);
   return (
-    <div class={`cnt ${wide ? 'wide' : ''}`} data-testid={`cnt-${id}`} key={id}>
+    <div class={`cnt ${wide ? 'wide' : ''} t-${CARD_TONE[id] ?? 'other'}`} data-testid={`cnt-${id}`} key={id}>
       <div class="ie">{title}</div>
       <div class="bars">
         {values.map((v, i) => (
@@ -110,6 +121,7 @@ export function Week() {
   const bothKinds = sums.some((s) => s.feeds.bottleMlByKind.formula > 0) && sums.some((s) => s.feeds.bottleMlByKind.expressed > 0);
   const measuredWeek = sums.some((s) => s.feeds.bottleMl > 0);
   const unmeasuredWeek = sums.some((s) => s.feeds.bottlesUnmeasured > 0);
+  const layers = layersOn(usePrefs().timelineLayers);
   const tlRef = useRef<HTMLDivElement>(null);
   const barsRef = useRef<HTMLDivElement>(null);
 
@@ -143,30 +155,51 @@ export function Week() {
       <p class="muted wk-sub" data-testid="tl-note">
         כל שורה: מ-06:00 עד 06:00 למחרת, כדי שכל לילה יופיע שלם. הקו הדק הוא חצות.
       </p>
-      <div class="tl-axis" aria-hidden="true">
-        {['06', '12', '18', '24', '06'].map((h, i) => (
-          <span key={i} style={{ right: pct(i / 4) }}>
-            {h}
-          </span>
-        ))}
-      </div>
-      <div data-testid="timeline" ref={tlRef}>{rows.map((row) => timelineRow(row, today))}</div>
-      <div class="tl-legend">
-        <span>
-          <i class="s" /> שינה
-        </span>
-        <span>
-          <i class="f" /> האכלה
-        </span>
-        <span>
-          <i class="d w" /> פיפי
-        </span>
-        <span>
-          <i class="d p" /> קקי
-        </span>
-        <span>
-          <i class="d b" /> פיפי + קקי
-        </span>
+      <div class="tlcard">
+        <div class="seg layers" role="group" aria-label="מה מוצג בציר הזמן">
+          {LAYER_BUTTONS.map(([id, icon, name]) => {
+            const isOn = layers.includes(id);
+            return (
+              <button type="button" key={id} class={isOn ? 'on' : ''} aria-pressed={isOn} data-testid={`layer-${id}`} onClick={() => setTimelineLayers(toggleLayer(layers, id))}>
+                <span class="emo">{icon}</span> {name}
+              </button>
+            );
+          })}
+        </div>
+        <div class="tl-axis" aria-hidden="true">
+          {['06', '12', '18', '24', '06'].map((h, i) => (
+            <span key={i} style={{ right: pct(i / 4) }}>
+              {h}
+            </span>
+          ))}
+        </div>
+        <div data-testid="timeline" ref={tlRef}>{rows.map((row) => timelineRow(row, today, layers))}</div>
+        {/* the key: only the layers that are on */}
+        <div class="tl-legend" data-testid="tl-legend">
+          {layers.includes('sleep') && (
+            <span>
+              <i class="s" /> שינה
+            </span>
+          )}
+          {layers.includes('feed') && (
+            <span>
+              <i class="f" /> האכלה
+            </span>
+          )}
+          {layers.includes('diaper') && (
+            <>
+              <span>
+                <i class="d w" /> פיפי
+              </span>
+              <span>
+                <i class="d p" /> קקי
+              </span>
+              <span>
+                <i class="d b" /> פיפי + קקי
+              </span>
+            </>
+          )}
+        </div>
       </div>
 
       <h3>ספירות יומיות</h3>

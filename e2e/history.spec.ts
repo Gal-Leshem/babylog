@@ -195,3 +195,126 @@ test('history: "24 שעות אחרונות" shows exactly the last 24 hours with
   await expect(page.getByTestId('daynav')).toBeVisible();
   await expect(page.getByTestId('history-day')).toHaveCount(0);
 });
+
+// (owner, F24 stage 2, 6 Dec 2026) the filters are toggles: several kinds together; "הכל" clears them
+test('filters are toggles: several kinds together, "הכל" shows everything again', async ({ page, request }) => {
+  await install(page);
+  await seedToday(request);
+  await openHistory(page);
+  await expect(page.getByTestId('filter-vitamin_d')).toHaveText('תרופות ותוספים');
+  await expect(page.getByTestId('filter-all')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('filter-diaper').click();
+  await page.getByTestId('filter-feed').click();
+  await expect(page.getByTestId('history-row')).toHaveCount(2);
+  await expect(page.getByTestId('filter-all')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByTestId('filter-diaper')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('filter-diaper').click(); // off again
+  await expect(page.getByTestId('history-row')).toHaveCount(1);
+  await expect(page.getByTestId('history-row')).toContainText('הנקה שמאל');
+  await page.getByTestId('filter-vitamin_d').click();
+  await expect(page.getByTestId('history-row')).toHaveCount(2);
+  await page.getByTestId('filter-all').click();
+  await expect(page.getByTestId('history-row')).toHaveCount(3);
+  for (const id of ['feed', 'vitamin_d']) await expect(page.getByTestId(`filter-${id}`)).toHaveAttribute('aria-pressed', 'false');
+});
+
+// (owner, F24) no sideways scroll: one row when the chips fit; else "הכל" alone on the first row and the kinds below it
+for (const width of [393, 360, 700]) {
+  test(`the chips at ${width} wide: one row, or "הכל" on a row of its own`, async ({ page, request }) => {
+    await page.setViewportSize({ width, height: 852 });
+    await api(request, { action: 'settings', set: { tummy: { on: true, goal: 0 } } });
+    await install(page);
+    await openHistory(page);
+    const box = async (id: string) => (await page.getByTestId(`filter-${id}`).boundingBox())!;
+    const all = await box('all');
+    const others = await Promise.all(['feed', 'diaper', 'sleep', 'vitamin_d', 'activity'].map(box));
+    const rows = new Set([all, ...others].map((b) => Math.round(b.y)));
+    const bar = (await page.locator('.chips.small').boundingBox())!;
+    for (const b of [all, ...others]) expect(b.x + b.width).toBeLessThanOrEqual(bar.x + bar.width + 0.5);
+    if (rows.size === 1) {
+      await expect(page.getByTestId('filter-break')).toHaveCount(0);
+    } else {
+      await expect(page.getByTestId('filter-break')).toHaveCount(1);
+      for (const b of others) expect(b.y, 'the kinds start below "הכל"').toBeGreaterThan(all.y + all.height - 1);
+      expect(Math.abs(others[0]!.y - all.y - all.height), 'right below it').toBeLessThan(12);
+    }
+    if (width === 700) expect(rows.size).toBe(1);
+    if (width === 360) expect(rows.size).toBeGreaterThan(1);
+  });
+}
+
+// (owner, F24) the day arrows pointed inward: an RTL line mirrors ‹ and ›. The earlier day is on the right and points right.
+test('the day arrows point outward', async ({ page, request }) => {
+  await install(page);
+  await seedToday(request);
+  await openHistory(page);
+  await page.getByTestId('hview-day').click();
+  const prev = page.getByTestId('day-prev');
+  const next = page.getByTestId('day-next');
+  expect((await prev.boundingBox())!.x).toBeGreaterThan((await next.boundingBox())!.x);
+  // where the ink sits: a mark pointing right has its middle row further right than its top and bottom
+  const pointsRight = async (b: typeof prev) => {
+    const png = (await b.screenshot()).toString('base64');
+    return page.evaluate(async (src) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${src}`;
+      await img.decode();
+      const c = document.createElement('canvas');
+      c.width = img.width;
+      c.height = img.height;
+      const g = c.getContext('2d')!;
+      g.drawImage(img, 0, 0);
+      const { data } = g.getImageData(0, 0, c.width, c.height);
+      const ink: { x: number; y: number }[] = [];
+      for (let y = 4; y < c.height - 4; y++)
+        for (let x = 4; x < c.width - 4; x++) {
+          const i = (y * c.width + x) * 4;
+          if (data[i]! + data[i + 1]! + data[i + 2]! < 300) ink.push({ x, y });
+        }
+      const ys = ink.map((p) => p.y);
+      const top = Math.min(...ys);
+      const bottom = Math.max(...ys);
+      const mid = (top + bottom) / 2;
+      const avg = (ps: { x: number }[]) => ps.reduce((s, p) => s + p.x, 0) / ps.length;
+      const middle = avg(ink.filter((p) => Math.abs(p.y - mid) <= 1));
+      const ends = avg(ink.filter((p) => p.y <= top + 1 || p.y >= bottom - 1));
+      return middle > ends;
+    }, png);
+  };
+  expect(await pointsRight(prev), '"היום הקודם" (on the right) points right').toBe(true);
+  await prev.click(); // the next day is enabled only on an earlier day
+  expect(await pointsRight(next), '"היום הבא" (on the left) points left').toBe(false);
+});
+
+// (owner, F24) by day: each day's entries one white card, the icon in its family's colour, a longer pill for two emoji
+test('each day is one card; icons in their colour; two emoji make a longer pill and the rows stay aligned', async ({ page, request }) => {
+  await install(page);
+  await seedToday(request);
+  await seed(request, [
+    { id: 'h-both', type: 'diaper', detail: 'both', start: `${today} 00:04` },
+    { id: 'h-y2', type: 'sleep', start: `${addDaysLocal(today, -1)} 13:00`, end: `${addDaysLocal(today, -1)} 14:00` },
+  ]);
+  await openHistory(page);
+  await page.getByTestId('hview-last24').click();
+  const rows = page.getByTestId('history-row');
+  await expect(rows).toHaveCount(5); // the last 24 hours (from yesterday 12:00): today's four and yesterday's sleep
+  await expect(page.getByTestId('history-day')).toHaveCount(2);
+  const edges = await page.locator('[data-testid="history-list"] > li:not(.hday)').evaluateAll((ls) => ls.map((l) => l.className));
+  expect(edges).toEqual(['gfirst', '', '', 'glast', 'gfirst glast']);
+  expect(await rows.nth(0).getAttribute('class')).toContain('t-both');
+  expect(await rows.nth(1).getAttribute('class')).toContain('t-meds');
+  expect(await rows.nth(3).getAttribute('class')).toContain('t-feed');
+  expect(await rows.nth(4).getAttribute('class')).toContain('t-sleep');
+  const card = await page.locator('li.gfirst').first().evaluate((l) => ({ bg: getComputedStyle(l).backgroundColor, r: getComputedStyle(l).borderTopLeftRadius }));
+  expect(card).toEqual({ bg: 'rgb(255, 255, 255)', r: '20px' });
+  const pill = (i: number) => rows.nth(i).locator('.hi').boundingBox();
+  const two = (await pill(0))!;
+  const one = (await pill(2))!;
+  expect(two.width).toBeGreaterThan(one.width + 8);
+  expect(Math.abs(two.height - one.height)).toBeLessThan(1);
+  expect(await rows.nth(2).locator('.hi').evaluate((h) => getComputedStyle(h).backgroundColor)).toBe('rgb(232, 243, 252)'); // pee's light blue
+  const labels = await page.locator('.hrow .hl').evaluateAll((ls) => ls.map((l) => Math.round(l.getBoundingClientRect().right)));
+  expect(new Set(labels).size, 'every label starts at the same place').toBe(1);
+  const centres = await page.locator('.hrow .hi').evaluateAll((hs) => hs.map((h) => Math.round((h.getBoundingClientRect().left + h.getBoundingClientRect().right) / 2)));
+  expect(new Set(centres).size).toBe(1);
+});

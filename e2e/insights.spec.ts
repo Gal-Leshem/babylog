@@ -112,6 +112,9 @@ test('summary: under the day table, a timeline row per day from 06:00, right to 
   await expect(page.getByTestId('tl-note')).toHaveText('כל שורה: מ-06:00 עד 06:00 למחרת, כדי שכל לילה יופיע שלם. הקו הדק הוא חצות.');
   await expect(page.getByTestId('cnt-note')).toHaveText('לפי יממה, מחצות עד חצות, כמו בטבלה של הסיכום.');
   expect(await rows.nth(1).getByTestId('tl-feed').count()).toBeGreaterThanOrEqual(8);
+  // (owner, F24 stage 2) diapers are a layer of their own, off by default
+  await expect(rows.nth(1).getByTestId('tl-diaper')).toHaveCount(0);
+  await page.getByTestId('layer-diaper').click();
   expect(await rows.nth(1).getByTestId('tl-diaper').count()).toBeGreaterThanOrEqual(6);
   // daily counts: the 7 full days, oldest on the right, and then today (owner), so 8 bars each
   const feedBars = page.getByTestId('cnt-feeds').locator('.bar');
@@ -152,6 +155,7 @@ test('timeline: pee is a ring, poop a dot, pee + poop a ring with a dot inside',
   await page.clock.setFixedTime(NOW);
   await install(page);
   await page.getByTestId('tab-summary').click();
+  await page.getByTestId('layer-diaper').click(); // (owner, F24 stage 2) off by default
   const dots = page.getByTestId('tl-row').nth(1).getByTestId('tl-diaper');
   await expect(dots).toHaveCount(3);
   const look = (i: number) =>
@@ -499,4 +503,34 @@ test('nursing length: the usual length of a side, the middle half, the change ch
   await expect(sheet).toContainText('בין 2 ל-20 דקות');
   await expect(sheet).toContainText('הצד האחרון בכל האכלה לא נמדד');
   await expect(sheet).toContainText('נכונה כשלוחצים על הצד בתחילתו');
+});
+
+// (owner, F24 stage 2, 6 Dec 2026) the timeline's layers: several on together, sleep and feeds by default, the last one stays on,
+// the key shows only what is on, and the choice is remembered on this phone
+test('timeline layers: sleep and feeds by default, each on or off, the last one stays, remembered', async ({ page, request }) => {
+  await seed(request, week());
+  await page.clock.setFixedTime(NOW);
+  await install(page);
+  await page.getByTestId('tab-summary').click();
+  const row = page.getByTestId('tl-row').nth(1);
+  const pressed = async () => Promise.all(['sleep', 'feed', 'diaper'].map((l) => page.getByTestId(`layer-${l}`).getAttribute('aria-pressed')));
+  const legend = () => page.getByTestId('tl-legend').locator('span').allTextContents();
+  expect(await pressed()).toEqual(['true', 'true', 'false']);
+  await expect(row.getByTestId('tl-sleep').first()).toBeVisible();
+  await expect(row.getByTestId('tl-feed').first()).toBeVisible();
+  await expect(row.getByTestId('tl-diaper')).toHaveCount(0);
+  expect((await legend()).map((t) => t.trim())).toEqual(['שינה', 'האכלה']);
+  await page.getByTestId('layer-diaper').click();
+  await page.getByTestId('layer-sleep').click();
+  await expect(row.getByTestId('tl-sleep')).toHaveCount(0);
+  await expect(row.getByTestId('tl-diaper').first()).toBeVisible();
+  expect((await legend()).map((t) => t.trim())).toEqual(['האכלה', 'פיפי', 'קקי', 'פיפי + קקי']);
+  await page.getByTestId('layer-feed').click();
+  await page.getByTestId('layer-diaper').click(); // the last one on: stays on
+  expect(await pressed()).toEqual(['false', 'false', 'true']);
+  await expect(row.getByTestId('tl-diaper').first()).toBeVisible();
+  await page.reload();
+  await page.getByTestId('tab-summary').click();
+  expect(await pressed()).toEqual(['false', 'false', 'true']);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('bl.prefs.v1')!).timelineLayers)).toEqual(['diaper']);
 });

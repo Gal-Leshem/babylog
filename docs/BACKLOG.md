@@ -455,7 +455,14 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   column is as wide as that pill so the rows line up. (2) The day table as cards by subject: yes. (3) and (4): asked how to
   simplify the timeline further and what a stronger insights change would be. Round 2 (sent): the chips and pills as asked;
   timeline A (sleep and feeds only; diapers stay in the daily counts) and B (a switch: one layer at a time); insights
-  "stronger": each card in its section's tint, the answer in its colour, "מה זה אומר?" a white pill. Waiting for the owner.
+  "stronger": each card in its section's tint, the answer in its colour, "מה זה אומר?" a white pill.
+  **Owner, 6 Dec, after round 2:** (1) History as shown; the filters are toggles, several kinds together (each one on and
+  off). (2) The timeline switch, also several layers together: sleep and feeds on by default (the most value; diapers are in
+  the daily counts), each of the three can be turned on or off. (3) Insights: the subtle look, with a little more of the
+  section's colour (headings, chips): round 3 offers A (the heading as a soft band in its tint), B (a stripe along each
+  card's edge), C (the question line in the section's colour). Waiting for the owner on (3); building (1), (2) and the
+  Summary cards meanwhile. Built choices of ours: the timeline's layers are remembered on the phone; the last layer on
+  cannot be turned off; "הכל" on = every kind, a kind turned on turns "הכל" off, the last kind turned off turns it back on.
   **The look before F24, to go back if the owner wants (owner, 5 Dec):** see "Going back" in `docs/design/README.md`.
 - **F26 Light animations (owner, 5 Dec): to explore**: small, quick motion that makes the soft look feel alive without
   slowing a tap: a button's press (a slight shrink and the circle's colour), the toast sliding in and out, a new entry

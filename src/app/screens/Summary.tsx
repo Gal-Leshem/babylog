@@ -33,13 +33,27 @@ function feedRows(nursing: boolean, bottles: boolean): Row[] {
   ];
 }
 
-const OTHER_ROWS: Row[] = [
+const DIAPER_ROWS: Row[] = [
   // "פיפי + קקי" is one pee AND one poop (owner), as in "תובנות": no row of its own
   [KIND_LABEL.wet, (s) => String(s.diapers.wet + s.diapers.both)],
   [KIND_LABEL.poop, (s) => String(s.diapers.poop + s.diapers.both)],
+];
+const SLEEP_ROWS: Row[] = [
   ['שינה סה״כ', (s) => (s.sleep.totalMin ? hm(s.sleep.totalMin) : '—')],
   ['הרצף הארוך ביותר', (s) => (s.sleep.longestMin ? hm(s.sleep.longestMin) : '—')],
 ];
+
+/** (owner, F24 stage 2) the table in cards by subject: a heading row with the subject's icon in its colour (by day only) */
+function groupHead(tone: string, icon: string, title: string) {
+  return (
+    <tr class="shead" data-testid={`sum-group-${tone}`}>
+      <th colSpan={3} scope="rowgroup">
+        <span class="sc ico">{icon}</span>
+        {title}
+      </th>
+    </tr>
+  );
+}
 
 /** A medicine's day: once a day says given or not; other schedules count the doses. */
 function medValue(m: Medicine, events: readonly BabyEvent[], date: string): string {
@@ -110,10 +124,17 @@ function DaySummary() {
   const feeding = feedingOf(settings);
   const withBottles = bottleKindsOn(feeding).length > 0 || a.feeds.bottles + b.feeds.bottles > 0;
   const withNursing = feeding.breast || a.feeds.nursing + b.feeds.nursing > 0;
-  const rows = [...feedRows(withNursing, withBottles), ...OTHER_ROWS];
+  const row = ([label, value]: Row) => (
+    <tr key={label} data-testid={`sum-${label}`}>
+      <th scope="row">{label}</th>
+      <td>{value(a)}</td>
+      <td class="dim">{value(b)}</td>
+    </tr>
+  );
   // a row per medicine that is active, or was given on one of the two days (an archived one keeps its history here)
   const ta = tummyDay(events, date);
   const tb = tummyDay(events, prev);
+  const withTummy = tummyOf(settings).on || ta.times + tb.times > 0;
   const meds = settings.medicines.filter((m) => m.status === 'active' || dosesOf(m, events).some((e) => [date, prev].includes(e.start.slice(0, 10))));
 
   return (
@@ -127,14 +148,21 @@ function DaySummary() {
             <th data-testid="sum-col-b">{dayName(prev, today)}</th>
           </tr>
         </thead>
-        <tbody>
-          {rows.map(([label, value]) => (
-            <tr key={label} data-testid={`sum-${label}`}>
-              <th scope="row">{label}</th>
-              <td>{value(a)}</td>
-              <td class="dim">{value(b)}</td>
-            </tr>
-          ))}
+        <tbody class="t-feed">
+          {groupHead('feed', '🍼', 'האכלה')}
+          {feedRows(withNursing, withBottles).map(row)}
+        </tbody>
+        <tbody class="t-wet">
+          {groupHead('wet', '💧', 'חיתולים')}
+          {DIAPER_ROWS.map(row)}
+        </tbody>
+        <tbody class="t-sleep">
+          {groupHead('sleep', '🌙', 'שינה')}
+          {SLEEP_ROWS.map(row)}
+        </tbody>
+        {(meds.length > 0 || withTummy) && (
+          <tbody class="t-meds">
+            {groupHead('meds', '💊', meds.length === 0 ? 'פעילות' : withTummy ? 'תרופות ופעילות' : 'תרופות ותוספים')}
           {meds.map((m) => (
             <tr key={m.id} data-testid={`sum-${m.name}`}>
               <th scope="row">
@@ -145,7 +173,7 @@ function DaySummary() {
             </tr>
           ))}
           {/* (owner, F21) tummy time while the family has it on, or when one of the two days holds some */}
-          {(tummyOf(settings).on || ta.times + tb.times > 0) && (
+          {withTummy && (
             <tr data-testid="sum-tummy">
               <th scope="row">
                 <span class="emo">{KIND_ICON.tummy}</span> {KIND_LABEL.tummy}
@@ -154,7 +182,8 @@ function DaySummary() {
               <td class="dim">{tummyCell(tb)}</td>
             </tr>
           )}
-        </tbody>
+          </tbody>
+        )}
       </table>
       <p class="muted">
         שינה שחוצה חצות מתחלקת בין שני הימים. {withBottles ? (withNursing ? 'הנקות ובקבוקים' : 'בקבוקים') : 'הנקות'} בהפרש של עד {settings.mergeWindowMin} דקות {withBottles ? 'נספרים' : 'נספרות'} כהאכלה אחת. {KIND_LABEL.both} נספר גם כפיפי וגם כקקי.

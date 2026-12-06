@@ -32,6 +32,23 @@ export interface Prefs {
   declined?: Partial<Record<'expressed' | 'formula', number>>;
   /** (owner, F21) the icon for tummy time on this phone (one of TUMMY_ICONS); missing = the seal */
   tummyIcon?: string;
+  /** (owner, F24 stage 2) the timeline's layers this parent has on; missing = sleep and feeds */
+  timelineLayers?: Layer[];
+}
+
+/** (owner, F24 stage 2) the timeline's layers: several on together, sleep and feeds by default (most of the value) */
+export const LAYERS = ['sleep', 'feed', 'diaper'] as const;
+export type Layer = (typeof LAYERS)[number];
+export const DEFAULT_LAYERS: Layer[] = ['sleep', 'feed'];
+/** The layers on, from what is stored (unknown names dropped; nothing valid = the default), in a fixed order. */
+export function layersOn(stored: unknown): Layer[] {
+  const on = Array.isArray(stored) ? LAYERS.filter((l) => stored.includes(l)) : [];
+  return on.length ? on : [...DEFAULT_LAYERS];
+}
+/** A tap on a layer: on or off, except the last one on, which stays (an empty timeline says nothing). */
+export function toggleLayer(on: readonly Layer[], id: Layer): Layer[] {
+  if (!on.includes(id)) return LAYERS.filter((l) => l === id || on.includes(l));
+  return on.length === 1 ? [...on] : on.filter((l) => l !== id);
 }
 
 export const DEFAULT_PREFS: Prefs = { nightMode: 'auto', nightTint: 'amber', summaryView: 'day', historyView: 'day', questions: {} };
