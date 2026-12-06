@@ -1,10 +1,10 @@
 {
   "job": "pages",
   "status": "success",
-  "sha": "55b672f",
+  "sha": "97861fa",
   "ref": "main",
-  "at": "2026-12-06T07:50:40.865Z",
-  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/47624247841",
+  "at": "2026-12-06T13:10:34.344Z",
+  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/47652655317",
   "logs": {
     "build-app": [
       "+ npm run build",
@@ -28,14 +28,14 @@
       "dist/assets/rubik-latin-500-normal-1os41rQk.woff2    19.03 kB",
       "dist/assets/rubik-latin-600-normal-7iWW07_k.woff2    19.06 kB",
       "dist/assets/rubik-latin-700-normal-D-tMm-eS.woff2    19.11 kB",
-      "dist/assets/index-DXPYkuU2.css                       53.02 kB │ gzip: 10.07 kB",
-      "dist/assets/index-Bp2b_TYF.js                       261.68 kB │ gzip: 81.82 kB",
+      "dist/assets/index-Djl18urq.css                       58.30 kB │ gzip: 10.81 kB",
+      "dist/assets/index-75NNPs62.js                       263.59 kB │ gzip: 82.30 kB",
       "",
-      "✓ built in 179ms",
+      "✓ built in 183ms",
       "",
       "PWA v2.0.0",
       "mode      generateSW",
-      "precache  18 entries (404.69 KiB)",
+      "precache  18 entries (411.71 KiB)",
       "files generated",
       "  dist/sw.js",
       "  dist/workbox-9c191d2f.js",
@@ -46,7 +46,7 @@
       "+ bash -c gh api -X POST \"repos/$GITHUB_REPOSITORY/pages\" -f \"source[branch]=gh-pages\" -f \"source[path]=/\" --silent && echo \"pages enabled\" || echo \"could not enable pages automatically\"",
       "gh: Resource not accessible by integration (HTTP 403)",
       "could not enable pages automatically",
-      "took 1s"
+      "took 3s"
     ],
     "install": [
       "+ npm ci",
@@ -77,20 +77,19 @@
       "> tsx scripts/privacy-check.ts",
       "",
       "Privacy check passed (9 forbidden words, tree + build + history scanned).",
-      "took 0s"
+      "took 1s"
     ],
     "publish": [
       "+ bash scripts/publish-pages.sh",
-      "published 55b672f to gh-pages",
-      "took 2s"
+      "published 97861fa to gh-pages",
+      "took 1s"
     ],
     "verify": [
       "+ node scripts/verify-pages.mjs",
-      "attempt 1: serves bc10ea4, waiting for 55b672f",
-      "attempt 2: serves bc10ea4, waiting for 55b672f",
-      "attempt 3: serves bc10ea4, waiting for 55b672f",
-      "site is live and serves 55b672f",
-      "took 30s"
+      "attempt 1: serves 55b672f, waiting for 97861fa",
+      "attempt 2: serves 55b672f, waiting for 97861fa",
+      "site is live and serves 97861fa",
+      "took 20s"
     ]
   }
 }
