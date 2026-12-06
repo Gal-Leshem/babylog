@@ -39,7 +39,7 @@ amount before it (4 Dec, `5a0dd37`, the last version with the old look: `docs/de
 **F24 soft look** (5 Dec, owner): stage 1 shipped (decisions in `docs/BACKLOG.md` F24 and the `features` skill). **Stage 2
 (6 Dec):** History and Summary with insights (option A) live, shipped with F26 in `8dceac9` (LIVE TEST PASSED, pages report
 success, servers unchanged since 5a0dd37). Fixes live in `bc10ea4` (6 Dec): the other phone's glow inside the list's round
-corners; History's filter "פעילות". **Waiting for the owner (mockups sent 6 Dec):** (1) more distinct colours across the app:
+corners; History's filter "פעילות"; and in `55b672f` "העתקת נתוני שימוש" in Settings > מתקדם > סנכרון (owner's server only). **Waiting for the owner (mockups sent 6 Dec):** (1) more distinct colours across the app:
 A feeding apricot, B feeding coral (bottle a deeper pink), both with sleep a clearer indigo and "כללי" / other slate (insight
 sections were nearly the same violet); (2) Settings: option 1 one page polished (section icons in colour circles,
 segmented choices, soft fields, a full-width save, the advanced buttons as rows) or option 2 a list of sections, each opening
