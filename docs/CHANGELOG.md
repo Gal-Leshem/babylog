@@ -1161,3 +1161,12 @@ No names, addresses or secrets in this file (the repository is public).
   (the category comes back after the theme reload; failed with the restore line removed); 16 spec files now open a
   category through `openSettings(page, cat)` in `e2e/helpers.ts`. Two scroll tests run at height 560 (one page is short).
 - Backlog: F27 onboarding for a new family (what is needed to start, instead of Settings) **(owner)**, research first, later.
+
+## 6 December 2026: Settings, merge window under feeding and medicines without a page in between (owner)
+- "חלון איחוד הנקות" is now "חלון איחוד האכלות", in the feeding category **(owner)**; its line says nursing and bottles
+  (a bottle joins a feeding too, F18). Display and behaviour has no save button any more (all its choices apply at once).
+- "תרופות" in the list of categories opens the medicines screen itself **(owner: the page with one button that led to it was
+  a needless step)**; its way back is the same "› הגדרות" as every category page, back to the list; as a category it also
+  comes back after a theme reload. Tests: `e2e/summary-settings.spec.ts` (the window in feeding and not in behaviour; the
+  medicines screen right after the tap), both failed without the change; `e2e/pwa.spec.ts` now scrolls display and behaviour
+  in a 480 px window (the page is shorter now, and shorter still at night).

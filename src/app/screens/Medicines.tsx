@@ -275,11 +275,12 @@ export function Medicines({ onBack }: { onBack: () => void }) {
 
   return (
     <div data-testid="medicines">
+      {/* (owner, 6 Dec) opened straight from the list of categories: the same way back as every category page */}
+      <button type="button" class="sback" data-testid="med-back" onClick={onBack}>
+        <span aria-hidden="true">›</span> הגדרות
+      </button>
       <div class="medhead">
         <h2>תרופות</h2>
-        <button type="button" class="link" data-testid="med-back" onClick={onBack}>
-          חזרה להגדרות
-        </button>
       </div>
       <p class="muted" data-testid="med-disclaimer">
         המינונים והמרווחים לפי הנחיית הרופא או העלון.

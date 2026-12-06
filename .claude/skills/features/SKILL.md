@@ -87,7 +87,8 @@ is reviewed against every skill that owns the file.
   Rubik; tummy time a grid button; night as it was; own icons are F25. History: toggle filters, a white card per day, pills;
   Summary: cards by subject, timeline layers (sleep and feeds by default, remembered per phone); insight sections in their
   colours. **Settings (option 2, 6 Dec)**: a list of six categories with a line of what is set, each its own page ("›
-  הגדרות" back); the tab starts over at the list; a theme reload reopens the open category. Parents rarely open Settings.
+  הגדרות" back); "תרופות" opens the medicines screen itself; the merge window ("חלון איחוד האכלות") is under feeding; the
+  tab starts over at the list; a theme reload reopens the open category. Parents rarely open Settings.
 - Bottle without an amount (F22, 4 Dec): per kind "ללא מדידה" or a default amount; missing = measured; detail = the kind alone
   (`formula`); counts take every bottle, ml figures measured ones only ("180 (ועוד 2 ללא מדידה)"). Pumping: not wanted.
 - Double entry (F1, 4 Dec): the other parent's same kind up to 5 minutes before (`src/app/double.ts`; not sleep or medicines)
