@@ -11,8 +11,9 @@
 ## Going back (owner, 5 Dec: keep the way back open)
 Most of F24 is one layer of CSS on top of the old look, so it can be taken off without touching the rest:
 1. The colours, cards, circles and the toast: delete the section that starts with
-   `(owner, F24) the soft look by day` at the end of `src/app/styles.css`. Every rule in it starts with
-   `html:not([data-theme='night'])`; night never used it.
+   `(owner, F24) the soft look by day` at the end of `src/app/styles.css`. Since 7 Dec (owner) night uses it too: its rules
+   start with `html:not([data-look='old'])` (both themes); colour definitions stay `html:not([data-theme='night'])`; the
+   night's colours are the `html[data-theme='night']` variables there. Deleting the section returns both themes to the old look.
 2. The font: delete the Rubik `@font-face` rules at the top of `src/app/styles.css`, `Rubik,` from `font-family`, and
    `src/app/fonts/`. The `woff2` in `globPatterns` (`vite.config.ts`) may stay.
 3. These parts of F24 are in both themes and stay unless they are reverted on their own (each was the owner's choice):

@@ -1177,3 +1177,19 @@ No names, addresses or secrets in this file (the repository is public).
   timing (`e2e/scroll.spec.ts`, a scroll in the same moment the category opens: 0 without the fix, 40 with it); my first
   "reproduction" under a CPU slowdown had run a stale build and was not one. Also new: a scrolled list opens a category at
   its top (failed without the reset).
+
+## 7 December 2026: night in the new look; Home tiles centred, one size, the next side clear (owner)
+- Night had kept the old look almost whole **(owner: "a bug"; the look must be the new one, only the colours change)**. The
+  soft-look rules now apply in both themes (`html:not([data-look='old'])`, the same weight as the old day-only prefix);
+  every light colour that was hard-coded is a variable with a night value: cards in the night's surface, a hairline where
+  day has shadows, one dark circle for every kind (nothing bright in a dark room), the red tint through the same variables.
+  "התעורר" keeps the night's filled button. Test (`e2e/soft.spec.ts`): every screen's pieces have the same shape and size by
+  day and at night and nothing is white at night; failed without the change. The tests that said "night as it was" now
+  check the night's colours.
+- The three status tiles hold their lines in the middle, across and down **(owner)**; test failed without it (it first
+  passed on the old look by counting an empty line: it now counts lines with words).
+- The nursing, diaper and sleep buttons one size **(owner)**: the feed row was 1.15 of the others; medicines and tummy time
+  stay smaller. The smaller button style starts below 112 px rows (was 130), so a tall phone keeps the full size.
+- "הנקה הבאה" at a glance **(owner)**: the button in the stronger shade of its colour, a 3 px ring, a filled tag in the dark
+  shade, the icon on a light circle. Tests for both failed without the change.
+- Shipping was first refused by the session's permission check (a push to `main`); the owner then approved it in words.

@@ -84,7 +84,9 @@ is reviewed against every skill that owns the file.
   (`toneOf` in `labels.ts`, `t-<tone>` classes with `--c` circle, `--t` tint, `--d` dot, `--k` text; palette A: feeding
   apricot, sleep indigo, other slate) and **every Home kind clearly apart** (`e2e/soft.spec.ts` deltaE check: circle >= 12,
   tint >= 6; a new kind or colour must pass it). Emoji in coloured circles above the labels, white cards without outlines,
-  Rubik; tummy time a grid button; night as it was; own icons are F25. History: toggle filters, a white card per day, pills;
+  Rubik; tummy time a grid button; **(7 Dec) night the same look in its colours** (one dark circle for every kind, a
+  hairline for shadows); status tiles centred; nursing / diaper / sleep buttons one size; the next nursing side in a
+  stronger shade with a thick ring and a filled tag; own icons are F25. History: toggle filters, a white card per day, pills;
   Summary: cards by subject, timeline layers (sleep and feeds by default, remembered per phone); insight sections in their
   colours. **Settings (option 2, 6 Dec)**: a list of six categories with a line of what is set, each its own page ("›
   הגדרות" back); "תרופות" opens the medicines screen itself; the merge window ("חלון איחוד האכלות") is under feeding; the
@@ -169,7 +171,11 @@ is reviewed against every skill that owns the file.
 - (F22) A new detail format is refused by the server a version behind (`invalid_event`) and the pages ship before the servers
   (families last) -> say the window in the changelog; a new setting the old server drops keeps the old behaviour meanwhile.
 
-- (F24) Day-only styling is the section at the end of `styles.css`, every rule prefixed `html:not([data-theme='night'])`; a
+- (F24, 7 Dec) The soft look is the section at the end of `styles.css`, rules prefixed `html:not([data-look='old'])` (both
+  themes); colours are variables (day values day-only, night values `html[data-theme='night']`). Swapping the old day-only
+  prefix for plain `html` lost one attribute of weight and base rules won again (the feed row's icon went beside its label)
+  -> keep a prefix of the same weight; a new colour goes in as a variable with a night value, never hard-coded.
+- (F24) Day-only styling was once the section at the end of `styles.css`, prefixed `html:not([data-theme='night'])`; a
   base rule with its own selector outranks the day `.big` (the night's violet border stayed around "התעורר") -> set the
   property again in the day rule, and look at real-build screenshots, not only the tests.
 - (F24) Removing a border changed a row's height by 1 px and broke an alignment test -> keep `border-color: transparent`, never
