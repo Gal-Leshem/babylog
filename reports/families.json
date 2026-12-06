@@ -1,10 +1,10 @@
 {
   "job": "families",
   "status": "success",
-  "sha": "bc10ea4",
+  "sha": "55b672f",
   "ref": "main",
-  "at": "2026-12-06T07:24:45.568Z",
-  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/47622147069",
+  "at": "2026-12-06T07:50:27.645Z",
+  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/47624247841",
   "logs": {
     "deploy-families": [
       "+ npx tsx scripts/deploy-families.ts",
