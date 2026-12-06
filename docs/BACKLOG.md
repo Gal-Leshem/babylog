@@ -448,7 +448,14 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   subject (האכלה, חיתולים, שינה, תרופות ופעילות; a header with a coloured circle, "היום / אתמול" once above), the timeline
   in a white card with pee and poop in their colours, each daily count card in its kind's colour. Insights: each section in
   its colour (the header's circle, bars, chips, day-part tiles; the newest night stays the dark square). Checked at 393 x
-  852 and 360 x 560. Waiting for the owner.
+  852 and 360 x 560.
+  **Owner, 6 Dec, after round 1:** (1) the filter "ויטמין D ותרופות" becomes "תרופות ותוספים"; the chips wrap as today, no
+  sideways scroll; when they do not fit one row, "הכל" on a row of its own and the kinds below it; the day arrows point the
+  wrong way (bidi mirrors "›" / "‹": live today, to fix); two emoji make a longer pill, not a squeezed circle, and the
+  column is as wide as that pill so the rows line up. (2) The day table as cards by subject: yes. (3) and (4): asked how to
+  simplify the timeline further and what a stronger insights change would be. Round 2 (sent): the chips and pills as asked;
+  timeline A (sleep and feeds only; diapers stay in the daily counts) and B (a switch: one layer at a time); insights
+  "stronger": each card in its section's tint, the answer in its colour, "מה זה אומר?" a white pill. Waiting for the owner.
   **The look before F24, to go back if the owner wants (owner, 5 Dec):** see "Going back" in `docs/design/README.md`.
 - **F26 Light animations (owner, 5 Dec): to explore**: small, quick motion that makes the soft look feel alive without
   slowing a tap: a button's press (a slight shrink and the circle's colour), the toast sliding in and out, a new entry
