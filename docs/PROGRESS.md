@@ -41,7 +41,9 @@ amount before it (4 Dec, `5a0dd37`, the last version with the old look: `docs/de
 success, servers unchanged since 5a0dd37). Fixes live in `bc10ea4` (6 Dec): the other phone's glow inside the list's round
 corners; History's filter "פעילות"; and in `55b672f` "העתקת נתוני שימוש" in Settings > מתקדם > סנכרון (owner's server only). **Live in `97861fa` (6 Dec, LIVE TEST PASSED, pages report success, servers unchanged since 5a0dd37):** the owner's
 decisions of 6 Dec (`docs/BACKLOG.md` F24): colours A with every Home kind clearly apart (`e2e/soft.spec.ts` deltaE check),
-and Settings option 2 (a list of categories, each its own page; the open category survives a theme reload). Next: the owner
+and Settings option 2 (a list of categories, each its own page; the open category survives a theme reload). Then live in
+`fb06625` (owner, 6 Dec): "חלון איחוד האכלות" under feeding, "תרופות" opens the medicines screen itself, and a fix for a
+scroll reset that ran after paint (found by CI). Next: the owner
 looks at it on the phones. F27 onboarding for a new family is in the backlog (research first, later). Then F25 own icon set.
 **F26 light motion** (6 Dec, another conversation): live with F24 stage 2 (`8dceac9`, the owner approved shipping them
 together). Next: the owner checks on the phones that the press shows and that Reduce Motion turns it off. The features skill (221 lines) still runs long: its "Learned" list is the next to
