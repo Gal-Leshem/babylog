@@ -86,7 +86,8 @@ is reviewed against every skill that owns the file.
   tint >= 6; a new kind or colour must pass it). Emoji in coloured circles above the labels, white cards without outlines,
   Rubik; tummy time a grid button; **(7 Dec) night the same look in its colours** (one dark circle for every kind, a
   hairline for shadows); status tiles centred; nursing / diaper / sleep buttons one size; the next nursing side in a
-  stronger shade with a thick ring and a filled tag; own icons are F25. History: toggle filters, a white card per day, pills;
+  stronger shade with a thick ring and a filled tag; the feed tile "לפני 1:24" with "בצד שמאל" below it (a bottle: one line);
+  own icons are F25. History: toggle filters, a white card per day, pills;
   Summary: cards by subject, timeline layers (sleep and feeds by default, remembered per phone); insight sections in their
   colours. **Settings (option 2, 6 Dec)**: a list of six categories with a line of what is set, each its own page ("›
   הגדרות" back); "תרופות" opens the medicines screen itself; the merge window ("חלון איחוד האכלות") is under feeding; the
