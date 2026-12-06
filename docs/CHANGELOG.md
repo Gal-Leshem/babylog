@@ -1197,3 +1197,8 @@ No names, addresses or secrets in this file (the repository is public).
   "לפני 1:24 · שמאל", which broke unevenly for "שמאל"); a bottle keeps "לפני X · 🍼" on one line. Test in
   `e2e/home.spec.ts`: the time on one line, the side whole on the line below, at 393 / 375 / 360; failed without it. In the
   full run, "an edit of the wake-up keeps who marked it" failed once under load (unrelated; 8 of 8 alone): watch it.
+- Settings "מתקדם": "🐞 משוב" sat in the middle of its row (the row's `space-between` with only one child before the
+  chevron) **(owner, 7 Dec, a screenshot)**: the rows now start at the reading edge with the chevron pushed to the far
+  end. Test in `e2e/feedback.spec.ts`: every advanced row starts at the first row's edge, by day and at night; failed
+  without it. Also: two tummy time tests in `e2e/motion.spec.ts` seeded logs "30 / 60 minutes ago", which just after
+  midnight fell on yesterday (failed 8 of 8 at 00:40) -> they pin the page's day and seed at 11:00 / 11:30 of it.

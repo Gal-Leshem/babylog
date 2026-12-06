@@ -221,3 +221,26 @@ test("the owner adds a family with its admin code, reads its feedback, clears wh
     await fam.close();
   }
 });
+
+// (owner, 7 Dec 2026, a screenshot) the advanced page's rows: "🐞 משוב" sat in the middle of its row; every row starts its words
+// at the same edge, an icon right beside them, the arrow at the far end
+test('the advanced rows start at one edge, "🐞 משוב" too, by day and at night', async ({ page }) => {
+  await install(page);
+  for (const mode of ['never', 'always'] as const) {
+    await openSettings(page, 'behaviour');
+    await page.getByTestId(`night-${mode}`).click();
+    await openSettings(page, 'advanced');
+    const rows = await page.locator('[data-testid="sect-advanced"] .actions > button:not(.primary)').evaluateAll((bs) =>
+      bs.map((b) => {
+        const r = document.createRange();
+        r.selectNodeContents(b);
+        const box = b.getBoundingClientRect();
+        const content = [...r.getClientRects()].filter((x) => x.width > 0);
+        return { id: b.getAttribute('data-testid'), start: Math.round(box.right - Math.max(...content.map((x) => x.right))), span: Math.round(Math.max(...content.map((x) => x.right)) - Math.min(...content.map((x) => x.left))) };
+      }),
+    );
+    const fb = rows.find((x) => x.id === 'open-feedback')!;
+    for (const x of rows) expect.soft(Math.abs(x.start - rows[0]!.start), `${mode}: ${x.id} starts at the edge`).toBeLessThanOrEqual(2);
+    expect(fb.span, `${mode}: the bug beside "משוב"`).toBeLessThan(90);
+  }
+});

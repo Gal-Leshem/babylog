@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { api, install, nowLocal, resetServer, seed, serverEvents, openSettings } from './helpers';
+import { api, install, nowLocal, pinPageDay, resetServer, seed, serverEvents, openSettings } from './helpers';
 
 // F26 light motion (owner, 6 Dec): the press, the toast, a new row in the recent list, the tummy dot that fills and the
 // windows that rise from below; no tab fade; night the same as day; off with this phone's switch or the phone's Reduce Motion.
@@ -77,7 +77,8 @@ test('the toast fades away in its place: its box does not move while it still gu
 
 test('tummy time: the dot that just filled pops; none pops when Home first shows', async ({ page, request }) => {
   await api(request, { action: 'settings', set: { tummy: { on: true, goal: 4 } } });
-  await seed(request, [{ id: 'tt-1', type: 'activity', detail: 'tummy:5', start: nowLocal(-30) }]);
+  const day = await pinPageDay(page); // (failed just after midnight: "30 minutes ago" was yesterday)
+  await seed(request, [{ id: 'tt-1', type: 'activity', detail: 'tummy:5', start: `${day} 11:30` }]);
   await install(page);
   await expect(page.getByTestId('tummy-dots')).toHaveAttribute('data-done', '1'); // (it came with the first sync: that one may pop)
   await page.reload(); // the app opened again: shown from the phone's own copy
@@ -139,9 +140,10 @@ test("(owner) this phone's switch turns every motion off and is kept; the phone'
 // (reviewer) what is not new must not move
 test('a log beyond the goal pops no dot: no dot filled', async ({ page, request }) => {
   await api(request, { action: 'settings', set: { tummy: { on: true, goal: 2 } } });
+  const day = await pinPageDay(page); // (failed just after midnight: "an hour ago" was yesterday)
   await seed(request, [
-    { id: 'tt-1', type: 'activity', detail: 'tummy:5', start: nowLocal(-60) },
-    { id: 'tt-2', type: 'activity', detail: 'tummy:5', start: nowLocal(-30) },
+    { id: 'tt-1', type: 'activity', detail: 'tummy:5', start: `${day} 11:00` },
+    { id: 'tt-2', type: 'activity', detail: 'tummy:5', start: `${day} 11:30` },
   ]);
   await install(page);
   await expect(page.getByTestId('tummy-dots')).toHaveAttribute('data-done', '2');
