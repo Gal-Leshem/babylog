@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { encodeSetupCode } from '../src/app/config';
 import { formatLocal, parseLocal } from '../src/shared/tz';
-import { MOCK, api, control, install, installExisting, nowLocal, pinPageDay, resetServer, seed, serverEvents, todayLocal } from './helpers';
+import { MOCK, api, control, install, installExisting, nowLocal, pinPageDay, resetServer, seed, serverEvents, todayLocal, openSettings } from './helpers';
 
 // (F26) Home's taps, toast and its shield, and the double-tap guard are tested with the motion on (the suite's default is
 // Reduce Motion, playwright.config.ts)
@@ -538,7 +538,7 @@ test("an entry that arrives from the other phone glows briefly in the recent lis
 // rounded shape inside the card (the row itself stays clear); at night the row glows as before
 test('by day the glow of an entry from the other phone stays inside the round corners of the list', async ({ page, request }) => {
   await install(page);
-  await page.getByTestId('tab-settings').click();
+  await openSettings(page, 'behaviour');
   await page.getByTestId('night-never').click();
   await page.getByTestId('tab-home').click();
   await api(request, { action: 'log', id: 'theirs-2', type: 'feed', detail: 'right', start: nowLocal(), user: 'Parent Two', source: 'app' });
@@ -805,7 +805,7 @@ for (const [width, height] of [[393, 852], [375, 700], [375, 560], [393, 560]] a
 test.describe('wording for a girl', () => {
   test('choosing "בת" changes every word about the baby; "בן" (the default) brings the old wording back', async ({ page, request }) => {
     await install(page);
-    await page.getByTestId('tab-settings').click();
+    await openSettings(page, 'family');
     await expect(page.getByTestId('sex-boy')).toHaveAttribute('aria-checked', 'true'); // default: the wording used before
     await page.getByTestId('sex-girl').click();
     await expect(page.getByTestId('sex-girl')).toHaveAttribute('aria-checked', 'true');
@@ -837,7 +837,7 @@ test.describe('wording for a girl', () => {
     await page.getByTestId('cancel').click();
     expect(await page.locator('body').innerText()).not.toMatch(/\bנרדם\b|\bהתעורר\b|ישן כבר|ער כבר/);
 
-    await page.getByTestId('tab-settings').click();
+    await openSettings(page, 'family');
     await page.getByTestId('sex-boy').click();
     await page.getByTestId('tab-home').click();
     await expect(page.getByTestId('tile-sleep')).toContainText('ער כבר');

@@ -313,7 +313,7 @@ test('each day is one card; icons in their colour; two emoji make a longer pill 
   const one = (await pill(2))!;
   expect(two.width).toBeGreaterThan(one.width + 8);
   expect(Math.abs(two.height - one.height)).toBeLessThan(1);
-  expect(await rows.nth(2).locator('.hi').evaluate((h) => getComputedStyle(h).backgroundColor)).toBe('rgb(232, 243, 252)'); // pee's light blue
+  expect(await rows.nth(2).locator('.hi').evaluate((h) => getComputedStyle(h).backgroundColor)).toBe('rgb(230, 241, 253)'); // pee's light blue
   const labels = await page.locator('.hrow .hl').evaluateAll((ls) => ls.map((l) => Math.round(l.getBoundingClientRect().right)));
   expect(new Set(labels).size, 'every label starts at the same place').toBe(1);
   const centres = await page.locator('.hrow .hi').evaluateAll((hs) => hs.map((h) => Math.round((h.getBoundingClientRect().left + h.getBoundingClientRect().right) / 2)));

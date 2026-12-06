@@ -1,6 +1,6 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { formatLocal, parseLocal } from '../src/shared/tz';
-import { allServerRows, api, install, pinPageDay, resetServer, seed } from './helpers';
+import { allServerRows, api, install, pinPageDay, resetServer, seed, openSettings } from './helpers';
 
 // F7 stage 2: the Home button and tile follow the active medicines; several open a window where doses are marked.
 test.beforeEach(async ({ request }) => {
@@ -247,7 +247,7 @@ test('renaming a medicine or changing its icon shows in the recent list and in h
   await install(page);
   await page.getByTestId('btn-med').click();
   await expect(page.getByTestId('recent-row').first()).toContainText('ברזלל');
-  await page.getByTestId('tab-settings').click();
+  await openSettings(page, 'medicines');
   await page.getByTestId('open-medicines').click();
   await page.locator('[data-testid="med-row"][data-id="m1"]').getByTestId('med-edit').click();
   await page.getByTestId('med-name').fill('ברזל');

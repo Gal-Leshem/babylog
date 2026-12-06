@@ -7,7 +7,7 @@ import { History } from './screens/History';
 import { Home } from './screens/Home';
 import { Install, storageBlocked } from './screens/Install';
 import { storageWorks } from './storage';
-import { Settings } from './screens/Settings';
+import { Settings, openSettingsCat, restoreSettingsCat } from './screens/Settings';
 import { MedsWindow } from './screens/MedsWindow';
 import { BottleWindow } from './screens/BottleWindow';
 import { TummyWindow } from './screens/TummyWindow';
@@ -326,6 +326,7 @@ const historyFocus = (e: BabyEvent): Moment | undefined => (e.type === 'sleep' ?
 /** After a reload for the theme, the parent is back on the tab they were on, scrolled where they were. */
 const restored = takeNav();
 const startTab: Tab = TABS.some(([id]) => id === restored?.tab) ? (restored!.tab as Tab) : 'home';
+if (startTab === 'settings') restoreSettingsCat(restored?.cat);
 
 export function App() {
   const st = useEngine();
@@ -333,7 +334,7 @@ export function App() {
   const [{ tab, n }, setNav] = useState<{ tab: Tab; n: number }>({ tab: startTab, n: 0 });
   const tabNow = useRef(tab);
   tabNow.current = tab;
-  useTheme(() => ({ tab: tabNow.current, scroll: document.querySelector('.main')?.scrollTop ?? 0 }));
+  useTheme(() => ({ tab: tabNow.current, scroll: document.querySelector('.main')?.scrollTop ?? 0, cat: openSettingsCat() }));
   useEffect(() => {
     if (!restored?.scroll) return;
     requestAnimationFrame(() => document.querySelector('.main')?.scrollTo(0, restored.scroll));

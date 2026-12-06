@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { MOCK, addDaysLocal, api, control, install, pickDate, pinPageDay, resetServer, seed, todayLocal } from './helpers';
+import { MOCK, addDaysLocal, api, control, install, pickDate, pinPageDay, resetServer, seed, todayLocal, openSettings } from './helpers';
 
 // F7: medicines are defined in Settings. Vitamin D is there by default and can be archived (not deleted).
 test.beforeEach(async ({ request }) => {
@@ -7,7 +7,7 @@ test.beforeEach(async ({ request }) => {
 });
 
 const openMeds = async (page: import('@playwright/test').Page) => {
-  await page.getByTestId('tab-settings').click();
+  await openSettings(page, 'medicines');
   await page.getByTestId('open-medicines').click();
   await expect(page.getByTestId('medicines')).toBeVisible();
 };

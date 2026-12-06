@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { startMockServer } from '../scripts/mock-server';
 import { encodeAdminCode } from '../src/app/config';
-import { api, control, install, installExisting, resetServer } from './helpers';
+import { api, control, install, installExisting, resetServer, openSettings } from './helpers';
 
 // Owner: a quick place in the app to note a bug, an idea or anything else. Settings > מתקדם > "🐞 משוב", next to the sync log.
 test.beforeEach(async ({ request }) => {
@@ -9,7 +9,7 @@ test.beforeEach(async ({ request }) => {
 });
 
 const open = async (page: Page) => {
-  await page.getByTestId('tab-settings').click();
+  await openSettings(page, 'advanced');
   await page.getByTestId('open-feedback').click();
   await expect(page.getByTestId('feedback')).toBeVisible();
 };
@@ -21,9 +21,11 @@ const write = async (page: Page, kind: 'bug' | 'idea' | 'other', text: string) =
 
 test('the feedback button sits next to the sync log; each kind is sent with a number and listed newest first', async ({ page, request }) => {
   await install(page);
-  await page.getByTestId('tab-settings').click();
+  await openSettings(page, 'advanced');
   const [log, fb] = await Promise.all([page.getByTestId('open-sync-log').boundingBox(), page.getByTestId('open-feedback').boundingBox()]);
-  expect(Math.abs(log!.y - fb!.y), 'on the same row as "יומן סנכרון"').toBeLessThan(4);
+  // (F24, owner 6 Dec) the page's actions are rows now: feedback right below "יומן סנכרון" (or beside it, as before)
+  const gap = fb!.y - (log!.y + log!.height);
+  expect(Math.abs(log!.y - fb!.y) < 4 || (gap >= -1 && gap < 16), 'next to "יומן סנכרון"').toBe(true);
   await page.getByTestId('open-feedback').click();
   await expect(page.getByTestId('fb-kind-bug')).toHaveAttribute('aria-checked', 'true'); // a bug by default
   await expect(page.getByTestId('fb-attach')).toBeChecked(); // with the sync log, for a bug
@@ -133,7 +135,7 @@ test('the Settings tab returns from the feedback screen to Settings', async ({ p
   await open(page);
   await page.getByTestId('tab-settings').click();
   await expect(page.getByTestId('feedback')).toHaveCount(0);
-  await expect(page.getByTestId('sect-advanced')).toBeVisible();
+  await expect(page.getByTestId('settings-menu')).toBeVisible(); // the tab starts Settings over, at its list of categories
 });
 
 for (const height of [852, 700, 560]) {

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { formatLocal, parseLocal } from '../src/shared/tz';
 import type { BabyEvent } from '../src/shared/types';
-import { api, install, resetServer, seed } from './helpers';
+import { api, install, resetServer, seed, openSettings } from './helpers';
 import { durationHe } from '../src/shared/speech';
 import { moreAnswers } from '../src/shared/questions-data';
 import { hm } from '../src/app/labels';
@@ -541,7 +541,7 @@ test('insights by day: each section heading a band in its tint, "מה זה או�
   await seed(request, week());
   await page.clock.setFixedTime(NOW);
   await install(page);
-  await page.getByTestId('tab-settings').click();
+  await openSettings(page, 'behaviour');
   await page.getByTestId('night-never').click();
   await page.getByTestId('tab-summary').click();
   await page.getByTestId('view-insights').click();
@@ -551,9 +551,9 @@ test('insights by day: each section heading a band in its tint, "מה זה או�
       title: getComputedStyle(s.querySelector('.qsec')!).color,
       about: getComputedStyle(s.querySelector('.qabout')!).color,
     }));
-  expect(await look('sleep')).toEqual({ band: 'rgb(238, 239, 251)', title: 'rgb(85, 96, 201)', about: 'rgb(85, 96, 201)' });
-  expect(await look('feed')).toEqual({ band: 'rgb(242, 238, 252)', title: 'rgb(107, 82, 196)', about: 'rgb(107, 82, 196)' });
-  await page.getByTestId('tab-settings').click();
+  expect(await look('sleep')).toEqual({ band: 'rgb(238, 234, 253)', title: 'rgb(91, 79, 196)', about: 'rgb(91, 79, 196)' });
+  expect(await look('feed')).toEqual({ band: 'rgb(255, 232, 214)', title: 'rgb(192, 97, 42)', about: 'rgb(192, 97, 42)' });
+  await openSettings(page, 'behaviour');
   await page.getByTestId('night-always').click();
   await page.getByTestId('tab-summary').click();
   expect((await look('sleep')).band).toBe('rgba(0, 0, 0, 0)');

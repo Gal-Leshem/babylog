@@ -1,5 +1,5 @@
 import { type APIRequestContext, expect, test } from '@playwright/test';
-import { api, install, nowLocal, pinPageDay, resetServer, seed, serverEvents } from './helpers';
+import { api, install, nowLocal, pinPageDay, resetServer, seed, serverEvents, openSettings } from './helpers';
 
 // F22 (owner, feedback #12): a bottle without a measured amount ("ללא מדידה"), the default for a kind turned on from now;
 // a kind already on keeps measuring; each bottle can still get an amount (or lose it).
@@ -14,7 +14,7 @@ const bottles = async (request: APIRequestContext) => (await serverEvents(reques
 test('a kind turned on starts "ללא מדידה": one tap logs the bottle with no ml; "+ כמות" gives it the default, then − / +', async ({ page, request }) => {
   await resetServer(request);
   await install(page);
-  await page.getByTestId('tab-settings').click();
+  await openSettings(page, 'feeding');
   await page.getByTestId('feeding-formula').click();
   await expect(page.getByTestId('no-measure-formula')).toHaveAttribute('aria-checked', 'true');
   await expect(page.getByTestId('default-ml-formula')).toHaveCount(0);
@@ -40,7 +40,7 @@ test('a kind turned on starts "ללא מדידה": one tap logs the bottle with 
 test('a kind already on keeps measuring (no silent change); switching it to "ללא מדידה" is shared and the amount is kept', async ({ page, request }) => {
   await feeding(request, { formula: true, formulaMl: 120 });
   await install(page);
-  await page.getByTestId('tab-settings').click();
+  await openSettings(page, 'feeding');
   await expect(page.getByTestId('no-measure-formula')).toHaveAttribute('aria-checked', 'false');
   await expect(page.getByTestId('default-ml-formula-value')).toHaveText('120 מ״ל');
   await page.getByTestId('no-measure-formula').click();

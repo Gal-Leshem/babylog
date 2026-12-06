@@ -642,27 +642,20 @@ html:not([data-theme='night']) #app { background: linear-gradient(180deg, #fbf7f
 html:not([data-theme='night']) .main { padding-left: 16px; padding-right: 16px; }
 html:not([data-theme='night']) .home { gap: 10px; }
 
-/* colour families: --c the icon's circle, --t the button's tint, --d the list's lighter circle */
-html:not([data-theme='night']) .t-feed { --c: #dcd2f7; --t: #f2eefc; --d: #efeafb; }
-html:not([data-theme='night']) .t-bottle { --c: #f7d3e0; --t: #fcf0f4; --d: #fcedf2; }
-html:not([data-theme='night']) .t-wet { --c: #cfe5f8; --t: #ebf4fc; --d: #e8f3fc; }
-html:not([data-theme='night']) .t-poop { --c: #f0dec4; --t: #faf3e8; --d: #fbf1e4; }
-html:not([data-theme='night']) .t-both { --c: #cdeadd; --t: #ebf6f0; --d: #ebf6f0; }
-html:not([data-theme='night']) .t-sleep { --c: #d7daf5; --t: #eeeffb; --d: #ecedfa; }
+/* colour families: --c the icon's circle, --t the button's tint, --d the list's lighter circle, --k the dark text colour
+   (section headings, chips, count titles). (owner, 6 Dec) every tile on Home clearly its own colour: feeding apricot, sleep
+   violet-indigo, "פיפי + קקי" lime, tummy time teal, other / "כללי" slate; chosen by colour distance (CIE Lab: the closest
+   two circles 13.5 apart, the closest two tints 6.2; before, 4.3 and 2.0: feeding and sleep, and the two greens) */
+html:not([data-theme='night']) .t-feed { --c: #fdcba6; --t: #ffe8d6; --d: #ffecdf; --k: #c0612a; }
+html:not([data-theme='night']) .t-bottle { --c: #f8cde3; --t: #fde5f1; --d: #fdeaf3; --k: #c0517a; }
+html:not([data-theme='night']) .t-wet { --c: #c3def8; --t: #e1eefd; --d: #e6f1fd; --k: #2f7fc4; }
+html:not([data-theme='night']) .t-poop { --c: #d9c2a7; --t: #efe5da; --d: #f2eae1; --k: #8b5e34; }
+html:not([data-theme='night']) .t-both { --c: #d6edb0; --t: #eef8dc; --d: #f0f8e2; --k: #5f8a1c; }
+html:not([data-theme='night']) .t-sleep { --c: #d6cdf8; --t: #eeeafd; --d: #efecfd; --k: #5b4fc4; }
 html:not([data-theme='night']) .t-wake { --d: #fdf6e1; }
-html:not([data-theme='night']) .t-meds { --c: #f5e3a3; --t: #fcf7e4; --d: #fdf6e1; }
-html:not([data-theme='night']) .t-tummy { --c: #cfebe6; --t: #ecf7f5; --d: #e6f4f2; }
-html:not([data-theme='night']) .t-other { --c: #e6def7; --t: #f4f0fb; --d: #f3f0f5; }
-/* (F24 stage 2) the dark text colour of each family: section headings, chips, count titles */
-html:not([data-theme='night']) .t-feed { --k: #6b52c4; }
-html:not([data-theme='night']) .t-bottle { --k: #c0517a; }
-html:not([data-theme='night']) .t-wet { --k: #3d87c8; }
-html:not([data-theme='night']) .t-poop { --k: #a0703a; }
-html:not([data-theme='night']) .t-both { --k: #3f9a72; }
-html:not([data-theme='night']) .t-sleep { --k: #5560c9; }
-html:not([data-theme='night']) .t-meds { --k: #b0860f; }
-html:not([data-theme='night']) .t-tummy { --k: #3e9c8c; }
-html:not([data-theme='night']) .t-other { --k: #7a5fd0; }
+html:not([data-theme='night']) .t-meds { --c: #f6e396; --t: #fdf2cf; --d: #fdf4d9; --k: #a07a0a; }
+html:not([data-theme='night']) .t-tummy { --c: #bfe8e2; --t: #ddf4f0; --d: #e3f5f2; --k: #2f8f84; }
+html:not([data-theme='night']) .t-other { --c: #dbe2ea; --t: #f0f3f7; --d: #edf0f4; --k: #55657a; }
 
 /* the status tiles: one white card, three columns with hairlines */
 html:not([data-theme='night']) .status { gap: 0; background: var(--surface); border-radius: 22px; box-shadow: var(--soft-shadow); padding: 8px 2px; }
@@ -707,8 +700,8 @@ html:not([data-theme='night']) .big .ico {
   white-space: nowrap;
 }
 html:not([data-theme='night']) .big .sub { font-size: 12px; font-weight: 500; }
-html:not([data-theme='night']) .big .nexttag { top: 8px; inset-inline-start: 50%; transform: translateX(50%); background: var(--surface); color: var(--accent); font-weight: 600; padding: 3px 9px; box-shadow: 0 1px 3px rgba(46, 42, 61, 0.1); }
-html:not([data-theme='night']) .big.next { outline: none; box-shadow: inset 0 0 0 2px var(--accent), var(--soft-shadow); }
+html:not([data-theme='night']) .big .nexttag { top: 8px; inset-inline-start: 50%; transform: translateX(50%); background: var(--surface); color: var(--k, var(--accent)); font-weight: 600; padding: 3px 9px; box-shadow: 0 1px 3px rgba(46, 42, 61, 0.1); }
+html:not([data-theme='night']) .big.next { outline: none; box-shadow: inset 0 0 0 2px var(--k, var(--accent)), var(--soft-shadow); }
 html:not([data-theme='night']) .big.flash { background: var(--c, var(--accent)); color: var(--fg); }
 /* (owner) everything due today given: quiet and dashed, still a button */
 html:not([data-theme='night']) .big.done { background: transparent; border: 1.5px dashed #ded7e6; box-shadow: none; color: var(--muted); }
@@ -742,7 +735,7 @@ html:not([data-theme='night']) .big.sleep.asleep .ico { background: #ffd27a; }
 }
 
 /* (owner, F24) tummy time's dots under its label, in its teal */
-html:not([data-theme='night']) .big .tdots { font-size: 10px; letter-spacing: 3px; color: #3e9c8c; }
+html:not([data-theme='night']) .big .tdots { font-size: 10px; letter-spacing: 3px; color: var(--k); }
 /* (owner, F24) "הוספה בדיעבד": a white button the width of the screen, the "+" in a lilac circle */
 html:not([data-theme='night']) .lrow { display: grid; grid-template-columns: 1fr; background: var(--surface); border-radius: 18px; box-shadow: var(--soft-shadow); }
 html:not([data-theme='night']) .lrow .link { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 10px; color: var(--fg); font-size: 15px; font-weight: 600; }
@@ -844,8 +837,8 @@ html:not([data-theme='night']) .week .wk-sub { padding: 0 4px; font-size: 12px; 
 html:not([data-theme='night']) .week { --pee: #5aa3e6; --poop: #b98a55; }
 html:not([data-theme='night']) .tlcard { background: #fff; border-radius: 20px; box-shadow: var(--soft-shadow); padding: 10px 12px 6px; margin: 8px 0 4px; }
 html:not([data-theme='night']) .rib { border-color: transparent; background: #f6f3f8; border-radius: 8px; height: 26px; }
-html:not([data-theme='night']) :is(.rib, .tl-legend) .s { background: #b9bdf0; opacity: 1; }
-html:not([data-theme='night']) :is(.rib, .tl-legend) .f { background: #8d73dd; width: 3px; height: 12px; border-radius: 2px; }
+html:not([data-theme='night']) :is(.rib, .tl-legend) .s { background: #b9b0f2; opacity: 1; }
+html:not([data-theme='night']) :is(.rib, .tl-legend) .f { background: #ec8f55; width: 3px; height: 12px; border-radius: 2px; }
 html:not([data-theme='night']) .tl-day { font-weight: 500; }
 html:not([data-theme='night']) .tl-legend { gap: 12px; }
 html:not([data-theme='night']) .cnt { padding: 10px 12px 8px; }
@@ -882,3 +875,50 @@ html:not([data-theme='night']) .rrow { position: relative; isolation: isolate; }
 html:not([data-theme='night']) .rrow.new { background: transparent !important; }
 html:not([data-theme='night']) .rrow.new::before { content: ''; position: absolute; inset: 2px -4px; z-index: -1; border-radius: 12px; animation: arrived 3s ease-out forwards; }
 @media (prefers-reduced-motion: reduce) { html:not([data-theme='night']) .rrow.new::before { animation: none; } }
+
+/* ---------- (owner, F24, 6 Dec) Settings: a list of categories, each opening its own page ---------- */
+.smenu { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 0 14px; margin: 10px 0 14px; }
+.srow { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 0; background: none; border: none; border-bottom: 1px solid var(--line); border-radius: 0; color: inherit; font: inherit; text-align: start; }
+.smenu .srow:last-child { border-bottom: none; }
+.srow .sic { width: 40px; height: 40px; flex: none; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 19px; background: color-mix(in srgb, var(--muted) 14%, transparent); }
+.srow .stx { flex: 1; min-width: 0; }
+.srow .stx b { display: block; font-size: 16px; font-weight: 600; }
+.srow .stx small { display: block; color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.srow .sch { color: var(--muted); font-size: 22px; direction: ltr; unicode-bidi: isolate; }
+.sback { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 4px; background: none; border: none; color: var(--accent); font-size: 16px; font-weight: 600; }
+.sback span { font-size: 22px; direction: ltr; unicode-bidi: isolate; }
+html:not([data-theme='night']) .t-fam { --c: #e6def7; --k: #7a5fd0; }
+html:not([data-theme='night']) .page[data-testid='settings'] > h2 { font-size: 26px; margin: 6px 4px 6px; }
+html:not([data-theme='night']) .smenu { border: none; border-radius: 22px; box-shadow: var(--soft-shadow); }
+html:not([data-theme='night']) .srow { border-bottom-color: #f3f0f5; }
+html:not([data-theme='night']) .srow .sic { background: var(--c); }
+html:not([data-theme='night']) .srow .sch { color: #b9b3c4; }
+/* a category's page, by day: the section card polished (its icon in its colour, segmented choices, soft fields, a full-width
+   save, other buttons as rows) */
+html:not([data-theme='night']) .sect { border: none; border-radius: 22px; box-shadow: var(--soft-shadow); padding: 14px 16px 16px; margin: 6px 0 14px; }
+html:not([data-theme='night']) .sect-h { border-bottom: none; padding-bottom: 2px; font-size: 19px; gap: 10px; }
+html:not([data-theme='night']) .sect-h .emo { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: var(--c, #efeaf7); font-size: 19px; }
+html:not([data-theme='night']) [data-testid='sect-family'] { --c: #e6def7; --k: #7a5fd0; }
+html:not([data-theme='night']) [data-testid='sect-feeding'] { --c: #fdcba6; --k: #c0612a; }
+html:not([data-theme='night']) [data-testid='sect-activity'] { --c: #bfe8e2; --k: #2f8f84; }
+html:not([data-theme='night']) [data-testid='sect-medicines'] { --c: #f6e396; --k: #a07a0a; }
+html:not([data-theme='night']) [data-testid='sect-behaviour'] { --c: #d6cdf8; --k: #5b4fc4; }
+html:not([data-theme='night']) [data-testid='sect-advanced'] { --c: #dbe2ea; --k: #55657a; }
+html:not([data-theme='night']) .sect h3 { font-size: 12.5px; font-weight: 600; color: var(--muted); margin: 16px 2px 6px; }
+html:not([data-theme='night']) .sect .fl { font-size: 12.5px; margin: 12px 2px 4px; }
+html:not([data-theme='night']) .sect input { background: #f6f3f8; border: none; border-radius: 14px; min-height: 48px; font-size: 16px; padding: 0 14px; }
+html:not([data-theme='night']) .sect .chips:not(.icons) { flex-wrap: nowrap; background: #f1edf5; border-radius: 14px; padding: 3px; gap: 3px; }
+html:not([data-theme='night']) .sect .chips:not(.icons) .chip { flex: 1; border: none; box-shadow: none; background: transparent; border-radius: 11px; min-height: 40px; padding: 0 6px; font-weight: 500; color: var(--fg); }
+html:not([data-theme='night']) .sect .chips:not(.icons) .chip.on { background: #fff; color: var(--fg); font-weight: 600; box-shadow: 0 1px 4px rgba(46, 42, 61, 0.12); }
+html:not([data-theme='night']) .sect .chips.icons { gap: 8px; }
+html:not([data-theme='night']) .sect .chips.icons .chip { width: 48px; height: 48px; border-radius: 50%; padding: 0; background: #f6f3f8; box-shadow: none; border: none; display: inline-flex; align-items: center; justify-content: center; }
+html:not([data-theme='night']) .sect .chips.icons .chip.on { background: var(--c); box-shadow: inset 0 0 0 2px var(--k); }
+html:not([data-theme='night']) .sect .prow { border-bottom-color: #f3f0f5; padding: 12px 2px; }
+html:not([data-theme='night']) .sect .muted { font-size: 12.5px; line-height: 1.45; }
+html:not([data-theme='night']) .sect .actions button.primary { width: 100%; min-height: 50px; border-radius: 16px; font-size: 16px; }
+html:not([data-theme='night']) .sect .actions:has(> :is(button, a):not(.primary)) { flex-direction: column; gap: 0; background: #f8f6fa; border-radius: 16px; padding: 0 14px; }
+html:not([data-theme='night']) .sect .actions:has(> :is(button, a):not(.primary)) > :is(button, a) { width: 100%; min-height: 50px; display: flex; align-items: center; justify-content: space-between; background: none; border: none; border-bottom: 1px solid #ece8f0; border-radius: 0; box-shadow: none; padding: 0 2px; font-weight: 500; color: var(--fg); text-decoration: none; }
+html:not([data-theme='night']) .sect .actions:has(> :is(button, a):not(.primary)) > :is(button, a)::after { content: '‹'; color: #b9b3c4; font-size: 20px; direction: ltr; }
+html:not([data-theme='night']) .sect .actions:has(> :is(button, a):not(.primary)) > :last-child { border-bottom: none; }
+html:not([data-theme='night']) .sect .actions > button.danger { color: #c94a4a; }
+html:not([data-theme='night']) .sect .actions > button.danger::after { content: none; }

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { addDaysLocal, api, install, pinPageDay, resetServer, seed, serverEvents, todayLocal } from './helpers';
+import { addDaysLocal, api, install, pinPageDay, resetServer, seed, serverEvents, todayLocal, openSettings } from './helpers';
 
 // (owner, F21, 30 Nov 2026) Tummy time: off until the parents turn it on (shared), a quiet link on Home (F24, 5 Dec: a button of the grid), a window where one tap on
 // about how long it was logs it now (no timer), the parents' own goal as dots, a Summary row, the sources by age, an icon per phone.
@@ -28,7 +28,7 @@ test('off by default: nothing new on Home, in Summary, in History or in the add 
 test('turned on in Settings (for both phones): one tap on about how long logs it now, with "בטל"; the dots follow the goal', async ({ page, request }) => {
   await pinPageDay(page);
   await install(page);
-  await page.getByTestId('tab-settings').click();
+  await openSettings(page, 'activity');
   await page.getByTestId('tummy-on').click();
   await expect(page.getByTestId('tummy-on')).toHaveAttribute('aria-checked', 'true');
   await page.getByTestId('tummy-goal-6').click();
@@ -131,7 +131,7 @@ test('each phone picks its own icon; the seal by default', async ({ page, reques
   await turnOn(request);
   await install(page);
   await expect(page.getByTestId('open-tummy')).toContainText('🦭');
-  await page.getByTestId('tab-settings').click();
+  await openSettings(page, 'activity');
   await page.getByTestId('tummy-icon-🐢').click();
   await expect(page.getByTestId('tummy-icon-🐢')).toHaveAttribute('aria-checked', 'true');
   await page.getByTestId('tab-home').click();

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { api, install, nowLocal, resetServer, seed } from './helpers';
+import { api, install, nowLocal, resetServer, seed, openSettings } from './helpers';
 
 // F24 (owner, 5 Dec): the soft look by day. Night keeps its own look as it was.
 
@@ -8,7 +8,7 @@ test.beforeEach(async ({ request }) => {
 });
 
 async function theme(page: Page, mode: 'never' | 'always') {
-  await page.getByTestId('tab-settings').click();
+  await openSettings(page, 'behaviour');
   await page.getByTestId(`night-${mode}`).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', mode === 'never' ? 'day' : 'night');
   await page.getByTestId('tab-home').click();
@@ -45,7 +45,7 @@ test('by day every button has its colour, the icon in a circle above the label, 
   // two nursing buttons (their short row used to put the icon beside the label), then with the bottle: three in the row
   for (const bottle of [false, true]) for (const [w, h] of [[393, 852], [375, 667], [360, 560]] as const) {
     if (bottle && w === 393) {
-      await page.getByTestId('tab-settings').click();
+      await openSettings(page, 'feeding');
       await page.getByTestId('feeding-formula').click();
       await page.getByTestId('tab-home').click();
     }
@@ -191,7 +191,7 @@ test('by day the summary table is four cards by subject; at night one table as b
   const day = await groups();
   expect(day.map((g) => g.title)).toEqual(['🍼האכלה', '💧חיתולים', '🌙שינה', '💊תרופות ופעילות']);
   for (const g of day) expect(g).toMatchObject({ shown: true, bg: 'rgb(255, 255, 255)', r: '20px' });
-  expect(await page.getByTestId('sum-group-wet').locator('th').evaluate((t) => getComputedStyle(t).color)).toBe('rgb(61, 135, 200)');
+  expect(await page.getByTestId('sum-group-wet').locator('th').evaluate((t) => getComputedStyle(t).color)).toBe('rgb(47, 127, 196)');
   // the two day columns line up under "היום" and "אתמול" in every card
   const col = (sel: string) => page.locator(sel).evaluateAll((cs) => cs.map((c) => Math.round(c.getBoundingClientRect().left)));
   const a = await col('table.sum tbody tr:not(.shead) td:nth-of-type(1)');
@@ -204,8 +204,8 @@ test('by day the summary table is four cards by subject; at night one table as b
   // the timeline in a white card; each count card titled in its colour, its bars in its tint
   expect(await page.locator('.tlcard').evaluate((c) => getComputedStyle(c).backgroundColor)).toBe('rgb(255, 255, 255)');
   const cnt = (id: string) => page.getByTestId(`cnt-${id}`).evaluate((c) => [getComputedStyle(c.querySelector('.ie')!).color, getComputedStyle(c.querySelector('.bar .bv')!).backgroundColor]);
-  expect(await cnt('wet')).toEqual(['rgb(61, 135, 200)', 'rgb(207, 229, 248)']);
-  expect(await cnt('sleep')).toEqual(['rgb(85, 96, 201)', 'rgb(215, 218, 245)']);
+  expect(await cnt('wet')).toEqual(['rgb(47, 127, 196)', 'rgb(195, 222, 248)']);
+  expect(await cnt('sleep')).toEqual(['rgb(91, 79, 196)', 'rgb(214, 205, 248)']);
 
   await theme(page, 'always');
   await page.getByTestId('tab-summary').click();
@@ -213,4 +213,40 @@ test('by day the summary table is four cards by subject; at night one table as b
   for (const g of night) expect(g.shown).toBe(false);
   expect(await page.locator('.tlcard').evaluate((c) => getComputedStyle(c).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
   expect(await page.locator('table.sum').evaluate((t) => getComputedStyle(t).display)).toBe('table');
+});
+
+/** CIE76 colour distance of two computed colours ("rgb(r, g, b)"): about 2 is just noticeable, 10 and more clearly apart. */
+function deltaE(a: string, b: string): number {
+  const lab = (c: string) => {
+    const [r, g, bl] = c.match(/\d+(\.\d+)?/g)!.slice(0, 3).map((v) => {
+      const x = Number(v) / 255;
+      return x > 0.04045 ? ((x + 0.055) / 1.055) ** 2.4 : x / 12.92;
+    }) as [number, number, number];
+    const f = (v: number) => (v > 0.008856 ? Math.cbrt(v) : 7.787 * v + 16 / 116);
+    const X = f((r * 0.4124 + g * 0.3576 + bl * 0.1805) / 0.95047);
+    const Y = f(r * 0.2126 + g * 0.7152 + bl * 0.0722);
+    const Z = f((r * 0.0193 + g * 0.1192 + bl * 0.9505) / 1.08883);
+    return [116 * Y - 16, 500 * (X - Y), 200 * (Y - Z)];
+  };
+  const [p, q] = [lab(a), lab(b)];
+  return Math.hypot(p[0]! - q[0]!, p[1]! - q[1]!, p[2]! - q[2]!);
+}
+
+// (owner, 6 Dec 2026) every tile on Home clearly its own colour (the two greens and feeding / sleep were nearly the same):
+// every two kinds differ by a clear distance in both the button's tint and the icon's circle
+test('by day every kind on Home has a colour clearly apart from every other', async ({ page, request }) => {
+  expect((await api(request, { action: 'settings', set: { tummy: { on: true, goal: 3 }, feeding: { breast: true, expressed: false, formula: true, expressedMl: 60, formulaMl: 90 } } })).ok).toBe(true);
+  await install(page);
+  await theme(page, 'never');
+  const all = (await buttons(page)).filter((b) => b.id !== 'btn-feed_right'); // both sides of nursing are one kind
+  expect(all.map((b) => b.id).sort()).toEqual(['btn-bottle', 'btn-both', 'btn-feed_left', 'btn-poop', 'btn-sleep', 'btn-vitamin_d', 'btn-wet', 'open-tummy'].sort());
+  const close: string[] = [];
+  for (let i = 0; i < all.length; i++)
+    for (let j = i + 1; j < all.length; j++) {
+      const [a, b] = [all[i]!, all[j]!];
+      const tint = deltaE(a.bg, b.bg);
+      const circle = deltaE(a.circle!, b.circle!);
+      if (tint < 6 || circle < 12) close.push(`${a.id} / ${b.id}: tint ${tint.toFixed(1)}, circle ${circle.toFixed(1)}`);
+    }
+  expect(close).toEqual([]);
 });

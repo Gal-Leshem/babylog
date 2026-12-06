@@ -1,5 +1,5 @@
 import { type APIRequestContext, expect, test } from '@playwright/test';
-import { api, install, nowLocal, pinPageDay, resetServer, seed, serverEvents } from './helpers';
+import { api, install, nowLocal, pinPageDay, resetServer, seed, serverEvents, openSettings } from './helpers';
 
 // F18 (owner): bottles of expressed milk and formula, next to breastfeeding or instead of it.
 
@@ -22,7 +22,7 @@ test('families that only breastfeed see no change: two nursing buttons, no bottl
 test('Settings: turning on formula adds "בקבוק" beside the nursing buttons; one tap logs the default amount, the toast changes it', async ({ page, request }) => {
   await resetServer(request);
   await install(page);
-  await page.getByTestId('tab-settings').click();
+  await openSettings(page, 'feeding');
   await page.getByTestId('feeding-formula').click();
   await expect(page.getByTestId('feeding-formula')).toHaveAttribute('aria-checked', 'true');
   // (owner, F22 replaced F18 here) a kind turned on starts as "ללא מדידה": this test turns measuring on to test the amounts

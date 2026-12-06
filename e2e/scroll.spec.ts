@@ -1,6 +1,6 @@
 import { type Page, expect, test } from '@playwright/test';
 import type { BabyEvent } from '../src/shared/types';
-import { install, resetServer, seed, todayLocal } from './helpers';
+import { install, openSettings, resetServer, seed, todayLocal } from './helpers';
 
 test.beforeEach(async ({ request }) => {
   await resetServer(request);
@@ -101,8 +101,9 @@ for (const height of [852, 700, 560]) {
 }
 
 test('settings still scroll by touch, and the scroll position does not leak into other tabs', async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 560 }); // (F24) one category's page is short: a small phone, so it scrolls
   await install(page);
-  await page.getByTestId('tab-settings').click();
+  await openSettings(page, 'behaviour');
   const before = await state(page);
   expect(before.mainOverflow).toBeGreaterThan(50);
   await drag(page, 200, 400, -300);

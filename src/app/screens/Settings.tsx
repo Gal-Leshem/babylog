@@ -32,10 +32,44 @@ const FEEDING: ['breast' | 'expressed' | 'formula', string, string][] = [
   ['formula', 'בקבוק תמ״ל', ''],
 ];
 
+/**
+ * (owner, F24, 6 Dec) Settings is a screen of categories, each opening its own page: parents come here rarely, so a short
+ * list with a line of what is set beats one long page. The icon's circle is in the category's colour (by day).
+ */
+type Cat = 'family' | 'feeding' | 'activity' | 'medicines' | 'behaviour' | 'advanced';
+const CAT_TONE: Record<Cat, string> = { family: 'fam', feeding: 'feed', activity: 'tummy', medicines: 'meds', behaviour: 'sleep', advanced: 'other' };
+
+/** One row of the categories list (a plain function, not a component defined inside one). */
+function catRow(id: Cat, icon: string, title: string, sub: string, open: (c: Cat) => void): JSX.Element {
+  return (
+    <button type="button" class={`srow t-${CAT_TONE[id]}`} key={id} data-testid={`set-${id}`} onClick={() => open(id)}>
+      <span class="sic emo">{icon}</span>
+      <span class="stx">
+        <b>{title}</b>
+        <small>
+          <bdi>{sub}</bdi>
+        </small>
+      </span>
+      <span class="sch" aria-hidden="true">
+        ‹
+      </span>
+    </button>
+  );
+}
+
 const TINT: [NightTint, string][] = [
   ['amber', 'ענבר'],
   ['red', 'אדום עמום'],
 ];
+
+const CATS = Object.keys(CAT_TONE) as Cat[];
+/** The open category, for the nav saved before a theme reload; `pending` is the one to reopen after it (read once). */
+let current: Cat | null = null;
+let pending: Cat | null = null;
+export const openSettingsCat = (): string | undefined => current ?? undefined;
+export function restoreSettingsCat(c: unknown): void {
+  pending = CATS.includes(c as Cat) ? (c as Cat) : null;
+}
 
 export function Settings() {
   const st = useEngine();
@@ -46,6 +80,18 @@ export function Settings() {
   const [p2, setP2] = useState(st.settings.parents[1]);
   const [win, setWin] = useState(String(st.settings.mergeWindowMin));
   const [usageMsg, setUsageMsg] = useState('');
+  // tapping the tab again remounts this screen and so returns to the list; only a theme reload reopens a category
+  const [cat, setCat] = useState<Cat | null>(() => {
+    const p = pending;
+    pending = null;
+    return p;
+  });
+  useEffect(() => {
+    current = cat;
+    return () => void (current = null);
+  }, [cat]);
+  // a category opens at its top, and the list comes back where it was left (the top)
+  useEffect(() => document.querySelector('.main')?.scrollTo(0, 0), [cat]);
   const [msg, setMsg] = useState('');
   const [msgWhere, setMsgWhere] = useState<'details' | 'behaviour'>('details');
   const [confirmReset, setConfirmReset] = useState(false);
@@ -131,9 +177,25 @@ export function Settings() {
   const msgAt = (where: 'details' | 'behaviour') => msg && msgWhere === where && <span data-testid="settings-msg">{msg}</span>;
   return (
     <section class="page" data-testid="settings">
-      <h2>הגדרות</h2>
+      {cat === null ? (
+        <>
+          <h2>הגדרות</h2>
+          <div class="smenu" data-testid="settings-menu">
+            {catRow('family', '👤', 'אני והמשפחה', [me, st.settings.babyName.trim(), st.settings.babyBirth ? ageText(st.settings.babyBirth, localDate(Date.now())) : ''].filter(Boolean).join(' · '), setCat)}
+            {catRow('feeding', '🍼', 'האכלה', FEEDING.filter(([k]) => feeding[k]).map(([, label]) => label).join(' · '), setCat)}
+            {catRow('activity', tummyIcon, 'פעילות', tummy.on ? `זמן בטן${tummy.goal ? ` · מטרה ${tummy.goal} ביום` : ''}` : 'כבוי', setCat)}
+            {catRow('medicines', '💊', 'תרופות', activeMeds.length ? activeMeds.map((m) => m.name).join(' · ') : 'אין תרופות פעילות', setCat)}
+            {catRow('behaviour', '🌙', 'תצוגה והתנהגות', `מצב לילה: ${NIGHT.find(([id]) => id === prefs.nightMode)?.[1] ?? ''} · ${TINT.find(([id]) => id === prefs.nightTint)?.[1] ?? ''} · תנועות ${(prefs.motion ?? 'on') === 'on' ? 'פועלות' : 'כבויות'}`, setCat)}
+            {catRow('advanced', '🛠️', 'מתקדם', 'סנכרון, יומן סנכרון, משוב, ניתוק', setCat)}
+          </div>
+        </>
+      ) : (
+        <button type="button" class="sback" data-testid="settings-back" onClick={() => setCat(null)}>
+          <span aria-hidden="true">›</span> הגדרות
+        </button>
+      )}
 
-      {section('family', '👤', 'אני והמשפחה', [
+      {cat === 'family' && section('family', '👤', 'אני והמשפחה', [
         <h3 key="h1">מי אני (במכשיר הזה)</h3>,
         <div class="chips" role="radiogroup" key="me">
           {st.settings.parents.map((p) => (
@@ -189,7 +251,7 @@ export function Settings() {
         </div>,
       ])}
 
-      {section('feeding', '🍼', 'האכלה', [
+      {cat === 'feeding' && section('feeding', '🍼', 'האכלה', [
         <h3 key="h">סוגי האכלה (לשני הטלפונים)</h3>,
         ...FEEDING.map(([k, label, sub]) => {
           const on = feeding[k];
@@ -257,7 +319,7 @@ export function Settings() {
       ])}
 
       {/* (owner, F21) tummy time: on or off for both phones, the parents' own goal, and this phone's icon */}
-      {section('activity', tummyIcon, 'פעילות', [
+      {cat === 'activity' && section('activity', tummyIcon, 'פעילות', [
         <h3 key="h">מעקב אחר פעילות (לשני הטלפונים)</h3>,
         <button
           type="button"
@@ -309,7 +371,7 @@ export function Settings() {
         ),
       ])}
 
-      {section('medicines', '💊', 'תרופות', [
+      {cat === 'medicines' && section('medicines', '💊', 'תרופות', [
         <p class="muted" data-testid="meds-summary" key="s">
           {activeMeds.length ? activeMeds.map((m) => `${m.icon} ${m.name}`).join(' · ') : 'אין תרופות פעילות'}
         </p>,
@@ -320,7 +382,7 @@ export function Settings() {
         </div>,
       ])}
 
-      {section('behaviour', '🌙', 'תצוגה והתנהגות', [
+      {cat === 'behaviour' && section('behaviour', '🌙', 'תצוגה והתנהגות', [
         <h3 key="h1">מצב לילה</h3>,
         <div class="chips" role="radiogroup" key="n">
           {NIGHT.map(([id, label]) => (
@@ -372,7 +434,7 @@ export function Settings() {
         </div>,
       ])}
 
-      {section('advanced', '🛠️', 'מתקדם', [
+      {cat === 'advanced' && section('advanced', '🛠️', 'מתקדם', [
         <h3 key="h1">סנכרון</h3>,
         <p class="muted" data-testid="sync-info" key="si">
           {st.pending ? `${st.pending} ממתינים לסנכרון` : 'הכל מסונכרן'}

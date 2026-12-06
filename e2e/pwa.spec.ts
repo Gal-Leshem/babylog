@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { control, install, resetServer } from './helpers';
+import { control, install, resetServer, openSettings } from './helpers';
 
 test.beforeEach(async ({ request }) => {
   await resetServer(request);
@@ -23,7 +23,7 @@ test('day mode at midday, and the setting can force either mode', async ({ page 
   await page.clock.setFixedTime(new Date('2026-11-14T10:00:00Z')); // 12:00 in Israel
   await install(page);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'day');
-  await page.getByTestId('tab-settings').click();
+  await openSettings(page, 'behaviour');
   await page.getByTestId('night-always').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'night');
   await page.getByTestId('night-never').click();
@@ -35,7 +35,7 @@ test('day mode at midday, and the setting can force either mode', async ({ page 
 test('"never" overrides the night hours', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-11-14T21:00:00Z'));
   await install(page);
-  await page.getByTestId('tab-settings').click();
+  await openSettings(page, 'behaviour');
   await page.getByTestId('night-never').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'day');
 });
@@ -83,7 +83,7 @@ test('night colour: dim red can be chosen, tints the emoji, survives a reload an
   await install(page);
   const fg = () => page.evaluate(() => getComputedStyle(document.body).color);
   const amber = await fg();
-  await page.getByTestId('tab-settings').click();
+  await openSettings(page, 'behaviour');
   await expect(page.getByTestId('tint-amber')).toHaveClass(/\bon\b/); // amber stays the default
   await page.getByTestId('tint-red').click();
   await expect(page.locator('html')).toHaveAttribute('data-tint', 'red');
@@ -110,7 +110,7 @@ test('night colour: dim red can be chosen, tints the emoji, survives a reload an
   const emoji = await page.evaluate(() => [...document.querySelectorAll('.ico, .ti, .emo')].map((e) => getComputedStyle(e).filter));
   expect(emoji.length).toBeGreaterThan(8);
   for (const f of emoji) expect(f).toContain('hue-rotate');
-  await page.getByTestId('tab-settings').click();
+  await openSettings(page, 'behaviour');
   await page.getByTestId('night-never').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'day');
   expect(await page.evaluate(() => getComputedStyle(document.querySelector('.ti')!).filter)).toBe('none');
@@ -137,7 +137,7 @@ test('night: the full-screen container is black and the sync banner is dark, in 
   await install(page);
   const dark = (c: string) => Math.max(...c.match(/\d+/g)!.slice(0, 3).map(Number)) < 40;
   for (const tint of ['amber', 'red']) {
-    await page.getByTestId('tab-settings').click();
+    await openSettings(page, 'behaviour');
     await page.getByTestId(`tint-${tint}`).click();
     await page.getByTestId('tab-home').click();
     expect(await page.evaluate(() => getComputedStyle(document.getElementById('app')!).backgroundColor)).toBe('rgb(0, 0, 0)');
@@ -170,9 +170,10 @@ test.describe('the iPhone status bar follows a theme change while the app is ope
   test('switching night mode in Settings reloads once and returns to Settings, scrolled where it was', async ({ page }) => {
     await homeScreen(page);
     await page.clock.setFixedTime(new Date('2026-11-14T10:00:00Z')); // 12:00 in Israel: day
+    await page.setViewportSize({ width: 393, height: 560 }); // (F24) one category's page is short: a small phone, so it scrolls
     await install(page);
-    await page.getByTestId('tab-settings').click();
-    await expect(page.getByTestId('sect-advanced')).toBeVisible();
+    await openSettings(page, 'behaviour');
+    await expect(page.getByTestId('sect-behaviour')).toBeVisible();
     // scroll Settings on purpose (how far a button sits from the top differs between machines)
     const scrolled = await page.evaluate(() => {
       const m = document.querySelector('.main')!;
@@ -186,6 +187,7 @@ test.describe('the iPhone status bar follows a theme change while the app is ope
     await expect.poll(() => loads.n).toBe(1);
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'night');
     await expect(page.getByTestId('tab-settings')).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByTestId('sect-behaviour'), 'the open category comes back too').toBeVisible();
     await expect.poll(() => page.evaluate(() => document.querySelector('.main')!.scrollTop)).toBe(scrolled);
     await page.waitForTimeout(1_500);
     expect(loads.n, 'exactly one reload, no loop').toBe(1);
@@ -224,7 +226,7 @@ test.describe('the iPhone status bar follows a theme change while the app is ope
       document.addEventListener('readystatechange', fix);
     });
     await install(page);
-    await page.getByTestId('tab-settings').click();
+    await openSettings(page, 'behaviour');
     const loads = countLoads(page);
     await page.getByTestId('night-always').click();
     await page.waitForTimeout(3_000);
@@ -234,7 +236,7 @@ test.describe('the iPhone status bar follows a theme change while the app is ope
   test('in a browser tab (not a home-screen app) nothing reloads', async ({ page }) => {
     await page.clock.setFixedTime(new Date('2026-11-14T10:00:00Z'));
     await install(page);
-    await page.getByTestId('tab-settings').click();
+    await openSettings(page, 'behaviour');
     const loads = countLoads(page);
     await page.getByTestId('night-always').click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'night');

@@ -466,6 +466,10 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   **Owner, 6 Dec, after the real-build screenshots:** insights option A (as recommended: the heading a soft band in its
   tint, the chips, bars and "מה זה אומר?" in the section's colour); ship. Shipped 6 Dec. Our wording for the fourth Summary
   card: "תרופות ופעילות" with tummy time, "תרופות ותוספים" without, "פעילות" with tummy time alone. Next: Settings.
+  **Owner, 6 Dec, colours and Settings (after the mockups):** colours as recommended (A: feeding apricot, sleep a clearer
+  indigo, "כללי" / other slate), and every tile on Home in a colour of its own that is clearly told apart (the mockup had two
+  greens: "פיפי + קקי" and tummy time). Settings option 2: a screen of categories, each opening its own page (the owner
+  expects parents to come to Settings rarely). Onboarding for new families: F27, later.
   **The look before F24, to go back if the owner wants (owner, 5 Dec):** see "Going back" in `docs/design/README.md`.
 - **F26 Light animations (owner, 5 Dec): to explore**: small, quick motion that makes the soft look feel alive without
   slowing a tap: a button's press (a slight shrink and the circle's colour), the toast sliding in and out, a new entry
@@ -490,6 +494,11 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   **Owner, 6 Dec, after the recording:** (a) the press, the toast, a new row in the recent list and the tummy dot: yes;
   (b) also the windows that rise from below (medicines, tummy time, bottle, the forms) need a gentle motion like the toast;
   (c) no tab fade; (d) night the same as day; (e) a switch in Settings to turn the motion off (per phone).
+- **F27 Onboarding for a new family (owner, 6 Dec): later, research first**: a short first-run flow that asks only what is
+  needed to start (who I am on this phone, the baby's name, sex and date of birth, the parents' names, the feeding kinds
+  (nursing / bottles), medicines such as vitamin D, tummy time on or off), instead of opening the app and having to find
+  Settings. The owner expects parents to open Settings rarely if ever. Open: which steps are required and which can be
+  skipped, what the other parent's phone asks (it joins an existing family), and how it meets the install screen.
 
 ### Not possible or not wanted
 - Home-screen / lock-screen widgets, Live Activities, Apple Watch app, haptic feedback, local scheduled reminders: not available to

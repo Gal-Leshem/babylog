@@ -122,3 +122,15 @@ export async function actionsSeen(request: APIRequestContext): Promise<string[]>
 export async function pickDate(page: Page, testId: string, date: string): Promise<void> {
   await page.getByTestId(testId).fill(date);
 }
+
+/** (owner, F24, 6 Dec) Settings is a list of categories: open the tab, go back to the list if a category is open, open this one. */
+export async function openSettings(page: Page, cat: 'family' | 'feeding' | 'activity' | 'medicines' | 'behaviour' | 'advanced'): Promise<void> {
+  // already in Settings: go through the list, as a parent would (tapping the tab again would start the screen over and lose
+  // unsaved edits and messages)
+  const inSettings = (await page.getByTestId('settings-menu').isVisible()) || (await page.getByTestId('settings-back').isVisible());
+  if (!inSettings) await page.getByTestId('tab-settings').click();
+  const back = page.getByTestId('settings-back');
+  if (await back.isVisible()) await back.click();
+  await page.getByTestId(`set-${cat}`).click();
+  await page.getByTestId(`sect-${cat}`).waitFor();
+}

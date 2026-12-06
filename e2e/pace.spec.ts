@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { control, install, resetServer } from './helpers';
+import { control, install, resetServer, openSettings } from './helpers';
 
 test.beforeEach(async ({ request }) => {
   await resetServer(request);
@@ -29,7 +29,7 @@ test('a touch on the screen after a quiet minute checks the server at once (logg
   await page.clock.runFor(600);
   await expect.poll(() => reasons(page)).toContain('touch');
   await control(request, 'offline=0');
-  await page.getByTestId('tab-settings').click();
+  await openSettings(page, 'advanced');
   await page.getByTestId('open-sync-log').click();
   await expect(page.getByTestId('log-entry').filter({ hasText: 'נגיעה במסך' })).toHaveCount(1);
 });

@@ -1,6 +1,6 @@
 import { DEFAULT_VITAMIN_D } from '../src/shared/medicines';
 import { expect, test } from '@playwright/test';
-import { api, install, nowLocal, pinPageDay, resetServer, seed, todayLocal, addDaysLocal } from './helpers';
+import { api, install, nowLocal, pinPageDay, resetServer, seed, todayLocal, addDaysLocal, openSettings } from './helpers';
 import { ageText } from '../src/app/labels';
 
 test.beforeEach(async ({ request }) => {
@@ -72,11 +72,13 @@ test('summary can look at an earlier day', async ({ page, request }) => {
 
 test('settings: names, baby name and merge window are saved to the sheet', async ({ page, request }) => {
   await install(page);
-  await page.getByTestId('tab-settings').click();
+  await openSettings(page, 'family');
   await expect(page.getByTestId('baby-name')).toHaveValue('Baby');
   await page.getByTestId('baby-name').fill('Little One');
   await page.getByTestId('parent-2').fill('Parent B');
+  await openSettings(page, 'behaviour');
   await page.getByTestId('merge-window').fill('30');
+  await openSettings(page, 'family');
   await page.getByTestId('save-settings').click();
   await expect(page.getByTestId('settings-msg')).toHaveText('נשמר');
   await expect.poll(async () => (await api(request, { action: 'settings' })).settings).toEqual({ babyName: 'Little One', mergeWindowMin: 30, parents: ['Parent One', 'Parent B'], medicines: [DEFAULT_VITAMIN_D] });
@@ -84,7 +86,7 @@ test('settings: names, baby name and merge window are saved to the sheet', async
 
 test('settings: invalid values are refused', async ({ page }) => {
   await install(page);
-  await page.getByTestId('tab-settings').click();
+  await openSettings(page, 'behaviour');
   await page.getByTestId('merge-window').fill('500');
   await page.getByTestId('save-merge').click();
   await expect(page.getByTestId('settings-msg')).toContainText('לא נשמר');
@@ -98,7 +100,7 @@ test('settings: a merge window change affects how feedings are counted', async (
   await install(page);
   await page.getByTestId('tab-summary').click();
   await expect(page.getByTestId('sum-הנקות (האכלות)').locator('td').nth(0)).toHaveText('2');
-  await page.getByTestId('tab-settings').click();
+  await openSettings(page, 'behaviour');
   await page.getByTestId('merge-window').fill('45');
   await page.getByTestId('save-merge').click();
   await expect(page.getByTestId('sect-behaviour').getByTestId('settings-msg')).toHaveText('נשמר');
@@ -108,7 +110,7 @@ test('settings: a merge window change affects how feedings are counted', async (
 
 test('settings: "who am I" can be changed and is used for new entries', async ({ page, request }) => {
   await install(page, 1);
-  await page.getByTestId('tab-settings').click();
+  await openSettings(page, 'family');
   await page.getByTestId('me-option').nth(1).click();
   await page.getByTestId('tab-home').click();
   await page.getByTestId('btn-wet').click();
@@ -117,7 +119,7 @@ test('settings: "who am I" can be changed and is used for new entries', async ({
 
 test('settings: renaming the parent keeps "who am I" pointing at the same person', async ({ page, request }) => {
   await install(page, 1);
-  await page.getByTestId('tab-settings').click();
+  await openSettings(page, 'family');
   await page.getByTestId('parent-1').fill('Renamed');
   await page.getByTestId('save-settings').click();
   await expect(page.getByTestId('settings-msg')).toHaveText('נשמר');
@@ -128,7 +130,7 @@ test('settings: renaming the parent keeps "who am I" pointing at the same person
 
 test('settings: the connection can be removed, after a confirmation tap', async ({ page }) => {
   await install(page);
-  await page.getByTestId('tab-settings').click();
+  await openSettings(page, 'advanced');
   await page.getByTestId('reset').click();
   await expect(page.getByTestId('reset')).toContainText('לחצו שוב');
   await expect(page.getByTestId('install')).toBeHidden();
@@ -140,25 +142,38 @@ test('settings: the connection can be removed, after a confirmation tap', async 
 
 test('settings: shows sync state and offers the sheet link when the server provides one', async ({ page }) => {
   await install(page);
-  await page.getByTestId('tab-settings').click();
+  await openSettings(page, 'advanced');
   await expect(page.getByTestId('sync-info')).toContainText('הכל מסונכרן');
   await expect(page.getByTestId('sync-now')).toBeVisible();
 });
 
 // Owner: settings split into sections, each with its own icon and title, so it is easy to find your way.
+// (F24, owner 6 Dec) the sections are now a list of categories, each opening its own page with the same icon and title.
 test('settings: six sections with an icon and a title each, in order', async ({ page }) => {
   await install(page);
   await page.getByTestId('tab-settings').click();
-  const heads = page.locator('.sect-h');
   // (F18) feeding: the kinds of feeding and the default bottle amounts
   // (owner, F21) activity: tummy time on or off, its goal and this phone's icon (the section's icon)
-  await expect(heads).toHaveText(['👤אני והמשפחה', '🍼האכלה', '🦭פעילות', '💊תרופות', '🌙תצוגה והתנהגות', '🛠️מתקדם']);
+  await expect(page.locator('.srow .sic')).toHaveText(['👤', '🍼', '🦭', '💊', '🌙', '🛠️']);
+  await expect(page.locator('.srow b')).toHaveText(['אני והמשפחה', 'האכלה', 'פעילות', 'תרופות', 'תצוגה והתנהגות', 'מתקדם']);
+  const cats = ['family', 'feeding', 'activity', 'medicines', 'behaviour', 'advanced'] as const;
+  const heads = ['👤אני והמשפחה', '🍼האכלה', '🦭פעילות', '💊תרופות', '🌙תצוגה והתנהגות', '🛠️מתקדם'];
+  for (const [i, c] of cats.entries()) {
+    await openSettings(page, c);
+    await expect(page.locator('.sect-h')).toHaveText([heads[i]!]);
+  }
+  await openSettings(page, 'activity');
   await expect(page.getByTestId('sect-activity').getByTestId('tummy-on')).toHaveAttribute('aria-checked', 'false');
+  await openSettings(page, 'feeding');
   await expect(page.getByTestId('sect-feeding').getByTestId('feeding-breast')).toBeVisible();
+  await openSettings(page, 'family');
   await expect(page.getByTestId('sect-family').getByTestId('baby-name')).toBeVisible();
+  await openSettings(page, 'medicines');
   await expect(page.getByTestId('sect-medicines').getByTestId('open-medicines')).toBeVisible();
+  await openSettings(page, 'behaviour');
   await expect(page.getByTestId('sect-behaviour').getByTestId('night-auto')).toBeVisible();
   await expect(page.getByTestId('sect-behaviour').getByTestId('merge-window')).toBeVisible();
+  await openSettings(page, 'advanced');
   await expect(page.getByTestId('sect-advanced').getByTestId('sync-now')).toBeVisible();
   await expect(page.getByTestId('sect-advanced').getByTestId('reset')).toBeVisible();
 });
@@ -166,16 +181,17 @@ test('settings: six sections with an icon and a title each, in order', async ({ 
 // Owner: the medicine form keeps a way back to Settings, and tapping the Settings tab always returns to Settings.
 test('settings: back from the medicine form, and the Settings tab returns to Settings from anywhere inside it', async ({ page }) => {
   await install(page);
-  await page.getByTestId('tab-settings').click();
+  await openSettings(page, 'medicines');
   await page.getByTestId('open-medicines').click();
   await page.getByTestId('med-add').click();
   await page.getByTestId('med-back-settings').click();
-  await expect(page.getByTestId('sect-family')).toBeVisible();
+  await expect(page.getByTestId('sect-medicines')).toBeVisible(); // (F24) back to the category it was opened from
   for (const deeper of [['open-medicines'], ['open-medicines', 'med-add']]) {
+    await openSettings(page, 'medicines');
     for (const id of deeper) await page.getByTestId(id).click();
-    await expect(page.getByTestId('sect-family')).toBeHidden();
+    await expect(page.getByTestId('sect-medicines')).toBeHidden();
     await page.getByTestId('tab-settings').click();
-    await expect(page.getByTestId('sect-family')).toBeVisible();
+    await expect(page.getByTestId('settings-menu')).toBeVisible(); // the tab: Settings from the start, its list
   }
 });
 
@@ -187,7 +203,7 @@ test('settings: "יומן סנכרון" opens the log of the last syncs; back re
   await page.reload(); // the app is opened again
   await expect(page.getByTestId('home')).toBeVisible();
   await page.waitForTimeout(1_000);
-  await page.getByTestId('tab-settings').click();
+  await openSettings(page, 'advanced');
   await expect(page.getByTestId('sync-log')).toHaveCount(0); // hidden until asked for
   await page.getByTestId('open-sync-log').click();
   const entries = page.getByTestId('log-entry');
@@ -208,7 +224,7 @@ test('privacy and terms: on the install screen before connecting, and in Setting
   await page.getByTestId('install-privacy').click();
   await expect(page.getByTestId('privacy-text')).toContainText('בלי ייעוץ רפואי');
   await install(page);
-  await page.getByTestId('tab-settings').click();
+  await openSettings(page, 'advanced');
   await page.getByTestId('open-privacy').click();
   await expect(page.getByTestId('privacy')).toContainText('מי יכול לראות');
   // (owner, F15) the usage counts are told, without a switch
@@ -229,7 +245,7 @@ test('privacy and terms: on the install screen before connecting, and in Setting
 test("settings: the baby's date of birth is saved for both phones and shows the age", async ({ page, request }) => {
   const day = await pinPageDay(page);
   await install(page);
-  await page.getByTestId('tab-settings').click();
+  await openSettings(page, 'family');
   await expect(page.getByTestId('baby-birth-label')).toHaveText('לבחירת תאריך');
   await expect(page.getByTestId('baby-age')).toHaveCount(0);
   const birth = addDaysLocal(day, -40);
@@ -241,7 +257,7 @@ test("settings: the baby's date of birth is saved for both phones and shows the 
   const other = addDaysLocal(day, -12);
   await api(request, { action: 'settings', set: { babyBirth: other } });
   await page.getByTestId('tab-home').click();
-  await page.getByTestId('tab-settings').click();
+  await openSettings(page, 'family');
   await expect(page.getByTestId('baby-age')).toHaveText('גיל: 12 ימים', { timeout: 20_000 });
   await expect(page.getByTestId('baby-birth')).toHaveValue(other);
 });
@@ -302,4 +318,34 @@ test('no month-day line on other days, and no age line without a date of birth',
   await page.getByTestId('tab-summary').click();
   await expect(page.getByTestId('summary-age')).toContainText('בן חודשיים ויום אחד'); // no sex saved: boy wording
   await expect(page.getByTestId('summary-day')).toHaveText('היום ה-63 שלו בעולם');
+});
+
+// (owner, F24, 6 Dec 2026) Settings is a list of categories with a line of what is set; each opens its own page, "הגדרות"
+// goes back to the list
+test('settings: a list of categories, each with what is set, each opening its own page', async ({ page, request }) => {
+  await api(request, { action: 'settings', set: { babyName: 'Baby', tummy: { on: true, goal: 4 } } });
+  await install(page);
+  await page.getByTestId('tab-settings').click();
+  const rows = page.locator('[data-testid="settings-menu"] .srow');
+  await expect(rows).toHaveCount(6);
+  expect(await rows.locator('b').allTextContents()).toEqual(['אני והמשפחה', 'האכלה', 'פעילות', 'תרופות', 'תצוגה והתנהגות', 'מתקדם']);
+  await expect(page.getByTestId('set-family')).toContainText('Parent One · Baby');
+  await expect(page.getByTestId('set-feeding')).toContainText('הנקה');
+  await expect(page.getByTestId('set-activity')).toContainText('זמן בטן · מטרה 4 ביום');
+  await expect(page.getByTestId('set-medicines')).toContainText('ויטמין D');
+  await expect(page.locator('.sect')).toHaveCount(0); // no section until one is opened
+  await page.getByTestId('set-behaviour').click();
+  await expect(page.locator('.sect')).toHaveCount(1);
+  await expect(page.getByTestId('sect-behaviour')).toBeVisible();
+  await page.getByTestId('night-never').click();
+  await page.getByTestId('settings-back').click();
+  await expect(page.getByTestId('set-behaviour')).toContainText('מצב לילה: אף פעם');
+  // by day each category's icon is in its own colour
+  const circles = await page.locator('.srow .sic').evaluateAll((cs) => cs.map((c) => getComputedStyle(c).backgroundColor));
+  expect(new Set(circles).size).toBe(6);
+  // the sync log opened from "מתקדם" comes back to "מתקדם"
+  await page.getByTestId('set-advanced').click();
+  await page.getByTestId('open-sync-log').click();
+  await page.getByTestId('log-back').click();
+  await expect(page.getByTestId('sect-advanced')).toBeVisible();
 });

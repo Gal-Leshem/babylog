@@ -1,7 +1,7 @@
 import { type Browser, type Page, expect, test } from '@playwright/test';
 import { startMockServer } from '../scripts/mock-server';
 import { encodeAdminCode, encodeSetupCode } from '../src/app/config';
-import { addDaysLocal, api, control, install, MOCK, resetServer, todayLocal } from './helpers';
+import { addDaysLocal, api, control, install, MOCK, resetServer, todayLocal, openSettings } from './helpers';
 
 // Owner (family servers): two other families and the owner, side by side, each phone with its own server, as in real life
 // (each family's server is its own sheet + script). Nothing of one family may show up at another; the families only send
@@ -40,7 +40,7 @@ async function phone(browser: Browser, baseURL: string, f: Fam, names: [string, 
 }
 
 const sendFeedback = async (page: Page, text: string) => {
-  await page.getByTestId('tab-settings').click();
+  await openSettings(page, 'advanced');
   await page.getByTestId('open-feedback').click();
   await page.getByTestId('fb-kind-idea').click();
   await page.getByTestId('fb-text').fill(text);
@@ -88,7 +88,7 @@ test('two families and the owner side by side: each sees only its own log; both 
     // feedback: the families only send; it reaches the owner, each under its own name
     await sendFeedback(a1, 'רעיון ממשפחה א');
     await sendFeedback(b1, 'רעיון ממשפחה ב');
-    await page.getByTestId('tab-settings').click();
+    await openSettings(page, 'advanced');
     await page.getByTestId('open-feedback').click();
     await expect(page.getByTestId('fb-item')).toHaveCount(0); // the owner's own list: nothing from the families mixed in
     for (const [label, f] of [['משפחה א', a], ['משפחה ב', b]] as const) {
@@ -118,7 +118,7 @@ test("the owner sees yesterday's load of his server and each family's, and a war
     expect((await usage(a.url, a.key, { 'sync.requests': 30_000, 'sync.ops': 100 }, 'a1')).ok).toBe(true);
     expect((await usage(`${MOCK}/`, 'test-key', { 'sync.requests': 900, 'sync.ops': 30 }, 'o1')).ok).toBe(true);
     await install(page);
-    await page.getByTestId('tab-settings').click();
+    await openSettings(page, 'advanced');
     await page.getByTestId('open-feedback').click();
     const row = (label: string) => page.locator(`[data-testid="srv-load-row"][data-label="${label}"]`);
     await expect(row('שלנו')).toContainText('כ-960 פעולות (900 בקשות)'); // 900 + 2 × 30
@@ -138,7 +138,7 @@ test("the owner sees yesterday's load of his server and each family's, and a war
       ['עומס על השרתים (אתמול)', 'שלנו: כ-960 פעולות (900 בקשות)', 'משפחה א: כ-30,200 פעולות (30,000 בקשות)', 'סך הכל: כ-31,160 מתוך 50,000 ביום (62%)'].join('\n'),
     );
     expect((await usage(a.url, a.key, { 'sync.requests': 40_000, 'sync.ops': 100 }, 'a1')).ok).toBe(true);
-    await page.getByTestId('tab-settings').click();
+    await openSettings(page, 'advanced');
     await page.getByTestId('open-feedback').click();
     await expect(page.getByTestId('srv-load-total')).toHaveClass(/err/);
     await expect(page.getByTestId('srv-load-total')).toContainText('קרוב למכסה היומית המשותפת');
@@ -159,7 +159,7 @@ test('the owner copies the usage days of his server and each family\'s at once, 
     await install(page);
     expect((await post(`${MOCK}/`, { key: 'test-key', action: 'usage', user: 'Parent One', install: 'o-phone', version: 'v9', days: [{ date: today, counts: { 'log.feed_left': 2 } }] })).ok).toBe(true);
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-    await page.getByTestId('tab-settings').click();
+    await openSettings(page, 'advanced');
     await page.getByTestId('open-feedback').click();
     await page.getByTestId('fam-add-open').click();
     await page.getByTestId('fam-label').fill('משפחה א');
@@ -184,7 +184,7 @@ test('the owner copies the usage days of his server and each family\'s at once, 
 test("the usage copy shows on the owner's server only, never on a family's phone", async ({ page, request }) => {
   await control(request, 'family=1');
   await install(page);
-  await page.getByTestId('tab-settings').click();
+  await openSettings(page, 'advanced');
   await expect(page.getByTestId('sync-now')).toBeVisible();
   await expect(page.getByTestId('usage-copy')).toHaveCount(0);
   expect((await api(request, { action: 'usageDays' })).error).toBe('send_only');

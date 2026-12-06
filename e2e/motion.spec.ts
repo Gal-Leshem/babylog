@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { api, install, nowLocal, resetServer, seed, serverEvents } from './helpers';
+import { api, install, nowLocal, resetServer, seed, serverEvents, openSettings } from './helpers';
 
 // F26 light motion (owner, 6 Dec): the press, the toast, a new row in the recent list, the tummy dot that fills and the
 // windows that rise from below; no tab fade; night the same as day; off with this phone's switch or the phone's Reduce Motion.
@@ -38,7 +38,7 @@ const watchMoves = (page: Page, selector = '.rrow.in, .tdots i.pop') =>
 const moved = (page: Page) => page.evaluate(() => (window as unknown as { __moved: string[] }).__moved);
 
 async function motionSwitch(page: Page, v: 'on' | 'off') {
-  await page.getByTestId('tab-settings').click();
+  await openSettings(page, 'behaviour');
   await page.getByTestId(`motion-${v}`).click();
   await page.getByTestId('tab-home').click();
 }
@@ -105,7 +105,7 @@ test('(owner) the windows rise from below like the toast and their backdrop fade
 
 test('(owner) night moves the same as day', async ({ page }) => {
   await install(page);
-  await page.getByTestId('tab-settings').click();
+  await openSettings(page, 'behaviour');
   await page.getByTestId('night-always').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'night');
   await page.getByTestId('tab-home').click();
@@ -124,7 +124,7 @@ test("(owner) this phone's switch turns every motion off and is kept; the phone'
   expect(await anim(page, '[data-testid="event-form"] > .sheet')).toBe('none');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'off');
-  await page.getByTestId('tab-settings').click();
+  await openSettings(page, 'behaviour');
   await expect(page.getByTestId('motion-off')).toHaveClass(/\bon\b/);
   await page.getByTestId('motion-on').click();
   await expect(page.locator('html')).not.toHaveAttribute('data-motion', 'off');

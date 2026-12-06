@@ -21,6 +21,8 @@ const GUARD_MS = 15_000;
 export interface Nav {
   tab: string;
   scroll: number;
+  /** the Settings category that was open (F24, owner 6 Dec: Settings is a list of categories) */
+  cat?: string;
 }
 
 /** True only in an app added to the iPhone / iPad home screen (`navigator.standalone` exists only there). */

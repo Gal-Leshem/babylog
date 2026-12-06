@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { actionsSeen, api, control, install, installExisting, nowLocal, resetCalls, resetServer, serverEvents, usageRows } from './helpers';
+import { actionsSeen, api, control, install, installExisting, nowLocal, resetCalls, resetServer, serverEvents, usageRows, openSettings } from './helpers';
 import { addDays, localDate } from '../src/shared/tz';
 
 test.beforeEach(async ({ request }) => {
@@ -156,7 +156,7 @@ test('an entry not yet delivered is handed to the browser when the app is left, 
 
 test('settings show how long the last sync took', async ({ page }) => {
   await install(page);
-  await page.getByTestId('tab-settings').click();
+  await openSettings(page, 'advanced');
   await page.getByTestId('sync-now').click();
   await expect(page.getByTestId('sync-timing')).toContainText(/סנכרון אחרון: \d+\.\d ש׳ \(מתוכן שרת \d+\.\d\)/);
 });
