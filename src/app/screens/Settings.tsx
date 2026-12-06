@@ -10,7 +10,7 @@ import { BOTTLE_MAX_ML, BOTTLE_STEP_ML, bottleKindsOn, defaultMl, feedingOf, mea
 import { DateField } from './DateField';
 import { ageText } from '../labels';
 import { localDate } from '../../shared/tz';
-import { Feedback } from './Feedback';
+import { Feedback, copyUsage } from './Feedback';
 import { Privacy } from './Privacy';
 import { SyncLog } from './SyncLog';
 
@@ -45,6 +45,7 @@ export function Settings() {
   const [p1, setP1] = useState(st.settings.parents[0]);
   const [p2, setP2] = useState(st.settings.parents[1]);
   const [win, setWin] = useState(String(st.settings.mergeWindowMin));
+  const [usageMsg, setUsageMsg] = useState('');
   const [msg, setMsg] = useState('');
   const [msgWhere, setMsgWhere] = useState<'details' | 'behaviour'>('details');
   const [confirmReset, setConfirmReset] = useState(false);
@@ -396,11 +397,23 @@ export function Settings() {
           <button type="button" data-testid="open-sync-log" onClick={() => (count('settings.syncLog'), setLogOpen(true))}>
             יומן סנכרון
           </button>
+          {/* (owner, 6 Dec) every server's usage, here rather than under "משפחות נוספות": only on the owner's server (a family's
+              server never sends the sheet link), so a family never sees it; their server refuses the read anyway (send_only) */}
+          {st.sheetUrl && (
+            <button type="button" data-testid="usage-copy" onClick={() => copyUsage(setUsageMsg)}>
+              העתקת נתוני שימוש
+            </button>
+          )}
           {/* (owner) a quick place to note a bug or an idea, next to the sync log */}
           <button type="button" data-testid="open-feedback" onClick={() => (count('settings.feedback'), setFbOpen(true))}>
             <span class="emo">🐞</span> משוב
           </button>
         </div>,
+        !!usageMsg && (
+          <p class="muted" data-testid="usage-msg" role="status" key="um">
+            {usageMsg}
+          </p>
+        ),
         <h3 key="h2">חיבור</h3>,
         <div class="actions" key="a2">
           <button

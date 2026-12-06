@@ -1140,4 +1140,8 @@ No names, addresses or secrets in this file (the repository is public).
   It then failed in CI only: it measured while the row still eased in from 10 px above (F26, 0.3 s); it now waits for the
   row to be in place (proved by slowing the ease-in to 3 s: fails without the wait, passes with it; 12 of 12 under load).
 - History's filter "זמן בטן" is now "פעילות" **(owner)**; test in `e2e/history.spec.ts`, failed without it.
+- "העתקת נתוני שימוש" moved from the feedback screen ("משפחות נוספות") to Settings > מתקדם > סנכרון **(owner)**, shown only
+  on the owner's server (a family's server never sends the sheet link; the same check as "פתיחת הגיליון"). A family's phone
+  sees neither it nor any feedback list (send-only, as before; its server answers `send_only` to `usageDays` and to the
+  list). The mock server sends a sheet link with `__control?sheet=1`. Tests in `e2e/families.spec.ts` failed without it.
 

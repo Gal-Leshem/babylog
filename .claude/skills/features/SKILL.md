@@ -186,8 +186,8 @@ is reviewed against every skill that owns the file.
   running maximum end.
 - (F12) F20 added a question but not its `seen.<id>` usage name, so its card views were never counted -> a new question
   adds both `USAGE_QUESTIONS.<id>` and `seen.<id>` at the end of `LABELS`.
-- Owner-server-only UI can be gated on `st.sheetUrl` (family servers never send it); the mock sends none, so its test needs a
-  mock switch (F20's check had `__control?sheet=1`, removed with it).
+- Owner-server-only UI is gated on `st.sheetUrl` (family servers never send it); the mock sends none unless
+  `__control?sheet=1` (used by the usage copy in Settings > מתקדם, 6 Dec).
 
 - (F22) "measured only" was applied to the totals but not to the default-update offer (`suggestDefault`; the reviewer found
   it) -> a nullable amount (`given: number | null`) lets the compiler list most consumers; still grep every filter that compares amounts.

@@ -52,6 +52,11 @@ export function startMockServer(port = 8787, key = 'test-key', adminKey = 'admin
       if (q.has('old')) old = q.get('old') === '1';
       if (q.has('refuse')) refuse = (q.get('refuse') ?? '').split(',').filter(Boolean);
       if (q.has('family')) family = q.get('family') === '1';
+      // (owner, 6 Dec) the owner's real server sends its sheet link, and owner-only buttons go by it: `__control?sheet=1`
+      if (q.has('sheet')) {
+        const on = q.get('sheet') === '1';
+        store.sheetUrl = () => (on ? 'https://example.invalid/sheet' : '');
+      }
       if (q.has('forget')) kinds.length = 0;
       if (q.has('reset')) {
         // a real server's revision never starts over: keep it climbing, or a phone could hold the "same" number from before

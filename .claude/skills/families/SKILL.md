@@ -56,7 +56,8 @@ Shared: in `src/server/core.ts` / `src/server/gas.ts` this skill means `familySe
   the other parent's phone in the owner's family (owner: fine).
 - The admin key may read numbers only: `usageTotals` (requests, operations, phones per day) and, since 27 Nov, `usageDays`
   (every phone's counts and question states per day, F15 option B) with parents as "הורה 1" / "הורה 2" and phones as numbers;
-  never names, phone ids or texts. The owner copies all servers' 14 days at once ("העתקת נתוני שימוש"), and the
+  never names, phone ids or texts. The owner copies all servers' 14 days at once ("העתקת נתוני שימוש", since 6 Dec in
+  Settings > מתקדם > סנכרון, shown only when the server sent its sheet link, i.e. the owner's; mock: `__control?sheet=1`), and the
   "עומס על השרתים" block as shown (its own "העתקה", 27 Nov).
   The usage copy (a `ClipboardItem` filled by a promise) worked on the owner's iPhone on the first try (27 Nov).
 - Consent checkbox at install: on hold, needs more legal research first (owner, 27 Nov; `docs/BACKLOG.md`).
@@ -112,4 +113,4 @@ After shipping: `scripts/ship.sh` prints one line per family ("answers from this
 ## Open
 - First family live (November 2026): hear how it goes; its feedback reaches the owner's phone through the admin code.
 
-Last reviewed: 27 November 2026 (F15 option B built; consent and moving the sheet decided: not now).
+Last reviewed: 6 December 2026 (the usage copy moved to Settings, owner's server only).

@@ -38,6 +38,34 @@ export function familiesText(groups: readonly { label: string; items: readonly F
     .join('\n\n');
 }
 
+/**
+ * (owner, F15 option B) every server's usage of the last 14 days, parents as "הורה 1" / "הורה 2", as one text: the owner's
+ * server and each family's on this phone (`bl.families.v1`). (owner, 6 Dec) The button is in Settings > מתקדם > סנכרון, only
+ * on the owner's server. iOS allows the copy only in the tap itself: the text is handed over as a promise filled in later.
+ */
+export function copyUsage(say: (m: string) => void): void {
+  const read = (r: Awaited<ReturnType<typeof engine.ask>>): UsageGroup['rows'] => (r.ok ? (r.usageDays ?? []) : r.error === 'unknown_action' ? 'old' : 'error');
+  const text = Promise.all([
+    engine.ask({ action: 'usageDays' }).then(read, (): UsageGroup['rows'] => 'error').then((rows) => ({ label: 'שלנו', rows })),
+    ...loadFamilies().map((f) => callApi(f, { action: 'usageDays' }).then(read, (): UsageGroup['rows'] => 'error').then((rows) => ({ label: f.label, rows }))),
+  ]).then(usageText);
+  say('אוסף נתוני שימוש…');
+  count('feedback.usageCopy');
+  let done: Promise<void>;
+  try {
+    done =
+      typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write
+        ? navigator.clipboard.write([new ClipboardItem({ 'text/plain': text.then((t) => new Blob([t], { type: 'text/plain' })) })])
+        : text.then((t) => navigator.clipboard.writeText(t));
+  } catch (e) {
+    done = Promise.reject(e);
+  }
+  void done.then(
+    () => say('נתוני השימוש הועתקו (14 ימים)'),
+    () => say('לא ניתן להעתיק'),
+  );
+}
+
 /** What one server said about yesterday: estimated property calls, or why there is no number. */
 type LoadState = { calls: number; requests: number } | 'none' | 'old' | 'error' | null;
 
@@ -192,30 +220,6 @@ function FamiliesFeedback() {
     store(list.filter((x) => x.url !== f.url));
   };
   const groups = list.map((f) => ({ label: f.label, items: loaded[f.url]?.items ?? [] }));
-  // (owner, F15 option B) every server's usage of the last 14 days, parents as "הורה 1" / "הורה 2", as one text
-  const copyUsage = () => {
-    const read = (r: Awaited<ReturnType<typeof engine.ask>>): UsageGroup['rows'] => (r.ok ? (r.usageDays ?? []) : r.error === 'unknown_action' ? 'old' : 'error');
-    const text = Promise.all([
-      engine.ask({ action: 'usageDays' }).then(read, (): UsageGroup['rows'] => 'error').then((rows) => ({ label: 'שלנו', rows })),
-      ...list.map((f) => callApi(f, { action: 'usageDays' }).then(read, (): UsageGroup['rows'] => 'error').then((rows) => ({ label: f.label, rows }))),
-    ]).then(usageText);
-    setMsg('אוסף נתוני שימוש…');
-    count('feedback.usageCopy');
-    // iOS allows the copy only in the tap itself: the text is handed over as a promise that the requests fill in later
-    let done: Promise<void>;
-    try {
-      done =
-        typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write
-          ? navigator.clipboard.write([new ClipboardItem({ 'text/plain': text.then((t) => new Blob([t], { type: 'text/plain' })) })])
-          : text.then((t) => navigator.clipboard.writeText(t));
-    } catch (e) {
-      done = Promise.reject(e);
-    }
-    void done.then(
-      () => setMsg('נתוני השימוש הועתקו (14 ימים)'),
-      () => setMsg('לא ניתן להעתיק'),
-    );
-  };
   const copy = () => {
     void navigator.clipboard?.writeText(familiesText(groups)).then(
       () => setMsg('הועתק'),
@@ -290,9 +294,6 @@ function FamiliesFeedback() {
               העתקה של כולם
             </button>
           )}
-          <button type="button" data-testid="usage-copy" onClick={copyUsage}>
-            העתקת נתוני שימוש
-          </button>
         </div>
       )}
       {msg && (

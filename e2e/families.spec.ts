@@ -1,7 +1,7 @@
 import { type Browser, type Page, expect, test } from '@playwright/test';
 import { startMockServer } from '../scripts/mock-server';
 import { encodeAdminCode, encodeSetupCode } from '../src/app/config';
-import { addDaysLocal, install, MOCK, resetServer, todayLocal } from './helpers';
+import { addDaysLocal, api, control, install, MOCK, resetServer, todayLocal } from './helpers';
 
 // Owner (family servers): two other families and the owner, side by side, each phone with its own server, as in real life
 // (each family's server is its own sheet + script). Nothing of one family may show up at another; the families only send
@@ -155,6 +155,7 @@ test('the owner copies the usage days of his server and each family\'s at once, 
     const post = (url: string, body: object) => fetch(url, { method: 'POST', body: JSON.stringify(body) }).then((r) => r.json());
     expect((await post(a.url, { key: a.key, action: 'settings', set: { parents: ['Parent A', 'Parent B'] } })).ok).toBe(true);
     expect((await post(a.url, { key: a.key, action: 'usage', user: 'Parent B', install: 'a-phone', version: 'v9', days: [{ date: today, counts: { 'log.wet': 4 }, states: { gaps: 'off' } }] })).ok).toBe(true);
+    await control(request, 'sheet=1'); // the owner's server sends its sheet link
     await install(page);
     expect((await post(`${MOCK}/`, { key: 'test-key', action: 'usage', user: 'Parent One', install: 'o-phone', version: 'v9', days: [{ date: today, counts: { 'log.feed_left': 2 } }] })).ok).toBe(true);
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
@@ -164,8 +165,11 @@ test('the owner copies the usage days of his server and each family\'s at once, 
     await page.getByTestId('fam-label').fill('משפחה א');
     await page.getByTestId('fam-code').fill(encodeAdminCode(a.url, a.admin));
     await page.getByTestId('fam-add').click();
+    // (owner, 6 Dec) the button moved to Settings > מתקדם > סנכרון
+    await expect(page.getByTestId('usage-copy')).toHaveCount(0);
+    await page.getByTestId('fb-back').click();
     await page.getByTestId('usage-copy').click();
-    await expect(page.getByTestId('fam-msg')).toHaveText('נתוני השימוש הועתקו (14 ימים)');
+    await expect(page.getByTestId('usage-msg')).toHaveText('נתוני השימוש הועתקו (14 ימים)');
     const copied = await page.evaluate(() => navigator.clipboard.readText());
     expect(copied).toContain(`== שלנו ==\n${today} · הורה 1 · טלפון 1 · גרסה v9\nרישום: הנקה שמאל 2`);
     expect(copied).toContain(`== משפחה א ==\n${today} · הורה 2 · טלפון 1 · גרסה v9\nרישום: פיפי 4\nשאלות: כל כמה זמן מאכילים: כובתה ידנית`);
@@ -173,4 +177,19 @@ test('the owner copies the usage days of his server and each family\'s at once, 
   } finally {
     await a.server.close();
   }
+});
+
+// (owner, 6 Dec 2026) the usage copy is in Settings > מתקדם > סנכרון, on the owner's server only: a family's phone never sees
+// it (nor the other families' feedback: see feedback.spec.ts), and its server refuses the read anyway
+test("the usage copy shows on the owner's server only, never on a family's phone", async ({ page, request }) => {
+  await control(request, 'family=1');
+  await install(page);
+  await page.getByTestId('tab-settings').click();
+  await expect(page.getByTestId('sync-now')).toBeVisible();
+  await expect(page.getByTestId('usage-copy')).toHaveCount(0);
+  expect((await api(request, { action: 'usageDays' })).error).toBe('send_only');
+  await control(request, 'family=0');
+  await control(request, 'sheet=1');
+  await page.getByTestId('sync-now').click();
+  await expect(page.getByTestId('usage-copy')).toBeVisible();
 });
