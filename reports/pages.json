@@ -1,10 +1,10 @@
 {
   "job": "pages",
   "status": "success",
-  "sha": "411b84e",
+  "sha": "b2c4ce2",
   "ref": "main",
-  "at": "2026-12-06T18:28:16.602Z",
-  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/47684654251",
+  "at": "2026-12-06T19:48:57.306Z",
+  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/47692962493",
   "logs": {
     "build-app": [
       "+ npm run build",
@@ -28,25 +28,25 @@
       "dist/assets/rubik-latin-500-normal-1os41rQk.woff2    19.03 kB",
       "dist/assets/rubik-latin-600-normal-7iWW07_k.woff2    19.06 kB",
       "dist/assets/rubik-latin-700-normal-D-tMm-eS.woff2    19.11 kB",
-      "dist/assets/index-iEzhHmBO.css                       59.43 kB │ gzip: 11.19 kB",
-      "dist/assets/index-CoNxE7f6.js                       263.33 kB │ gzip: 82.24 kB",
+      "dist/assets/index-BuBrGozs.css                       59.45 kB │ gzip: 11.19 kB",
+      "dist/assets/index-C5KIBV9j.js                       263.45 kB │ gzip: 82.30 kB",
       "",
-      "✓ built in 171ms",
+      "✓ built in 116ms",
       "",
       "PWA v2.0.0",
       "mode      generateSW",
-      "precache  18 entries (412.57 KiB)",
+      "precache  18 entries (412.71 KiB)",
       "files generated",
       "  dist/sw.js",
       "  dist/workbox-9c191d2f.js",
       "shortcut templates written (32)",
-      "took 3s"
+      "took 2s"
     ],
     "enable-pages": [
       "+ bash -c gh api -X POST \"repos/$GITHUB_REPOSITORY/pages\" -f \"source[branch]=gh-pages\" -f \"source[path]=/\" --silent && echo \"pages enabled\" || echo \"could not enable pages automatically\"",
       "gh: Resource not accessible by integration (HTTP 403)",
       "could not enable pages automatically",
-      "took 3s"
+      "took 1s"
     ],
     "install": [
       "+ npm ci",
@@ -54,7 +54,7 @@
       "npm warn deprecated glob@11.1.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting [email]",
       "npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting [email]",
       "",
-      "added 657 packages, and audited 658 packages in 7s",
+      "added 657 packages, and audited 658 packages in 4s",
       "",
       "210 packages are looking for funding",
       "  run `npm fund` for details",
@@ -68,7 +68,7 @@
       "  npm audit fix --force",
       "",
       "Run `npm audit` for details.",
-      "took 7s"
+      "took 5s"
     ],
     "privacy": [
       "+ npm run privacy",
@@ -77,19 +77,19 @@
       "> tsx scripts/privacy-check.ts",
       "",
       "Privacy check passed (9 forbidden words, tree + build + history scanned).",
-      "took 1s"
+      "took 0s"
     ],
     "publish": [
       "+ bash scripts/publish-pages.sh",
-      "published 411b84e to gh-pages",
-      "took 1s"
+      "published b2c4ce2 to gh-pages",
+      "took 2s"
     ],
     "verify": [
       "+ node scripts/verify-pages.mjs",
-      "attempt 1: serves fb06625, waiting for 411b84e",
-      "attempt 2: serves fb06625, waiting for 411b84e",
-      "site is live and serves 411b84e",
-      "took 21s"
+      "attempt 1: serves 411b84e, waiting for b2c4ce2",
+      "attempt 2: serves 411b84e, waiting for b2c4ce2",
+      "site is live and serves b2c4ce2",
+      "took 20s"
     ]
   }
 }
