@@ -170,14 +170,15 @@ test.describe('the iPhone status bar follows a theme change while the app is ope
   test('switching night mode in Settings reloads once and returns to Settings, scrolled where it was', async ({ page }) => {
     await homeScreen(page);
     await page.clock.setFixedTime(new Date('2026-11-14T10:00:00Z')); // 12:00 in Israel: day
-    await page.setViewportSize({ width: 393, height: 560 }); // (F24) one category's page is short: a small phone, so it scrolls
+    // (F24) one category's page is short, and shorter at night: a short window so it scrolls in both themes
+    await page.setViewportSize({ width: 393, height: 480 });
     await install(page);
     await openSettings(page, 'behaviour');
     await expect(page.getByTestId('sect-behaviour')).toBeVisible();
     // scroll Settings on purpose (how far a button sits from the top differs between machines)
     const scrolled = await page.evaluate(() => {
       const m = document.querySelector('.main')!;
-      m.scrollTop = Math.min(150, m.scrollHeight - m.clientHeight);
+      m.scrollTop = Math.min(60, m.scrollHeight - m.clientHeight);
       return m.scrollTop;
     });
     expect(scrolled).toBeGreaterThan(0);

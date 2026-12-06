@@ -76,7 +76,7 @@ test('settings: names, baby name and merge window are saved to the sheet', async
   await expect(page.getByTestId('baby-name')).toHaveValue('Baby');
   await page.getByTestId('baby-name').fill('Little One');
   await page.getByTestId('parent-2').fill('Parent B');
-  await openSettings(page, 'behaviour');
+  await openSettings(page, 'feeding');
   await page.getByTestId('merge-window').fill('30');
   await openSettings(page, 'family');
   await page.getByTestId('save-settings').click();
@@ -86,7 +86,7 @@ test('settings: names, baby name and merge window are saved to the sheet', async
 
 test('settings: invalid values are refused', async ({ page }) => {
   await install(page);
-  await openSettings(page, 'behaviour');
+  await openSettings(page, 'feeding');
   await page.getByTestId('merge-window').fill('500');
   await page.getByTestId('save-merge').click();
   await expect(page.getByTestId('settings-msg')).toContainText('לא נשמר');
@@ -100,10 +100,10 @@ test('settings: a merge window change affects how feedings are counted', async (
   await install(page);
   await page.getByTestId('tab-summary').click();
   await expect(page.getByTestId('sum-הנקות (האכלות)').locator('td').nth(0)).toHaveText('2');
-  await openSettings(page, 'behaviour');
+  await openSettings(page, 'feeding');
   await page.getByTestId('merge-window').fill('45');
   await page.getByTestId('save-merge').click();
-  await expect(page.getByTestId('sect-behaviour').getByTestId('settings-msg')).toHaveText('נשמר');
+  await expect(page.getByTestId('sect-feeding').getByTestId('settings-msg')).toHaveText('נשמר');
   await page.getByTestId('tab-summary').click();
   await expect(page.getByTestId('sum-הנקות (האכלות)').locator('td').nth(0)).toHaveText('1');
 });
@@ -156,8 +156,15 @@ test('settings: six sections with an icon and a title each, in order', async ({ 
   // (owner, F21) activity: tummy time on or off, its goal and this phone's icon (the section's icon)
   await expect(page.locator('.srow .sic')).toHaveText(['👤', '🍼', '🦭', '💊', '🌙', '🛠️']);
   await expect(page.locator('.srow b')).toHaveText(['אני והמשפחה', 'האכלה', 'פעילות', 'תרופות', 'תצוגה והתנהגות', 'מתקדם']);
-  const cats = ['family', 'feeding', 'activity', 'medicines', 'behaviour', 'advanced'] as const;
-  const heads = ['👤אני והמשפחה', '🍼האכלה', '🦭פעילות', '💊תרופות', '🌙תצוגה והתנהגות', '🛠️מתקדם'];
+  // (owner, 6 Dec) "תרופות" opens the medicines screen itself, with no page of its own in between
+  await page.getByTestId('set-medicines').click();
+  await expect(page.getByTestId('medicines')).toBeVisible();
+  await expect(page.getByTestId('open-medicines')).toHaveCount(0);
+  await expect(page.getByTestId('sect-medicines')).toHaveCount(0);
+  await page.getByTestId('med-back').click();
+  await expect(page.getByTestId('settings-menu')).toBeVisible();
+  const cats = ['family', 'feeding', 'activity', 'behaviour', 'advanced'] as const;
+  const heads = ['👤אני והמשפחה', '🍼האכלה', '🦭פעילות', '🌙תצוגה והתנהגות', '🛠️מתקדם'];
   for (const [i, c] of cats.entries()) {
     await openSettings(page, c);
     await expect(page.locator('.sect-h')).toHaveText([heads[i]!]);
@@ -166,13 +173,14 @@ test('settings: six sections with an icon and a title each, in order', async ({ 
   await expect(page.getByTestId('sect-activity').getByTestId('tummy-on')).toHaveAttribute('aria-checked', 'false');
   await openSettings(page, 'feeding');
   await expect(page.getByTestId('sect-feeding').getByTestId('feeding-breast')).toBeVisible();
+  // (owner, 6 Dec) the merge window is in feeding, named for feedings, and no longer in display and behaviour
+  await expect(page.getByTestId('sect-feeding').getByTestId('merge-window')).toBeVisible();
+  await expect(page.getByTestId('sect-feeding').getByText('חלון איחוד האכלות (דקות)')).toBeVisible();
   await openSettings(page, 'family');
   await expect(page.getByTestId('sect-family').getByTestId('baby-name')).toBeVisible();
-  await openSettings(page, 'medicines');
-  await expect(page.getByTestId('sect-medicines').getByTestId('open-medicines')).toBeVisible();
   await openSettings(page, 'behaviour');
   await expect(page.getByTestId('sect-behaviour').getByTestId('night-auto')).toBeVisible();
-  await expect(page.getByTestId('sect-behaviour').getByTestId('merge-window')).toBeVisible();
+  await expect(page.getByTestId('merge-window')).toHaveCount(0);
   await openSettings(page, 'advanced');
   await expect(page.getByTestId('sect-advanced').getByTestId('sync-now')).toBeVisible();
   await expect(page.getByTestId('sect-advanced').getByTestId('reset')).toBeVisible();
@@ -182,16 +190,15 @@ test('settings: six sections with an icon and a title each, in order', async ({ 
 test('settings: back from the medicine form, and the Settings tab returns to Settings from anywhere inside it', async ({ page }) => {
   await install(page);
   await openSettings(page, 'medicines');
-  await page.getByTestId('open-medicines').click();
   await page.getByTestId('med-add').click();
   await page.getByTestId('med-back-settings').click();
-  await expect(page.getByTestId('sect-medicines')).toBeVisible(); // (F24) back to the category it was opened from
-  for (const deeper of [['open-medicines'], ['open-medicines', 'med-add']]) {
+  await expect(page.getByTestId('settings-menu')).toBeVisible(); // (owner, 6 Dec) back to the list of categories
+  for (const deeper of [[], ['med-add']]) {
     await openSettings(page, 'medicines');
     for (const id of deeper) await page.getByTestId(id).click();
-    await expect(page.getByTestId('sect-medicines')).toBeHidden();
     await page.getByTestId('tab-settings').click();
     await expect(page.getByTestId('settings-menu')).toBeVisible(); // the tab: Settings from the start, its list
+    await expect(page.getByTestId('medicines')).toHaveCount(0);
   }
 });
 

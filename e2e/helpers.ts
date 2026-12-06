@@ -132,5 +132,6 @@ export async function openSettings(page: Page, cat: 'family' | 'feeding' | 'acti
   const back = page.getByTestId('settings-back');
   if (await back.isVisible()) await back.click();
   await page.getByTestId(`set-${cat}`).click();
-  await page.getByTestId(`sect-${cat}`).waitFor();
+  // (owner, 6 Dec) the medicines category is the medicines screen itself
+  await page.getByTestId(cat === 'medicines' ? 'medicines' : `sect-${cat}`).waitFor();
 }

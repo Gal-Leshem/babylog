@@ -248,7 +248,6 @@ test('renaming a medicine or changing its icon shows in the recent list and in h
   await page.getByTestId('btn-med').click();
   await expect(page.getByTestId('recent-row').first()).toContainText('ברזלל');
   await openSettings(page, 'medicines');
-  await page.getByTestId('open-medicines').click();
   await page.locator('[data-testid="med-row"][data-id="m1"]').getByTestId('med-edit').click();
   await page.getByTestId('med-name').fill('ברזל');
   await page.getByTestId('med-icon-cheerful-1').click(); // 🧸

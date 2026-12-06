@@ -93,10 +93,9 @@ export function Settings() {
   // a category opens at its top, and the list comes back where it was left (the top)
   useEffect(() => document.querySelector('.main')?.scrollTo(0, 0), [cat]);
   const [msg, setMsg] = useState('');
-  const [msgWhere, setMsgWhere] = useState<'details' | 'behaviour'>('details');
+  const [msgWhere, setMsgWhere] = useState<'details' | 'feeding'>('details');
   const [confirmReset, setConfirmReset] = useState(false);
   const [dirty, setDirty] = useState(false);
-  const [medsOpen, setMedsOpen] = useState(false);
   const [logOpen, setLogOpen] = useState(false);
   const [fbOpen, setFbOpen] = useState(false);
   const [privacyOpen, setPrivacyOpen] = useState(false);
@@ -121,7 +120,7 @@ export function Settings() {
     set((e.target as HTMLInputElement).value);
   };
 
-  const save = (where: 'details' | 'behaviour') => {
+  const save = (where: 'details' | 'feeding') => {
     setMsgWhere(where);
     const n = Number(win);
     const res = engine.dispatch({
@@ -161,10 +160,12 @@ export function Settings() {
     );
   }
 
-  if (medsOpen) {
+  // (owner, 6 Dec) the medicines category opens the medicines screen itself (it had a page with one button leading there);
+  // as a category it comes back after a theme reload too
+  if (cat === 'medicines') {
     return (
       <section class="page" data-testid="settings">
-        <Medicines onBack={() => setMedsOpen(false)} />
+        <Medicines onBack={() => setCat(null)} />
       </section>
     );
   }
@@ -174,7 +175,7 @@ export function Settings() {
   // (F21) this phone's icon, set with its prefs (usePrefs above re-renders on a change)
   const tummyIcon = KIND_ICON.tummy;
   const activeMeds = st.settings.medicines.filter((m) => m.status === 'active');
-  const msgAt = (where: 'details' | 'behaviour') => msg && msgWhere === where && <span data-testid="settings-msg">{msg}</span>;
+  const msgAt = (where: 'details' | 'feeding') => msg && msgWhere === where && <span data-testid="settings-msg">{msg}</span>;
   return (
     <section class="page" data-testid="settings">
       {cat === null ? (
@@ -316,6 +317,18 @@ export function Settings() {
             כל בקבוק חדש מתחיל מההגדרה של הסוג שלו, ואפשר לתקן מיד אחרי הרישום. המינונים לפי הנחיית הרופא או האריזה.
           </p>
         ),
+        // (owner, 6 Dec) the merge window is about feedings (a bottle joins a nursing too): here, named for feedings
+        <h3 key="h-merge">חלון איחוד האכלות (דקות)</h3>,
+        <input key="w" data-testid="merge-window" type="number" inputMode="numeric" min={0} max={180} value={win} onInput={edit(setWin)} />,
+        <p class="muted" key="wm">
+          הנקות ובקבוקים בהפרש של עד כמה דקות זה מזה נספרים כהאכלה אחת (נשמר בגיליון, לשני ההורים).
+        </p>,
+        <div class="actions" key="a">
+          <button type="button" class="primary" data-testid="save-merge" onClick={() => save('feeding')}>
+            שמירה
+          </button>
+          {msgAt('feeding')}
+        </div>,
       ])}
 
       {/* (owner, F21) tummy time: on or off for both phones, the parents' own goal, and this phone's icon */}
@@ -371,17 +384,6 @@ export function Settings() {
         ),
       ])}
 
-      {cat === 'medicines' && section('medicines', '💊', 'תרופות', [
-        <p class="muted" data-testid="meds-summary" key="s">
-          {activeMeds.length ? activeMeds.map((m) => `${m.icon} ${m.name}`).join(' · ') : 'אין תרופות פעילות'}
-        </p>,
-        <div class="actions" key="a">
-          <button type="button" data-testid="open-medicines" onClick={() => setMedsOpen(true)}>
-            ניהול תרופות
-          </button>
-        </div>,
-      ])}
-
       {cat === 'behaviour' && section('behaviour', '🌙', 'תצוגה והתנהגות', [
         <h3 key="h1">מצב לילה</h3>,
         <div class="chips" role="radiogroup" key="n">
@@ -421,17 +423,6 @@ export function Settings() {
         <p class="muted" key="mm">
           כפתור שנלחץ, הודעה וחלון שעולים, רישום חדש ברשימה. כבויות תמיד כשהאייפון מוגדר להפחתת תנועה (בהגדרות הנגישות). נשמר רק במכשיר הזה.
         </p>,
-        <h3 key="h3">חלון איחוד הנקות (דקות)</h3>,
-        <input key="w" data-testid="merge-window" type="number" inputMode="numeric" min={0} max={180} value={win} onInput={edit(setWin)} />,
-        <p class="muted" key="wm">
-          הנקות בהפרש של עד כמה דקות נספרות כהאכלה אחת (נשמר בגיליון, לשני ההורים).
-        </p>,
-        <div class="actions" key="a">
-          <button type="button" class="primary" data-testid="save-merge" onClick={() => save('behaviour')}>
-            שמירה
-          </button>
-          {msgAt('behaviour')}
-        </div>,
       ])}
 
       {cat === 'advanced' && section('advanced', '🛠️', 'מתקדם', [

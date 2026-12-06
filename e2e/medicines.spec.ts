@@ -7,8 +7,7 @@ test.beforeEach(async ({ request }) => {
 });
 
 const openMeds = async (page: import('@playwright/test').Page) => {
-  await openSettings(page, 'medicines');
-  await page.getByTestId('open-medicines').click();
+  await openSettings(page, 'medicines'); // the category opens the medicines screen itself
   await expect(page.getByTestId('medicines')).toBeVisible();
 };
 const row = (page: import('@playwright/test').Page, id: string) => page.locator(`[data-testid="med-row"][data-id="${id}"]`);
@@ -43,7 +42,7 @@ test('medicines: add one with an amount and unit, a schedule and a course; saved
       ['אנטיביוטיקה', '🧸', '5', 'מ״ל', 8, 'days', 7],
     ]);
   await page.getByTestId('med-back').click();
-  await expect(page.getByTestId('meds-summary')).toHaveText('☀️ ויטמין D · 🧸 אנטיביוטיקה');
+  await expect(page.getByTestId('set-medicines')).toContainText('ויטמין D · אנטיביוטיקה'); // the list of categories
 });
 
 test('medicines: as needed with an optional gap and daily maximum, a standard icon; mistakes are explained in Hebrew', async ({ page }) => {
@@ -97,8 +96,8 @@ test('medicines: vitamin D gets 400 IU until a date, can be archived and restore
   await expect(archived).toBeVisible();
   await expect(archived.getByTestId('med-delete')).toHaveCount(0);
   await page.getByTestId('med-back').click();
-  await expect(page.getByTestId('meds-summary')).toHaveText('אין תרופות פעילות');
-  await page.getByTestId('open-medicines').click();
+  await expect(page.getByTestId('set-medicines')).toContainText('אין תרופות פעילות');
+  await page.getByTestId('set-medicines').click();
   await archived.getByTestId('med-restore').click();
   await expect(row(page, 'vitamin_d')).toBeVisible();
 });
