@@ -151,7 +151,7 @@ export const FILTERS: { id: 'all' | EventType; label: string }[] = [
   { id: 'sleep', label: 'שינה' },
   { id: 'vitamin_d', label: 'תרופות ותוספים' }, // (owner, F24) was "ויטמין D ותרופות"
   // (F21) shown only while tummy time is on, or when the days shown hold some
-  { id: 'activity', label: 'זמן בטן' },
+  { id: 'activity', label: 'פעילות' }, // (owner, 6 Dec) was "זמן בטן"
 ];
 
 export type FilterId = (typeof FILTERS)[number]['id'];

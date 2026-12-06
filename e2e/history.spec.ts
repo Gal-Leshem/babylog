@@ -225,6 +225,7 @@ for (const width of [393, 360, 700]) {
     await api(request, { action: 'settings', set: { tummy: { on: true, goal: 0 } } });
     await install(page);
     await openHistory(page);
+    await expect(page.getByTestId('filter-activity')).toHaveText('פעילות'); // (owner, 6 Dec) was "זמן בטן"
     const box = async (id: string) => (await page.getByTestId(`filter-${id}`).boundingBox())!;
     const all = await box('all');
     const others = await Promise.all(['feed', 'diaper', 'sleep', 'vitamin_d', 'activity'].map(box));

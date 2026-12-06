@@ -534,6 +534,45 @@ test("an entry that arrives from the other phone glows briefly in the recent lis
   expect(await page.locator('.rrow.new').evaluate((e) => getComputedStyle(e).animationName)).toContain('arrived');
 });
 
+// (owner, 6 Dec) by day the recent list is a card with round corners and the square glow showed past them: the glow is now a
+// rounded shape inside the card (the row itself stays clear); at night the row glows as before
+test('by day the glow of an entry from the other phone stays inside the round corners of the list', async ({ page, request }) => {
+  await install(page);
+  await page.getByTestId('tab-settings').click();
+  await page.getByTestId('night-never').click();
+  await page.getByTestId('tab-home').click();
+  await api(request, { action: 'log', id: 'theirs-2', type: 'feed', detail: 'right', start: nowLocal(), user: 'Parent Two', source: 'app' });
+  const row = page.locator('.rrow.new');
+  await expect(row).toHaveCount(1, { timeout: 8_000 });
+  const g = await row.evaluate((r) => {
+    const card = r.closest('.recent')!.getBoundingClientRect();
+    const rb = r.getBoundingClientRect();
+    const b = getComputedStyle(r, '::before');
+    const px = (v: string) => parseFloat(v) || 0;
+    // the glow's box from its offsets in the row (a negative offset reaches beyond the row)
+    const glow = { left: rb.left + px(b.left), top: rb.top + px(b.top), right: rb.right - px(b.right), bottom: rb.bottom - px(b.bottom) };
+    const R = px(getComputedStyle(r.closest('.recent')!).borderTopLeftRadius);
+    const r2 = px(b.borderTopLeftRadius);
+    // every point of the glow's rounded corners must lie inside the card's rounded corners
+    const inside = (x: number, y: number) => {
+      const cx = x < card.left + R ? card.left + R : x > card.right - R ? card.right - R : x;
+      const cy = y < card.top + R ? card.top + R : y > card.bottom - R ? card.bottom - R : y;
+      return Math.hypot(x - cx, y - cy) <= R + 0.5;
+    };
+    let out = 0;
+    for (const [ox, oy, sx, sy] of [[glow.left + r2, glow.top + r2, -1, -1], [glow.right - r2, glow.top + r2, 1, -1]] as const)
+      for (let a = 0; a <= 90; a += 5) {
+        const t = (a * Math.PI) / 180;
+        if (!inside(ox + sx * r2 * Math.cos(t), oy + sy * r2 * Math.sin(t))) out++;
+      }
+    return { content: b.content, anim: b.animationName, rowBg: getComputedStyle(r).backgroundColor, out };
+  });
+  expect(g.content).not.toBe('none');
+  expect(g.anim).toBe('arrived');
+  expect(g.rowBg).toBe('rgba(0, 0, 0, 0)');
+  expect(g.out, 'no point of the glow outside the card').toBe(0);
+});
+
 
 // Owner: two taps to log something that happened a little while ago: the button, then "15" in the toast.
 test.describe('the toast after a one-tap log: "it happened earlier"', () => {

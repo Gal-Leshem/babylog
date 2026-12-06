@@ -875,3 +875,10 @@ html:not([data-theme='night']) .isec .spark div.last span { background: var(--k)
 html:not([data-theme='night']) .isec .dots i { border-color: var(--c); }
 html:not([data-theme='night']) .isec .dots .on i { background: var(--k); border-color: var(--k); }
 html:not([data-theme='night']) .isec .q .qabout { color: var(--k); }
+
+/* (owner, 6 Dec) by day the recent list is a card with round corners: the square glow of an entry from the other phone
+   showed past them. By day the glow is a rounded shape inside the card, drawn behind the row; night keeps the row's glow. */
+html:not([data-theme='night']) .rrow { position: relative; isolation: isolate; }
+html:not([data-theme='night']) .rrow.new { background: transparent !important; }
+html:not([data-theme='night']) .rrow.new::before { content: ''; position: absolute; inset: 2px -4px; z-index: -1; border-radius: 12px; animation: arrived 3s ease-out forwards; }
+@media (prefers-reduced-motion: reduce) { html:not([data-theme='night']) .rrow.new::before { animation: none; } }

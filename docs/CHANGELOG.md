@@ -1132,3 +1132,10 @@ No names, addresses or secrets in this file (the repository is public).
 - Shipped with F26 (built by another conversation; the owner approved both together) in `8dceac9`: LIVE TEST PASSED,
   servers unchanged since 5a0dd37. Left for later: Settings in the same look; F25 icons.
 
+## 6 December 2026: two fixes after F24 stage 2 (owner)
+- The glow of an entry from the other phone was a square across the row and showed past the round corners of the recent
+  list's card by day: by day it is now a rounded shape inside the card, drawn behind the row (`.rrow.new::before`); night
+  keeps the row's glow. Test (`e2e/home.spec.ts`) checks every point of the glow's corners against the card's corners; it
+  failed without the fix and also fails for a square glow (38 points outside).
+- History's filter "זמן בטן" is now "פעילות" **(owner)**; test in `e2e/history.spec.ts`, failed without it.
+
