@@ -115,6 +115,34 @@ test('settings still scroll by touch, and the scroll position does not leak into
   expect((await state(page)).mainScrollTop).toBe(0); // a fresh tab starts at the top
 });
 
+test('settings: the list scrolled down opens a category at its top', async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 420 }); // (F24) a window short enough for the list of categories to scroll
+  await install(page);
+  await page.getByTestId('tab-settings').click();
+  await expect(page.getByTestId('settings-menu')).toBeVisible();
+  await drag(page, 200, 250, -300);
+  expect((await state(page)).mainScrollTop).toBeGreaterThan(20);
+  await page.getByTestId('set-family').click();
+  await expect(page.getByTestId('sect-family')).toBeVisible();
+  await expect.poll(async () => (await state(page)).mainScrollTop).toBe(0);
+});
+
+// CI once lost a scroll set right after a category opened: the category's "back to the top" ran after paint, after it
+test('settings: a category scrolled the moment it opens keeps that scroll', async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 560 });
+  await install(page);
+  await page.getByTestId('tab-settings').click();
+  const top = await page.evaluate(async () => {
+    (document.querySelector('[data-testid="set-behaviour"]') as HTMLElement).click();
+    await new Promise((r) => setTimeout(r, 0)); // the page is drawn; a finger could already move it
+    const m = document.querySelector('.main')!;
+    m.scrollTop = 40;
+    await new Promise((r) => setTimeout(r, 300));
+    return m.scrollTop;
+  });
+  expect(top).toBe(40);
+});
+
 test('history: a long list scrolls to its last row', async ({ page, request }) => {
   await seed(request, events(40));
   await install(page);

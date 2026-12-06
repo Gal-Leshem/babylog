@@ -206,6 +206,10 @@ is reviewed against every skill that owns the file.
   category that shows it (`settings-msg` follows `msgWhere`).
 - (F24 Settings) One category's page fits at 852, so scroll tests on it passed on nothing -> they run at height 560.
 
+- (F24 Settings) A reset to the top in `useEffect` ran after paint and undid a scroll made right after the page appeared
+  (CI only) -> a scroll reset tied to what is drawn is a `useLayoutEffect`; force such a race inside one `page.evaluate`
+  (click, `setTimeout(0)`, scroll); after a temporary break, rebuild before every run (a stale build "reproduced" it).
+
 ## Verify
 `npm test`, `npm run typecheck`, `npm run build && npx playwright test --trace off` (one Playwright run at a time), and for layout
 or timing also `MOCK_DELAY=250` and the three heights. Screenshots of the change to the owner: day, night, 560.

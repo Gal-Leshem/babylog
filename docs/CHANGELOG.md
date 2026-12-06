@@ -1170,3 +1170,10 @@ No names, addresses or secrets in this file (the repository is public).
   comes back after a theme reload. Tests: `e2e/summary-settings.spec.ts` (the window in feeding and not in behaviour; the
   medicines screen right after the tap), both failed without the change; `e2e/pwa.spec.ts` now scrolls display and behaviour
   in a 480 px window (the page is shorter now, and shorter still at night).
+- Fix (found by CI on `dev`, `3ad05a2`): the theme-reload test lost Settings' scroll once. Opening a category resets the
+  scroll to the top in an effect that ran after paint, so a scroll made right after the page appeared (the test's, or a
+  quick finger on a slow phone) could be undone, and the reload saved 0. The reset now runs as the page is drawn
+  (`useLayoutEffect`) and not on mount (a fresh tab starts at the top; a theme reload restores its place). Proven by forcing the
+  timing (`e2e/scroll.spec.ts`, a scroll in the same moment the category opens: 0 without the fix, 40 with it); my first
+  "reproduction" under a CPU slowdown had run a stale build and was not one. Also new: a scrolled list opens a category at
+  its top (failed without the reset).

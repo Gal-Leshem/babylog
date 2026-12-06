@@ -1,5 +1,5 @@
 import type { JSX } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { NightMode, NightTint } from '../config';
 import { count, engine, setNightMode, setMotion, setNightTint, setTummyIconPref, useEngine, usePrefs } from '../state';
 import { TUMMY_GOALS, TUMMY_ICONS, tummyOf } from '../../shared/activity';
@@ -91,7 +91,13 @@ export function Settings() {
     return () => void (current = null);
   }, [cat]);
   // a category opens at its top, and the list comes back where it was left (the top)
-  useEffect(() => document.querySelector('.main')?.scrollTo(0, 0), [cat]);
+  // At once when the page is drawn (a layout effect: an effect after paint could undo a scroll the parent already made, and
+  // CI lost one that way); not on mount: each tab has a fresh scroll container, and after a theme reload App restores it.
+  const mounted = useRef(false);
+  useLayoutEffect(() => {
+    if (mounted.current) document.querySelector('.main')?.scrollTo(0, 0);
+    mounted.current = true;
+  }, [cat]);
   const [msg, setMsg] = useState('');
   const [msgWhere, setMsgWhere] = useState<'details' | 'feeding'>('details');
   const [confirmReset, setConfirmReset] = useState(false);

@@ -173,6 +173,10 @@ test.describe('the iPhone status bar follows a theme change while the app is ope
     // (F24) one category's page is short, and shorter at night: a short window so it scrolls in both themes
     await page.setViewportSize({ width: 393, height: 480 });
     await install(page);
+    // a slow phone (CI once lost the scroll: the category's reset to the top ran after paint, after this test's scroll)
+    const slow = async () => void (await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: 6 }));
+    await slow();
+    page.on('load', slow); // again after the reload: it does not carry over
     await openSettings(page, 'behaviour');
     await expect(page.getByTestId('sect-behaviour')).toBeVisible();
     // scroll Settings on purpose (how far a button sits from the top differs between machines)
