@@ -1129,5 +1129,6 @@ No names, addresses or secrets in this file (the repository is public).
   ink of the glyph in a screenshot, the day cards, pills and alignment), `e2e/soft.spec.ts` (Summary cards, age, timeline card,
   count colours; night as before), `e2e/insights.spec.ts` (layers; section colours; the older diaper-dot tests now turn the
   diaper layer on, since it is off by default), `tests/labels.test.ts`, `tests/config.test.ts`.
-- Left for later: Settings in the same look; F25 icons, F26 animations.
+- Shipped with F26 (built by another conversation; the owner approved both together) in `8dceac9`: LIVE TEST PASSED,
+  servers unchanged since 5a0dd37. Left for later: Settings in the same look; F25 icons.
 

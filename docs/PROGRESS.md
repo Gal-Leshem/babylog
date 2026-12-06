@@ -37,10 +37,11 @@ PASSED, pages deployed; the servers unchanged since `5a0dd37`); F22 bottle witho
 amount before it (4 Dec, `5a0dd37`, the last version with the old look: `docs/design/README.md` says how to go back).
 
 **F24 soft look** (5 Dec, owner): stage 1 shipped (decisions in `docs/BACKLOG.md` F24 and the `features` skill). **Stage 2
-(6 Dec):** History and Summary with insights (option A), approved by the owner to ship. Next, when the owner wants: Settings
-in the same look; F25 own icon set (the owner with an image model).
-**F26 light motion** (6 Dec, another conversation): researched, recorded, the owner chose, built and on `dev` (`docs/BACKLOG.md`
-F26, `docs/CHANGELOG.md`); a ship takes all of `dev`, so it goes out with F24 stage 2 once the owner says so. The features skill is over 150 lines: move its older
+(6 Dec):** History and Summary with insights (option A) live, shipped with F26 in `8dceac9` (LIVE TEST PASSED, pages report
+success, servers unchanged since 5a0dd37). Next, when the owner wants: Settings in the same look; F25 own icon set (the owner
+with an image model).
+**F26 light motion** (6 Dec, another conversation): live with F24 stage 2 (`8dceac9`, the owner approved shipping them
+together). Next: the owner checks on the phones that the press shows and that Reduce Motion turns it off. The features skill is over 150 lines: move its older
 history to the changelog at the next close.
 
 Next up: nothing in progress. **F21 tummy time** is live (30 Nov): off until the owner turns it on in Settings > "פעילות"
