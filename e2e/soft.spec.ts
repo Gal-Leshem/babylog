@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import { api, install, nowLocal, resetServer, seed, openSettings } from './helpers';
 
-// F24 (owner, 5 Dec): the soft look by day. Night keeps its own look as it was.
+// F24 (owner, 5 Dec): the soft look by day. (owner, 7 Dec) Night has the same look; only its colours are the night's
+// (before, night kept its old look: the tests below that said so now check the same shapes in the night's colours).
 
 test.beforeEach(async ({ request }) => {
   await resetServer(request);
@@ -71,7 +72,7 @@ test('by day every button has its colour, the icon in a circle above the label, 
   expect(await page.evaluate(() => document.fonts.ready.then(() => document.fonts.check('600 16px Rubik', 'שלום')))).toBe(true);
 });
 
-test('by day "התעורר" has the colours of a morning; at night it keeps the night look', async ({ page }) => {
+test('by day "התעורר" has the colours of a morning; at night the night\'s filled button', async ({ page }) => {
   await install(page);
   await theme(page, 'never');
   await page.getByTestId('btn-sleep').click();
@@ -83,8 +84,8 @@ test('by day "התעורר" has the colours of a morning; at night it keeps the 
   expect(day.border).toBe('rgba(0, 0, 0, 0)'); // only the warm ring, not the night's purple border around it
   await theme(page, 'always');
   const night = await look();
-  expect(night.img).toBe('none');
-  expect(night.circle).toBe('rgba(0, 0, 0, 0)');
+  expect(night.img).toBe('none'); // nothing bright at night
+  expect(night.circle).not.toBe('rgba(0, 0, 0, 0)'); // (owner, 7 Dec) the same icon circle, in a shade of the night
 });
 
 test('(owner, option 2) tummy time is a button beside the medicines; "הוספה בדיעבד" a white button the width of the screen', async ({ page, request }) => {
@@ -124,10 +125,10 @@ test('(owner, option 2) tummy time is a button beside the medicines; "הוספה
     expect(l.w).toBeGreaterThan(l.main - 2);
   }
   await theme(page, 'always');
-  expect((await late()).bg).toBe('rgba(0, 0, 0, 0)'); // night: the quiet link as before
+  expect((await late()).bg).toBe('rgb(20, 16, 11)'); // (owner, 7 Dec) night: the same card, in the night's surface
 });
 
-test('by day the recent list puts each icon in a light circle of its colour; at night there is none', async ({ page, request }) => {
+test('by day the recent list puts each icon in a light circle of its colour; at night one dark circle for all', async ({ page, request }) => {
   await seed(request, [
     { type: 'diaper', detail: 'wet', start: nowLocal(-30) },
     { type: 'feed', detail: 'left', start: nowLocal(-20) },
@@ -140,7 +141,9 @@ test('by day the recent list puts each icon in a light circle of its colour; at 
   expect(day[0]![1]).not.toBe(day[1]![1]);
   for (const [, bg] of day) expect(bg).not.toBe('rgba(0, 0, 0, 0)');
   await theme(page, 'always');
-  for (const [, bg] of await dots()) expect(bg).toBe('rgba(0, 0, 0, 0)');
+  const night = await dots();
+  for (const [, bg] of night) expect(bg).not.toBe('rgba(0, 0, 0, 0)'); // (owner, 7 Dec) the same circles at night
+  expect(night[0]![1]).toBe(night[1]![1]); // one dark shade: nothing bright in a dark room
 });
 
 test('(owner, F24) the status card: "האכלה אחרונה" where there is room; sleep without a title, its sun on top; a dose not yet given in words, no dot', async ({ page, request }) => {
@@ -172,8 +175,8 @@ test('(owner, F24) the status card: "האכלה אחרונה" where there is roo
 });
 
 // (owner, F24 stage 2, 6 Dec 2026) Summary by day: the age in a white card and the table as cards by subject, "היום / אתמול"
-// once above them, the numbers in the same two columns in every card. Night: one table as before.
-test('by day the summary table is four cards by subject; at night one table as before', async ({ page, request }) => {
+// once above them, the numbers in the same two columns in every card. (owner, 7 Dec) Night: the same cards, in its colours.
+test('the summary table is four cards by subject, by day and (owner, 7 Dec) at night', async ({ page, request }) => {
   await api(request, { action: 'settings', set: { tummy: { on: true, goal: 0 }, babyBirth: '2026-10-01' } });
   await seed(request, [{ type: 'diaper', detail: 'wet', start: nowLocal(-30) }]);
   await install(page);
@@ -210,9 +213,9 @@ test('by day the summary table is four cards by subject; at night one table as b
   await theme(page, 'always');
   await page.getByTestId('tab-summary').click();
   const night = await groups();
-  for (const g of night) expect(g.shown).toBe(false);
-  expect(await page.locator('.tlcard').evaluate((c) => getComputedStyle(c).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
-  expect(await page.locator('table.sum').evaluate((t) => getComputedStyle(t).display)).toBe('table');
+  for (const g of night) expect(g).toMatchObject({ shown: true, bg: 'rgb(20, 16, 11)', r: '20px' });
+  expect(await page.locator('.tlcard').evaluate((c) => getComputedStyle(c).backgroundColor)).toBe('rgb(20, 16, 11)');
+  expect(await page.locator('table.sum').evaluate((t) => getComputedStyle(t).display)).toBe('block');
 });
 
 /** CIE76 colour distance of two computed colours ("rgb(r, g, b)"): about 2 is just noticeable, 10 and more clearly apart. */
@@ -249,4 +252,77 @@ test('by day every kind on Home has a colour clearly apart from every other', as
       if (tint < 6 || circle < 12) close.push(`${a.id} / ${b.id}: tint ${tint.toFixed(1)}, circle ${circle.toFixed(1)}`);
     }
   expect(close).toEqual([]);
+});
+
+// (owner, 7 Dec 2026) "at night the old look stayed almost whole": the night has the new look, only its colours change. Every
+// piece below has the same shape and size by day and at night, on every screen, and its colours are the night's.
+test('at night every screen has the same shapes as by day, in the night\'s colours', async ({ page, request }) => {
+  await api(request, { action: 'settings', set: { tummy: { on: true, goal: 3 }, babyBirth: '2026-10-01' } });
+  await seed(request, [
+    { type: 'diaper', detail: 'wet', start: nowLocal(-30) },
+    { type: 'feed', detail: 'left', start: nowLocal(-20) },
+  ]);
+  await install(page);
+  const screens: [string, () => Promise<void>, string[]][] = [
+    ['home', async () => void (await page.getByTestId('tab-home').click()), ['.status', '.tile', '.big', '.big .ico', '.lrow', '.recent', '.rrow .dot']],
+    ['history', async () => void (await page.getByTestId('tab-history').click()), ['.chips.small .chip', '.hrow', '.hrow .hi']],
+    ['summary', async () => {
+      await page.getByTestId('tab-summary').click();
+      await page.getByTestId('view-day').click();
+    }, ['.sage', 'table.sum tbody', '.sum .shead', '.tlcard', '.cnt']],
+    ['settings', async () => {
+      await page.getByTestId('tab-settings').click();
+      await page.getByTestId('tab-settings').click();
+    }, ['.smenu', '.srow', '.srow .sic']],
+    ['category', async () => void (await openSettings(page, 'behaviour')), ['.sect', '.sect-h .emo', '.sect .chips:not(.icons)', '.sect .chips:not(.icons) .chip']],
+  ];
+  const shape = (sels: string[]) =>
+    page.evaluate((ss) => ss.map((s) => {
+      const e = document.querySelector(s);
+      if (!e) return [s, 'missing'];
+      const r = e.getBoundingClientRect();
+      const c = getComputedStyle(e);
+      return [s, Math.round(r.width), Math.round(r.height), c.borderTopLeftRadius, c.display];
+    }), sels);
+  const looks: Record<string, unknown[]> = {};
+  await theme(page, 'never');
+  for (const [name, open, sels] of screens) {
+    await open();
+    looks[name] = await shape(sels);
+  }
+  await theme(page, 'always');
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(0, 0, 0)');
+  for (const [name, open, sels] of screens) {
+    await open();
+    expect.soft(await shape(sels), name).toEqual(looks[name]);
+  }
+  // the night's colours: dark cards, no white anywhere
+  const whites = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => getComputedStyle(e).backgroundColor === 'rgb(255, 255, 255)').length);
+  expect(whites).toBe(0);
+});
+
+// (owner, 7 Dec 2026) the three tiles at the top of Home: their lines in the middle of the tile, across and down
+test('the status tiles hold their lines in the middle, across and down, by day and at night', async ({ page, request }) => {
+  await seed(request, [{ type: 'feed', detail: 'right', start: nowLocal(-35), end: nowLocal(-20) }]);
+  await install(page);
+  const centred = () =>
+    page.locator('.status .tile').evaluateAll((ts) =>
+      ts.map((t) => {
+        const box = t.getBoundingClientRect();
+        const kids = [...t.children].filter((k) => k.textContent!.trim() && k.getBoundingClientRect().height > 0).map((k) => k.getBoundingClientRect()); // lines with words
+        const top = Math.min(...kids.map((k) => k.top));
+        const bottom = Math.max(...kids.map((k) => k.bottom));
+        const mids = kids.map((k) => (k.left + k.right) / 2);
+        return { down: Math.abs(top - box.top - (box.bottom - bottom)), across: Math.max(...mids.map((m) => Math.abs(m - (box.left + box.right) / 2))) };
+      }),
+    );
+  for (const mode of ['never', 'always'] as const) {
+    await theme(page, mode);
+    const tiles = await centred();
+    expect(tiles).toHaveLength(3);
+    for (const t of tiles) {
+      expect.soft(t.down, `${mode}: as much room above as below`).toBeLessThan(3);
+      expect.soft(t.across, `${mode}: centred across`).toBeLessThan(3);
+    }
+  }
 });

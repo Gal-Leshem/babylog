@@ -536,8 +536,8 @@ test('timeline layers: sleep and feeds by default, each on or off, the last one 
 });
 
 // (owner, F24 stage 2 option A, 6 Dec 2026) by day each section's heading is a soft band in its tint, and its chips and
-// "מה זה אומר?" are in its colour; night keeps the plain heading
-test('insights by day: each section heading a band in its tint, "מה זה אומר?" in its colour; night as it was', async ({ page, request }) => {
+// "מה זה אומר?" are in its colour; (owner, 7 Dec) at night the same band in the night's surface
+test('insights by day: each section heading a band in its tint, "מה זה אומר?" in its colour; at night the same band, dark', async ({ page, request }) => {
   await seed(request, week());
   await page.clock.setFixedTime(NOW);
   await install(page);
@@ -556,5 +556,5 @@ test('insights by day: each section heading a band in its tint, "מה זה או�
   await openSettings(page, 'behaviour');
   await page.getByTestId('night-always').click();
   await page.getByTestId('tab-summary').click();
-  expect((await look('sleep')).band).toBe('rgba(0, 0, 0, 0)');
+  expect((await look('sleep')).band).toBe('rgb(20, 16, 11)');
 });

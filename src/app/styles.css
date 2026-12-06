@@ -622,7 +622,9 @@ button.prow .t small { display: block; }
 .sum td .sub { font-size: 13px; font-weight: 500; color: var(--muted); }
 
 /* ---- (owner, F24) the soft look by day: pastel tints, white cards without outlines, the icon in a coloured circle ----
-   Every rule here is for the day theme only (html:not([data-theme='night'])); night keeps its own look as it was.
+   (owner, 7 Dec) The same look by night: only the colours change (the variables below; colour definitions stay day-only).
+   Every rule starts html:not([data-look='old']): it matches both themes (nothing sets data-look) with the same weight as
+   the day-only prefix it replaced, so the base rules it overrides stay overridden.
    Research and the owner's choices: docs/BACKLOG.md F24. */
 html:not([data-theme='night']) {
   --bg: #f8f5f8;
@@ -637,10 +639,60 @@ html:not([data-theme='night']) {
   --toast-fg: #fbf8ff;
   --soft-shadow: 0 1px 2px rgba(46, 42, 61, 0.04), 0 6px 18px rgba(46, 42, 61, 0.06);
   --hair: #f0ecf3;
+  --card: #ffffff;
+  --field: #f6f3f8;
+  --row-line: #f3f0f5;
+  --seg-bg: #efebf3;
+  --seg-bg2: #f1edf5;
+  --seg-on: #ffffff;
+  --rows-bg: #f8f6fa;
+  --rows-line: #ece8f0;
+  --chev: #b9b3c4;
+  --dash: #ded7e6;
+  --pic-bg: #e3dbf8;
+  --pic-fg: #5a479e;
+  --tabs-bg: rgba(255, 255, 255, 0.85);
+  --tab-fg: #a39dae;
+  --chip-on-bg: #2e2a3d;
+  --chip-on-fg: #ffffff;
+  --app-bg: linear-gradient(180deg, #fbf7f3 0%, #f7f3fa 55%, #f3f0fa 100%);
+  --sage-c: #d9f0dc;
+  --soft-danger: #c94a4a;
+  --list-shadow: drop-shadow(0 2px 8px rgba(46, 42, 61, 0.05));
 }
-html:not([data-theme='night']) #app { background: linear-gradient(180deg, #fbf7f3 0%, #f7f3fa 55%, #f3f0fa 100%); }
-html:not([data-theme='night']) .main { padding-left: 16px; padding-right: 16px; }
-html:not([data-theme='night']) .home { gap: 10px; }
+/* (owner, 7 Dec) night: the same shapes in the night's colours. No shadows (nothing shows on black): a hairline instead;
+   every kind the same dark circle (nothing bright in a dark room); the red tint follows through --line / --surface / --fg */
+html[data-theme='night'] {
+  --soft-shadow: 0 0 0 1px var(--line);
+  --hair: var(--line);
+  --card: var(--surface);
+  --field: var(--bg);
+  --row-line: var(--line);
+  --seg-bg: var(--bg);
+  --seg-bg2: var(--bg);
+  --seg-on: var(--line);
+  --rows-bg: var(--bg);
+  --rows-line: var(--line);
+  --chev: var(--muted);
+  --dash: var(--line);
+  --pic-bg: var(--line);
+  --pic-fg: var(--fg);
+  --tabs-bg: var(--bg);
+  --tab-fg: var(--muted);
+  --chip-on-bg: var(--accent);
+  --chip-on-fg: var(--accent-fg);
+  --app-bg: var(--bg);
+  --sage-c: var(--line);
+  --soft-danger: var(--danger);
+  --list-shadow: drop-shadow(0 0 1px var(--line)) drop-shadow(0 0 1px var(--line));
+  --c: var(--line);
+  --t: var(--surface);
+  --d: var(--line);
+  --k: var(--fg);
+}
+html:not([data-look='old']) #app { background: var(--app-bg); }
+html:not([data-look='old']) .main { padding-left: 16px; padding-right: 16px; }
+html:not([data-look='old']) .home { gap: 10px; }
 
 /* colour families: --c the icon's circle, --t the button's tint, --d the list's lighter circle, --k the dark text colour
    (section headings, chips, count titles). (owner, 6 Dec) every tile on Home clearly its own colour: feeding apricot, sleep
@@ -658,19 +710,22 @@ html:not([data-theme='night']) .t-tummy { --c: #bfe8e2; --t: #ddf4f0; --d: #e3f5
 html:not([data-theme='night']) .t-other { --c: #dbe2ea; --t: #f0f3f7; --d: #edf0f4; --k: #55657a; }
 
 /* the status tiles: one white card, three columns with hairlines */
-html:not([data-theme='night']) .status { gap: 0; background: var(--surface); border-radius: 22px; box-shadow: var(--soft-shadow); padding: 8px 2px; }
-html:not([data-theme='night']) .tile { background: transparent; border: none; border-radius: 0; padding: 2px 6px; }
-html:not([data-theme='night']) .tile + .tile { border-inline-start: 1px solid var(--hair); }
-html:not([data-theme='night']) .tile.warn { border-color: var(--hair); }
-html:not([data-theme='night']) .tl { font-size: 12px; font-weight: 500; }
-html:not([data-theme='night']) .tv { font-size: 15px; font-weight: 600; margin-top: 2px; }
+html:not([data-look='old']) .status { gap: 0; background: var(--surface); border-radius: 22px; box-shadow: var(--soft-shadow); padding: 8px 2px; }
+html:not([data-look='old']) .tile { background: transparent; border: none; border-radius: 0; padding: 2px 6px; }
+/* (owner, 7 Dec) each tile's lines in the middle of the tile, across and down (they sat at the top) */
+html:not([data-look='old']) .tile { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+html:not([data-look='old']) .tile .ts:empty { display: none; }
+html:not([data-look='old']) .tile + .tile { border-inline-start: 1px solid var(--hair); }
+html:not([data-look='old']) .tile.warn { border-color: var(--hair); }
+html:not([data-look='old']) .tl { font-size: 12px; font-weight: 500; }
+html:not([data-look='old']) .tv { font-size: 15px; font-weight: 600; margin-top: 2px; }
 
 /* the big buttons: a tint, no outline, the icon in a circle (a longer pill for two or more) always above the label */
-html:not([data-theme='night']) .grid,
-html:not([data-theme='night']) .feedrow,
-html:not([data-theme='night']) .row2 { gap: 10px; }
-html:not([data-theme='night']) :is(.feedrow, .row2, .row1) { container-type: size; }
-html:not([data-theme='night']) .big {
+html:not([data-look='old']) .grid,
+html:not([data-look='old']) .feedrow,
+html:not([data-look='old']) .row2 { gap: 10px; }
+html:not([data-look='old']) :is(.feedrow, .row2, .row1) { container-type: size; }
+html:not([data-look='old']) .big {
   border-color: transparent;
   border-radius: 24px;
   box-shadow: var(--soft-shadow);
@@ -683,9 +738,9 @@ html:not([data-theme='night']) .big {
   padding: 6px;
 }
 /* (owner) the icon above the label on every button, short ones too (night's feed row puts them side by side) */
-html:not([data-theme='night']) .big .inner { flex-direction: column; gap: 7px; }
-html:not([data-theme='night']) .feedrow .big .inner { padding-top: 12px; }
-html:not([data-theme='night']) .big .ico {
+html:not([data-look='old']) .big .inner { flex-direction: column; gap: 7px; }
+html:not([data-look='old']) .feedrow .big .inner { padding-top: 12px; }
+html:not([data-look='old']) .big .ico {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -699,182 +754,185 @@ html:not([data-theme='night']) .big .ico {
   letter-spacing: -1px;
   white-space: nowrap;
 }
-html:not([data-theme='night']) .big .sub { font-size: 12px; font-weight: 500; }
-html:not([data-theme='night']) .big .nexttag { top: 8px; inset-inline-start: 50%; transform: translateX(50%); background: var(--surface); color: var(--k, var(--accent)); font-weight: 600; padding: 3px 9px; box-shadow: 0 1px 3px rgba(46, 42, 61, 0.1); }
-html:not([data-theme='night']) .big.next { outline: none; box-shadow: inset 0 0 0 2px var(--k, var(--accent)), var(--soft-shadow); }
-html:not([data-theme='night']) .big.flash { background: var(--c, var(--accent)); color: var(--fg); }
+html:not([data-look='old']) .big .sub { font-size: 12px; font-weight: 500; }
+html:not([data-look='old']) .big .nexttag { top: 8px; inset-inline-start: 50%; transform: translateX(50%); background: var(--surface); color: var(--k, var(--accent)); font-weight: 600; padding: 3px 9px; box-shadow: 0 1px 3px rgba(46, 42, 61, 0.1); }
+html:not([data-look='old']) .big.next { outline: none; box-shadow: inset 0 0 0 2px var(--k, var(--accent)), var(--soft-shadow); }
+html:not([data-look='old']) .big.flash { background: var(--c, var(--accent)); color: var(--fg); }
 /* (owner) everything due today given: quiet and dashed, still a button */
-html:not([data-theme='night']) .big.done { background: transparent; border: 1.5px dashed #ded7e6; box-shadow: none; color: var(--muted); }
+html:not([data-look='old']) .big.done { background: transparent; border: 1.5px dashed var(--dash); box-shadow: none; color: var(--muted); }
 /* (owner) "התעורר" by day: the colours of a morning, not of the night */
 html:not([data-theme='night']) .big.sleep.asleep { background: linear-gradient(160deg, #fff4d8 0%, #ffe2be 100%); color: #5b3a12; border-color: transparent; box-shadow: inset 0 0 0 2px #f3be6a, var(--soft-shadow); }
 html:not([data-theme='night']) .big.sleep.asleep .ico { background: #ffd27a; }
+/* night: "התעורר" keeps the night's filled button; its icon's circle a shade of it */
+html[data-theme='night'] .big.sleep.asleep .ico { background: color-mix(in srgb, var(--accent-fg) 22%, transparent); }
 @container (min-height: 140px) {
-  html:not([data-theme='night']) .big .ico { min-width: 58px; height: 58px; font-size: 28px; }
+  html:not([data-look='old']) .big .ico { min-width: 58px; height: 58px; font-size: 28px; }
 }
 @container (max-height: 130px) {
-  html:not([data-theme='night']) .big { gap: 4px; font-size: 15px; }
-  html:not([data-theme='night']) .big .inner { gap: 4px; }
-  html:not([data-theme='night']) .big .ico { min-width: 40px; height: 40px; font-size: 20px; }
-  html:not([data-theme='night']) .feedrow .big .inner { padding-top: 10px; }
-  html:not([data-theme='night']) .big .nexttag { top: 5px; font-size: 10px; padding: 2px 7px; }
+  html:not([data-look='old']) .big { gap: 4px; font-size: 15px; }
+  html:not([data-look='old']) .big .inner { gap: 4px; }
+  html:not([data-look='old']) .big .ico { min-width: 40px; height: 40px; font-size: 20px; }
+  html:not([data-look='old']) .feedrow .big .inner { padding-top: 10px; }
+  html:not([data-look='old']) .big .nexttag { top: 5px; font-size: 10px; padding: 2px 7px; }
 }
 @container (max-height: 92px) {
-  html:not([data-theme='night']) .big { gap: 2px; font-size: 14px; }
-  html:not([data-theme='night']) .big .inner { gap: 2px; }
-  html:not([data-theme='night']) .big .ico { min-width: 32px; height: 32px; font-size: 17px; }
-  html:not([data-theme='night']) .feedrow .big { padding: 3px; }
-  html:not([data-theme='night']) .feedrow .big .inner { padding-top: 0; }
-  html:not([data-theme='night']) .feedrow .big .ico { min-width: 28px; height: 28px; font-size: 15px; }
-  html:not([data-theme='night']) .big .nexttag { position: static; transform: none; font-size: 9.5px; padding: 1px 6px; margin-bottom: 1px; }
+  html:not([data-look='old']) .big { gap: 2px; font-size: 14px; }
+  html:not([data-look='old']) .big .inner { gap: 2px; }
+  html:not([data-look='old']) .big .ico { min-width: 32px; height: 32px; font-size: 17px; }
+  html:not([data-look='old']) .feedrow .big { padding: 3px; }
+  html:not([data-look='old']) .feedrow .big .inner { padding-top: 0; }
+  html:not([data-look='old']) .feedrow .big .ico { min-width: 28px; height: 28px; font-size: 15px; }
+  html:not([data-look='old']) .big .nexttag { position: static; transform: none; font-size: 9.5px; padding: 1px 6px; margin-bottom: 1px; }
 }
 @container (max-height: 72px) {
-  html:not([data-theme='night']) .feedrow .big { padding: 2px; font-size: 13px; line-height: 1.1; }
-  html:not([data-theme='night']) .feedrow .big .inner { gap: 1px; }
-  html:not([data-theme='night']) .feedrow .big .ico { min-width: 24px; height: 24px; font-size: 13px; padding: 0 3px; }
-  html:not([data-theme='night']) .feedrow .big .nexttag { font-size: 9px; padding: 1px 5px; margin-bottom: 0; }
+  html:not([data-look='old']) .feedrow .big { padding: 2px; font-size: 13px; line-height: 1.1; }
+  html:not([data-look='old']) .feedrow .big .inner { gap: 1px; }
+  html:not([data-look='old']) .feedrow .big .ico { min-width: 24px; height: 24px; font-size: 13px; padding: 0 3px; }
+  html:not([data-look='old']) .feedrow .big .nexttag { font-size: 9px; padding: 1px 5px; margin-bottom: 0; }
 }
 
 /* (owner, F24) tummy time's dots under its label, in its teal */
-html:not([data-theme='night']) .big .tdots { font-size: 10px; letter-spacing: 3px; color: var(--k); }
+html:not([data-look='old']) .big .tdots { font-size: 10px; letter-spacing: 3px; color: var(--k); }
 /* (owner, F24) "הוספה בדיעבד": a white button the width of the screen, the "+" in a lilac circle */
-html:not([data-theme='night']) .lrow { display: grid; grid-template-columns: 1fr; background: var(--surface); border-radius: 18px; box-shadow: var(--soft-shadow); }
-html:not([data-theme='night']) .lrow .link { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 10px; color: var(--fg); font-size: 15px; font-weight: 600; }
-html:not([data-theme='night']) .lrow .pic { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: #e3dbf8; color: #5a479e; font-size: 19px; font-weight: 500; }
+html:not([data-look='old']) .lrow { display: grid; grid-template-columns: 1fr; background: var(--surface); border-radius: 18px; box-shadow: var(--soft-shadow); }
+html:not([data-look='old']) .lrow .link { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 10px; color: var(--fg); font-size: 15px; font-weight: 600; }
+html:not([data-look='old']) .lrow .pic { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--pic-bg); color: var(--pic-fg); font-size: 19px; font-weight: 500; }
 
 /* the recent list: a white card, each icon in a light circle of its colour */
 /* (both themes) the icon's own box: one icon and two icons make rows of the same height */
 .ri .dot { display: inline-flex; align-items: center; justify-content: center; height: 28px; }
-html:not([data-theme='night']) .recent { background: var(--surface); border-radius: 22px; box-shadow: var(--soft-shadow); padding: 0 12px; }
-html:not([data-theme='night']) .rrow { border-bottom-color: #f3f0f5; padding: 4px 0; font-size: 15px; }
-html:not([data-theme='night']) .recent li:last-child .rrow { border-bottom-color: transparent; }
-html:not([data-theme='night']) .rl { font-weight: 500; }
-html:not([data-theme='night']) .ri .dot { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; padding: 0 5px; border-radius: 999px; background: var(--d, transparent); font-size: 14px; letter-spacing: -1px; }
+html:not([data-look='old']) .recent { background: var(--surface); border-radius: 22px; box-shadow: var(--soft-shadow); padding: 0 12px; }
+html:not([data-look='old']) .rrow { border-bottom-color: var(--row-line); padding: 4px 0; font-size: 15px; }
+html:not([data-look='old']) .recent li:last-child .rrow { border-bottom-color: transparent; }
+html:not([data-look='old']) .rl { font-weight: 500; }
+html:not([data-look='old']) .ri .dot { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; padding: 0 5px; border-radius: 999px; background: var(--d, transparent); font-size: 14px; letter-spacing: -1px; }
 
 /* short screens: tighter gaps, a shorter list, four equal button rows, so every button keeps 56 px */
 @media (max-height: 700px) {
-  html:not([data-theme='night']) .lrow .link { min-height: 40px; }
-  html:not([data-theme='night']) .recent { max-height: 112px; }
+  html:not([data-look='old']) .lrow .link { min-height: 40px; }
+  html:not([data-look='old']) .recent { max-height: 112px; }
 }
 @media (max-height: 620px) {
-  html:not([data-theme='night']) .home,
-  html:not([data-theme='night']) .grid,
-  html:not([data-theme='night']) .feedrow,
-  html:not([data-theme='night']) .row2 { gap: 7px; }
-  html:not([data-theme='night']) .grid:not(.nomeds) { grid-template-rows: repeat(4, minmax(0, 1fr)); }
-  html:not([data-theme='night']) .status { padding: 5px 2px; }
-  html:not([data-theme='night']) .tv { font-size: 14px; line-height: 1.2; }
-  html:not([data-theme='night']) .recent { max-height: 70px; }
-  html:not([data-theme='night']) .rrow { padding: 2px 0; }
-  html:not([data-theme='night']) .lrow .link { min-height: 36px; font-size: 14px; }
-  html:not([data-theme='night']) .lrow .pic { width: 24px; height: 24px; font-size: 14px; }
+  html:not([data-look='old']) .home,
+  html:not([data-look='old']) .grid,
+  html:not([data-look='old']) .feedrow,
+  html:not([data-look='old']) .row2 { gap: 7px; }
+  html:not([data-look='old']) .grid:not(.nomeds) { grid-template-rows: repeat(4, minmax(0, 1fr)); }
+  html:not([data-look='old']) .status { padding: 5px 2px; }
+  html:not([data-look='old']) .tv { font-size: 14px; line-height: 1.2; }
+  html:not([data-look='old']) .recent { max-height: 70px; }
+  html:not([data-look='old']) .rrow { padding: 2px 0; }
+  html:not([data-look='old']) .lrow .link { min-height: 36px; font-size: 14px; }
+  html:not([data-look='old']) .lrow .pic { width: 24px; height: 24px; font-size: 14px; }
 }
 
 /* the toast and the tab bar */
-html:not([data-theme='night']) .toast { border-radius: 22px; box-shadow: 0 10px 30px rgba(46, 42, 61, 0.25); }
-html:not([data-theme='night']) .tabs { background: rgba(255, 255, 255, 0.85); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border-top: none; box-shadow: 0 -1px 0 rgba(46, 42, 61, 0.05); }
-html:not([data-theme='night']) .tabs button { color: #a39dae; font-weight: 500; }
-html:not([data-theme='night']) .tabs button.on { color: var(--accent); font-weight: 600; }
+html:not([data-look='old']) .toast { border-radius: 22px; box-shadow: 0 10px 30px rgba(46, 42, 61, 0.25); }
+html:not([data-look='old']) .tabs { background: var(--tabs-bg); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border-top: none; box-shadow: 0 -1px 0 rgba(46, 42, 61, 0.05); }
+html:not([data-look='old']) .tabs button { color: var(--tab-fg); font-weight: 500; }
+html:not([data-look='old']) .tabs button.on { color: var(--accent); font-weight: 600; }
 
 /* the other screens, for now only the shared pieces: cards without outlines, soft chips and switches */
-html:not([data-theme='night']) .seg { background: #efebf3; border-radius: 14px; }
-html:not([data-theme='night']) .seg button.on { background: var(--surface); color: var(--fg); box-shadow: 0 1px 4px rgba(46, 42, 61, 0.1); }
-html:not([data-theme='night']) .chip { border-color: transparent; box-shadow: 0 1px 3px rgba(46, 42, 61, 0.06); font-weight: 500; }
-html:not([data-theme='night']) .chip.on { box-shadow: none; }
-html:not([data-theme='night']) .daynav > button { border-color: transparent; border-radius: 50%; box-shadow: 0 1px 4px rgba(46, 42, 61, 0.08); }
-html:not([data-theme='night']) :is(.sect, .ins, .q, .cnt, .med, .medbtn) { border-color: transparent; border-radius: 20px; box-shadow: var(--soft-shadow); }
+html:not([data-look='old']) .seg { background: var(--seg-bg); border-radius: 14px; }
+html:not([data-look='old']) .seg button.on { background: var(--seg-on); color: var(--fg); box-shadow: 0 1px 4px rgba(46, 42, 61, 0.1); }
+html:not([data-look='old']) .chip { border-color: transparent; box-shadow: 0 1px 3px rgba(46, 42, 61, 0.06); font-weight: 500; }
+html:not([data-look='old']) .chip.on { box-shadow: none; }
+/* night: no shadows show on black; plain chips and the day arrows keep a hairline */
+html[data-theme='night'] :is(.chip:not(.on), .daynav > button) { border-color: var(--line); }
+html:not([data-look='old']) .daynav > button { border-color: transparent; border-radius: 50%; box-shadow: 0 1px 4px rgba(46, 42, 61, 0.08); }
+html:not([data-look='old']) :is(.sect, .ins, .q, .cnt, .med, .medbtn) { border-color: transparent; border-radius: 20px; box-shadow: var(--soft-shadow); }
 
 /* ---------- (owner, F24 stage 2) History: the chips, each day's entries in one white card, icons in their colour ---------- */
 .chips .cbreak { flex-basis: 100%; height: 0; }
-html:not([data-theme='night']) .chips.small { margin: 10px 0 4px; gap: 5px; }
-html:not([data-theme='night']) .chips.small .chip { flex: none; padding: 6px 10px; font-size: 13px; background: #fff; box-shadow: 0 1px 2px rgba(46, 42, 61, 0.05), 0 3px 10px rgba(46, 42, 61, 0.05); }
-html:not([data-theme='night']) .chips.small .chip.on { background: #2e2a3d; color: #fff; box-shadow: none; }
-html:not([data-theme='night']) .hsince { text-align: center; margin: 8px 0 0; font-size: 13px; }
-html:not([data-theme='night']) [data-testid='history-list'] { margin: 4px 0 10px; filter: drop-shadow(0 2px 8px rgba(46, 42, 61, 0.05)); }
-html:not([data-theme='night']) [data-testid='history-list'] .hday { border-bottom-color: transparent; padding: 14px 6px 6px; font-weight: 600; }
-html:not([data-theme='night']) [data-testid='history-list'] > li:not(.hday, .empty) { background: #fff; padding: 0 14px; }
-html:not([data-theme='night']) [data-testid='history-list'] > li.gfirst { border-radius: 20px 20px 0 0; padding-top: 4px; }
-html:not([data-theme='night']) [data-testid='history-list'] > li.glast { border-radius: 0 0 20px 20px; padding-bottom: 4px; }
-html:not([data-theme='night']) [data-testid='history-list'] > li.gfirst.glast { border-radius: 20px; }
-html:not([data-theme='night']) .hrow { grid-template-columns: 58px 1fr auto; grid-template-areas: 'i l t' 'i m t'; gap: 1px 12px; align-items: center; padding: 10px 0; border-bottom-color: #f3f0f5; }
-html:not([data-theme='night']) li.glast > .hrow { border-bottom-color: transparent; }
+html:not([data-look='old']) .chips.small { margin: 10px 0 4px; gap: 5px; }
+html:not([data-look='old']) .chips.small .chip { flex: none; padding: 6px 10px; font-size: 13px; background: var(--card); box-shadow: 0 1px 2px rgba(46, 42, 61, 0.05), 0 3px 10px rgba(46, 42, 61, 0.05); }
+html:not([data-look='old']) .chips.small .chip.on { background: var(--chip-on-bg); color: var(--chip-on-fg); box-shadow: none; }
+html:not([data-look='old']) .hsince { text-align: center; margin: 8px 0 0; font-size: 13px; }
+html:not([data-look='old']) [data-testid='history-list'] { margin: 4px 0 10px; filter: var(--list-shadow); }
+html:not([data-look='old']) [data-testid='history-list'] .hday { border-bottom-color: transparent; padding: 14px 6px 6px; font-weight: 600; }
+html:not([data-look='old']) [data-testid='history-list'] > li:not(.hday, .empty) { background: var(--card); padding: 0 14px; }
+html:not([data-look='old']) [data-testid='history-list'] > li.gfirst { border-radius: 20px 20px 0 0; padding-top: 4px; }
+html:not([data-look='old']) [data-testid='history-list'] > li.glast { border-radius: 0 0 20px 20px; padding-bottom: 4px; }
+html:not([data-look='old']) [data-testid='history-list'] > li.gfirst.glast { border-radius: 20px; }
+html:not([data-look='old']) .hrow { grid-template-columns: 58px 1fr auto; grid-template-areas: 'i l t' 'i m t'; gap: 1px 12px; align-items: center; padding: 10px 0; border-bottom-color: var(--row-line); }
+html:not([data-look='old']) li.glast > .hrow { border-bottom-color: transparent; }
 /* a pill as wide as two emoji need; the column is as wide as the pill, so the rows stay aligned */
-html:not([data-theme='night']) .hrow .hi { grid-area: i; justify-self: center; display: inline-flex; align-items: center; justify-content: center; min-width: 40px; height: 40px; padding: 0 8px; box-sizing: border-box; border-radius: 999px; background: var(--d, #f3f0f5); font-size: 19px; }
-html:not([data-theme='night']) .hrow .hl { grid-area: l; font-size: 15.5px; font-weight: 600; }
-html:not([data-theme='night']) .hrow .hl small { font-weight: 500; }
-html:not([data-theme='night']) .hrow .hm { grid-area: m; grid-column: auto; font-size: 12.5px; }
-html:not([data-theme='night']) .hrow .ht { grid-area: t; font-size: 15px; font-weight: 600; }
-html:not([data-theme='night']) [data-testid='history-list'] .empty { background: #fff; border-radius: 20px; padding: 28px 14px; text-align: center; color: var(--muted); }
+html:not([data-look='old']) .hrow .hi { grid-area: i; justify-self: center; display: inline-flex; align-items: center; justify-content: center; min-width: 40px; height: 40px; padding: 0 8px; box-sizing: border-box; border-radius: 999px; background: var(--d, var(--row-line)); font-size: 19px; }
+html:not([data-look='old']) .hrow .hl { grid-area: l; font-size: 15.5px; font-weight: 600; }
+html:not([data-look='old']) .hrow .hl small { font-weight: 500; }
+html:not([data-look='old']) .hrow .hm { grid-area: m; grid-column: auto; font-size: 12.5px; }
+html:not([data-look='old']) .hrow .ht { grid-area: t; font-size: 15px; font-weight: 600; }
+html:not([data-look='old']) [data-testid='history-list'] .empty { background: var(--card); border-radius: 20px; padding: 28px 14px; text-align: center; color: var(--muted); }
 
 /* (owner, F24) the day arrows point outward, the earlier day to the right: an RTL line mirrors ‹ and ›, so they are set LTR */
 .daynav > button:not(.today) { direction: ltr; unicode-bidi: isolate; }
 
 /* ---------- (owner, F24 stage 2) Summary: the age in a white card, the table in cards by subject ---------- */
-html[data-theme='night'] .sum .shead { display: none; } /* night as it was: one table */
-html:not([data-theme='night']) .sage { background: #fff; border-radius: 22px; box-shadow: var(--soft-shadow); padding: 12px 14px; margin: 10px 0 4px; }
-html:not([data-theme='night']) .sage .ico { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: #d9f0dc; font-size: 17px; vertical-align: middle; margin-inline-end: 4px; }
-html:not([data-theme='night']) table.sum { display: block; margin-top: 6px; }
-html:not([data-theme='night']) .sum :is(thead, tbody) { display: block; }
-html:not([data-theme='night']) .sum thead { padding: 0 14px; }
-html:not([data-theme='night']) .sum tr { display: grid; grid-template-columns: 1fr 74px 74px; align-items: center; }
-html:not([data-theme='night']) .sum :is(th, td) { border-bottom: none; padding: 9px 4px; }
-html:not([data-theme='night']) .sum thead th { padding: 2px 4px; font-size: 12px; text-align: center; }
-html:not([data-theme='night']) .sum td { text-align: center; font-size: 16px; }
-html:not([data-theme='night']) .sum tbody { background: #fff; border-radius: 20px; box-shadow: var(--soft-shadow); padding: 4px 14px 6px; margin: 8px 0 10px; }
-html:not([data-theme='night']) .sum tbody tr:not(.shead) + tr :is(th, td) { border-top: 1px solid #f3f0f5; }
-html:not([data-theme='night']) .sum tr.shead { display: block; }
-html:not([data-theme='night']) .sum tr.shead th { display: flex; align-items: center; gap: 8px; padding: 8px 0 4px; font-size: 14px; font-weight: 700; color: var(--k); }
-html:not([data-theme='night']) .sum .sc { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: var(--c); font-size: 15px; }
-html:not([data-theme='night']) .sum tbody th { font-size: 15px; }
-html:not([data-theme='night']) .sum tbody th .emo { display: none; } /* the card's heading carries the icon */
-html:not([data-theme='night']) [data-testid='day-summary'] > p.muted { font-size: 12px; line-height: 1.45; padding: 0 6px; }
+html:not([data-look='old']) .sage { background: var(--card); border-radius: 22px; box-shadow: var(--soft-shadow); padding: 12px 14px; margin: 10px 0 4px; }
+html:not([data-look='old']) .sage .ico { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: var(--sage-c); font-size: 17px; vertical-align: middle; margin-inline-end: 4px; }
+html:not([data-look='old']) table.sum { display: block; margin-top: 6px; }
+html:not([data-look='old']) .sum :is(thead, tbody) { display: block; }
+html:not([data-look='old']) .sum thead { padding: 0 14px; }
+html:not([data-look='old']) .sum tr { display: grid; grid-template-columns: 1fr 74px 74px; align-items: center; }
+html:not([data-look='old']) .sum :is(th, td) { border-bottom: none; padding: 9px 4px; }
+html:not([data-look='old']) .sum thead th { padding: 2px 4px; font-size: 12px; text-align: center; }
+html:not([data-look='old']) .sum td { text-align: center; font-size: 16px; }
+html:not([data-look='old']) .sum tbody { background: var(--card); border-radius: 20px; box-shadow: var(--soft-shadow); padding: 4px 14px 6px; margin: 8px 0 10px; }
+html:not([data-look='old']) .sum tbody tr:not(.shead) + tr :is(th, td) { border-top: 1px solid var(--row-line); }
+html:not([data-look='old']) .sum tr.shead { display: block; }
+html:not([data-look='old']) .sum tr.shead th { display: flex; align-items: center; gap: 8px; padding: 8px 0 4px; font-size: 14px; font-weight: 700; color: var(--k); }
+html:not([data-look='old']) .sum .sc { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: var(--c); font-size: 15px; }
+html:not([data-look='old']) .sum tbody th { font-size: 15px; }
+html:not([data-look='old']) .sum tbody th .emo { display: none; } /* the card's heading carries the icon */
+html:not([data-look='old']) [data-testid='day-summary'] > p.muted { font-size: 12px; line-height: 1.45; padding: 0 6px; }
 
 /* ---------- (owner, F24 stage 2) the timeline: its layers (several on together), by day a white card; counts in their colour ---------- */
 .seg.layers { margin: 4px 0 8px; }
 .seg.layers button { font-size: 14px; font-weight: 500; }
 .seg.layers button.on { font-weight: 600; }
-html:not([data-theme='night']) .week h3 { font-size: 16px; margin: 18px 4px 2px; }
-html:not([data-theme='night']) .week .wk-sub { padding: 0 4px; font-size: 12px; }
+html:not([data-look='old']) .week h3 { font-size: 16px; margin: 18px 4px 2px; }
+html:not([data-look='old']) .week .wk-sub { padding: 0 4px; font-size: 12px; }
 html:not([data-theme='night']) .week { --pee: #5aa3e6; --poop: #b98a55; }
-html:not([data-theme='night']) .tlcard { background: #fff; border-radius: 20px; box-shadow: var(--soft-shadow); padding: 10px 12px 6px; margin: 8px 0 4px; }
-html:not([data-theme='night']) .rib { border-color: transparent; background: #f6f3f8; border-radius: 8px; height: 26px; }
+html:not([data-look='old']) .tlcard { background: var(--card); border-radius: 20px; box-shadow: var(--soft-shadow); padding: 10px 12px 6px; margin: 8px 0 4px; }
+html:not([data-look='old']) .rib { border-color: transparent; background: var(--field); border-radius: 8px; height: 26px; }
 html:not([data-theme='night']) :is(.rib, .tl-legend) .s { background: #b9b0f2; opacity: 1; }
 html:not([data-theme='night']) :is(.rib, .tl-legend) .f { background: #ec8f55; width: 3px; height: 12px; border-radius: 2px; }
-html:not([data-theme='night']) .tl-day { font-weight: 500; }
-html:not([data-theme='night']) .tl-legend { gap: 12px; }
-html:not([data-theme='night']) .cnt { padding: 10px 12px 8px; }
-html:not([data-theme='night']) .cnt .ie { color: var(--k); font-weight: 600; font-size: 12.5px; }
-html:not([data-theme='night']) .cnt .bar .bv:not(.mx) { background: var(--c, #dcd2f7); opacity: 1; border-radius: 5px 5px 2px 2px; }
-html:not([data-theme='night']) .cnt .bar.today .bv:not(.mx) { background: var(--t); box-shadow: inset 0 0 0 1.5px var(--c); }
-html:not([data-theme='night']) .cnt .bar.today .bd { color: var(--k); }
-html:not([data-theme='night']) .cnt .bar .bn { color: var(--fg); font-weight: 500; }
-html:not([data-theme='night']) .cnt :is(.bv.mx i.p1, .mleg i.p1) { background: var(--k); opacity: 0.55; }
-html:not([data-theme='night']) .cnt :is(.bv.mx i.p2, .mleg i.p2) { background: var(--c); opacity: 1; }
+html:not([data-look='old']) .tl-day { font-weight: 500; }
+html:not([data-look='old']) .tl-legend { gap: 12px; }
+html:not([data-look='old']) .cnt { padding: 10px 12px 8px; }
+html:not([data-look='old']) .cnt .ie { color: var(--k); font-weight: 600; font-size: 12.5px; }
+html:not([data-look='old']) .cnt .bar .bv:not(.mx) { background: var(--c, #dcd2f7); opacity: 1; border-radius: 5px 5px 2px 2px; }
+html:not([data-look='old']) .cnt .bar.today .bv:not(.mx) { background: var(--t); box-shadow: inset 0 0 0 1.5px var(--c); }
+html:not([data-look='old']) .cnt .bar.today .bd { color: var(--k); }
+html:not([data-look='old']) .cnt .bar .bn { color: var(--fg); font-weight: 500; }
+html:not([data-look='old']) .cnt :is(.bv.mx i.p1, .mleg i.p1) { background: var(--k); opacity: 0.55; }
+html:not([data-look='old']) .cnt :is(.bv.mx i.p2, .mleg i.p2) { background: var(--c); opacity: 1; }
 
 /* ---------- (owner, F24 stage 2, option A) insights: the subtle look with each section's colour: its heading a soft band in
    its tint, the chips, bars and "מה זה אומר?" in its colour ---------- */
-html:not([data-theme='night']) .isec .qsec { color: var(--k); background: var(--t); border-radius: 16px; padding: 8px 10px; margin: 20px 0 10px; font-size: 15px; gap: 8px; }
-html:not([data-theme='night']) .isec .qsec::after { display: none; }
-html:not([data-theme='night']) .isec .qsec .emo { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: #fff; font-size: 15px; }
-html:not([data-theme='night']) .isec .q { border-radius: 22px; }
-html:not([data-theme='night']) .isec .vbar { background: var(--t); }
-html:not([data-theme='night']) .isec .vbar i { background: var(--k); opacity: 0.75; }
-html:not([data-theme='night']) .isec .tr.same { background: var(--t); color: var(--k); }
-html:not([data-theme='night']) .isec :is(.pair, .parts) > div { background: var(--t); }
-html:not([data-theme='night']) .isec .parts > div.cur { box-shadow: inset 0 0 0 2px var(--k); }
-html:not([data-theme='night']) .isec .split i:first-child { background: var(--k); opacity: 0.75; }
-html:not([data-theme='night']) .isec .split i + i { background: var(--c); }
-html:not([data-theme='night']) .isec .spark span { background: var(--c); }
-html:not([data-theme='night']) .isec .spark div.last span { background: var(--k); opacity: 0.8; }
-html:not([data-theme='night']) .isec .dots i { border-color: var(--c); }
-html:not([data-theme='night']) .isec .dots .on i { background: var(--k); border-color: var(--k); }
-html:not([data-theme='night']) .isec .q .qabout { color: var(--k); }
+html:not([data-look='old']) .isec .qsec { color: var(--k); background: var(--t); border-radius: 16px; padding: 8px 10px; margin: 20px 0 10px; font-size: 15px; gap: 8px; }
+html:not([data-look='old']) .isec .qsec::after { display: none; }
+html:not([data-look='old']) .isec .qsec .emo { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: var(--card); font-size: 15px; }
+html:not([data-look='old']) .isec .q { border-radius: 22px; }
+html:not([data-look='old']) .isec .vbar { background: var(--t); }
+html:not([data-look='old']) .isec .vbar i { background: var(--k); opacity: 0.75; }
+html:not([data-look='old']) .isec .tr.same { background: var(--t); color: var(--k); }
+html:not([data-look='old']) .isec :is(.pair, .parts) > div { background: var(--t); }
+html:not([data-look='old']) .isec .parts > div.cur { box-shadow: inset 0 0 0 2px var(--k); }
+html:not([data-look='old']) .isec .split i:first-child { background: var(--k); opacity: 0.75; }
+html:not([data-look='old']) .isec .split i + i { background: var(--c); }
+html:not([data-look='old']) .isec .spark span { background: var(--c); }
+html:not([data-look='old']) .isec .spark div.last span { background: var(--k); opacity: 0.8; }
+html:not([data-look='old']) .isec .dots i { border-color: var(--c); }
+html:not([data-look='old']) .isec .dots .on i { background: var(--k); border-color: var(--k); }
+html:not([data-look='old']) .isec .q .qabout { color: var(--k); }
 
 /* (owner, 6 Dec) by day the recent list is a card with round corners: the square glow of an entry from the other phone
    showed past them. By day the glow is a rounded shape inside the card, drawn behind the row; night keeps the row's glow. */
-html:not([data-theme='night']) .rrow { position: relative; isolation: isolate; }
-html:not([data-theme='night']) .rrow.new { background: transparent !important; }
-html:not([data-theme='night']) .rrow.new::before { content: ''; position: absolute; inset: 2px -4px; z-index: -1; border-radius: 12px; animation: arrived 3s ease-out forwards; }
-@media (prefers-reduced-motion: reduce) { html:not([data-theme='night']) .rrow.new::before { animation: none; } }
+html:not([data-look='old']) .rrow { position: relative; isolation: isolate; }
+html:not([data-look='old']) .rrow.new { background: transparent !important; }
+html:not([data-look='old']) .rrow.new::before { content: ''; position: absolute; inset: 2px -4px; z-index: -1; border-radius: 12px; animation: arrived 3s ease-out forwards; }
+@media (prefers-reduced-motion: reduce) { html:not([data-look='old']) .rrow.new::before { animation: none; } }
 
 /* ---------- (owner, F24, 6 Dec) Settings: a list of categories, each opening its own page ---------- */
 .smenu { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 0 14px; margin: 10px 0 14px; }
@@ -888,37 +946,37 @@ html:not([data-theme='night']) .rrow.new::before { content: ''; position: absolu
 .sback { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 4px; background: none; border: none; color: var(--accent); font-size: 16px; font-weight: 600; }
 .sback span { font-size: 22px; direction: ltr; unicode-bidi: isolate; }
 html:not([data-theme='night']) .t-fam { --c: #e6def7; --k: #7a5fd0; }
-html:not([data-theme='night']) .page[data-testid='settings'] > h2 { font-size: 26px; margin: 6px 4px 6px; }
-html:not([data-theme='night']) .smenu { border: none; border-radius: 22px; box-shadow: var(--soft-shadow); }
-html:not([data-theme='night']) .srow { border-bottom-color: #f3f0f5; }
-html:not([data-theme='night']) .srow .sic { background: var(--c); }
-html:not([data-theme='night']) .srow .sch { color: #b9b3c4; }
+html:not([data-look='old']) .page[data-testid='settings'] > h2 { font-size: 26px; margin: 6px 4px 6px; }
+html:not([data-look='old']) .smenu { border: none; border-radius: 22px; box-shadow: var(--soft-shadow); }
+html:not([data-look='old']) .srow { border-bottom-color: var(--row-line); }
+html:not([data-look='old']) .srow .sic { background: var(--c); }
+html:not([data-look='old']) .srow .sch { color: var(--chev); }
 /* a category's page, by day: the section card polished (its icon in its colour, segmented choices, soft fields, a full-width
    save, other buttons as rows) */
-html:not([data-theme='night']) .sect { border: none; border-radius: 22px; box-shadow: var(--soft-shadow); padding: 14px 16px 16px; margin: 6px 0 14px; }
-html:not([data-theme='night']) .sect-h { border-bottom: none; padding-bottom: 2px; font-size: 19px; gap: 10px; }
-html:not([data-theme='night']) .sect-h .emo { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: var(--c, #efeaf7); font-size: 19px; }
+html:not([data-look='old']) .sect { border: none; border-radius: 22px; box-shadow: var(--soft-shadow); padding: 14px 16px 16px; margin: 6px 0 14px; }
+html:not([data-look='old']) .sect-h { border-bottom: none; padding-bottom: 2px; font-size: 19px; gap: 10px; }
+html:not([data-look='old']) .sect-h .emo { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: var(--c, #efeaf7); font-size: 19px; }
 html:not([data-theme='night']) [data-testid='sect-family'] { --c: #e6def7; --k: #7a5fd0; }
 html:not([data-theme='night']) [data-testid='sect-feeding'] { --c: #fdcba6; --k: #c0612a; }
 html:not([data-theme='night']) [data-testid='sect-activity'] { --c: #bfe8e2; --k: #2f8f84; }
 html:not([data-theme='night']) [data-testid='sect-medicines'] { --c: #f6e396; --k: #a07a0a; }
 html:not([data-theme='night']) [data-testid='sect-behaviour'] { --c: #d6cdf8; --k: #5b4fc4; }
 html:not([data-theme='night']) [data-testid='sect-advanced'] { --c: #dbe2ea; --k: #55657a; }
-html:not([data-theme='night']) .sect h3 { font-size: 12.5px; font-weight: 600; color: var(--muted); margin: 16px 2px 6px; }
-html:not([data-theme='night']) .sect .fl { font-size: 12.5px; margin: 12px 2px 4px; }
-html:not([data-theme='night']) .sect input { background: #f6f3f8; border: none; border-radius: 14px; min-height: 48px; font-size: 16px; padding: 0 14px; }
-html:not([data-theme='night']) .sect .chips:not(.icons) { flex-wrap: nowrap; background: #f1edf5; border-radius: 14px; padding: 3px; gap: 3px; }
-html:not([data-theme='night']) .sect .chips:not(.icons) .chip { flex: 1; border: none; box-shadow: none; background: transparent; border-radius: 11px; min-height: 40px; padding: 0 6px; font-weight: 500; color: var(--fg); }
-html:not([data-theme='night']) .sect .chips:not(.icons) .chip.on { background: #fff; color: var(--fg); font-weight: 600; box-shadow: 0 1px 4px rgba(46, 42, 61, 0.12); }
-html:not([data-theme='night']) .sect .chips.icons { gap: 8px; }
-html:not([data-theme='night']) .sect .chips.icons .chip { width: 48px; height: 48px; border-radius: 50%; padding: 0; background: #f6f3f8; box-shadow: none; border: none; display: inline-flex; align-items: center; justify-content: center; }
-html:not([data-theme='night']) .sect .chips.icons .chip.on { background: var(--c); box-shadow: inset 0 0 0 2px var(--k); }
-html:not([data-theme='night']) .sect .prow { border-bottom-color: #f3f0f5; padding: 12px 2px; }
-html:not([data-theme='night']) .sect .muted { font-size: 12.5px; line-height: 1.45; }
-html:not([data-theme='night']) .sect .actions button.primary { width: 100%; min-height: 50px; border-radius: 16px; font-size: 16px; }
-html:not([data-theme='night']) .sect .actions:has(> :is(button, a):not(.primary)) { flex-direction: column; gap: 0; background: #f8f6fa; border-radius: 16px; padding: 0 14px; }
-html:not([data-theme='night']) .sect .actions:has(> :is(button, a):not(.primary)) > :is(button, a) { width: 100%; min-height: 50px; display: flex; align-items: center; justify-content: space-between; background: none; border: none; border-bottom: 1px solid #ece8f0; border-radius: 0; box-shadow: none; padding: 0 2px; font-weight: 500; color: var(--fg); text-decoration: none; }
-html:not([data-theme='night']) .sect .actions:has(> :is(button, a):not(.primary)) > :is(button, a)::after { content: '‹'; color: #b9b3c4; font-size: 20px; direction: ltr; }
-html:not([data-theme='night']) .sect .actions:has(> :is(button, a):not(.primary)) > :last-child { border-bottom: none; }
-html:not([data-theme='night']) .sect .actions > button.danger { color: #c94a4a; }
-html:not([data-theme='night']) .sect .actions > button.danger::after { content: none; }
+html:not([data-look='old']) .sect h3 { font-size: 12.5px; font-weight: 600; color: var(--muted); margin: 16px 2px 6px; }
+html:not([data-look='old']) .sect .fl { font-size: 12.5px; margin: 12px 2px 4px; }
+html:not([data-look='old']) .sect input { background: var(--field); border: none; border-radius: 14px; min-height: 48px; font-size: 16px; padding: 0 14px; }
+html:not([data-look='old']) .sect .chips:not(.icons) { flex-wrap: nowrap; background: var(--seg-bg2); border-radius: 14px; padding: 3px; gap: 3px; }
+html:not([data-look='old']) .sect .chips:not(.icons) .chip { flex: 1; border: none; box-shadow: none; background: transparent; border-radius: 11px; min-height: 40px; padding: 0 6px; font-weight: 500; color: var(--fg); }
+html:not([data-look='old']) .sect .chips:not(.icons) .chip.on { background: var(--seg-on); color: var(--fg); font-weight: 600; box-shadow: 0 1px 4px rgba(46, 42, 61, 0.12); }
+html:not([data-look='old']) .sect .chips.icons { gap: 8px; }
+html:not([data-look='old']) .sect .chips.icons .chip { width: 48px; height: 48px; border-radius: 50%; padding: 0; background: var(--field); box-shadow: none; border: none; display: inline-flex; align-items: center; justify-content: center; }
+html:not([data-look='old']) .sect .chips.icons .chip.on { background: var(--c); box-shadow: inset 0 0 0 2px var(--k); }
+html:not([data-look='old']) .sect .prow { border-bottom-color: var(--row-line); padding: 12px 2px; }
+html:not([data-look='old']) .sect .muted { font-size: 12.5px; line-height: 1.45; }
+html:not([data-look='old']) .sect .actions button.primary { width: 100%; min-height: 50px; border-radius: 16px; font-size: 16px; }
+html:not([data-look='old']) .sect .actions:has(> :is(button, a):not(.primary)) { flex-direction: column; gap: 0; background: var(--rows-bg); border-radius: 16px; padding: 0 14px; }
+html:not([data-look='old']) .sect .actions:has(> :is(button, a):not(.primary)) > :is(button, a) { width: 100%; min-height: 50px; display: flex; align-items: center; justify-content: space-between; background: none; border: none; border-bottom: 1px solid var(--rows-line); border-radius: 0; box-shadow: none; padding: 0 2px; font-weight: 500; color: var(--fg); text-decoration: none; }
+html:not([data-look='old']) .sect .actions:has(> :is(button, a):not(.primary)) > :is(button, a)::after { content: '‹'; color: var(--chev); font-size: 20px; direction: ltr; }
+html:not([data-look='old']) .sect .actions:has(> :is(button, a):not(.primary)) > :last-child { border-bottom: none; }
+html:not([data-look='old']) .sect .actions > button.danger { color: var(--soft-danger); }
+html:not([data-look='old']) .sect .actions > button.danger::after { content: none; }
