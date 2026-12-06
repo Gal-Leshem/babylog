@@ -1193,3 +1193,7 @@ No names, addresses or secrets in this file (the repository is public).
 - "הנקה הבאה" at a glance **(owner)**: the button in the stronger shade of its colour, a 3 px ring, a filled tag in the dark
   shade, the icon on a light circle. Tests for both failed without the change.
 - Shipping was first refused by the session's permission check (a push to `main`); the owner then approved it in words.
+- The feed tile **(owner, 7 Dec, option 3 of a mockup)**: "לפני 1:24" and below it "בצד שמאל" / "בצד ימין" (it was
+  "לפני 1:24 · שמאל", which broke unevenly for "שמאל"); a bottle keeps "לפני X · 🍼" on one line. Test in
+  `e2e/home.spec.ts`: the time on one line, the side whole on the line below, at 393 / 375 / 360; failed without it. In the
+  full run, "an edit of the wake-up keeps who marked it" failed once under load (unrelated; 8 of 8 alone): watch it.

@@ -57,7 +57,20 @@ test('one tap on a feed button records it, shows it, and recommends the other si
   await install(page);
   await page.getByTestId('btn-feed_left').click();
   await expect(page.getByTestId('toast-text')).toContainText('נשמר: הנקה שמאל');
-  await expect(page.getByTestId('tile-feed')).toContainText('לפני 0:00 · שמאל');
+  await expect(page.getByTestId('tile-feed')).toContainText('לפני 0:00 בצד שמאל');
+  // (owner, 7 Dec) the time on one line, "בצד שמאל" whole on the line below it, at every width
+  for (const w of [393, 375, 360]) {
+    await page.setViewportSize({ width: w, height: 700 });
+    const [t, s] = await page.getByTestId('tile-feed').locator('.tv').evaluate((v) => {
+      const side = v.querySelector('.tvl')!.getBoundingClientRect();
+      const r = document.createRange();
+      r.setStart(v.firstChild!, 0);
+      r.setEnd(v.firstChild!, v.firstChild!.textContent!.trimEnd().length);
+      return [new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size, { lines: Math.round(side.height / parseFloat(getComputedStyle(v).lineHeight)), below: side.top >= r.getBoundingClientRect().bottom - 1 }];
+    });
+    expect(t, `the time on one line at ${w}`).toBe(1);
+    expect(s, `the side on one line below it at ${w}`).toEqual({ lines: 1, below: true });
+  }
   await expect(page.getByTestId('tile-feed')).toContainText('הבאה: ימין');
   await expect(page.getByTestId('btn-feed_right')).toHaveClass(/next/);
   await expect(page.getByTestId('btn-feed_left')).not.toHaveClass(/next/);
@@ -921,6 +934,6 @@ test('the feed tile counts from the latest side of a feeding made of several sid
     { type: 'feed', detail: 'left', start: nowLocal(-15) },
   ]);
   await install(page);
-  await expect(page.getByTestId('tile-feed')).toContainText(/לפני 0:1[56] · שמאל/);
+  await expect(page.getByTestId('tile-feed')).toContainText(/לפני 0:1[56] בצד שמאל/);
   await expect(page.getByTestId('tile-feed-sub')).toHaveText('הבאה: ימין');
 });

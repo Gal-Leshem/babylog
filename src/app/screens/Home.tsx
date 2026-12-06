@@ -143,7 +143,14 @@ export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onOpenTummy,
     m.full = recent.length >= RECENT_ROWS;
   }
 
-  const feedValue = last ? `לפני ${elapsedHM(now - parseLocal(last.start))} · ${last.type === 'bottle' ? '🍼' : side(last.detail)}` : '—';
+  const ago = last ? `לפני ${elapsedHM(now - parseLocal(last.start))}` : '';
+  // (owner, 7 Dec) a nursing reads "לפני 1:24" and below it "בצד שמאל" (it was "לפני 1:24 · שמאל", broken unevenly); a bottle
+  // keeps one line
+  const feedValue = !last ? '—' : last.type === 'bottle' ? `${ago} · 🍼` : (
+    <>
+      {ago} <span class="tvl" data-testid="tile-feed-side">בצד {side(last.detail)}</span>
+    </>
+  );
   const feedSub = feeding.breast ? (next ? `הבאה: ${side(next)}` : 'אין עדיין') : lastB ? eventLabel(lastB) : 'אין עדיין';
   const sleepValue =
     sleep.state === 'asleep' ? `${w.asleepFor} ${elapsedHM(now - sleep.since)}` : sleep.since !== null ? `${w.awakeFor} ${elapsedHM(now - sleep.since)}` : '—';

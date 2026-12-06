@@ -164,6 +164,7 @@ button.tile { font: inherit; color: inherit; width: 100%; cursor: pointer; }
 @container (max-width: 84px) { .tlx { display: none; } }
 .tl .emo { font-size: 13px; line-height: 1; }
 .tv { font-size: 14px; font-weight: 700; line-height: 1.25; }
+.tv .tvl { display: block; } /* (owner, 7 Dec) "בצד שמאל" on its own line under the time */
 .ts { font-size: 11px; color: var(--muted); min-height: 14px; }
 
 /* (owner, 7 Dec) the feeding, diaper and sleep rows one size (the feed row was taller); medicines and tummy time smaller */
