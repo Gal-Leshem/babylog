@@ -442,6 +442,13 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   (a medicine's or tummy time's icon) need either enough drawn choices or emoji kept for them; licence: our own drawings, or
   a free set (Tabler, MIT, was used in the round 2 mockup) as a base. Then mockups, then build: one icon component, an older
   phone keeps working (the stored data holds no icons, only types and the parents' emoji choices).
+  **Stage 2, round 1 (6 Dec, sent; day only, night unchanged):** History: the filter chips in one row that scrolls sideways
+  (the chosen one dark), each day's entries in a white card, every icon in a circle of its kind's colour, the time on the
+  left in bold. Summary: the age line in a white card with the sprout in a green circle; the day table as four cards by
+  subject (האכלה, חיתולים, שינה, תרופות ופעילות; a header with a coloured circle, "היום / אתמול" once above), the timeline
+  in a white card with pee and poop in their colours, each daily count card in its kind's colour. Insights: each section in
+  its colour (the header's circle, bars, chips, day-part tiles; the newest night stays the dark square). Checked at 393 x
+  852 and 360 x 560. Waiting for the owner.
   **The look before F24, to go back if the owner wants (owner, 5 Dec):** see "Going back" in `docs/design/README.md`.
 - **F26 Light animations (owner, 5 Dec): to explore**: small, quick motion that makes the soft look feel alive without
   slowing a tap: a button's press (a slight shrink and the circle's colour), the toast sliding in and out, a new entry
