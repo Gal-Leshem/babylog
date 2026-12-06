@@ -43,7 +43,9 @@ corners; History's filter "פעילות"; and in `55b672f` "העתקת נתונ�
 decisions of 6 Dec (`docs/BACKLOG.md` F24): colours A with every Home kind clearly apart (`e2e/soft.spec.ts` deltaE check),
 and Settings option 2 (a list of categories, each its own page; the open category survives a theme reload). Then live in
 `fb06625` (owner, 6 Dec): "חלון איחוד האכלות" under feeding, "תרופות" opens the medicines screen itself, and a fix for a
-scroll reset that ran after paint (found by CI). Next: the owner
+scroll reset that ran after paint (found by CI). Then live in `411b84e` (owner, 7 Dec): night in the new look with
+the night's colours, the status tiles centred, nursing / diaper / sleep buttons one size, "הנקה הבאה" clear at a glance.
+Next: the owner
 looks at it on the phones. F27 onboarding for a new family is in the backlog (research first, later). Then F25 own icon set.
 **F26 light motion** (6 Dec, another conversation): live with F24 stage 2 (`8dceac9`, the owner approved shipping them
 together). Next: the owner checks on the phones that the press shows and that Reduce Motion turns it off. The features skill (221 lines) still runs long: its "Learned" list is the next to
