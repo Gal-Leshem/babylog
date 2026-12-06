@@ -1,10 +1,10 @@
 {
   "job": "pages",
   "status": "success",
-  "sha": "1db6f75",
+  "sha": "8dceac9",
   "ref": "main",
-  "at": "2026-12-05T23:53:24.549Z",
-  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/47584247440",
+  "at": "2026-12-06T05:52:55.415Z",
+  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/47614594152",
   "logs": {
     "build-app": [
       "+ npm run build",
@@ -14,7 +14,7 @@
       "",
       "vite v8.3.8 building client environment for production...",
       "transforming...",
-      "✓ 67 modules transformed.",
+      "✓ 68 modules transformed.",
       "rendering chunks...",
       "computing gzip size...",
       "dist/registerSW.js                                    0.13 kB",
@@ -28,25 +28,25 @@
       "dist/assets/rubik-latin-500-normal-1os41rQk.woff2    19.03 kB",
       "dist/assets/rubik-latin-600-normal-7iWW07_k.woff2    19.06 kB",
       "dist/assets/rubik-latin-700-normal-D-tMm-eS.woff2    19.11 kB",
-      "dist/assets/index-jo85a731.css                       42.88 kB │ gzip:  8.38 kB",
-      "dist/assets/index-B5H0lBiL.js                       257.51 kB │ gzip: 80.30 kB",
+      "dist/assets/index-B0ezHloK.css                       52.60 kB │ gzip:  9.99 kB",
+      "dist/assets/index-si__sTaN.js                       261.55 kB │ gzip: 81.72 kB",
       "",
-      "✓ built in 186ms",
+      "✓ built in 184ms",
       "",
       "PWA v2.0.0",
       "mode      generateSW",
-      "precache  18 entries (390.71 KiB)",
+      "precache  18 entries (404.16 KiB)",
       "files generated",
       "  dist/sw.js",
       "  dist/workbox-9c191d2f.js",
       "shortcut templates written (32)",
-      "took 4s"
+      "took 3s"
     ],
     "enable-pages": [
       "+ bash -c gh api -X POST \"repos/$GITHUB_REPOSITORY/pages\" -f \"source[branch]=gh-pages\" -f \"source[path]=/\" --silent && echo \"pages enabled\" || echo \"could not enable pages automatically\"",
       "gh: Resource not accessible by integration (HTTP 403)",
       "could not enable pages automatically",
-      "took 0s"
+      "took 2s"
     ],
     "install": [
       "+ npm ci",
@@ -54,7 +54,7 @@
       "npm warn deprecated glob@11.1.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting [email]",
       "npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting [email]",
       "",
-      "added 657 packages, and audited 658 packages in 8s",
+      "added 657 packages, and audited 658 packages in 7s",
       "",
       "210 packages are looking for funding",
       "  run `npm fund` for details",
@@ -77,18 +77,18 @@
       "> tsx scripts/privacy-check.ts",
       "",
       "Privacy check passed (9 forbidden words, tree + build + history scanned).",
-      "took 0s"
+      "took 1s"
     ],
     "publish": [
       "+ bash scripts/publish-pages.sh",
-      "published 1db6f75 to gh-pages",
-      "took 2s"
+      "published 8dceac9 to gh-pages",
+      "took 1s"
     ],
     "verify": [
       "+ node scripts/verify-pages.mjs",
-      "attempt 1: serves 5a0dd37, waiting for 1db6f75",
-      "attempt 2: serves 5a0dd37, waiting for 1db6f75",
-      "site is live and serves 1db6f75",
+      "attempt 1: serves 1db6f75, waiting for 8dceac9",
+      "attempt 2: serves 1db6f75, waiting for 8dceac9",
+      "site is live and serves 8dceac9",
       "took 20s"
     ]
   }
