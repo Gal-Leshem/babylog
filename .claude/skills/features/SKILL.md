@@ -224,6 +224,9 @@ is reviewed against every skill that owns the file.
 - (F26) Motion mockups: a temporary spec with `recordVideo` (viewport size), CDP `Animation.setPlaybackRate` for slow motion,
   ffmpeg to H.264 mp4 with `drawtext` (DejaVu does the Hebrew order itself: never reverse the string).
 
+- (6 Dec) A geometry test of a Home row passed locally and failed in CI: the row was still easing in (F26 moves it 10 px)
+  -> a test that measures positions on Home waits for `transform` to be `none` (prove it by slowing the motion).
+
 ## Verify
 `npm test`, `npm run typecheck`, `npm run build && npx playwright test --trace off` (one Playwright run at a time), and for layout
 or timing also `MOCK_DELAY=250` and the three heights. Screenshots of the change to the owner: day, night, 560.

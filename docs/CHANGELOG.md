@@ -1137,5 +1137,7 @@ No names, addresses or secrets in this file (the repository is public).
   list's card by day: by day it is now a rounded shape inside the card, drawn behind the row (`.rrow.new::before`); night
   keeps the row's glow. Test (`e2e/home.spec.ts`) checks every point of the glow's corners against the card's corners; it
   failed without the fix and also fails for a square glow (38 points outside).
+  It then failed in CI only: it measured while the row still eased in from 10 px above (F26, 0.3 s); it now waits for the
+  row to be in place (proved by slowing the ease-in to 3 s: fails without the wait, passes with it; 12 of 12 under load).
 - History's filter "זמן בטן" is now "פעילות" **(owner)**; test in `e2e/history.spec.ts`, failed without it.
 

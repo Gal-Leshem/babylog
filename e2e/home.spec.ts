@@ -544,6 +544,8 @@ test('by day the glow of an entry from the other phone stays inside the round co
   await api(request, { action: 'log', id: 'theirs-2', type: 'feed', detail: 'right', start: nowLocal(), user: 'Parent Two', source: 'app' });
   const row = page.locator('.rrow.new');
   await expect(row).toHaveCount(1, { timeout: 8_000 });
+  // (failed in CI) the row eases in from 10 px above for 0.3 s (F26): measure once it is in place
+  await expect.poll(() => row.evaluate((r) => getComputedStyle(r).transform)).toBe('none');
   const g = await row.evaluate((r) => {
     const card = r.closest('.recent')!.getBoundingClientRect();
     const rb = r.getBoundingClientRect();
