@@ -1,10 +1,10 @@
 {
   "job": "families",
   "status": "success",
-  "sha": "55b672f",
+  "sha": "97861fa",
   "ref": "main",
-  "at": "2026-12-06T07:50:27.645Z",
-  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/47624247841",
+  "at": "2026-12-06T13:10:33.132Z",
+  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/47652655317",
   "logs": {
     "deploy-families": [
       "+ npx tsx scripts/deploy-families.ts",
@@ -20,7 +20,7 @@
       "family-r6swjd5e server deployed (unchanged since 5a0dd37)",
       "FAMILY r6swjd5e: unchanged, answers from build 5a0dd37",
       "all 1 family servers deployed",
-      "took 5s"
+      "took 7s"
     ],
     "install": [
       "+ npm ci",
