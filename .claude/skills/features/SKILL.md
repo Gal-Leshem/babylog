@@ -80,64 +80,37 @@ is reviewed against every skill that owns the file.
   no tab fade; night the same as day; off by this phone's switch (Settings "תנועות עדינות", `prefs.motion`,
   `data-motion="off"`) or the phone's Reduce Motion. All in `src/app/motion.css`: transform and opacity only, never in the
   way of a log or the double-tap guard; the toast's box never moves during the tap shield.
-- Soft look by day (F24, owner, 5 Dec): one colour family per kind (`toneOf` in `labels.ts`, `t-<tone>` classes: both nursing
-  sides one, every medicine one); every big button its emoji in a coloured circle above the label (a pill for two emoji);
-  white cards without outlines, Rubik bundled; "התעורר" in morning colours; tummy time a grid button beside the medicines;
-  "+ הוספה בדיעבד" a full-width white button; status card: "האכלה אחרונה" where it fits, sleep tile without a title (sun /
-  moon on top), "עדיין לא קיבל / קיבלה". Kept: the order (buttons, list, toast at the bottom), emoji (own icons are F25),
-  no time-since in buttons, night as it was. The old look and the way back: `docs/design/README.md`. (Stage 2, owner, 6 Dec)
-  History: filters are toggles (several kinds; "הכל" clears), "תרופות ותוספים", "הכל" on its own row when the chips do not
-  fit, each day one white card, icon pills in their colour; Summary: the table as cards by subject, the timeline's layers
-  (sleep / feeds / diapers, several on, sleep and feeds by default, remembered per phone, the last one stays on), count
-  cards and insight sections in their colours (option A: the heading a band in its tint). Next: Settings.
-- Bottle without an amount (F22, owner, 4 Dec): per kind in Settings "ללא מדידה" (amount control hidden) or a default amount;
-  missing choice = measured (a kind already on never changes by itself); turning a kind on writes "ללא מדידה". Detail = the kind
-  alone (`formula`). Toast "+ כמות"; window and edit form "ללא מדידה" / "עם כמות" (the window stays for the kind). Counts take
-  every bottle, every ml figure measured ones only; a mixed day reads "180 (ועוד 2 ללא מדידה)". Pumping (#11): not wanted.
-- Double entry (F1, owner, 4 Dec): the other parent's entry of exactly the same kind up to 5 minutes before (`src/app/double.ts`;
-  not sleep or medicines, which have their own guards) -> the toast's row "👥 כבר נרשם ע״י X לפני N דק׳" with "מחיקת הרישום שלי"
-  (in place of "היה לפני" and the amount), checked again while the toast is up (the tap's sync answer); only the later entry
-  of the two is warned (start, then id); never a blocking dialog.
-- Awake time (F12, owner, 4 Dec): question `awake` from 3 months only (date of birth needed; gaps whose sleeps began on or
-  after that day), shown by itself only once stable (20 gaps, 5 days, middle half <= 60% of the median); its explanation
-  says why 3 months with the MoH and CPS links (`sleep-sources.ts`); never an age table; no forecast card, nothing on Home,
-  no toast. A question's `gate` (age, stability) blocks "ready" beyond the count and is said instead of the count.
-- Tummy time (F21, owner, 30 Nov): type `activity`, detail `tummy:<minutes>` (0 = under a minute); off until the parents turn it
-  on (Settings "פעילות", shared `tummy: {on, goal}`); (F24, owner 5 Dec) a button of the grid beside the medicines, its dots under the label (it was a quiet link before); one tap on about how
-  long it was logs it now, no timer; the goal = times a day as dots, never red; icon per phone (🦭 default); sources only from
-  authorities with link and date, the baby's age band first but every band browsable, only ways to encourage, never
-  milestone lists or norms (`src/app/tummy-sources.ts`; F21b keeps them current).
-- Nursing length (F20, owner, 30 Nov): question "כמה זמן נמשכת כל הנקה?" (card A): a side lasts until the press on the other
-  side, 2 to 20 minutes later with nothing between (`sideLengths`); every side but a feeding's last; the merge window untouched;
-  a quiet change chip (last 3 days vs the 4 before, 2 minutes or more); no separate trend card (owner); no timer.
-- Merge window (owner, 28 Nov, confirmed as built): it runs from each press to the next (`feedGroups`), so a third or fourth
-  side stays the same feeding while each comes within the window; Home's feed tile and the next side count from the latest press.
-- Next feed estimate (owner, 28 Nov): from the last side of the last feeding plus the usual gap from a feeding's last side to the
-  next start (by part of the day); "כל כמה זמן מאכילים?" stays start to start.
-- Medicines with a course (feedback #6 / #7, 28 Nov): after the dose that ends the course (`endsCourse`) the toast or the
-  window's row offers "העברה לארכיון"; the "course over" confirm offers it too; archived leaves Home and the window, doses stay,
-  "בטל" or Settings brings it back. Last dose: the Xth of X doses (as needed too), or the last day's doses complete; as needed
-  with days / a date has none (only the confirm offers it). Long courses: `courseStart` (the server sets it at the first dose;
-  a new kind of course with doses starts today) and `doseCount` up to the day before the window (`courseOlderThrough`).
-- Vitamin D is an ordinary medicine in the app (owner, 28 Nov): one logging path; stored type `vitamin_d` kept; default course
-  "until" the day before the first birthday when the date of birth is saved (unless the parents chose one).
-- Feedback of 27 Nov: "התעורר" names who marked it (`wokeBy`, recent list only); every question is listed for every family,
-  the unfit ones off and, turned on, saying why there is no answer; the timeline stays 06:00 to 06:00 with a midnight line.
-- Age (F19 variant C): "🌱 <name> בן / בת <age>" and "היום ה-X שלו / שלה בעולם" above Summary / "תובנות"; a quiet line on Home
-  on each whole month; Settings keeps "גיל: X"; nothing disappears by itself with the age (the parents hide it).
-- Bottles (F18), all live; the full list of decisions is in `docs/CHANGELOG.md` and `docs/BACKLOG.md` (F18). Kept here:
-  "בקבוק" is the third button in the feed row, LEFT of the nursing buttons (icon above label at 393 / 375 / 360 wide); one
-  feeding = a bottle within the merge window of a nursing or a bottle; the next side from nursing only; "מתוכן X עם בקבוק"
-  only with nursing AND bottles (sensitive: not every mother can nurse); out of scope: pumping (owner: no), stash, timers, targets, solids.
-- Summary gap between feeds is the median ("רווח רגיל בין האכלות"), never a mean.
-- Questions (F16) replaced insight cards: a question shows by itself once it has enough data (off until then), each parent
-  turns any on or off on their own phone; one turned on early shows how much is missing. Every card has "מה זה אומר?" with
-  the "אם משהו מדאיג" line and the not-medical note.
-- Usage measurement (F15, option A): counts per parent per day, question states, cards seen, sent once a day, no extra request.
-- Deleting on the wake-up side of a sleep deletes only the wake-up; toasts "רישום השינה נמחק" / "רישום ההתעוררות נמחק".
-- Feedback list: the owner pastes it when they want; never ask for it; recognise items by their #number.
-- The owner's private notes (for example from a clinic visit) are used only for structure: never stored in the repo, docs or
-  memory.
+- Soft look by day (F24, owner, 5 and 6 Dec; the old look and the way back: `docs/design/README.md`): one tone per kind
+  (`toneOf` in `labels.ts`, `t-<tone>` classes with `--c` circle, `--t` tint, `--d` dot, `--k` text; palette A: feeding
+  apricot, sleep indigo, other slate) and **every Home kind clearly apart** (`e2e/soft.spec.ts` deltaE check: circle >= 12,
+  tint >= 6; a new kind or colour must pass it). Emoji in coloured circles above the labels, white cards without outlines,
+  Rubik; tummy time a grid button; night as it was; own icons are F25. History: toggle filters, a white card per day, pills;
+  Summary: cards by subject, timeline layers (sleep and feeds by default, remembered per phone); insight sections in their
+  colours. **Settings (option 2, 6 Dec)**: a list of six categories with a line of what is set, each its own page ("›
+  הגדרות" back); the tab starts over at the list; a theme reload reopens the open category. Parents rarely open Settings.
+- Bottle without an amount (F22, 4 Dec): per kind "ללא מדידה" or a default amount; missing = measured; detail = the kind alone
+  (`formula`); counts take every bottle, ml figures measured ones only ("180 (ועוד 2 ללא מדידה)"). Pumping: not wanted.
+- Double entry (F1, 4 Dec): the other parent's same kind up to 5 minutes before (`src/app/double.ts`; not sleep or medicines)
+  -> the toast's row "👥 כבר נרשם ע״י X" with "מחיקת הרישום שלי"; only the later entry is warned; never a blocking dialog.
+- Awake time (F12, 4 Dec): question `awake` from 3 months only, shown by itself once stable; never an age table, no forecast,
+  nothing on Home. A question's `gate` blocks "ready" beyond the count and is said instead of it.
+- Tummy time (F21, 30 Nov): type `activity`, detail `tummy:<minutes>`; off until the parents turn it on (shared `tummy:
+  {on, goal}`); one tap logs about how long, no timer; the goal as dots, never red; icon per phone (🦭); sources only from
+  authorities with link and date, only ways to encourage, never milestones or norms (`tummy-sources.ts`, F21b).
+- Nursing length (F20, 30 Nov): a side lasts until the other side's press 2 to 20 minutes later (`sideLengths`); a quiet
+  change chip; no timer. Merge window (28 Nov): from each press to the next (`feedGroups`). Next feed: the last side of the
+  last feeding plus the usual last-side-to-next-start gap by part of the day.
+- Medicines (28 Nov): one logging path for all, vitamin D included (default course until the day before the first birthday);
+  a course's end offers "העברה לארכיון"; `courseStart` is set by the server, `doseCount` covers older doses.
+- Bottles (F18): "בקבוק" third in the feed row, LEFT of nursing; "מתוכן X עם בקבוק" only with nursing AND bottles
+  (sensitive); out of scope: pumping, stash, timers, targets, solids. Details: `docs/BACKLOG.md` F18.
+- Age (F19 C): "🌱 <name> בן / בת <age>" above Summary / insights, a quiet line on Home each whole month.
+- Questions (F16): a question shows itself once it has enough data, each parent turns any on or off; every card has "מה זה
+  אומר?" with "אם משהו מדאיג" and the not-medical note; every question listed for every family, unfit ones off. Medians,
+  never means ("רווח רגיל בין האכלות"). Usage (F15 A): counts per parent per day, sent once a day.
+- "התעורר" names who marked it; deleting on a sleep's wake-up side deletes only the wake-up; the timeline is 06:00 to 06:00.
+- Feedback list: the owner pastes it when they want; never ask; recognise items by #number. The owner's private notes are
+  used only for structure, never stored.
 
 ## Learned (traps met while working here; add one line per new trap: what happened -> the rule)
 - Tests about "today" or seeded dates: see "Learned across domains" in `CLAUDE.md` (`pinPageDay`, seed relative to today).
@@ -227,6 +200,11 @@ is reviewed against every skill that owns the file.
 - (6 Dec) A geometry test of a Home row passed locally and failed in CI: the row was still easing in (F26 moves it 10 px)
   -> a test that measures positions on Home waits for `transform` to be `none` (prove it by slowing the motion).
 
+- (F24 Settings) Opening a Settings page by tapping the tab remounts the screen and drops unsaved edits and messages ->
+  tests go through `openSettings(page, cat)` (it uses the list when already in Settings); a check of a message stays on the
+  category that shows it (`settings-msg` follows `msgWhere`).
+- (F24 Settings) One category's page fits at 852, so scroll tests on it passed on nothing -> they run at height 560.
+
 ## Verify
 `npm test`, `npm run typecheck`, `npm run build && npx playwright test --trace off` (one Playwright run at a time), and for layout
 or timing also `MOCK_DELAY=250` and the three heights. Screenshots of the change to the owner: day, night, 560.
@@ -235,10 +213,10 @@ or timing also `MOCK_DELAY=250` and the three heights. Screenshots of the change
 - F17 visit journal: parked at low priority by the owner, open decisions in `docs/BACKLOG.md`; mockups before building.
 - F11 Siri shortcuts: built and signed; the owner's test on the phones is on hold (owner).
 - F8: which questions get used (usage counts per question in the "שימוש" tab).
-- F24: Settings in the soft look (mockups first); F25 own icon set (the owner with an image model, after F24 and F26).
+- F25 own icon set (the owner with an image model); F27 onboarding for a new family (research first, owner 6 Dec).
   F26: check on the phones that the press shows (`:active` with the touch listener) and that Reduce Motion turns it off in
   the installed app (neither can be checked in Chromium).
 - F21b: keeping the tummy time sources current (a monthly check of links and quotes; research first, `docs/BACKLOG.md`).
 
-Last reviewed: 6 December 2026 (F26 light motion; F24 stage 2, History and Summary). Over 150 lines: move older decisions
-to the changelog.
+Last reviewed: 6 December 2026 (F24 colours apart, Settings as categories; decisions condensed, 244 -> 221 lines; the
+"Learned" list is the next to condense).

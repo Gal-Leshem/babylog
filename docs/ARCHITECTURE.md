@@ -164,8 +164,9 @@ Hebrew sleep shortcuts are picked by the baby's sex in the settings. Shortcuts m
 ## App structure and UI rules (keep these; each one came from a real bug)
 - **Screens** (`src/app/screens`): Home, History, Summary, Settings, plus the Install (first run) screen and the add/edit form (a bottom sheet).
 - **Tabs:** tapping the current tab again starts its screen over (`key` = tab + a counter), e.g. back to Settings from the medicines screen.
-- **Settings** is split into section cards with an icon and a title (`section()` in `Settings.tsx`): family, medicines, display and
-  behaviour, advanced.
+- **Settings** (F24, owner 6 Dec) opens on a list of six categories (`catRow`: family, feeding, activity, medicines, display and
+  behaviour, advanced), each with a line of what is set; one category at a time is drawn as its section card (`section()`), with
+  "› הגדרות" back to the list. The open category is kept in the nav saved before a theme reload (`Nav.cat` in `statusbar.ts`).
 - **Medicines on Home** (`Home.tsx`, `MedsWindow.tsx`, `medicineToday` in `src/shared/medicines.ts`): the button and tile follow the
   active medicines (none: neither is shown and the grid drops a row; one: one tap logs it; several: a window to mark doses). Status
   uses only what was given, the gap and the daily count, never clock times. Mixed Hebrew/Latin parts are wrapped in `<bdi>`.

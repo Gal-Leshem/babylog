@@ -1145,3 +1145,19 @@ No names, addresses or secrets in this file (the repository is public).
   sees neither it nor any feedback list (send-only, as before; its server answers `send_only` to `usageDays` and to the
   list). The mock server sends a sheet link with `__control?sheet=1`. Tests in `e2e/families.spec.ts` failed without it.
 
+
+## 6 December 2026: F24 colours apart and Settings as a list of categories (owner)
+- Colours by day, option A **(owner)**: feeding apricot, sleep a clearer indigo, "כללי" / other slate; and **(owner)** every
+  kind on Home clearly apart from every other (two greens were close: "פיפי + קקי" and tummy time, now teal). The palette is
+  the `t-<tone>` block at the end of `styles.css`; insights, History and Summary take the same tones. Test in
+  `e2e/soft.spec.ts`: every pair of Home kinds by CIE76 deltaE (circle 12 or more, tint 6 or more); it failed on the old
+  palette with 7 close pairs (smallest 4.3 / 2.0), now 13.5 / 6.2.
+- Settings option 2 **(owner)**: the screen opens on a list of six categories (icon in its colour, title, a line of what is
+  set); each opens its own page, "› הגדרות" returns to the list; tapping the Settings tab starts over at the list (as
+  before: the screen remounts); a theme reload reopens the category that was open (`cat` in the saved nav,
+  `openSettingsCat` / `restoreSettingsCat` in `Settings.tsx`). The pages in the soft look by day: icon circles, segmented
+  choices, soft fields, a full-width save, the actions as rows; night as it was. The owner expects parents to open Settings
+  rarely. Tests: `e2e/summary-settings.spec.ts` (the list and its lines; failed without the change), `e2e/pwa.spec.ts`
+  (the category comes back after the theme reload; failed with the restore line removed); 16 spec files now open a
+  category through `openSettings(page, cat)` in `e2e/helpers.ts`. Two scroll tests run at height 560 (one page is short).
+- Backlog: F27 onboarding for a new family (what is needed to start, instead of Settings) **(owner)**, research first, later.
