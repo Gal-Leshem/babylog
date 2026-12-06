@@ -39,14 +39,13 @@ amount before it (4 Dec, `5a0dd37`, the last version with the old look: `docs/de
 **F24 soft look** (5 Dec, owner): stage 1 shipped (decisions in `docs/BACKLOG.md` F24 and the `features` skill). **Stage 2
 (6 Dec):** History and Summary with insights (option A) live, shipped with F26 in `8dceac9` (LIVE TEST PASSED, pages report
 success, servers unchanged since 5a0dd37). Fixes live in `bc10ea4` (6 Dec): the other phone's glow inside the list's round
-corners; History's filter "פעילות"; and in `55b672f` "העתקת נתוני שימוש" in Settings > מתקדם > סנכרון (owner's server only). **Built, committed on `claude/kind-planck-1z485t` only, waiting for the owner's go-ahead on real-build screenshots
-(sent 6 Dec):** the owner's decisions of 6 Dec (`docs/BACKLOG.md` F24): colours A (feeding apricot, sleep a clearer indigo,
-"כללי" / other slate) with every Home kind clearly apart (`e2e/soft.spec.ts` deltaE check), and Settings option 2 (a list of
-categories, each its own page; the open category survives a theme reload). All tests pass. On "go": merge `origin/dev`, push
-`dev`, ship, close-task. F27 onboarding is in the backlog (research first, later). Then F25 own icon set.
+corners; History's filter "פעילות"; and in `55b672f` "העתקת נתוני שימוש" in Settings > מתקדם > סנכרון (owner's server only). **Live in `97861fa` (6 Dec, LIVE TEST PASSED, pages report success, servers unchanged since 5a0dd37):** the owner's
+decisions of 6 Dec (`docs/BACKLOG.md` F24): colours A with every Home kind clearly apart (`e2e/soft.spec.ts` deltaE check),
+and Settings option 2 (a list of categories, each its own page; the open category survives a theme reload). Next: the owner
+looks at it on the phones. F27 onboarding for a new family is in the backlog (research first, later). Then F25 own icon set.
 **F26 light motion** (6 Dec, another conversation): live with F24 stage 2 (`8dceac9`, the owner approved shipping them
-together). Next: the owner checks on the phones that the press shows and that Reduce Motion turns it off. The features skill is over 150 lines: move its older
-history to the changelog at the next close.
+together). Next: the owner checks on the phones that the press shows and that Reduce Motion turns it off. The features skill (221 lines) still runs long: its "Learned" list is the next to
+condense.
 
 Next up: nothing in progress. **F21 tummy time** is live (30 Nov): off until the owner turns it on in Settings > "פעילות"
 (shared by both phones; goal and icon there); decisions and what is not in this version in `docs/BACKLOG.md` F21; F21b
