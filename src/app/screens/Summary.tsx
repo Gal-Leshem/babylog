@@ -10,6 +10,7 @@ import { babyCalled, babyWords } from '../words';
 import { count, engine, setSummaryView, useEngine, useNow, usePrefs } from '../state';
 import { DayNav } from './DayNav';
 import { Insights } from './Insights';
+import { Visit } from './Visit';
 import { Week } from './Week';
 
 type Row = [label: string, value: (s: DailySummary) => string];
@@ -70,7 +71,7 @@ export function Summary() {
   const age = ageText(settings.babyBirth, localDate(now));
   const day = lifeDay(settings.babyBirth, localDate(now));
   const w = babyWords(settings.babySex);
-  useEffect(() => count(view === 'insights' ? 'summary.insights' : 'summary.table'), [view]); // (owner, F15)
+  useEffect(() => count(view === 'insights' ? 'summary.insights' : view === 'visit' ? 'summary.visit' : 'summary.table'), [view]); // (owner, F15)
   return (
     <section class="page" data-testid="summary">
       <div class="seg" role="tablist">
@@ -79,6 +80,10 @@ export function Summary() {
         </button>
         <button type="button" role="tab" class={view === 'insights' ? 'on' : ''} aria-selected={view === 'insights'} data-testid="view-insights" onClick={() => setSummaryView('insights')}>
           תובנות
+        </button>
+        {/* (owner, F17) the third part: questions for the next visit (and, next, a report of the last days) */}
+        <button type="button" role="tab" class={view === 'visit' ? 'on' : ''} aria-selected={view === 'visit'} data-testid="view-visit" onClick={() => setSummaryView('visit')}>
+          לביקור
         </button>
       </div>
       {age && (
@@ -95,6 +100,8 @@ export function Summary() {
       )}
       {view === 'insights' ? (
         <Insights />
+      ) : view === 'visit' ? (
+        <Visit />
       ) : (
         <>
           <DaySummary />

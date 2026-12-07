@@ -2,7 +2,7 @@
 import { BOTTLE_MAX_ML, BOTTLE_MIN_ML, DEFAULT_FEEDING, type Feeding } from '../shared/bottle';
 import { TUMMY_GOAL_MAX, type TummySettings } from '../shared/activity';
 import { type Medicine, normalizeMedicine } from '../shared/medicines';
-import { API_VERSION, type FeedbackItem, type FeedbackKind, type UsageTotal } from '../shared/protocol';
+import { API_VERSION, type FeedbackItem, type FeedbackKind, type UsageTotal, type VisitQuestion } from '../shared/protocol';
 import { QUESTION_STATES, USAGE_LABELS, USAGE_QUESTIONS, type UsageDay, questionColumn } from '../shared/usage';
 import { TZ_NAME, formatLocal, parseLocal } from '../shared/tz';
 import { type BabyEvent, DEFAULT_SETTINGS, type EventType, type Settings, type Source } from '../shared/types';
@@ -39,6 +39,9 @@ const DATE_FORMAT = 'yyyy-mm-dd hh:mm';
 const FEEDBACK = 'משוב';
 const FB_HEADER = ['מספר', 'נוצר', 'מי', 'סוג', 'טקסט', 'גרסה', 'יומן סנכרון', 'id'];
 const FB_KIND: Record<FeedbackKind, string> = { bug: 'באג', idea: 'רעיון', other: 'אחר' };
+/** (owner, F17) The parents' questions for the next visit: their own tab, read only when the "לביקור" screen asks. */
+const VISIT = 'שאלות לביקור';
+const VISIT_HEADER = ['נוצר', 'מי', 'שאלה', 'id'];
 /** A cell that starts with = + - or @ would be taken as a formula: an apostrophe in front keeps it text (Sheets hides it). */
 // (owner, F15) usage counts: one row per day, parent and phone; a column per counter (new counters get a column at the end)
 const USAGE = 'שימוש';
@@ -325,6 +328,43 @@ class SheetStore implements Store {
     timed('props', () => props().setProperties({ REV: next, JOURNAL: journal }));
     P().REV = next;
     P().JOURNAL = journal;
+  }
+  private visitSheet(create: boolean): GoogleAppsScript.Spreadsheet.Sheet | null {
+    const sh = this.ss.getSheetByName(VISIT);
+    if (sh || !create) return sh;
+    const made = this.ss.insertSheet(VISIT);
+    made.getRange(1, 1, 1, VISIT_HEADER.length).setValues([VISIT_HEADER]).setFontWeight('bold');
+    made.setFrozenRows(1);
+    made.getRange(2, 1, made.getMaxRows() - 1, 1).setNumberFormat(DATE_FORMAT);
+    return made;
+  }
+  /** (owner, F17) A deleted question's row is emptied, not removed (as feedback): an empty row is skipped here. */
+  visitAll(): VisitQuestion[] {
+    const sh = this.visitSheet(false);
+    const last = sh ? sh.getLastRow() : 0;
+    if (!sh || last < 2) return [];
+    return timed('read', () => sh.getRange(2, 1, last - 1, VISIT_HEADER.length).getValues())
+      .filter((r) => r[3] !== '' && r[2] !== '')
+      .map((r) => ({ created: toLocal(r[0]), user: String(r[1] ?? ''), text: fromText(r[2]), id: String(r[3] ?? '') }));
+  }
+  visitAdd(q: VisitQuestion): void {
+    const sh = this.visitSheet(true)!;
+    timed('write', () => {
+      sh.appendRow([toCell(q.created), q.user, asText(q.text), q.id]);
+      SpreadsheetApp.flush();
+    });
+  }
+  visitDelete(ids: readonly string[]): void {
+    const sh = this.visitSheet(false);
+    const last = sh ? sh.getLastRow() : 0;
+    if (!sh || last < 2) return;
+    timed('write', () => {
+      const col = sh.getRange(2, 4, last - 1, 1).getValues();
+      col.forEach((r, i) => {
+        if (ids.includes(String(r[0] ?? ''))) sh.getRange(i + 2, 1, 1, VISIT_HEADER.length).clearContent();
+      });
+      SpreadsheetApp.flush();
+    });
   }
   private feedbackSheet(create: boolean): GoogleAppsScript.Spreadsheet.Sheet | null {
     const sh = this.ss.getSheetByName(FEEDBACK);

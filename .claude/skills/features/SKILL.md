@@ -77,6 +77,13 @@ is reviewed against every skill that owns the file.
 ## Owner decisions in force (newest first; history in `docs/CHANGELOG.md`, F15-F18 rounds in `docs/BACKLOG.md`)
 - Feedback as a Settings category (owner, 7 Dec): "🐞 משוב" / "באג, רעיון או שאלה" above "מתקדם", opening the feedback screen
   itself (back "› הגדרות"), to encourage feedback; no button for it inside "מתקדם". Settings categories: `openSettings(page, cat)` in tests.
+- Visit (F17, 7 Dec; all decisions and the research in `docs/BACKLOG.md` F17): Summary's third part "לביקור" (`Visit.tsx`).
+  Step 1 live: the parents' questions (who · when under each; ✕ deletes one at once; "מחיקת כל השאלות" small, quiet, on the
+  left, asks once, deletes only the questions shown), in the sheet's own tab, read when the part opens (`visitList` /
+  `visitAdd` / `visitDelete`; not in the settings or the sync). Next, step 2: the report from a date (default the last 7
+  days; "יש רישום ב-X מתוך 7 ימים"), counts and the family's medians only, never a norm (every threshold on the clinics'
+  forms is one), no growth, no stool colour; rows defined in BACKLOG (night wake-ups and night feeds included). Step 3:
+  one copy button for the report and the questions. A visit record: only if asked after the owner's visits.
 - Light motion (F26, owner, 6 Dec): the press (button 0.95, circle pops with `flash`), the toast rises and fades out in place,
   a new row of the recent list eases in, the tummy dot that just filled pops, windows rise (`.sheet-backdrop` / `.sheet`);
   no tab fade; night the same as day; off by this phone's switch (Settings "תנועות עדינות", `prefs.motion`,
@@ -165,6 +172,12 @@ is reviewed against every skill that owns the file.
   running maximum end.
 - (F12) F20 added a question but not its `seen.<id>` usage name, so its card views were never counted -> a new question
   adds both `USAGE_QUESTIONS.<id>` and `seen.<id>` at the end of `LABELS`.
+- (F17) A send whose answer was lost may be stored: retrying with the same id after the text was edited made the server take
+  it as the stored one and drop the edit -> keep a request id only for the same text; a new text gets a new id.
+- (F17) An optimistic delete that failed restored the whole list it started from, bringing back a question another delete had
+  just removed -> put back only the removed items; an answer that lists an item still being deleted does not restore it.
+- (F17) A phone copy of server data kept under one key showed the first server's questions on a phone set up again -> store
+  the server's url with the copy and ignore a copy of another server.
 - Owner-server-only UI is gated on `st.sheetUrl` (family servers never send it); the mock sends none unless
   `__control?sheet=1` (used by the usage copy in Settings > מתקדם, 6 Dec).
 
@@ -224,7 +237,8 @@ is reviewed against every skill that owns the file.
 or timing also `MOCK_DELAY=250` and the three heights. Screenshots of the change to the owner: day, night, 560.
 
 ## Open (keep current; details in `docs/PROGRESS.md` "Where we are")
-- F17 visit journal: parked at low priority by the owner, open decisions in `docs/BACKLOG.md`; mockups before building.
+- F17 "לביקור": step 1 (questions) live 7 Dec; step 2 (the report from a date) and step 3 (copy) next; the owner looks again
+  after the visits to Tipat Halav and the pediatrician.
 - F11 Siri shortcuts: built and signed; the owner's test on the phones is on hold (owner).
 - F8: which questions get used (usage counts per question in the "שימוש" tab).
 - F25 own icon set (the owner with an image model); F27 onboarding for a new family (research first, owner 6 Dec).
@@ -232,5 +246,5 @@ or timing also `MOCK_DELAY=250` and the three heights. Screenshots of the change
   the installed app (neither can be checked in Chromium).
 - F21b: keeping the tummy time sources current (a monthly check of links and quotes; research first, `docs/BACKLOG.md`).
 
-Last reviewed: 6 December 2026 (F24 colours apart, Settings as categories; decisions condensed, 244 -> 221 lines; the
-"Learned" list is the next to condense).
+Last reviewed: 7 December 2026 (F17 step 1: the visit questions; three review races added to "Learned"). Still too long
+(about 240 lines): condensing "Learned" is the next guide task.

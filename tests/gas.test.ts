@@ -625,6 +625,35 @@ describe('built Apps Script bundle against a fake Google runtime', () => {
     expect(b.post({ key, action: 'feedbackList' }).feedback.map((f: { no: number }) => f.no)).toEqual([3]);
   });
 
+  // (owner, F17, 7 Dec 2026) the parents' questions for the visit: a readable tab of their own, made by the first question;
+  // a deleted question's row is emptied (the titles stay) and skipped; the log's revision does not move
+  it('questions for the visit: a "שאלות לביקור" tab, a retry stored once, a delete empties only its own row', () => {
+    const b = boot();
+    b.g.setup!();
+    const key = b.rt.props.get('API_KEY')!;
+    const rev = b.rt.props.get('REV');
+    const add = (id: string, text: string) => b.post({ key, action: 'visitAdd', id, user: 'P', text });
+    expect(b.post({ key, action: 'visitList' }).visit).toEqual([]);
+    expect(b.rt.sheets.has('שאלות לביקור')).toBe(false); // reading creates nothing
+    add('a', 'שאלה ראשונה');
+    add('b', '=1+1 שאלה שנייה');
+    expect(add('a', 'שאלה ראשונה').duplicate).toBe(true);
+    const tab = b.rt.sheets.get('שאלות לביקור')!;
+    expect(tab[0]).toEqual(['נוצר', 'מי', 'שאלה', 'id']);
+    expect(tab.length).toBe(3);
+    const list = b.post({ key, action: 'visitList' }).visit;
+    expect(list.map((q: { id: string; user: string; text: string }) => [q.id, q.user, q.text])).toEqual([
+      ['a', 'P', 'שאלה ראשונה'],
+      ['b', 'P', '=1+1 שאלה שנייה'], // kept as text in the sheet, given back as typed
+    ]);
+    expect(list[0].created).toMatch(/^\d{4}-\d\d-\d\d \d\d:\d\d$/);
+    expect(b.post({ key, action: 'visitDelete', ids: ['a'] }).visit.map((q: { id: string }) => q.id)).toEqual(['b']);
+    expect(tab[0]![2]).toBe('שאלה');
+    add('c', 'שלישית');
+    expect(b.post({ key, action: 'visitList' }).visit.map((q: { id: string }) => q.id)).toEqual(['b', 'c']);
+    expect(b.rt.props.get('REV')).toBe(rev);
+  });
+
   it('rotateKey invalidates the old key', () => {
     const { rt, g, post } = boot();
     g.setup!();

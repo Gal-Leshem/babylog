@@ -63,6 +63,9 @@ this skill means the `sync` / `list` paths. `src/app/screens/SyncLog.tsx` with f
   however many entries; the usage beacon is one request (counted in `sync.requests`).
 
 ## Owner decisions in force
+- (F17, 7 Dec) A list the parents grow (the visit questions) never goes into the settings: their copy in the properties is
+  capped at `SETTINGS_CACHE_MAX` (4000 letters) and past it every request reads the Settings tab (0.5 to 2 s). Such data
+  gets its own tab and actions read only by the screen that shows it (`visitList`), with no cost on `sync` / `list`.
 - Script cache: stage 0 (measure only, `cacheProbe`) built. Stage 1 recommended NO after log 4 (27 Nov: 2% of the quota, the
   busiest server about 520 calls a day); owner: not now, in `docs/BACKLOG.md` to look at again. Look again when a family is added or a day goes above about
   20% ("עומס על השרתים (אתמול)"). Stage 1 = `src/server/gas.ts` only (design and risks in `docs/REFACTOR_PLAN.md` section 8,
@@ -123,4 +126,4 @@ Engine tests in `tests/engine.test.ts`; the built bundle in the fake Google runt
 count calls, not only results; browser tests count requests per tap / per open (`/__calls` on the mock). After shipping, the
 `TIMING` table in the `main` server report.
 
-Last reviewed: 4 December 2026 (log 6: timings add up, three network timeouts, 4% of the quota; nothing to change).
+Last reviewed: 7 December 2026 (F17's visit questions kept out of the settings copy and the sync; log 6 is still the newest).

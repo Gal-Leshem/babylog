@@ -1206,6 +1206,30 @@ No names, addresses or secrets in this file (the repository is public).
   screenshot)**: the icon column is 48 px with a 10 px gap, so every label moves a little and they stay aligned. Test in
   `e2e/home.spec.ts`: every pill at least 8 px from its label, labels at one edge, at 393 / 360 and at night; failed without it
   (3 px).
+- **F17 step 1: questions for the visit (owner, 7 Dec)**: Summary has a third part "לביקור" (the switch "סיכום | תובנות |
+  לביקור"); both parents add questions for the next visit to Tipat Halav or the pediatrician; under each one who added it and
+  when ("היום", "אתמול", "לפני 3 ימים"); ✕ deletes one at once; "מחיקת כל השאלות" (small, quiet, on the left, **owner**) asks
+  once ("למחוק את כל 3 השאלות?") and deletes only the questions shown (one the other parent added meanwhile stays). Kept in
+  the sheet's own tab "שאלות לביקור" with three new API actions (`visitList`, `visitAdd`, `visitDelete`; additive: no
+  `API_VERSION` change), read when the part opens and kept on the phone (per server) to show at once: **owner** chose this over
+  the settings (whose copy in the script properties is capped at 4000 letters: questions there would make every request read
+  the sheet) and over the sync (larger change, a cost on every check). Adding and deleting need a connection; the other
+  parent's question shows the next time the part opens. Not log data: the revision does not move; family servers: their own
+  key only (the admin key is refused); every family server gets the actions with this bundle. The report (step 2) comes next.
+  Tests: `tests/visit.test.ts` (lock, retry stored once, delete only the ids sent, limits, family gating), `tests/gas.test.ts`
+  (the tab, made by the first question, a formula-like text kept as text), `e2e/visit.spec.ts` (two phones, delete all with
+  ask and the question added meanwhile, a refused add keeps its text, the phone's copy first, layout at 360 x 560). A server
+  that deleted every question failed one unit and two browser tests. The `change-reviewer` found three races, fixed with a
+  test each that failed on the first version: an edited question sent after a lost answer reused the id and was dropped as
+  a duplicate (a new id when the text changes); a failed delete restored the whole earlier list, bringing back another
+  question deleted meanwhile (only its own question comes back); the phone's copy was not tied to a server.
+- Test tools: `main` failed on `2e79d53` once with "socket hang up" in `e2e/home.spec.ts` "an edit of the wake-up keeps who
+  marked it" (the test's own call to the mock server; the `dev` run of the same commit passed; noted before as "failed once
+  under load"). A `ci-investigator` could not reproduce it (30 of 30 under CPU load, and with a slow mock) and measured the
+  test's connection idle about 6 s behind a toast, past Node's 5 s keep-alive: the likely but unproven cause. Hardening: the
+  mock keeps idle connections 65 s, and `api()` in `e2e/helpers.ts` retries a dropped connection (`maxRetries: 2`; shown
+  with a server that drops the first request: fails without, passes with). No app change; nothing reached the phones from
+  the failed run (pages, prod and families stayed on `253f994`).
 - "🐞 משוב" is a Settings category of its own, above "מתקדם", with "באג, רעיון או שאלה" under it and a colour of its own; it
   opens the feedback screen itself, whose way back is "› הגדרות" **(owner, 7 Dec: to make feedback easier and used more;
   the button inside "מתקדם" is gone)**. The screen and the owner's parts in it are unchanged; opening it still counts as

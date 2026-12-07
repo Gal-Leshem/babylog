@@ -42,7 +42,8 @@ Shared: in `src/server/core.ts` / `src/server/gas.ts` this skill means `familySe
 3. The `families` job runs only after `prod`, in its own concurrency group: a family's deploy never delays or breaks the owner's.
 - Family ids are random (`npx tsx scripts/families.ts new`), never names; nothing about a family (name, address, key) in the repo.
 - On a family server: no sheet link in any answer; the family's key gets `send_only` for reading feedback; the admin key may only
-  `ping`, `feedbackList`, `feedbackClear` (with `ids`), `usageTotals` and `usageDays` (`ADMIN_ACTIONS` in
+  `ping`, `feedbackList`, `feedbackClear` (with `ids`), `usageTotals` and `usageDays` (never a family's own data such as the
+  F17 visit questions `visit*`, which its own key uses) (`ADMIN_ACTIONS` in
   `src/server/core.ts`; change this line together with "Owner decisions in force").
 - The owner's phone keeps the family servers (label, address, admin key) on the phone only (`bl.families.v1`).
 - Every family runs the same bundle as production: a server change for one is a change for all (and for the owner).
@@ -113,4 +114,4 @@ After shipping: `scripts/ship.sh` prints one line per family ("answers from this
 ## Open
 - First family live (November 2026): hear how it goes; its feedback reaches the owner's phone through the admin code.
 
-Last reviewed: 6 December 2026 (the usage copy moved to Settings, owner's server only).
+Last reviewed: 7 December 2026 (F17 visit questions: a family's own data, refused to the admin key).

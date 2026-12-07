@@ -54,6 +54,14 @@ export type ApiRequest =
    * reused, also not after clearing). `id` makes a retried send harmless. Sent directly by the app, not through `sync`.
    */
   | { action: 'feedback'; id: string; kind: FeedbackKind; text: string; user: string; version?: string; log?: string }
+  /**
+   * (owner, F17, 7 Dec 2026) The parents' questions for the next visit: their own tab in the sheet, read when the "לביקור"
+   * screen opens (not part of the sync, not log data: the revision does not move). `visitAdd` with an id already stored
+   * writes nothing; `visitDelete` removes only these ids (a question the other parent added meanwhile stays).
+   */
+  | { action: 'visitList' }
+  | { action: 'visitAdd'; id: string; user: string; text: string }
+  | { action: 'visitDelete'; ids: string[] }
   | { action: 'feedbackList' }
   /**
    * (owner, F15) Usage counts of one phone for whole past days, sent once a day in the background (beacon, no answer read).
@@ -107,6 +115,15 @@ export const FEEDBACK_KINDS: readonly FeedbackKind[] = ['bug', 'idea', 'other'];
 /** Longest feedback text, and longest attached sync log (characters). */
 export const FEEDBACK_TEXT_MAX = 2000;
 export const FEEDBACK_LOG_MAX = 4000;
+/** (owner, F17) One question for the visit; at most this many letters, and this many questions at a time. */
+export const VISIT_TEXT_MAX = 300;
+export const VISIT_MAX = 50;
+export interface VisitQuestion {
+  id: string;
+  created: string;
+  user: string;
+  text: string;
+}
 
 /** One feedback item as stored: `no` is the server's number (#N), `created` local time "YYYY-MM-DD HH:mm". */
 export interface FeedbackItem {
@@ -132,6 +149,8 @@ export type ErrorCode =
   | 'sleep_already_open'
   /** A family's server: its own key may send feedback but not read or clear it (only the owner, with the admin key, does). */
   | 'send_only'
+  /** (owner, F17) the list of questions for the visit is full */
+  | 'too_many'
   | 'server_error';
 
 export interface ApiError {
@@ -164,6 +183,8 @@ export interface ApiOk {
   /** `feedback` on a family's server: this phone may only send (it may answer before the list's `send_only` arrives). */
   sendOnly?: true;
   feedback?: FeedbackItem[];
+  /** `visitList` / `visitAdd` / `visitDelete`: the questions for the visit, oldest first. */
+  visit?: VisitQuestion[];
   /** `usageTotals`: one entry per day, oldest first. */
   usageTotals?: UsageTotal[];
   /** `doseCount`: the number of doses. */

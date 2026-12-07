@@ -203,6 +203,64 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   last visit, a pre-visit report) and the proposal is written; open decisions when it is resumed: where it lives (a fifth tab
   "ביקור" or a third part of "סיכום"), the kinds of items (שאלה / לעקוב / לספר, maybe "לאמא"), what the visit record holds
   (text and next steps, maybe weight), sharing the report as text. Then mockups before building.
+  **Third research round (owner, 7 Dec 2026: a report from the log for the questions Tipat Halav and the pediatrician ask; two
+  `feature-researcher` agents, key quotes re-checked by curl the same day).**
+  - What the clinic asks: the MoH schedule page (me.health.gov.il/.../tipat-halav/tipat-halav-schedule/) has the nurse listen
+    and guide ("תדריך בנושאי האכלה, שינה, בטיחות, התמודדות עם בכי, מתן ויטמין D"), measure weight, length and head every visit,
+    the discharge letter and jaundice at the first, the doctor at 2 months (moved to 6 weeks) "ישאלו אותך שאלות לגבי המצב
+    והתפקוד של התינוק מאז הלידה", vitamin D to 1 year and iron to 18 months, milestones checked by the clinic, "מה שלומך" to
+    the mother; what to bring: "כדאי להגיע עם שאלות מוכנות", no log. Diapers per day and safe sleep are NOT on the MoH pages
+    (an AI answer the owner saw cited GOV.IL for them): they come from AAP Bright Futures' 3-5 day form ("5 or 6 wet
+    disposable diapers ... and 3 or 4 stools a day?", vitamin D drops; checked) and the Rourke Baby Record (urine output and
+    stool pattern in the first 2 weeks); Maccabi has the diaper counts in Hebrew. The numeric history a log answers: feedings
+    per 24 h, hours between, minutes per feeding, ml per bottle, wet and dirty diapers, vitamin D given, sleep pattern. Clinic
+    side only: growth, exam, jaundice, milestones, the mother's EPDS screen.
+  - Apps: pediatrician PDFs from the log are common and often free (Baby Tracker, My Baby one page, BabyTrack paid 2-week PDF,
+    Sprout's visit planner for sick visits: symptoms, medicines, temperature); no review or forum post found saying a doctor
+    actually read one; parents' prep is weak (US poll: 25% often write questions, 21% never; recall falls with more topics).
+    No study of what clinicians want from parent logs; CHI 2018 is 5 families, abstract only: "raw logs overwhelmed
+    clinicians" (round 2) is unverified.
+  - Fit: answerable now from `questions.ts` medians (feeds, gaps, nursing length, bottles, diapers, poop, sleep, night) and
+    medicines (vitamin D X of Y days), tummy time; small additions: free-text questions, iron as a course, a visit-day
+    weight (F10); out: crying, milestones, stool colour (weak case), the mother's mood. Rule for any report: counts and the
+    family's own medians only; every threshold on those forms is a norm and stays out.
+  - Proposal sent (7 Dec): a "for the visit" screen (not a PDF), the last 7 days' medians plus the shared questions list,
+    copy as text; decisions asked: form, period, where it lives, what it holds, questions list, measurements; and a trial by
+    hand at the next visit first.
+  **Owner, 7 Dec 2026 (decisions):** (1) a screen in the app: the report's data can be copied as text; beside it a questions
+  list both parents add to by hand, each question deleted on its own or all at once. (2) Default the last 7 days; a date
+  can be chosen and the report runs from that date. (3) A third part of "סיכום" (a "ביקור" tab is overkill: used rarely).
+  (4) Only the report (the data as text with a few icons, pleasant) and the parents' questions; no growth tracking (the
+  Tipat Halav app has it automatically). (5) The visit record (what was said, next steps, per visit): an option to look at
+  again after the owner's visits or if a family asks. (6) No measurements (no parallel tracking of the Tipat Halav app).
+  (7) No stool colour or texture (against one-tap logging). (8) The owner updates the feature after the visits to the
+  pediatrician and Tipat Halav.
+  **Two apps' reports (asked by the owner, 7 Dec; App Store pages read with a browser User-Agent):** "Baby Tracker - Newborn
+  Log" (Nighp): "Export records as a PDF" to email or print, and day / week / month charts, are listing and website claims
+  only; no sample, help page or review shows what the PDF holds (the earlier lead id1561787685 is another developer's app
+  with no report). "My Baby" (renamed "Lumo Baby" on the App Store, Dec 2026): its own screenshot (demo data) shows, top to
+  bottom, the baby's age and birth date, "Based on entries from the last 30 days ... entries on 11 of them", a 7 / 30 / 90
+  days switch, a "For the doctor" box with Copy (highest temperature, vitamin D doses, new foods, reactions), four tiles
+  per day (feedings, volume, sleep, diapers; averages by appearance), a weight-gain line and a weight chart against WHO
+  bands; free for one phone; a shared to-do list ("ask the doctor") exists but is not part of the report. To take: what the
+  numbers rest on ("entries on N of 7 days"), a short copyable text, a few plain tiles. To avoid: growth and WHO bands,
+  averages. A questions list inside the report is found in neither.
+  **Mockups sent (7 Dec)**: a third part "לביקור" in Summary's switch: the age line; "הדו״ח מתאריך" (a date and a "7 ימים
+  אחרונים" chip; "מ-1 עד 7 בדצמבר · יש רישום ב-7 מתוך 7 ימים"); "שאלות לביקור" (who and when under each, ✕ each, a field
+  and "הוספה", "מחיקת כל השאלות"); "השבוע במספרים": a card per subject in its tone (feeding, diapers, sleep, medicines and
+  activity) with "בדרך כלל X" and "בין a ל-b"; a note on what the numbers are; "העתקת הדו״ח והשאלות" and the pasted text.
+  **Owner, 7 Dec (on the mockups):** (1) questions above the numbers; (2) "delete all" asks once more, and looks like a
+  button, not text (proposed: an outlined danger button "🗑️ מחיקת כל השאלות", then a box "למחוק את כל 3 השאלות?" with
+  "ביטול" / "מחיקה"; one question is deleted without asking); (3) keep "who · when" under each question; (4) keep
+  "התעוררויות בלילה", its exact definition to be agreed (proposal sent: wake-ups between 19:00 and 07:00 that are followed by
+  another sleep before 07:00, only nights with a logged sleep, median and middle half of the nights); (5) one copy button
+  for the report and the questions; (6) the name "לביקור" for now.
+  **Owner, 7 Dec (second round):** "delete all" lighter, smaller and on the left (a small button with a pale danger outline;
+  mockup sent). Night wake-ups: as proposed (19:00 to 07:00, a wake-up counts when another sleep is logged before 07:00, the
+  morning's last wake-up not; a sleep from before 19:00 counts; only nights with a logged sleep; at least 4 nights; median and
+  middle half); every gap counts, and a line "מתוכן X קצרות מ-10 דק׳" shows the short ones for now (look again after the
+  owner's visits). Also a row "האכלות בלילה": feedings (after the merge window, `feedGroups`) starting 19:00 to 07:00 per
+  complete night, nights with a logged feed only, median and middle half.
 - **F18 Bottles: expressed milk and formula (owner, 26 Nov 2026, asked by the second family)**: Settings toggles per family for
   feeding modes (breastfeeding, expressed-milk bottle, formula bottle); Home buttons follow them. Research: trackers model a
   bottle as its own entry with the milk type and an optional amount (ml), saved in one tap with the last amount, corrected in
@@ -373,7 +431,7 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   `ci-status` report and becomes a task (update the quote and its date, or drop it); the sources live in one file with the
   date each was checked, shown in the app; a unit test that every source has a link, a date and an age band. gov.il refuses
   automated reads (403) -> prefer me.health.gov.il pages, and check gov.il ones by hand.
-- **F22 A bottle without a measured amount (feedback #12, owner, 4 Dec): proposal sent, waiting for the owner's decisions**:
+- **F22 A bottle without a measured amount (feedback #12, owner, 4 Dec): live 4 Dec (`5a0dd37`)**:
   with nursing beside the bottles there is no real daily amount to measure, so the owner wants "ללא מדידה" as an option and as
   the default. Proposed: per bottle kind in Settings the default is "ללא מדידה" or an amount; an unmeasured bottle is logged in
   one tap as the detail `formula` / `expressed` with no numbers (no new column; the server accepts it; a phone a version behind
@@ -391,7 +449,7 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   "+ כמות" in the toast, the Settings switch per kind that hides the amount); the window stays for choosing the kind.
 - **F23 Pumping (feedback #11): dropped (owner, 4 Dec)**: #11 asked for a pumping entry (side, length, ml); the owner then
   said it is not really a bug and the app does not need it. Not built; F18's "the owner decides later" on pumping is decided: no.
-- **F24 A soft, pastel look (owner, 5 Dec): Home and the shared pieces shipped 5 Dec; History and Summary (with insights) 6 Dec; Settings next**: the owner saw another parent's baby app and asked for a
+- **F24 A soft, pastel look (owner, 5 Dec): Home and the shared pieces shipped 5 Dec; History, Summary (with insights) and Settings 6 Dec (`97861fa`)**: the owner saw another parent's baby app and asked for a
   softer, friendlier look that feels like a professional app for parents. Research: App Store screenshots of eight leading
   trackers (Huckleberry, Nara, Glow, Sprout, Baby Tracker, PiyoLog, Baby Daybook, My Baby): none uses emoji (each has its own
   drawn icon set in a coloured circle); one colour per activity everywhere; colour in the icon and a light tint, text a neutral

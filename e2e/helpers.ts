@@ -58,7 +58,9 @@ export async function seed(request: APIRequestContext, events: Partial<BabyEvent
 }
 
 export async function api<T = any>(request: APIRequestContext, body: Record<string, unknown>): Promise<T> {
-  const res = await request.post(`${MOCK}/`, { data: JSON.stringify({ key: KEY, ...body }), headers: { 'Content-Type': 'text/plain' } });
+  // (7 Dec) a call made after the test's own connection sat idle while a toast went once ended "socket hang up" in CI (a
+  // connection dropped before the request was read): retried, as the phone would (Playwright retries only that reset)
+  const res = await request.post(`${MOCK}/`, { data: JSON.stringify({ key: KEY, ...body }), headers: { 'Content-Type': 'text/plain' }, maxRetries: 2 });
   return (await res.json()) as T;
 }
 

@@ -46,8 +46,12 @@ and Settings option 2 (a list of categories, each its own page; the open categor
 scroll reset that ran after paint (found by CI). Then live in `411b84e` (owner, 7 Dec): night in the new look with
 the night's colours, the status tiles centred, nursing / diaper / sleep buttons one size, "הנקה הבאה" clear at a glance.
 Then `b2c4ce2` (owner, 7 Dec): the feed tile "לפני 1:24" with "בצד שמאל" on the line below. Then live in `253f994` (owner, 7 Dec): "🐞 משוב" aligned with the other advanced rows; a clear gap
-between the recent list's icons and labels. Then on `dev`, waiting for the owner's go-ahead on screenshots: "🐞 משוב" as a Settings
-category above "מתקדם".
+between the recent list's icons and labels.
+**F17 "לביקור" step 1 live in `6b96e08` (7 Dec; with `2e79d53`; LIVE TEST PASSED, prod and the family server deployed)**:
+the parents' questions for the visit in Summary's third part. On the way `main` failed once on an older test ("socket hang
+up" on the mock): the mock now keeps connections 65 s and `api()` retries (watch for a repeat). Next: the owner tries the
+questions on both phones; then F17 step 2 (the report from a date), then step 3 (copy).
+Then on `dev`, waiting for the owner's go-ahead on screenshots: "🐞 משוב" as a Settings category above "מתקדם".
 Next: the owner
 looks at it on the phones. F27 onboarding for a new family is in the backlog (research first, later). Then F25 own icon set.
 **F26 light motion** (6 Dec, another conversation): live with F24 stage 2 (`8dceac9`, the owner approved shipping them
@@ -88,7 +92,9 @@ On hold by the owner:
     (owner) and עברית (the other parent), try open and locked, report seconds until Siri answers, Face ID, Hebrew names.
     Not verified on a real iPhone: Show Result spoken, the asking shortcut by voice in Hebrew, network from a locked phone.
     Lessons from the Mac: Google answers a POST with a redirect that takes only GET; `shortcuts sign` needs the `.shortcut` extension.
-8. **F17 visit journal**: researched, proposal written, parked at low priority (open decisions in `docs/BACKLOG.md`).
+8. **F17 visit journal**: resumed by the owner 7 Dec (a report from the log for the visit): third research round done and
+    proposal sent; the owner decided the same day (`docs/BACKLOG.md` F17: a report screen in Summary, 7 days or from a
+    date, copy as text, a shared questions list). Step 1 (the questions) live 7 Dec; step 2 (the report) next.
 
 Owner-only, optional steps: all done (owner, 4 Dec 2026): the date of birth saved again (vitamin D's first-year course), the
 app on the second parent's phone, the second `rotateKey` with the code reinstalled on both phones.

@@ -88,6 +88,11 @@ const LABELS = {
   // (F20) missed when that question was added: its card views were not counted; (owner, F12) awake time between sleeps
   'seen.nursingLength': 'נצפתה: כמה זמן נמשכת הנקה',
   'seen.awake': 'נצפתה: זמן ערות',
+  // (owner, F17) the third part of Summary, "לביקור": opened, a question added, one deleted, all deleted
+  'summary.visit': 'סיכום: לביקור',
+  'visit.add': 'לביקור: שאלה נוספה',
+  'visit.delete': 'לביקור: שאלה נמחקה',
+  'visit.clear': 'לביקור: כל השאלות נמחקו',
 } as const;
 
 export type UsageName = keyof typeof LABELS;

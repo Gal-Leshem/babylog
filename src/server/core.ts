@@ -1,6 +1,6 @@
 import { byTimeAsc, eventTime, lastBottle, lastFeed, live, nextSide, openSleep, vitaminDOnDate, WOKE_PREFIX, wokeDetail } from '../shared/domain';
 import type { Change, Since } from './journal';
-import { FEEDBACK_KINDS, FEEDBACK_LOG_MAX, FEEDBACK_TEXT_MAX, type FeedbackItem, type FeedbackKind } from '../shared/protocol';
+import { FEEDBACK_KINDS, FEEDBACK_LOG_MAX, FEEDBACK_TEXT_MAX, type FeedbackItem, type FeedbackKind, VISIT_MAX, VISIT_TEXT_MAX, type VisitQuestion } from '../shared/protocol';
 import { type Medicine, VITAMIN_D_ID, normalizeMedicine, withVitaminD, withVitaminDYear } from '../shared/medicines';
 import { API_VERSION, type ApiOk, type ApiResponse, type EventPatch, type UsageDayRow, type UsageTotal } from '../shared/protocol';
 import { type Voice, voiceFor } from '../shared/speech';
@@ -56,6 +56,12 @@ export interface Store {
   feedbackAdd(item: Omit<FeedbackItem, 'no'>): FeedbackItem;
   /** Removes the items with these ids, or every item when `ids` is missing; the numbering goes on where it was (call under the lock). */
   feedbackClear(ids?: readonly string[]): void;
+  /** (owner, F17) The questions for the visit, oldest first. */
+  visitAll(): VisitQuestion[];
+  /** Stores one question (call under the lock). */
+  visitAdd(q: VisitQuestion): void;
+  /** Removes the questions with these ids (call under the lock). */
+  visitDelete(ids: readonly string[]): void;
 }
 
 export interface Deps {
@@ -397,6 +403,20 @@ function dispatch(o: Obj, deps: Deps): ApiResponse {
       return deps.withLock(() => addFeedback(o, store, now));
     case 'feedbackList':
       return { ok: true, feedback: store.feedbackAll() };
+    // (owner, F17) the questions for the visit: not log data, the revision does not move
+    case 'visitList':
+      return { ok: true, visit: store.visitAll() };
+    case 'visitAdd':
+      return deps.withLock(() => addVisitQuestion(o, store, now));
+    case 'visitDelete': {
+      const ids = o.ids;
+      if (!Array.isArray(ids) || ids.length === 0 || ids.length > VISIT_MAX || !ids.every((x) => typeof x === 'string' && x.length > 0 && x.length <= 64))
+        return fail('bad_request', `ids must be 1-${VISIT_MAX} ids`);
+      return deps.withLock(() => {
+        store.visitDelete(ids as string[]);
+        return { ok: true, visit: store.visitAll() };
+      });
+    }
     // (owner, F15) not log data and nobody waits for it: no lock (each phone writes only its own rows), no revision
     case 'usage':
       return saveUsage(o, store, now);
@@ -778,6 +798,20 @@ function addFeedback(o: Obj, store: Store, now: number): ApiResponse {
   const version = typeof o.version === 'string' ? o.version.slice(0, 40) : '';
   const log = typeof o.log === 'string' ? o.log.slice(0, FEEDBACK_LOG_MAX) : '';
   return { ok: true, item: store.feedbackAdd({ id, created: stamp(now), user, kind, text, version, log }) };
+}
+
+/** (owner, F17) One question for the visit: checked, stored once (a retried send with the same id writes nothing). */
+function addVisitQuestion(o: Obj, store: Store, now: number): ApiResponse {
+  const id = reqString(o, 'id', 64);
+  const user = reqString(o, 'user', 20);
+  const text = typeof o.text === 'string' ? o.text.trim().replace(/\s+/g, ' ') : '';
+  if (!text) return fail('bad_request', 'text missing');
+  if (text.length > VISIT_TEXT_MAX) return fail('bad_request', `text longer than ${VISIT_TEXT_MAX}`);
+  const all = store.visitAll();
+  if (all.some((q) => q.id === id)) return { ok: true, duplicate: true, visit: all };
+  if (all.length >= VISIT_MAX) return fail('too_many', `at most ${VISIT_MAX} questions`);
+  store.visitAdd({ id, created: stamp(now), user, text });
+  return { ok: true, visit: store.visitAll() };
 }
 
 /** The sentences for Siri in the language the request asks for (owner: Hebrew for one phone). */
