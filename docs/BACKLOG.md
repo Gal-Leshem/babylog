@@ -227,6 +227,14 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   - Proposal sent (7 Dec): a "for the visit" screen (not a PDF), the last 7 days' medians plus the shared questions list,
     copy as text; decisions asked: form, period, where it lives, what it holds, questions list, measurements; and a trial by
     hand at the next visit first.
+  **Owner, 7 Dec 2026 (decisions):** (1) a screen in the app: the report's data can be copied as text; beside it a questions
+  list both parents add to by hand, each question deleted on its own or all at once. (2) Default the last 7 days; a date
+  can be chosen and the report runs from that date. (3) A third part of "סיכום" (a "ביקור" tab is overkill: used rarely).
+  (4) Only the report (the data as text with a few icons, pleasant) and the parents' questions; no growth tracking (the
+  Tipat Halav app has it automatically). (5) The visit record (what was said, next steps, per visit): an option to look at
+  again after the owner's visits or if a family asks. (6) No measurements (no parallel tracking of the Tipat Halav app).
+  (7) No stool colour or texture (against one-tap logging). (8) The owner updates the feature after the visits to the
+  pediatrician and Tipat Halav. Next: the exact contents of two apps' reports (asked), then mockups.
 - **F18 Bottles: expressed milk and formula (owner, 26 Nov 2026, asked by the second family)**: Settings toggles per family for
   feeding modes (breastfeeding, expressed-milk bottle, formula bottle); Home buttons follow them. Research: trackers model a
   bottle as its own entry with the milk type and an optional amount (ml), saved in one tap with the last amount, corrected in
