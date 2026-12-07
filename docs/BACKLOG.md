@@ -244,7 +244,12 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   per day (feedings, volume, sleep, diapers; averages by appearance), a weight-gain line and a weight chart against WHO
   bands; free for one phone; a shared to-do list ("ask the doctor") exists but is not part of the report. To take: what the
   numbers rest on ("entries on N of 7 days"), a short copyable text, a few plain tiles. To avoid: growth and WHO bands,
-  averages. A questions list inside the report is found in neither. Next: mockups.
+  averages. A questions list inside the report is found in neither.
+  **Mockups sent (7 Dec)**: a third part "לביקור" in Summary's switch: the age line; "הדו״ח מתאריך" (a date and a "7 ימים
+  אחרונים" chip; "מ-1 עד 7 בדצמבר · יש רישום ב-7 מתוך 7 ימים"); "שאלות לביקור" (who and when under each, ✕ each, a field
+  and "הוספה", "מחיקת כל השאלות"); "השבוע במספרים": a card per subject in its tone (feeding, diapers, sleep, medicines and
+  activity) with "בדרך כלל X" and "בין a ל-b"; a note on what the numbers are; "העתקת הדו״ח והשאלות" and the pasted text.
+  Waiting for the owner's comments.
 - **F18 Bottles: expressed milk and formula (owner, 26 Nov 2026, asked by the second family)**: Settings toggles per family for
   feeding modes (breastfeeding, expressed-milk bottle, formula bottle); Home buttons follow them. Research: trackers model a
   bottle as its own entry with the milk type and an optional amount (ml), saved in one tap with the last amount, corrected in
