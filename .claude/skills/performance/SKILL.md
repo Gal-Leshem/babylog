@@ -122,7 +122,11 @@ if an app is left open for over 30 minutes, checks a minute apart and a full lis
 - Right after a deploy Google can answer from the previous version: the live test waits for three answers from this build.
 - (F17 step 2, reviewer) A screen's date picker called `ensureRange` for any past date, the held 14 days included, and
   dropped a failed fetch silently -> a screen that fetches older days sets a `min`, asks only for days below what it already
-  fetched, and acts on `ensureRange`'s answer (it returns false when offline, refused or overtaken by a sync: the `epoch` check).
+  fetched, and acts on `ensureRange`'s answer (false when offline or refused).
+- (F17 step 2, CI only) The install's second sync (its answer carries the list) landed while the older days' `list` was in
+  flight on a slow runner: the `epoch` check dropped the answer and the screen said "not loaded" (in every screen that fetches
+  older days the days were simply missing) -> `ensureRange` asks again, up to 3 times, when only overtaken (`fetchRange`
+  returns 'ok' / 'failed' / 'overtaken'); `refresh(range)` alone still gives up (`tests/engine.test.ts`).
 
 ## Verify
 Engine tests in `tests/engine.test.ts`; the built bundle in the fake Google runtime (`tests/gas.test.ts`, `tests/gas-fake.ts`):

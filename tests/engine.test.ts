@@ -345,6 +345,29 @@ describe('refreshing', () => {
     expect(e.getState().events.map((x) => x.id).sort()).toEqual(['new', 'old']);
   });
 
+  // (7 Dec, CI) the visit report's older days were reported "not loaded" when the sync that follows the first opening landed while
+  // their list was on its way; that overtaking is no failure of the days: they are asked for again
+  it('older days asked for while a sync lands are asked for again, not reported as lost', async () => {
+    const e = makeEngine();
+    server.append(ev({ id: 'old', type: 'feed', detail: 'left', start: '2026-10-01 08:00' }));
+    await e.refresh();
+    seen = [];
+    answerEarly = true;
+    let release!: () => void;
+    gate = new Promise<void>((r) => (release = r));
+    const slow = e.ensureRange('2026-10-01', '2026-10-01'); // the first list is in flight, held
+    await idle();
+    gate = null;
+    answerEarly = false;
+    server.append(ev({ id: 'late', type: 'feed', detail: 'right', start: '2026-11-14 11:00', user: 'P2' }));
+    server.bump();
+    await e.pollOnce(); // a sync lands meanwhile and moves the local copy on
+    release();
+    expect(await slow).toBe(true);
+    expect(seen.filter((x) => x.action === 'list'), 'asked a second time').toHaveLength(2);
+    expect(e.getState().events.map((x) => x.id).sort()).toEqual(['late', 'old']);
+  });
+
   it('uses a 14-day default window ending today', () => {
     const e = makeEngine();
     expect(e.defaultRange()).toEqual({ from: '2026-11-01', to: localDate(clock) });

@@ -251,6 +251,9 @@ test('older days that could not be fetched are said so and fetched again on "ל�
   await seed(request, [1, 2, 3, 4, 5, 6, 7, 18].map((k) => ({ type: 'diaper', detail: 'wet', start: `${d(k)} 09:00` })));
   await install(page);
   await open(page);
+  // the sync that follows the first opening may still be on its way on a slow runner: a list asked for while it lands is asked
+  // for again (see the last test), which this test counts; it starts from a quiet phone
+  await page.waitForLoadState('networkidle');
   const lists: { from: string; to: string }[] = [];
   let fail = true;
   await page.route('**/*', async (route) => {
@@ -275,4 +278,38 @@ test('older days that could not be fetched are said so and fetched again on "ל�
   await pickDate(page, 'visit-from', d(16));
   await expect(page.getByTestId('visit-basis')).toContainText('יש רישום ב-7 מתוך 16 ימים'); // 18 days back is outside it
   expect(lists).toHaveLength(2);
+});
+
+// (7 Dec, CI) the sync that follows the first opening (its answer carries the list) landed while the older days' list was on its
+// way, in CI only (a slow runner): the days were reported "not loaded" though nothing had failed. Forced here: that sync's answer
+// is held until the older days' list is asked for, then lands before the list is answered.
+test('older days asked for while a sync lands are fetched again, not reported as not loaded', async ({ page, request }) => {
+  const today = await pinPageDay(page);
+  const d = (k: number) => addDaysLocal(today, -k);
+  await seed(request, [1, 2, 3, 18].map((k) => ({ type: 'diaper', detail: 'wet', start: `${d(k)} 09:00` })));
+  let syncs = 0;
+  let lists = 0;
+  let release!: () => void;
+  const listAsked = new Promise<void>((r) => (release = r));
+  await page.route('**/*', async (route) => {
+    const body = route.request().postData() ?? '';
+    if (body.includes('"sync"') && ++syncs === 2) {
+      const held = await route.fetch(); // answered by the server now, delivered to the phone later
+      await listAsked;
+      return route.fulfill({ response: held });
+    }
+    if (body.includes('"list"')) {
+      lists++;
+      release();
+      if (lists === 1) await new Promise((r) => setTimeout(r, 300)); // the held sync lands in this time
+    }
+    return route.continue();
+  });
+  await install(page);
+  await open(page);
+  await expect(page.getByTestId('visit-basis')).toContainText('יש רישום ב-3 מתוך 7 ימים');
+  await pickDate(page, 'visit-from', d(20));
+  await expect(page.getByTestId('visit-basis')).toContainText('יש רישום ב-4 מתוך 20 ימים');
+  await expect(page.getByTestId('visit-load-failed')).toHaveCount(0);
+  expect(lists).toBe(2);
 });

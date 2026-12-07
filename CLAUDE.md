@@ -84,5 +84,8 @@ background -> live site serves the commit, "LIVE TEST PASSED", "prod server depl
   your own: `git merge --no-edit -m "Merge origin/dev into dev" FETCH_HEAD`, and look at `git log -1` before pushing a merge.
 - A test's own call to the mock server failed "socket hang up" once in CI after its connection idled about 6 s (Node's
   keep-alive is 5 s) -> the mock keeps connections 65 s and `api()` retries a dropped connection; watch for a repeat.
+- Two new tests failed only in CI's normal-speed run (the slow run and every local run, even under full CPU load, passed):
+  the install's second sync landed late, during the screen's fetch -> a CI-only failure is often the ORDER of two answers,
+  not speed: hold one in-flight answer (`route.fetch()`, `fulfill` later) to force it, rather than loading the CPU.
 - `ship.sh` printed an empty "site:" line: the session's network did not allow the site's host (an environment made for other
   hosts) -> the ship is confirmed by the commit's own `pages` report on `ci-status` (status success, its sha) and the live test line.

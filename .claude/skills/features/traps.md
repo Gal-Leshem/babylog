@@ -15,6 +15,8 @@ Read the section of the area you are about to touch (the general traps stay in `
 - (step 2, reviewer) A date picker that fetches older days had no lower bound (years fetched, then counted day by day), asked
   again for days already held, and a failed fetch showed fewer days as days with nothing logged -> a `min`, fetch only below
   what is held (remember it), and say "טוען" / "לא נטענו" with "לנסות שוב" (`engine.ensureRange` returns whether it came).
+- (step 2, CI only) A test that counts a screen's requests ran while the install's syncs were still in flight on a slow
+  runner -> it starts from a quiet phone (`page.waitForLoadState('networkidle')` after opening).
 - (step 2) "the last X ever" over the engine's events means only the days the phone holds (14 and any fetched) -> say so.
 
 ## Home, soft look and motion (F24, F26)

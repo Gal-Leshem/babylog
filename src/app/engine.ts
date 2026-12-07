@@ -732,32 +732,44 @@ export class Engine {
    */
   async refresh(range?: { from: string; to: string }): Promise<boolean> {
     if (!range) return this.sync('full', false, 'manual');
+    return (await this.fetchRange(range)) === 'ok';
+  }
+
+  /** One `list` of older days: 'overtaken' when a sync (or another merge) moved the local copy while it was in flight. */
+  private async fetchRange(range: { from: string; to: string }): Promise<'ok' | 'failed' | 'overtaken'> {
     const ep = this.endpoint();
-    if (!ep) return false;
+    if (!ep) return 'failed';
     const startEpoch = this.epoch;
     try {
       this.onRequest(0);
       const res = await callApi(ep, { action: 'list', from: range.from, to: range.to }, this.fetchImpl);
       if (!res.ok) {
         this.setStatus(res.error === 'unauthorized' ? 'auth' : 'error');
-        return false;
+        return 'failed';
       }
-      if (startEpoch !== this.epoch) return false; // the local copy moved on meanwhile: that answer may be older than it
+      if (startEpoch !== this.epoch) return 'overtaken'; // the local copy moved on meanwhile: that answer may be older than it
       this.merge(range, res.events ?? []);
       this.epoch++;
       this.persist();
       this.emit();
-      return true;
+      return 'ok';
     } catch (e) {
       if (!(e instanceof NetworkError)) throw e;
       this.setStatus('offline');
-      return false;
+      return 'failed';
     }
   }
 
-  /** Fetches older days into the local copy; false when they could not be fetched (offline, refused, or overtaken by a sync). */
+  /**
+   * Fetches older days into the local copy; false when they could not be fetched (offline or refused). A sync landing while the
+   * list is in flight is no failure of the days: that list is asked for again (a few times at most) instead of reported as lost.
+   */
   async ensureRange(from: string, to: string): Promise<boolean> {
-    return this.refresh({ from, to });
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const r = await this.fetchRange({ from, to });
+      if (r !== 'overtaken') return r === 'ok';
+    }
+    return false;
   }
 
   private merge(range: { from: string; to: string }, fetched: BabyEvent[]): void {

@@ -1246,3 +1246,11 @@ No names, addresses or secrets in this file (the repository is public).
   and the fetch each failed without their fix (the build compiling). Guides: the features skill condensed from 248 to
   about 150 lines, its area traps moved to `.claude/skills/features/traps.md`. Left: editing a question (waits for the
   owner), step 3 (copy), the date picker stopping at the date of birth.
+- **The first ship of step 2 stopped before `main` (7 Dec)**: in CI's normal-speed run both report tests showed "חלק מהימים
+  לא נטענו" (the slow run passed; never locally, even under full CPU load). A `ci-investigator` found it: the sync that
+  follows install (its answer carries the list) landed late, while the older days' `list` was in flight, and the engine's
+  `epoch` check dropped that answer as possibly stale. Not only a test problem: Summary, Insights and the week view lost the
+  older days the same way, silently. Fix: `ensureRange` asks again (up to 3 times) when only overtaken by a sync; offline
+  or refused still fails. Proven by holding that sync's answer until the list is asked for: a unit test
+  (`tests/engine.test.ts`) and a browser test fail without it (the browser one with CI's exact symptom) and pass with it;
+  the test that counts requests now starts from a quiet phone. Nothing reached the phones from the stopped ship.
