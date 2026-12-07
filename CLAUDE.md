@@ -82,5 +82,7 @@ background -> live site serves the commit, "LIVE TEST PASSED", "prod server depl
   address holds the owner's account name (the owner exempted those two commits by full sha only, `EXEMPT_COMMITS` in
   `scripts/privacy-lib.ts`; pushed history is never rewritten) -> never `git pull`; always merge with a message of
   your own: `git merge --no-edit -m "Merge origin/dev into dev" FETCH_HEAD`, and look at `git log -1` before pushing a merge.
+- A test's own call to the mock server failed "socket hang up" once in CI after its connection idled about 6 s (Node's
+  keep-alive is 5 s) -> the mock keeps connections 65 s and `api()` retries a dropped connection; watch for a repeat.
 - `ship.sh` printed an empty "site:" line: the session's network did not allow the site's host (an environment made for other
   hosts) -> the ship is confirmed by the commit's own `pages` report on `ci-status` (status success, its sha) and the live test line.

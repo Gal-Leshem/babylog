@@ -1223,3 +1223,10 @@ No names, addresses or secrets in this file (the repository is public).
   test each that failed on the first version: an edited question sent after a lost answer reused the id and was dropped as
   a duplicate (a new id when the text changes); a failed delete restored the whole earlier list, bringing back another
   question deleted meanwhile (only its own question comes back); the phone's copy was not tied to a server.
+- Test tools: `main` failed on `2e79d53` once with "socket hang up" in `e2e/home.spec.ts` "an edit of the wake-up keeps who
+  marked it" (the test's own call to the mock server; the `dev` run of the same commit passed; noted before as "failed once
+  under load"). A `ci-investigator` could not reproduce it (30 of 30 under CPU load, and with a slow mock) and measured the
+  test's connection idle about 6 s behind a toast, past Node's 5 s keep-alive: the likely but unproven cause. Hardening: the
+  mock keeps idle connections 65 s, and `api()` in `e2e/helpers.ts` retries a dropped connection (`maxRetries: 2`; shown
+  with a server that drops the first request: fails without, passes with). No app change; nothing reached the phones from
+  the failed run (pages, prod and families stayed on `253f994`).

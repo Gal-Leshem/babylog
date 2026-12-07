@@ -116,6 +116,10 @@ export function startMockServer(port = 8787, key = 'test-key', adminKey = 'admin
       }, opsDelayMs !== null && carriesEntries(parsed) ? opsDelayMs : delayMs);
     });
   });
+  // (7 Dec) longer than any test sits idle between its own calls (Node's default is 5 s): a test whose connection idled 5.5 s
+  // behind a toast got "socket hang up" once in CI; `close()` ends open connections itself
+  server.keepAliveTimeout = 65_000;
+  server.headersTimeout = 66_000;
   return {
     get store() {
       return store;
