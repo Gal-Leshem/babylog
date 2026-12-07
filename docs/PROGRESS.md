@@ -53,7 +53,10 @@ up" on the mock): the mock now keeps connections 65 s and `api()` retries (watch
 questions on both phones. **F17 step 2 (the report) live in `6c4182d` (7 Dec; with the feedback category; LIVE TEST
 PASSED, servers unchanged)**. Then editing a question (owner, 7 Dec: ✎ beside ✕, "· נערכה"; `visitEdit` on the servers) and
 the title "הדו״ח במספרים", live in `4e9e06d` (LIVE TEST PASSED, prod and the family server deployed). Then step 3, the copy button, and the
-report's earliest day at the date of birth (7 Dec). F17 is complete: the owner tries it on the phones and looks again after
+report's earliest day at the date of birth (7 Dec): the app is live in `9aa9ec3` (pages), but `main`'s live test failed on
+Google (4 checks got no answer, a cacheProbe timeout; the same bundle passed on `dev`), so prod and the family server were NOT
+deployed. They lack only the usage label `visit.copy` (they skip unknown labels: copies are not counted until then). Waiting:
+the owner's go to rerun the failed job (the session's permission classifier refused it), or the next ship. F17 is complete: the owner tries it on the phones and looks again after
 the visits (`docs/BACKLOG.md` F17).
 Then on `dev`, approved by the owner (7 Dec) but NOT shipped: "🐞 משוב" as a Settings category above "מתקדם". The ship
 waits because `dev`'s test report fails on `2575431` and after it: `e2e/visit.spec.ts` lines 202 and 248 (F17 step 2) get "7

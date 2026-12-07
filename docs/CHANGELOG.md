@@ -1284,3 +1284,6 @@ No names, addresses or secrets in this file (the repository is public).
   baby born today has a report of yesterday for that one day. Tests: 2 unit tests (the whole text; the range at birth) and
   2 browser tests (the real clipboard, the age line, the picker's `min`; the copy while loading), each failing without
   its change (a compiling build).
+  Ship (7 Dec): `dev` green; on `main` the pages went live, but the live test failed on 4 checks that got no answer from
+  Google (a cacheProbe timeout too; the server code passed on `dev` minutes before), so prod and the family server were not
+  deployed: they lack the label `visit.copy` and skip it, so copies are not counted there until the next deploy.
