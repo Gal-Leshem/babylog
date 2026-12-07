@@ -11,7 +11,7 @@ export type NightMode = 'auto' | 'always' | 'never';
 export type NightTint = 'amber' | 'red';
 
 /** Which part of the summary tab is shown (remembered per device). */
-/** (owner, F17) 'visit': the third part, "לביקור" */
+/** (owner, F17) 'visit': the third part, "ביקור רופא" (was "לביקור", feedback #15) */
 export type SummaryView = 'day' | 'insights' | 'visit';
 
 /** History: one day at a time, or the last 24 hours across midnight (owner; remembered per device). */

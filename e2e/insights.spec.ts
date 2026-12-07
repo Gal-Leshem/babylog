@@ -461,18 +461,18 @@ test('questions: the parts of the day are in the feed-gap card, the next feed on
   expect(order.indexOf('nextFeed')).toBeLessThan(order.indexOf('gaps'));
   await page.getByTestId('q-how-close').click();
   // (feedback #14) with a name saved, the insights say the name instead of "התינוקת"; a Latin name is isolated in the line
-  await api(request, { action: 'settings', set: { babyName: 'נועה' } });
+  await api(request, { action: 'settings', set: { babyName: 'פלונית' } });
   await page.reload();
   await openInsights(page);
-  await expect(page.getByTestId('q-nextFeed')).toContainText(`נועה אוכלת בדרך כלל ${durationHe(n.gapMin)} אחרי סוף ההאכלה הקודמת`);
+  await expect(page.getByTestId('q-nextFeed')).toContainText(`פלונית אוכלת בדרך כלל ${durationHe(n.gapMin)} אחרי סוף ההאכלה הקודמת`);
   await expect(page.getByTestId('q-nextFeed')).not.toContainText('התינוקת');
   await page.getByTestId('q-nextFeed-about').click();
-  await expect(page.getByTestId('q-about-part').first()).toContainText('הערכה מתי סביר שנועה תהיה שוב רעבה');
+  await expect(page.getByTestId('q-about-part').first()).toContainText('הערכה מתי סביר שפלונית תהיה שוב רעבה');
   await page.getByTestId('q-how-close').click();
-  await api(request, { action: 'settings', set: { babyName: 'Noa' } });
+  await api(request, { action: 'settings', set: { babyName: 'Plonit' } });
   await page.reload();
   await openInsights(page);
-  await expect(page.getByTestId('q-nextFeed')).toContainText(`\u2068Noa\u2069 אוכלת בדרך כלל`);
+  await expect(page.getByTestId('q-nextFeed')).toContainText(`\u2068Plonit\u2069 אוכלת בדרך כלל`);
 });
 
 // (owner bug, iPhone) the explanation sheet was covered by the tab bar and "הבנתי" could not be tapped: on iOS a tab's scrolling

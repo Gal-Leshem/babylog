@@ -31,6 +31,8 @@ Read the section of the area you are about to touch (the general traps stay in `
 - (step 2) "the last X ever" over the engine's events means only the days the phone holds (14 and any fetched) -> say so.
 - (#14) `install()` in the tests saves the baby's name "Baby": a test of the "התינוק" / "התינוקת" wording in insights
   calls `forgetBabyName` first (an `api` call before `install()` is overwritten by it).
+- (#14, reviewer) A fixed word that becomes data (the baby's name) shipped with one card covering it -> unit-test the helper
+  (`tests/words.test.ts`: none, blank, trimmed, Latin, mixed) and keep one browser check per isolate point.
 
 ## Home, soft look and motion (F24, F26)
 - The soft look is the section at the end of `styles.css`, rules prefixed `html:not([data-look='old'])` (both themes); colours

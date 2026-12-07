@@ -1,5 +1,5 @@
 /**
- * (owner, F17 step 2, 7 Dec 2026) The words of the "לביקור" report, built once from the numbers (`src/shared/visit-report.ts`)
+ * (owner, F17 step 2, 7 Dec 2026) The words of the "ביקור רופא" report, built once from the numbers (`src/shared/visit-report.ts`)
  * and used by the screen and, next, by the copy as text. Counts and the family's own medians only: never a norm or a verdict.
  */
 import type { Spread } from '../shared/insights';

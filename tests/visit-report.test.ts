@@ -174,6 +174,9 @@ describe('the copied text', () => {
     const row = sections[0]!.rows.find((x) => x.id === 'side')!;
     expect(row).toMatchObject({ value: 'כ-12 דק׳ בכל צד', sub: 'בין 8 ל-12 דק׳ · לפי הזמן בין הלחיצות, הערכה בלבד' });
     expect(visitCopyText({ title: 'לקראת הביקור', report, sections, questions: [] })).toContain('• הנקה: כ-12 דק׳ בכל צד (בין 8 ל-12 דק׳ · לפי הזמן בין הלחיצות, הערכה בלבד)');
+    // (review) every side the same length: no range, the note alone
+    const same = visitReport(events.map((e) => (e.detail === 'right' ? { ...e, start: `${e.start!.slice(0, 14)}10` } : e)), NOW, opts);
+    expect(visitSections(same, '2026-12-08', { nursing: true })[0]!.rows.find((x) => x.id === 'side')).toMatchObject({ value: 'כ-10 דק׳ בכל צד', sub: 'לפי הזמן בין הלחיצות, הערכה בלבד' });
   });
   it('a title, the range with its basis, the questions, a section per card with its rows; rows still waiting are left out', () => {
     const events = [0, 1, 2, 3, 4, 5, 6].flatMap((k) => [

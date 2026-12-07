@@ -105,7 +105,7 @@ One round trip (`sync`, API 0.4.0; plan and reasons in `REFACTOR_PLAN.md`):
   reset (clearing empties the rows' contents and keeps the titles); the uuid `id` makes a retry harmless. Not log data: the
   revision does not move.
 - Questions for the visit (owner, F17): `visitList` / `visitAdd` / `visitDelete` / `visitEdit` are sent directly (`Engine.ask`) from
-  Summary > "לביקור" (`Visit.tsx`), never queued or inside `sync`. They live in the sheet's "שאלות לביקור" tab (created,
+  Summary > "ביקור רופא" (`Visit.tsx`), never queued or inside `sync`. They live in the sheet's "שאלות לביקור" tab (created,
   who, question, id, and since 7 Dec "נערך": when its text was edited; a tab made before gets that title with its first edit), made by the first question; a delete empties the row (skipped on read). Writes under the lock, no
   revision move; at most 50 questions of 300 letters (`too_many`). Not in the settings: their copy in the properties is
   capped at 4000 letters (`SETTINGS_CACHE_MAX`). The phone keeps the last list in `bl.visit.v1` with its server's url.

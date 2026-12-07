@@ -1301,10 +1301,11 @@ No names, addresses or secrets in this file (the repository is public).
   real iPhone here: the owner confirms on the phone.
 - #18 **(owner)**: beside every nursing length "לפי הזמן בין הלחיצות, הערכה בלבד" (`NURSING_ESTIMATE` in `visitRows.ts`): the
   insight card's basis line, the visit report's row and so its copied text. Unit and browser tests failed without it.
-- #14 **(owner)**: the insights call the baby by name when one is saved (`insightWords` in `words.ts`: "אתמול נועה ישנה...",
-  "סביר שנועה תהיה שוב רעבה"); without a name "התינוק" / "התינוקת"; a name in Latin letters is isolated (U+2068 / U+2069).
+- #14 **(owner)**: the insights call the baby by name when one is saved (`insightWords` in `words.ts`: "אתמול פלונית ישנה...",
+  "סביר שפלונית תהיה שוב רעבה"); without a name "התינוק" / "התינוקת"; a name in Latin letters is isolated (U+2068 / U+2069).
   `install()` in the tests saves the name "Baby", so the older tests of the boy / girl wording call `forgetBabyName` first.
-  Browser test with a Hebrew and a Latin name (failed without it).
+  Browser test with a Hebrew and a Latin name, unit tests of `insightWords` (both failed without it). The `change-reviewer`
+  found no blocking defect; from it: the unit tests, the note alone when every side is the same length, an invented test name.
 - #15 **(owner)**: Summary's third part is "ביקור רופא" (was "לביקור"); the usage counter names and the sheet's "שאלות לביקור"
   tab are unchanged (counters are never renamed). Browser test: the label, on one line at 360 px.
 - Seen in the screenshots, not changed (for the owner): tummy time in the visit report on 2 of 7 days reads "בדרך כלל 0

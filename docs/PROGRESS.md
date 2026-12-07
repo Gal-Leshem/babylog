@@ -61,6 +61,10 @@ waits because `dev`'s test report fails on `2575431` and after it: `e2e/visit.sp
 מתוך 20 ימים · חלק מהימים לא נטענו" in CI, pass locally. The owner chose (7 Dec) that the F17 session fixes it; then ship
 everything together once both `dev` reports say success. Fixed in `6da0b16` (an app race: a sync landing during the older
 days' fetch; `ensureRange` asks again); both live in `6c4182d`.
+**Feedback #13 to #18** (owner, 7 Dec: yes to all; `docs/BACKLOG.md` Track 1): arrows in tummy time's sources, the
+medicine icon after its name in the visit report, the white status-bar strip by day (`--app-top`), the nursing-length note,
+the baby's name in insights, Summary's third part "ביקור רופא". Shipping now; the owner checks the status bar by day on the
+phone. Waiting for the owner: tummy time on some days reads "בדרך כלל 0 פעמים" in the visit report (say it as days?).
 Next: the owner
 looks at it on the phones. F27 onboarding for a new family is in the backlog (research first, later). Then F25 own icon set.
 **F26 light motion** (6 Dec, another conversation): live with F24 stage 2 (`8dceac9`, the owner approved shipping them
