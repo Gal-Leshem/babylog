@@ -119,3 +119,22 @@ export function visitSections(r: VisitReport, today: string, opts: { nursing: bo
   if (meds.length) out.push({ tone: 'meds', icon: '💊', title: r.medicines.length === 0 ? 'פעילות' : r.tummy ? 'תרופות ופעילות' : 'תרופות ותוספים', rows: meds });
   return out;
 }
+
+/**
+ * (owner, F17 step 3, 7 Dec 2026) The report and the questions as plain text, for a note or a message before the visit (one
+ * copy button). The same rows as the screen; a row still waiting for data ("צריך לפחות 4 לילות") is left out, as is a
+ * section with no row left. `title`: "לקראת הביקור", with the age line when the date of birth is set.
+ */
+export function visitCopyText(o: { title: string; report: VisitReport; sections: readonly VisitSection[]; questions: readonly string[] }): string {
+  const { report: r } = o;
+  const out = [o.title, `${rangeText(r.from, r.to)} ${r.to.slice(0, 4)} (יש רישום ב-${r.daysWithEntries} מתוך ${r.days} ימים)`, ''];
+  // (review) a question that starts in Latin letters would make its line left-to-right in a note or a chat: an RLM first
+  if (o.questions.length) out.push('❓ שאלות', ...o.questions.map((q) => `\u200F• ${q}`), '');
+  for (const s of o.sections) {
+    const rows = s.rows.filter((x) => !x.waiting);
+    if (!rows.length) continue;
+    out.push(`${s.icon} ${s.title}`, ...rows.map((x) => `• ${x.label}: ${x.value}${x.sub ? ` (${x.sub})` : ''}`), '');
+  }
+  out.push('נרשם ע״י ההורים. ״בדרך כלל״ הוא האמצע של הימים, ״בין״ הוא חצי הימים האמצעיים.');
+  return out.join('\n');
+}

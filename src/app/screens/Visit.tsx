@@ -6,9 +6,10 @@ import { tummyOf } from '../../shared/activity';
 import { addDays, localDate } from '../../shared/tz';
 import { visitRange, visitReport } from '../../shared/visit-report';
 import { NetworkError } from '../api';
-import { errorText } from '../labels';
+import { ageText, errorText, lifeDay } from '../labels';
 import { count, engine, useEngine, useNow } from '../state';
-import { rangeText, visitSections } from '../visitRows';
+import { rangeText, visitCopyText, visitSections } from '../visitRows';
+import { babyCalled, babyWords } from '../words';
 import { DateField } from './DateField';
 
 const uid = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`);
@@ -320,16 +321,16 @@ export function Visit() {
             </button>
           ))}
       </div>
-      <VisitNumbers from={from} />
+      <VisitNumbers from={from} questions={list && list.map((q) => q.text)} />
     </div>
   );
 }
 
 /** (owner, step 2) "הדו״ח מתאריך": a date (the phone's own picker) and "7 ימים אחרונים"; the days the numbers rest on. */
 function VisitRange({ from, onChange }: { from: string | undefined; onChange: (d: string | undefined) => void }) {
-  const { events } = useEngine();
+  const { events, settings } = useEngine();
   const now = useNow(60_000);
-  const r = visitRange(now, from);
+  const r = visitRange(now, from, settings.babyBirth);
   const logged = useMemo(() => new Set(events.filter((e) => e.start >= r.from && e.start.slice(0, 10) <= r.to).map((e) => e.start.slice(0, 10))).size, [events, r.from, r.to]);
   // (review, 7 Dec) only the days the phone does not hold yet are fetched (down to the earliest fetched so far); while they come
   // the line says so, and when they could not come it says that, never fewer days shown as days with nothing logged
@@ -379,14 +380,40 @@ function VisitRange({ from, onChange }: { from: string | undefined; onChange: (d
 }
 
 /** (owner, step 2) "במספרים": a card per subject in its tone; counts and the family's own medians, never a norm. */
-function VisitNumbers({ from }: { from: string | undefined }) {
+function VisitNumbers({ from, questions }: { from: string | undefined; questions: readonly string[] | null }) {
   const { events, settings } = useEngine();
   const now = useNow(60_000);
   const today = localDate(now);
-  const sections = useMemo(() => {
-    const r = visitReport(events, now, { from, mergeWindowMin: settings.mergeWindowMin, medicines: settings.medicines, tummyOn: tummyOf(settings).on });
-    return visitSections(r, today, { nursing: feedingOf(settings).breast });
+  const { report, sections } = useMemo(() => {
+    const r = visitReport(events, now, { from, birth: settings.babyBirth, mergeWindowMin: settings.mergeWindowMin, medicines: settings.medicines, tummyOn: tummyOf(settings).on });
+    return { report: r, sections: visitSections(r, today, { nursing: feedingOf(settings).breast }) };
   }, [events, settings, from, today, Math.floor(now / 3_600_000)]);
+  // (owner, F17 step 3) one button copies the report and the questions as text, for a note or a message before the visit
+  const [copied, setCopied] = useState('');
+  const shown = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(shown.current), []);
+  const say = (m: string) => {
+    setCopied(m);
+    clearTimeout(shown.current);
+    shown.current = setTimeout(() => setCopied(''), 5000);
+  };
+  const copy = () => {
+    const age = ageText(settings.babyBirth, today);
+    const title =
+      age && lifeDay(settings.babyBirth, today) !== 1
+        ? `לקראת הביקור · ${babyCalled(settings.babyName, settings.babySex)} ${babyWords(settings.babySex).aged} ${age}`
+        : 'לקראת הביקור';
+    // (review) the list not loaded yet (no copy on this phone, no answer yet): the report goes, and the message says so
+    const text = visitCopyText({ title, report, sections, questions: questions ?? [] });
+    if (!navigator.clipboard) return say('לא ניתן להעתיק בטלפון הזה');
+    navigator.clipboard.writeText(text).then(
+      () => {
+        say(questions ? 'הועתק. אפשר להדביק בפתק או בהודעה.' : 'הועתק בלי השאלות: הרשימה עוד לא נטענה.');
+        count('visit.copy');
+      },
+      () => say('לא ניתן להעתיק'),
+    );
+  };
   return (
     <div data-testid="visit-numbers">
       <div class="qsec">
@@ -413,6 +440,14 @@ function VisitNumbers({ from }: { from: string | undefined }) {
         </div>
       ))}
       <p class="vnote">״בדרך כלל״ הוא האמצע של הימים, ״בין״ הוא חצי הימים האמצעיים. נרשם ע״י ההורים; לא ייעוץ רפואי.</p>
+      <button type="button" class="vcopy" data-testid="visit-copy" onClick={copy}>
+        <span class="ico">📋</span> {questions?.length ? 'העתקת הדו״ח והשאלות' : 'העתקת הדו״ח'}
+      </button>
+      {copied && (
+        <p class="vcopied" data-testid="visit-copied" role="status">
+          {copied}
+        </p>
+      )}
     </div>
   );
 }

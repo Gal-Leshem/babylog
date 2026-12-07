@@ -94,6 +94,7 @@ const LABELS = {
   'visit.delete': 'לביקור: שאלה נמחקה',
   'visit.clear': 'לביקור: כל השאלות נמחקו',
   'visit.edit': 'לביקור: שאלה נערכה',
+  'visit.copy': 'לביקור: הדו״ח והשאלות הועתקו',
 } as const;
 
 export type UsageName = keyof typeof LABELS;

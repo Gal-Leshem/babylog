@@ -73,13 +73,16 @@ export const VISIT_MAX_DAYS = 92;
 
 /**
  * The range of the report: `from` (default 7 days ago) to yesterday; a later `from` is moved back to yesterday, an earlier one
- * than VISIT_MAX_DAYS ago forward to it.
+ * than VISIT_MAX_DAYS ago, or than the date of birth (owner, 7 Dec), forward to it (a baby of 4 days: 4 days, not 7).
  */
-export function visitRange(nowEpoch: number, from?: string): { from: string; to: string; min: string } {
+export function visitRange(nowEpoch: number, from?: string, birth?: string): { from: string; to: string; min: string } {
   const today = localDate(nowEpoch);
   const to = addDays(today, -1);
-  const min = addDays(today, -VISIT_MAX_DAYS);
-  const f = !from ? addDays(today, -7) : from > to ? to : from < min ? min : from;
+  let min = addDays(today, -VISIT_MAX_DAYS);
+  if (birth && birth > min) min = birth;
+  if (min > to) min = to;
+  const want = from ?? addDays(today, -7);
+  const f = want > to ? to : want < min ? min : want;
   return { from: f, to, min };
 }
 
@@ -92,9 +95,9 @@ const daysOf = (from: string, to: string): string[] => {
 export function visitReport(
   events: readonly BabyEvent[],
   nowEpoch: number,
-  opts: { from?: string; mergeWindowMin: number; medicines: readonly Medicine[]; tummyOn: boolean },
+  opts: { from?: string; birth?: string; mergeWindowMin: number; medicines: readonly Medicine[]; tummyOn: boolean },
 ): VisitReport {
-  const { from, to } = visitRange(nowEpoch, opts.from);
+  const { from, to } = visitRange(nowEpoch, opts.from, opts.birth);
   const all = daysOf(from, to);
   const evs = live(events);
   const lo = dayStart(from);

@@ -22,6 +22,12 @@ Read the section of the area you are about to touch (the general traps stay in `
   an answer no longer lists is handled the same way, never vanishing in silence (`editGone` in `Visit.tsx`).
 - (editing, reviewer) ✎ added beside ✕ kept ✕'s old negative margin, which covered a few px of ✎ -> two buttons side by
   side give up negative margins toward each other; test with `elementFromPoint` near the edges (2 px; 6 px passed on nothing).
+- (step 3) Copying on an iPhone installed as an app needs `navigator.clipboard.writeText` inside the tap: build the text from
+  what is already held and await nothing before the call. A pasted line that starts with Latin letters turns left-to-right
+  in a note or a chat -> an RLM (U+200F) at the start of each user-typed line. Data still loading (`list === null`) left
+  the questions out in silence -> a copy says what it left out.
+- (step 3, reviewer) A lower bound from the date of birth must still leave a valid day: born today, the report's only day
+  (yesterday) is before birth for that one day (accepted, said in the changelog).
 - (step 2) "the last X ever" over the engine's events means only the days the phone holds (14 and any fetched) -> say so.
 
 ## Home, soft look and motion (F24, F26)

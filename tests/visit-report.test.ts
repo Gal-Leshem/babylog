@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_VITAMIN_D } from '../src/shared/medicines';
 import { addDays } from '../src/shared/tz';
 import type { BabyEvent } from '../src/shared/types';
-import { visitSections } from '../src/app/visitRows';
+import { visitCopyText, visitSections } from '../src/app/visitRows';
 import { SHORT_WAKING_MIN, nightFeedsOf, nightsIn, visitRange, visitReport } from '../src/shared/visit-report';
 import { T, ev } from './helpers';
 
@@ -21,6 +21,11 @@ describe('the range', () => {
     expect(visitRange(NOW, '2026-12-08')).toEqual({ from: '2026-12-07', to: '2026-12-07', min });
     // (review) a date years back would fetch and count years of entries: it stops at about three months
     expect(visitRange(NOW, '2020-01-01')).toEqual({ from: min, to: '2026-12-07', min });
+    // (owner, 7 Dec) never before the date of birth: a baby born on the 4th has a report of 4 days, and nothing earlier to pick
+    expect(visitRange(NOW, undefined, '2026-12-04')).toEqual({ from: '2026-12-04', to: '2026-12-07', min: '2026-12-04' });
+    expect(visitRange(NOW, '2026-11-20', '2026-12-04').from).toBe('2026-12-04');
+    expect(visitRange(NOW, undefined, '2026-08-01')).toEqual({ from: '2026-12-01', to: '2026-12-07', min }); // older than 92 days
+    expect(visitRange(NOW, undefined, '2026-12-08')).toMatchObject({ from: '2026-12-07', to: '2026-12-07' }); // born today
   });
 });
 
@@ -89,6 +94,11 @@ describe('the report', () => {
     expect(f.feeds).toMatchObject({ median: 1 });
   });
 
+  it('a baby born 4 days ago: the report counts the days since birth only', () => {
+    const r = visitReport([ev({ type: 'diaper', detail: 'wet', start: `${day(5)} 08:00` })], NOW, { ...opts, birth: '2026-12-04' });
+    expect([r.from, r.days, r.daysWithEntries]).toEqual(['2026-12-04', 4, 1]);
+  });
+
   it('vitamin D: on how many days it was given; a medicine archived and not given in the range is left out', () => {
     const d = (k: number) => ev({ type: 'vitamin_d', start: `${day(k)} 09:00` });
     const old = { ...DEFAULT_VITAMIN_D, id: 'old', name: 'ישן', status: 'archived' as const };
@@ -148,3 +158,37 @@ describe('night wake-ups (owner, 7 Dec 2026)', () => {
     expect(four.longest!.median).toBe(600);
   });
 });
+
+// (owner, F17 step 3, 7 Dec 2026) one copy button: the report and the questions as plain text, as in the mockup
+describe('the copied text', () => {
+  it('a title, the range with its basis, the questions, a section per card with its rows; rows still waiting are left out', () => {
+    const events = [0, 1, 2, 3, 4, 5, 6].flatMap((k) => [
+      ev({ type: 'diaper', detail: 'wet', start: `${day(k)} 08:00` }),
+      ev({ type: 'diaper', detail: 'both', start: `${day(k)} 12:00` }),
+    ]);
+    const report = visitReport(events, NOW, opts);
+    const sections = visitSections(report, '2026-12-08', { nursing: true });
+    const text = visitCopyText({ title: 'לקראת הביקור · התינוק בן חודשיים', report, sections, questions: ['עד מתי ויטמין D?', 'פריחה על הלחי'] });
+    expect(text.split('\n')).toEqual([
+      'לקראת הביקור · התינוק בן חודשיים',
+      'מ-1 עד 7 בדצמבר 2026 (יש רישום ב-7 מתוך 7 ימים)',
+      '',
+      '❓ שאלות',
+      '\u200F• עד מתי ויטמין D?', // (review) an RLM first: a question in Latin letters stays right-to-left when pasted
+      '\u200F• פריחה על הלחי',
+      '',
+      '💧 חיתולים',
+      '• פיפי ביום: בדרך כלל 2',
+      '• קקי ביום: בדרך כלל 1',
+      '• הקקי האחרון: אתמול בסביבות השעה 12:00',
+      '',
+      '💊 תרופות ותוספים',
+      '• ויטמין D: ניתן ב-0 מתוך 7 ימים',
+      '',
+      'נרשם ע״י ההורים. ״בדרך כלל״ הוא האמצע של הימים, ״בין״ הוא חצי הימים האמצעיים.',
+    ]);
+    // no questions: no questions section
+    expect(visitCopyText({ title: 'לקראת הביקור', report, sections, questions: [] })).not.toContain('❓');
+  });
+});
+

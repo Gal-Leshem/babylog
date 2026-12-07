@@ -419,3 +419,59 @@ test('an edit that could not be sent stays open with its text and a message; sen
   await expect(texts(page)).toHaveText(['שאלה ערוכה']);
   expect((await api(request, { action: 'visitList' })).visit[0].text).toBe('שאלה ערוכה');
 });
+
+// (owner, F17 step 3, 7 Dec 2026) one button copies the report and the questions as text; the report starts no earlier than
+// the date of birth
+test('"העתקת הדו״ח והשאלות" copies the title with the age, the range, the questions and the report; the date stops at birth', async ({ page, context, request }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const today = await pinPageDay(page);
+  const d = (k: number) => addDaysLocal(today, -k);
+  const events: Partial<BabyEvent>[] = [];
+  for (let k = 1; k <= 5; k++) {
+    for (const h of ['02', '06', '10', '14', '18', '22']) events.push({ type: 'feed', detail: 'left', start: `${d(k)} ${h}:00` });
+    for (let i = 0; i < 5; i++) events.push({ type: 'diaper', detail: 'wet', start: `${d(k)} 1${i}:30` });
+  }
+  await seed(request, events);
+  await api(request, { action: 'settings', set: { babyBirth: d(5), babySex: 'girl' } });
+  await install(page);
+  await open(page);
+  // born 5 days ago: the report covers those 5 days, and the picker offers nothing earlier
+  await expect(page.getByTestId('visit-basis')).toContainText('יש רישום ב-5 מתוך 5 ימים');
+  await expect(page.getByTestId('visit-from')).toHaveAttribute('min', d(5));
+  await expect(page.getByTestId('visit-copy')).toHaveText(/העתקת הדו״ח$/); // no questions yet
+  await ask(page, 'עד מתי ויטמין D?');
+  await page.getByTestId('visit-copy').click();
+  await expect(page.getByTestId('visit-copied')).toContainText('הועתק');
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  const lines = text.split('\n');
+  expect(lines[0]).toBe('לקראת הביקור · Baby בת 5 ימים');
+  expect(lines[1]).toMatch(/^מ-\d+ .*\d{4} \(יש רישום ב-5 מתוך 5 ימים\)$/);
+  expect(text).toContain('❓ שאלות\n\u200F• עד מתי ויטמין D?\n');
+  expect(text).toContain('🍼 האכלה\n• האכלות ביום: בדרך כלל 6\n');
+  expect(text).toContain('• פיפי ביום: בדרך כלל 5');
+  expect(text).not.toContain('צריך לפחות'); // a row still waiting for data is not copied
+  expect(text).not.toContain('🌙'); // nor a section left with no row
+});
+
+// (review) with no copy of the list on this phone and its answer not come yet, a copy left the questions out in silence
+test('a copy taken before the questions loaded says they were left out', async ({ page, context, request }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await install(page);
+  await api(request, { action: 'visitAdd', id: 'q1', user: 'Parent Two', text: 'שאלה של ההורה השני' });
+  let release!: () => void;
+  const held = new Promise<void>((r) => (release = r));
+  await page.route('**/*', async (route) => {
+    if ((route.request().postData() ?? '').includes('"visitList"')) await held;
+    return route.continue();
+  });
+  await page.getByTestId('tab-summary').click();
+  await page.getByTestId('view-visit').click();
+  await expect(page.getByTestId('visit-questions')).toContainText('טוען');
+  await page.getByTestId('visit-copy').click();
+  await expect(page.getByTestId('visit-copied')).toContainText('הועתק בלי השאלות');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).not.toContain('❓');
+  release();
+  await expect(texts(page)).toHaveText(['שאלה של ההורה השני']);
+  await expect(page.getByTestId('visit-copy')).toContainText('העתקת הדו״ח והשאלות');
+});
+

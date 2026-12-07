@@ -270,7 +270,11 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   בינתיים"). Then step 3, the copy.
   **Owner, 7 Dec (third round):** editing as option A, a ✎ beside ✕ (not a tap on the text); a question that was edited shows
   "· נערכה" after who · when (without who edited). The numbers' title is "הדו״ח במספרים" for any range (the period itself is
-  in the line above), replacing "השבוע במספרים" / "במספרים".
+  in the line above), replacing "השבוע במספרים" / "במספרים". **Built and live 7 Dec**: editing (`4e9e06d`), then step 3
+  and the date of birth as the report's earliest day (the owner's "go on with the fix and the next step"). The copied
+  text follows the mockup: "לקראת הביקור · <name> בת <age>", the range and basis, "❓ שאלות", a section per card with
+  "• label: value (sub)", and a note; rows still waiting for data are not copied. F17 is complete; the owner looks again
+  after the visits (short wake-ups, a visit record, the copied text).
 - **F18 Bottles: expressed milk and formula (owner, 26 Nov 2026, asked by the second family)**: Settings toggles per family for
   feeding modes (breastfeeding, expressed-milk bottle, formula bottle); Home buttons follow them. Research: trackers model a
   bottle as its own entry with the milk type and an optional amount (ml), saved in one tap with the last amount, corrected in

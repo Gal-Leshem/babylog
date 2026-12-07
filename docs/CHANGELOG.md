@@ -1272,3 +1272,15 @@ No names, addresses or secrets in this file (the repository is public).
   field was not empty), an open edit vanishing silently when an answer no longer listed it, ✕ covering a few px of ✎, and a
   double tap counting twice: all fixed. Tests: 4 server unit tests, a sheet test, 1 report test, 6 browser tests; each
   fix failed without it (a compiling build; the overlap only when sampled 2 px from the edge).
+- **F17 step 3: one copy button, and the date of birth as the earliest day (owner, 7 Dec)**: at the end of "לביקור" a
+  full-width "📋 העתקת הדו״ח והשאלות" ("העתקת הדו״ח" with no questions) copies the report and the questions as text for a
+  note or a message, as in the approved mockup: "לקראת הביקור · <name> בת <age>" (no age on the first day), "מ-1 עד 7
+  בדצמבר 2026 (יש רישום ב-7 מתוך 7 ימים)", "❓ שאלות", then a section per card with "• label: value (sub)", and a short
+  note (`visitCopyText` in `src/app/visitRows.ts`, from the same rows as the screen). Rows still waiting for data
+  ("צריך לפחות 4 לילות", "אין רישום") and sections left empty are not copied. "הועתק. אפשר להדביק בפתק או בהודעה." for 5
+  seconds; usage `visit.copy`. The report never starts before the date of birth (the range and the picker's `min`; a baby
+  of 5 days: 5 days). From the `change-reviewer`: an RLM at the start of each question line (a question in Latin letters
+  stays right-to-left when pasted), and a copy taken before the questions loaded says they were left out. Accepted: a
+  baby born today has a report of yesterday for that one day. Tests: 2 unit tests (the whole text; the range at birth) and
+  2 browser tests (the real clipboard, the age line, the picker's `min`; the copy while loading), each failing without
+  its change (a compiling build).
