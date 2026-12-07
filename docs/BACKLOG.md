@@ -255,6 +255,12 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   "התעוררויות בלילה", its exact definition to be agreed (proposal sent: wake-ups between 19:00 and 07:00 that are followed by
   another sleep before 07:00, only nights with a logged sleep, median and middle half of the nights); (5) one copy button
   for the report and the questions; (6) the name "לביקור" for now.
+  **Owner, 7 Dec (second round):** "delete all" lighter, smaller and on the left (a small button with a pale danger outline;
+  mockup sent). Night wake-ups: as proposed (19:00 to 07:00, a wake-up counts when another sleep is logged before 07:00, the
+  morning's last wake-up not; a sleep from before 19:00 counts; only nights with a logged sleep; at least 4 nights; median and
+  middle half); every gap counts, and a line "מתוכן X קצרות מ-10 דק׳" shows the short ones for now (look again after the
+  owner's visits). Also a row "האכלות בלילה": feedings (after the merge window, `feedGroups`) starting 19:00 to 07:00 per
+  complete night, nights with a logged feed only, median and middle half.
 - **F18 Bottles: expressed milk and formula (owner, 26 Nov 2026, asked by the second family)**: Settings toggles per family for
   feeding modes (breastfeeding, expressed-milk bottle, formula bottle); Home buttons follow them. Research: trackers model a
   bottle as its own entry with the milk type and an optional amount (ml), saved in one tap with the last amount, corrected in
