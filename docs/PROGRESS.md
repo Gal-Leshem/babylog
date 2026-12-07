@@ -45,8 +45,8 @@ and Settings option 2 (a list of categories, each its own page; the open categor
 `fb06625` (owner, 6 Dec): "חלון איחוד האכלות" under feeding, "תרופות" opens the medicines screen itself, and a fix for a
 scroll reset that ran after paint (found by CI). Then live in `411b84e` (owner, 7 Dec): night in the new look with
 the night's colours, the status tiles centred, nursing / diaper / sleep buttons one size, "הנקה הבאה" clear at a glance.
-Then `b2c4ce2` (owner, 7 Dec): the feed tile "לפני 1:24" with "בצד שמאל" on the line below. Then `de7b26f` and the next commit (on `dev`, waiting for the owner's approval to ship): "🐞 משוב" aligned with the
-other advanced rows; a clear gap between the recent list's icons and labels.
+Then `b2c4ce2` (owner, 7 Dec): the feed tile "לפני 1:24" with "בצד שמאל" on the line below. Then live in `253f994` (owner, 7 Dec): "🐞 משוב" aligned with the other advanced rows; a clear gap
+between the recent list's icons and labels.
 Next: the owner
 looks at it on the phones. F27 onboarding for a new family is in the backlog (research first, later). Then F25 own icon set.
 **F26 light motion** (6 Dec, another conversation): live with F24 stage 2 (`8dceac9`, the owner approved shipping them
