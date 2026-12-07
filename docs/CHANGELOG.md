@@ -1310,3 +1310,6 @@ No names, addresses or secrets in this file (the repository is public).
   tab are unchanged (counters are never renamed). Browser test: the label, on one line at 360 px.
 - Seen in the screenshots, not changed (for the owner): tummy time in the visit report on 2 of 7 days reads "בדרך כלל 0
   פעמים", the trap bottles had (a measure not done daily is said as days).
+- Ship: `dev` green; on `main` the live test (real Google test server) failed on one check, "second asleep is a no-op", with
+  the server code unchanged since `9aa9ec3`, which passed it today; the check printed nothing to go on. It now prints the
+  server's answer when it fails (`scripts/live-test.ts`; passed against the mock), shipped with this change instead of a rerun.

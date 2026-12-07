@@ -151,7 +151,9 @@ check('invalid event rejected', (await call({ action: 'log', id: id('bad'), type
 
 const sleepA = await call({ action: 'asleep', id: id('asleep'), start: now(), ...base });
 check('asleep ok', sleepA.json?.ok === true && !sleepA.json?.noop, JSON.stringify(sleepA.json));
-check('second asleep is a no-op', (await call({ action: 'asleep', id: id('asleep2'), start: now(), ...base })).json?.noop === true);
+// (7 Dec 2026) failed once on main with nothing to go on: the answer is printed with a failure, like the check above
+const sleepB = await call({ action: 'asleep', id: id('asleep2'), start: now(), ...base });
+check('second asleep is a no-op', sleepB.json?.noop === true, `${sleepB.status} ${JSON.stringify(sleepB.json ?? sleepB.raw.slice(0, 200))}`);
 const wake = await call({ action: 'awake', id: id('awake'), end: now(), ...base });
 check('awake closes the sleep', /^Awake\. /.test(wake.json?.speech ?? ''), JSON.stringify(wake.json));
 
