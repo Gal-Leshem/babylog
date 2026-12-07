@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { startMockServer } from '../scripts/mock-server';
-import { KEY, api, control, install, installExisting, resetServer } from './helpers';
+import type { BabyEvent } from '../src/shared/types';
+import { KEY, addDaysLocal, api, control, install, installExisting, pickDate, pinPageDay, resetServer, seed } from './helpers';
 
 // (owner, F17, 7 Dec 2026) Summary's third part "לביקור": the parents' questions for the next visit, added by both phones,
 // deleted one at a time or all together (after asking once). Read from the server when the part opens: not part of the sync.
@@ -182,4 +183,96 @@ test("a phone set up again for another server never shows the first server's que
   } finally {
     await other.close();
   }
+});
+
+// (owner, F17 step 2, 7 Dec 2026) the report: whole days from a chosen date to yesterday (by default the last 7), the family's
+// own counts and medians, in a card per subject; what is still missing is said in the row
+test('the report with nothing logged says what is missing, never a zero as a fact', async ({ page }) => {
+  await pinPageDay(page);
+  await install(page);
+  await open(page);
+  await expect(page.getByTestId('visit-basis')).toContainText('יש רישום ב-0 מתוך 7 ימים');
+  await expect(page.getByTestId('visit-row-feeds')).toContainText('אין רישום');
+  await expect(page.getByTestId('visit-row-wakings')).toContainText('צריך לפחות 4 לילות (יש 0)');
+  await expect(page.getByTestId('visit-row-wakings')).toHaveClass(/wait/);
+  await expect(page.getByTestId('visit-row-gap')).toHaveCount(0);
+  await expect(page.getByTestId('visit-row-bottles')).toHaveCount(0);
+});
+
+test('a week of entries: per day, the nights, vitamin D; a date earlier than the loaded days brings them; "7 ימים אחרונים" returns', async ({ page, request }) => {
+  const today = await pinPageDay(page);
+  const d = (k: number) => addDaysLocal(today, -k); // k = 1..7: the week of the report
+  const events: Partial<BabyEvent>[] = [];
+  for (let k = 1; k <= 7; k++) {
+    for (const h of ['02', '06', '10', '14', '18', '22']) events.push({ type: 'feed', detail: 'left', start: `${d(k)} ${h}:00`, end: `${d(k)} ${h}:10` });
+    for (let i = 0; i < 5; i++) events.push({ type: 'diaper', detail: 'wet', start: `${d(k)} 1${i}:30` });
+    events.push({ type: 'diaper', detail: 'poop', start: `${d(k)} 16:00` });
+    // night k: asleep 20:00 to 02:00, up for half an hour, asleep again until 06:30
+    events.push({ type: 'sleep', start: `${d(k)} 20:00`, end: `${d(k - 1)} 02:00` });
+    events.push({ type: 'sleep', start: `${d(k - 1)} 02:30`, end: `${d(k - 1)} 06:30` });
+  }
+  for (const k of [1, 3, 5]) events.push({ type: 'vitamin_d', start: `${d(k)} 09:00` });
+  events.push({ type: 'diaper', detail: 'wet', start: `${d(18)} 09:00` }); // outside the 14 days the phone loads
+  await seed(request, events);
+  await install(page);
+  await open(page);
+
+  await expect(page.getByTestId('visit-basis')).toContainText('יש רישום ב-7 מתוך 7 ימים');
+  await expect(page.getByTestId('visit-numbers')).toContainText('השבוע במספרים');
+  await expect(page.getByTestId('visit-row-feeds')).toContainText('בדרך כלל 6');
+  await expect(page.getByTestId('visit-row-gap')).toContainText('בדרך כלל 4:00 שעות');
+  await expect(page.getByTestId('visit-row-nightFeeds')).toContainText('בדרך כלל 3'); // 22:00, 02:00, 06:00
+  await expect(page.getByTestId('visit-row-wet')).toContainText('בדרך כלל 5');
+  await expect(page.getByTestId('visit-row-poop')).toContainText('בדרך כלל 1');
+  await expect(page.getByTestId('visit-row-wakings')).toContainText('בדרך כלל 1');
+  await expect(page.getByTestId('visit-row-wakings')).not.toContainText('קצרות'); // half an hour is not short
+  await expect(page.getByTestId('visit-row-longest')).toContainText('בדרך כלל 6:00 שעות');
+  await expect(page.getByTestId('visit-row-med-vitamin_d')).toContainText('ניתן ב-3 מתוך 7 ימים');
+
+  // a date 20 days back: the phone fetches the days it did not hold, and the day 18 days back is counted
+  await pickDate(page, 'visit-from', d(20));
+  await expect(page.getByTestId('visit-basis')).toContainText('יש רישום ב-8 מתוך 20 ימים');
+  await expect(page.getByTestId('visit-numbers')).not.toContainText('השבוע');
+  await page.getByTestId('visit-7').click();
+  await expect(page.getByTestId('visit-basis')).toContainText('יש רישום ב-7 מתוך 7 ימים');
+  await expect(page.getByTestId('visit-numbers')).toContainText('השבוע במספרים');
+
+  // the smallest screen: nothing wider than the screen
+  await page.setViewportSize({ width: 360, height: 560 });
+  await page.getByTestId('visit-sec-sleep').scrollIntoViewIfNeeded();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+// (review, 7 Dec) the older days that did not come were shown as days with nothing logged ("ב-7 מתוך 20 ימים"), and never
+// asked for again; and every date asked again for the 14 days the phone already held
+test('older days that could not be fetched are said so and fetched again on "לנסות שוב"; only the missing days are asked for', async ({ page, request }) => {
+  const today = await pinPageDay(page);
+  const d = (k: number) => addDaysLocal(today, -k);
+  await seed(request, [1, 2, 3, 4, 5, 6, 7, 18].map((k) => ({ type: 'diaper', detail: 'wet', start: `${d(k)} 09:00` })));
+  await install(page);
+  await open(page);
+  const lists: { from: string; to: string }[] = [];
+  let fail = true;
+  await page.route('**/*', async (route) => {
+    const body = route.request().postData() ?? '';
+    if (!body.includes('"list"')) return route.continue();
+    lists.push(JSON.parse(body));
+    if (fail) return route.abort();
+    return route.continue();
+  });
+  await pickDate(page, 'visit-from', d(20));
+  await expect(page.getByTestId('visit-load-failed')).toContainText('חלק מהימים לא נטענו');
+  await expect(page.getByTestId('visit-basis')).toContainText('יש רישום ב-7 מתוך 20 ימים');
+  fail = false;
+  await page.getByTestId('visit-load-again').click();
+  await expect(page.getByTestId('visit-basis')).toContainText('יש רישום ב-8 מתוך 20 ימים');
+  await expect(page.getByTestId('visit-load-failed')).toHaveCount(0);
+  expect(lists.map((l) => [l.from, l.to])).toEqual([
+    [d(20), d(14)],
+    [d(20), d(14)],
+  ]);
+  // a later date inside what is already held asks for nothing
+  await pickDate(page, 'visit-from', d(16));
+  await expect(page.getByTestId('visit-basis')).toContainText('יש רישום ב-7 מתוך 16 ימים'); // 18 days back is outside it
+  expect(lists).toHaveLength(2);
 });

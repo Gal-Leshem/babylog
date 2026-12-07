@@ -1,9 +1,15 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { VISIT_TEXT_MAX, type VisitQuestion } from '../../shared/protocol';
+import { useMemo } from 'preact/hooks';
+import { feedingOf } from '../../shared/bottle';
+import { tummyOf } from '../../shared/activity';
 import { addDays, localDate } from '../../shared/tz';
+import { visitRange, visitReport } from '../../shared/visit-report';
 import { NetworkError } from '../api';
 import { errorText } from '../labels';
-import { count, engine, useNow } from '../state';
+import { count, engine, useEngine, useNow } from '../state';
+import { rangeText, visitSections } from '../visitRows';
+import { DateField } from './DateField';
 
 const uid = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`);
 /** The last list this phone saw: shown at once when the screen opens, then replaced by the server's. */
@@ -45,6 +51,8 @@ export function askedWhen(created: string, today: string): string {
  */
 export function Visit() {
   const now = useNow(60_000);
+  // (owner, step 2) the report runs from this date to yesterday; undefined = the last 7 days (not kept: each opening starts there)
+  const [from, setFrom] = useState<string | undefined>(undefined);
   const today = localDate(now);
   const [list, setList] = useState<VisitQuestion[] | null>(cached);
   const [text, setText] = useState('');
@@ -141,6 +149,7 @@ export function Visit() {
   const qs = list ?? [];
   return (
     <div data-testid="visit">
+      <VisitRange from={from} onChange={setFrom} />
       <div class="qsec">
         <span class="ico">❓</span> שאלות לביקור
       </div>
@@ -212,6 +221,98 @@ export function Visit() {
             </button>
           ))}
       </div>
+      <VisitNumbers from={from} />
+    </div>
+  );
+}
+
+/** (owner, step 2) "הדו״ח מתאריך": a date (the phone's own picker) and "7 ימים אחרונים"; the days the numbers rest on. */
+function VisitRange({ from, onChange }: { from: string | undefined; onChange: (d: string | undefined) => void }) {
+  const { events } = useEngine();
+  const now = useNow(60_000);
+  const r = visitRange(now, from);
+  const logged = useMemo(() => new Set(events.filter((e) => e.start >= r.from && e.start.slice(0, 10) <= r.to).map((e) => e.start.slice(0, 10))).size, [events, r.from, r.to]);
+  // (review, 7 Dec) only the days the phone does not hold yet are fetched (down to the earliest fetched so far); while they come
+  // the line says so, and when they could not come it says that, never fewer days shown as days with nothing logged
+  const held = useRef(engine.defaultRange().from);
+  const [load, setLoad] = useState<'idle' | 'busy' | 'failed'>('idle');
+  const [again, setAgain] = useState(0);
+  useEffect(() => {
+    const want = r.from;
+    if (want >= held.current) return void setLoad('idle');
+    let live = true;
+    setLoad('busy');
+    void engine.ensureRange(want, addDays(held.current, -1)).then(
+      (ok) => {
+        if (ok && want < held.current) held.current = want;
+        if (live) setLoad(ok ? 'idle' : 'failed');
+      },
+      () => live && setLoad('failed'),
+    );
+    return () => {
+      live = false;
+    };
+  }, [r.from, again]);
+  const days = Math.round((Date.parse(r.to) - Date.parse(r.from)) / 86_400_000) + 1;
+  return (
+    <div class="q vr" data-testid="visit-range">
+      <div class="qq">הדו״ח מתאריך</div>
+      <div class="vfrom">
+        <DateField value={r.from} min={r.min} max={r.to} onChange={(d) => onChange(d)} testId="visit-from" />
+        <button type="button" class={`chip${from === undefined ? ' on' : ''}`} data-testid="visit-7" onClick={() => onChange(undefined)}>
+          7 ימים אחרונים
+        </button>
+      </div>
+      <div class="qbasis" data-testid="visit-basis">
+        {rangeText(r.from, r.to)} · {load === 'busy' ? 'טוען את הימים…' : `יש רישום ב-${logged} מתוך ${days} ימים`}
+        {load === 'failed' && (
+          <span class="vfail" data-testid="visit-load-failed">
+            {' '}
+            · חלק מהימים לא נטענו.{' '}
+            <button type="button" class="link" data-testid="visit-load-again" onClick={() => setAgain((n) => n + 1)}>
+              לנסות שוב
+            </button>
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** (owner, step 2) "במספרים": a card per subject in its tone; counts and the family's own medians, never a norm. */
+function VisitNumbers({ from }: { from: string | undefined }) {
+  const { events, settings } = useEngine();
+  const now = useNow(60_000);
+  const today = localDate(now);
+  const sections = useMemo(() => {
+    const r = visitReport(events, now, { from, mergeWindowMin: settings.mergeWindowMin, medicines: settings.medicines, tummyOn: tummyOf(settings).on });
+    return visitSections(r, today, { nursing: feedingOf(settings).breast });
+  }, [events, settings, from, today, Math.floor(now / 3_600_000)]);
+  return (
+    <div data-testid="visit-numbers">
+      <div class="qsec">
+        <span class="ico">📋</span> {from === undefined ? 'השבוע במספרים' : 'במספרים'}
+      </div>
+      {sections.map((s) => (
+        <div class={`vs t-${s.tone}`} key={s.tone} data-testid={`visit-sec-${s.tone}`}>
+          <h3>
+            <span class="sc ico">{s.icon}</span>
+            {s.title}
+          </h3>
+          {s.rows.map((row) => (
+            <div class={`vrow${row.waiting ? ' wait' : ''}`} key={row.id} data-testid={`visit-row-${row.id}`}>
+              <span>
+                {row.icon && <span class="emo">{row.icon}</span>} <bdi>{row.label}</bdi>
+              </span>
+              <b>
+                {row.value}
+                {row.sub && <small>{row.sub}</small>}
+              </b>
+            </div>
+          ))}
+        </div>
+      ))}
+      <p class="vnote">״בדרך כלל״ הוא האמצע של הימים, ״בין״ הוא חצי הימים האמצעיים. נרשם ע״י ההורים; לא ייעוץ רפואי.</p>
     </div>
   );
 }

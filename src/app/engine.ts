@@ -755,8 +755,9 @@ export class Engine {
     }
   }
 
-  async ensureRange(from: string, to: string): Promise<void> {
-    await this.refresh({ from, to });
+  /** Fetches older days into the local copy; false when they could not be fetched (offline, refused, or overtaken by a sync). */
+  async ensureRange(from: string, to: string): Promise<boolean> {
+    return this.refresh({ from, to });
   }
 
   private merge(range: { from: string; to: string }, fetched: BabyEvent[]): void {

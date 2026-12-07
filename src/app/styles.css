@@ -598,6 +598,23 @@ button.prow .t small { display: block; }
 .vq .vadd button { min-height: 44px; padding: 0 16px; border-radius: 12px; border: 0; background: var(--accent); color: var(--accent-fg); font-weight: 700; }
 .vq .vadd button:disabled { opacity: 0.45; }
 .vq .err { margin: 8px 2px 0; font-size: 14px; }
+/* (owner, F17 step 2) the report: from a date, and a card per subject in its tone (--c circle, --k title, as Summary) */
+.vr .vfrom { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+.vr .vfrom .datefield { flex: 1; }
+.vr .vfrom .chip { flex: none; min-height: 44px; }
+.vs { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 10px 16px 6px; margin-bottom: 10px; }
+html:not([data-look='old']) .vs { border-color: transparent; }
+.vs h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 2px; font-size: 14px; color: var(--k, var(--fg)); }
+.vs h3 .sc { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: var(--c, var(--line)); font-size: 15px; }
+.vs .vrow { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.vs h3 + .vrow { border-top: 0; }
+.vs .vrow > span { color: var(--muted); flex: none; max-width: 45%; }
+.vs .vrow b { text-align: end; font-variant-numeric: tabular-nums; }
+.vs .vrow b small { display: block; font-weight: 500; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.vs .vrow.wait b { font-weight: 500; color: var(--muted); font-size: 13px; }
+.vnote { font-size: 12px; color: var(--muted); margin: 4px 4px 12px; line-height: 1.45; }
+.vr .vfail { color: var(--danger); }
+.vr .vfail .link { font-size: 12px; padding: 6px 4px; min-height: 32px; text-decoration: underline; }
 /* "delete all": small and quiet (owner: needed, but not inviting); its question box is the clear one */
 .vq .vclear { display: flex; align-items: center; gap: 4px; min-height: 40px; margin: 10px 0 0; margin-inline-start: auto; padding: 0 12px; background: transparent; border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent); border-radius: 10px; color: color-mix(in srgb, var(--danger) 80%, var(--muted)); font-size: 13px; font-weight: 500; }
 .vq .vclear .ico { font-size: 13px; }
