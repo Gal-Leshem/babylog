@@ -1,0 +1,85 @@
+# Features: traps by area
+
+Read the section of the area you are about to touch (the general traps stay in `SKILL.md`). One line per trap: what happened
+-> the rule. A new trap goes to its area here, or to `SKILL.md` "Learned" when it applies to every screen.
+
+## Visit, "לביקור" (F17)
+- A send whose answer was lost may be stored: retrying with the same id after the text was edited made the server take it as
+  the stored one and drop the edit -> keep a request id only for the same text; a new text gets a new id.
+- An optimistic delete that failed restored the whole list it started from, bringing back a question another delete had just
+  removed -> put back only the removed items; an answer that lists an item still being deleted does not restore it.
+- A phone copy of server data kept under one key showed the first server's questions on a phone set up again -> store the
+  server's url with the copy and ignore a copy of another server.
+- (step 2) A median per day over days with any entry made bottles given on 2 of 7 days "בקבוקים ביום: בדרך כלל 0" (seen only
+  in the real screenshots) -> a measure that is not daily is said as days with it ("ב-2 מתוך 7 ימים"); look at real data.
+- (step 2, reviewer) A date picker that fetches older days had no lower bound (years fetched, then counted day by day), asked
+  again for days already held, and a failed fetch showed fewer days as days with nothing logged -> a `min`, fetch only below
+  what is held (remember it), and say "טוען" / "לא נטענו" with "לנסות שוב" (`engine.ensureRange` returns whether it came).
+- (step 2) "the last X ever" over the engine's events means only the days the phone holds (14 and any fetched) -> say so.
+
+## Home, soft look and motion (F24, F26)
+- The soft look is the section at the end of `styles.css`, rules prefixed `html:not([data-look='old'])` (both themes); colours
+  are variables (day values day-only, night values `html[data-theme='night']`). Swapping the prefix for plain `html` lost one
+  attribute of weight and base rules won again -> keep a prefix of the same weight; a new colour is a variable with a night value.
+- A base rule with its own selector outranks the day `.big` (the night's violet border stayed around "התעורר") -> set the
+  property again in the day rule, and look at real-build screenshots, not only the tests.
+- Removing a border changed a row's height by 1 px and broke an alignment test -> `border-color: transparent`, never `border: none`.
+- A "fails without the change" check passed: the three-button feed row already stacked its icons -> test layouts at two and
+  three feed buttons, with and without medicines and tummy time.
+- Screenshots right after a tap show the global toast and the buttons dimmed by the tap lock -> wait for `toast` count 0 and
+  the button enabled before a screenshot.
+- An RTL line mirrors "‹" / "›" (and brackets): the day arrows pointed inward for months -> such buttons are `direction: ltr`;
+  test the glyph by its ink in an element screenshot, not by its text.
+- A timeline layer off by default (diapers) broke older tests that counted its marks -> a test of a mark that can be hidden
+  turns its layer on first, and says which decision made it optional.
+- iOS shows `:active` only when the page has a touch listener (WebKit 138816) -> a passive `touchstart` on the document
+  (`main.tsx`); a press that must be seen goes with `flash` too.
+- A "just changed" motion fired on the raw counter and on rows only entering a capped list -> trigger on what is drawn
+  (filled dots = min(times, goal); a row older than the oldest shown in a full list is not new; many rows at once, none).
+- Layout tests measured a window still rising, and a Home row still easing in (CI only) -> the suite runs with Reduce Motion
+  (`playwright.config.ts`); `motion.spec.ts` and `home.spec.ts` turn it on; a test measuring positions on Home waits for
+  `transform` to be `none` (prove it by slowing the motion).
+- Motion mockups: a temporary spec with `recordVideo`, CDP `Animation.setPlaybackRate` for slow motion, ffmpeg to H.264 mp4 with
+  `drawtext` (DejaVu does the Hebrew order itself: never reverse the string).
+- Side-by-side icon and label broke "הנקה שמאל" on a 375 x 667 iPhone -> check widths 393 / 375 / 360 too. A longer word in
+  a Home tile squeezed the buttons at 560 -> tile values stay one line. Three-digit numbers overflowed half-width bar cards
+  at 360 -> such a card spans the full width.
+
+## Settings (F24)
+- Opening a Settings page by tapping the tab remounts the screen and drops unsaved edits -> tests use `openSettings(page, cat)`;
+  a message check stays on the category that shows it (`settings-msg` follows `msgWhere`).
+- One category's page fits at 852, so scroll tests passed on nothing -> they run at height 560.
+- A reset to the top in `useEffect` ran after paint and undid a scroll (CI only) -> a scroll reset tied to what is drawn is a
+  `useLayoutEffect`; force such a race inside one `page.evaluate` (click, `setTimeout(0)`, scroll).
+- Owner-server-only UI is gated on `st.sheetUrl` (family servers never send it); the mock sends none unless `__control?sheet=1`.
+
+## Feeding, bottles, sleep, insights (F1, F12, F20, F22)
+- Press-to-press gaps are bounded by the merge window, and one feeding's last side + the next one's first also looks like a
+  switch -> a length measure needs its own cap and never counts gaps of an hour or more.
+- A sleep has no nap / night marker (detail is only `woke:<name>`): naps are inferred from hour and length; a night waking
+  logged as an end and a new start makes a 10 to 40 minute "awake" gap -> awake-time numbers use daytime gaps.
+- A rule "only from day X" must say whether a sleep that began before X counts -> decide and test the boundary on the start too.
+- Overlaps over sorted intervals compared only neighbours; a nested sleep made a gap -> keep the running maximum end.
+- A new question needs both `USAGE_QUESTIONS.<id>` and `seen.<id>` at the end of `LABELS` (F20 missed the second).
+- "measured only" reached the totals but not the default-update offer -> a nullable amount (`given: number | null`) lets the
+  compiler list most consumers; still grep every filter that compares amounts.
+- "תמ״ל" contains "מ״ל": a "no ml shown" test passed on nothing -> match `/\d+ מ״ל/`.
+- A new detail format is refused by the server a version behind and the pages ship before the servers (families last) -> say
+  the window in the changelog; a new setting the old server drops keeps the old behaviour meanwhile.
+- A sleep is one row with one parent; the other parent's wake-up lost its name -> a second author lives in the detail
+  (`woke:<name>`), cleared with its moment. A field the server fills from the sender (`awake.user`) is never filled by an
+  `update` -> every path that sets the moment fills it; test each path.
+- A detail that starts to carry something for a type that refused any detail makes a phone a version behind refuse patches ->
+  patches leave `detail` out unless they mean to change it.
+- (F1) A seeded entry in the same minute as the tap got no warning (a seeded id sorts after a random one) -> seed it a minute
+  earlier. A test of "the other phone logs meanwhile" seeded after install raced the phone's own checks -> hold the tap's sync
+  with `opsDelay`, seed meanwhile; force a race by holding one request with `page.route`.
+
+## Medicines, tummy time, sources (F21)
+- Vitamin D once had its own logging path and missed a medicine feature -> one path for every medicine (`logMedicine`); every X
+  hours fits more doses a day than floor(24 / X): end a day by "no further dose fits".
+- A new sheet's paragraphs got the boxed look of insight cards: `.q` is the question card's class -> grep a class name in
+  `styles.css` before using it (F21 uses `.tq`).
+- me.health.gov.il answers curl only with a browser User-Agent; its sleep page is under
+  `/parenting/raising-children/early-childhood-care/sleep/`. AAP and CPS contradict each other on keeping a baby awake by day
+  -> the app quotes neither as advice.
