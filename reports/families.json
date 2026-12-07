@@ -1,10 +1,10 @@
 {
   "job": "families",
   "status": "success",
-  "sha": "6b96e08",
+  "sha": "6c4182d",
   "ref": "main",
-  "at": "2026-12-07T10:20:04.230Z",
-  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/47797777534",
+  "at": "2026-12-07T12:07:39.640Z",
+  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/47815575868",
   "logs": {
     "deploy-families": [
       "+ npx tsx scripts/deploy-families.ts",
@@ -13,17 +13,14 @@
       "::add-mask::[deployment]",
       "::add-mask::[deployment]",
       "server bundle ready (family, 88 KB)",
-      "Pushed 2 files at 10:19:59 AM.",
-      "└─ apps-script/dist/appsscript.json",
-      "└─ apps-script/dist/Code.js",
-      "redeployed existing web app deployment (version 23)",
+      "server unchanged since 6b96e08: no new version (version 23 stays)",
       "::add-mask::[deployment]",
       "deployment version=HEAD entryPoints=[WEB_APP(access=ANYONE_ANONYMOUS, executeAs=USER_DEPLOYING)]",
-      "deployment version=22 entryPoints=[WEB_APP(access=ANYONE_ANONYMOUS, executeAs=USER_DEPLOYING)]",
-      "family-r6swjd5e server deployed",
-      "FAMILY r6swjd5e: deployed, answers from this build",
+      "deployment version=23 entryPoints=[WEB_APP(access=ANYONE_ANONYMOUS, executeAs=USER_DEPLOYING)]",
+      "family-r6swjd5e server deployed (unchanged since 6b96e08)",
+      "FAMILY r6swjd5e: unchanged, answers from build 6b96e08",
       "all 1 family servers deployed",
-      "took 13s"
+      "took 5s"
     ],
     "install": [
       "+ npm ci",
@@ -31,7 +28,7 @@
       "npm warn deprecated glob@11.1.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting [email]",
       "npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting [email]",
       "",
-      "added 657 packages, and audited 658 packages in 8s",
+      "added 657 packages, and audited 658 packages in 5s",
       "",
       "210 packages are looking for funding",
       "  run `npm fund` for details",
@@ -45,7 +42,7 @@
       "  npm audit fix --force",
       "",
       "Run `npm audit` for details.",
-      "took 8s"
+      "took 5s"
     ]
   }
 }
