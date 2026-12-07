@@ -11,6 +11,13 @@ No names or private details here (public repository).
   every family, the ones its kinds of feeding do not offer off (nursing questions too for a family that gives bottles only:
   replaces the F18 rule that left them out); #3 the timeline keeps 06:00 to 06:00 rows (a night stays whole) with a midnight
   line and notes on both sections; #2 already handled (F15, F16, F17, the age line) and cleared.
+- Feedback list of 7 Dec 2026 (#13 to #18) **(owner: yes to all)**: #13 the tummy-time sources' age arrows were mirrored by
+  the RTL line (fixed like the day arrows); #17 in the visit report a medicine's icon goes after its name (on that screen only);
+  #16 the white strip behind the iPhone clock by day (the soft look's gradient has no solid colour, which iOS reads: the
+  gradient's top colour is now the solid colour; the owner confirms on the phone); #18 beside every nursing length "לפי הזמן
+  בין הלחיצות, הערכה בלבד" (insight card, visit report and its copy); #14 the insights call the baby by name when one is saved
+  ("התינוק" / "התינוקת" without one); #15 Summary's third part is called "ביקור רופא" (was "לביקור"; the usage counters and the
+  sheet's tab keep their names).
 Add items here as the owner reports them (date, what was seen, screenshot/recording studied). Move done items to `CHANGELOG.md`.
 - In progress **(owner, November 2026)**: (a) done: "undo edit". (b) done: "earlier" buttons in the toast. (c) done: the sleep improvements (forgotten wake-up, length, since when, overlap). (d) done: the wording ("שעת ההתעוררות לפני שעת ההירדמות").
 - Slow sync and performance **(owner report)**: diagnosis and a phased plan in `docs/REFACTOR_PLAN.md` (owner: the full plan).

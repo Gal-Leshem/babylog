@@ -11,7 +11,7 @@ import { KIND_LABEL, hm } from './labels';
 export interface VisitRow {
   id: string;
   label: string;
-  /** a medicine's own emoji, shown before its name */
+  /** a medicine's own emoji, shown after its name (feedback #17) */
   icon?: string;
   value: string;
   sub?: string;
@@ -43,6 +43,8 @@ const usual = (s: Spread, f: (n: number) => string = String) => `בדרך כלל
 const between = (s: Spread, f: (n: number) => string = String) => (s.low === s.high ? undefined : `בין ${f(s.low)} ל-${f(s.high)}`);
 const betweenTime = (s: Spread) =>
   s.low === s.high ? undefined : Math.round(s.high) < 60 ? `בין ${Math.round(s.low)} ל-${Math.round(s.high)} דק׳` : Math.round(s.low) < 60 ? `בין ${time(s.low)} ל-${time(s.high)}` : `בין ${hm(s.low)} ל-${hm(s.high)} שעות`;
+/** (feedback #18) said beside every nursing length: it comes from the presses, not a timer */
+export const NURSING_ESTIMATE = 'לפי הזמן בין הלחיצות, הערכה בלבד';
 const join = (...parts: (string | undefined)[]) => parts.filter(Boolean).join(' · ') || undefined;
 
 /** "היום בסביבות השעה 07:40", "אתמול ...", "ב-5 בדצמבר ..." */
@@ -62,7 +64,9 @@ export function visitSections(r: VisitReport, today: string, opts: { nursing: bo
     r.feeds ? { id: 'feeds', label: 'האכלות ביום', value: usual(r.feeds), sub: between(r.feeds) } : { id: 'feeds', label: 'האכלות ביום', value: none, waiting: true },
   ];
   if (r.gap) feed.push({ id: 'gap', label: 'רווח בין האכלות', value: usual(r.gap, time), sub: betweenTime(r.gap) });
-  if (opts.nursing && r.side) feed.push({ id: 'side', label: 'הנקה', value: `כ-${r.side.median} דק׳ בכל צד`, sub: between(r.side, (n) => `${n}`)?.concat(' דק׳') });
+  // (feedback #18) beside the length, how it is worked out and that it is not exact (also in the copied text)
+  if (opts.nursing && r.side)
+    feed.push({ id: 'side', label: 'הנקה', value: `כ-${r.side.median} דק׳ בכל צד`, sub: join(between(r.side, (n) => `${n}`)?.concat(' דק׳'), NURSING_ESTIMATE) });
   if (r.bottles) {
     // (7 Dec) bottles on only some days: "בדרך כלל 0 ביום" would hide them; say on how many days instead
     const daily = r.bottles.perDay.median >= 1;

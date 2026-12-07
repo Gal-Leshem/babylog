@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { formatLocal, parseLocal } from '../src/shared/tz';
 import type { BabyEvent } from '../src/shared/types';
-import { api, install, resetServer, seed, openSettings } from './helpers';
+import { api, forgetBabyName, install, resetServer, seed, openSettings } from './helpers';
 import { durationHe } from '../src/shared/speech';
 import { moreAnswers } from '../src/shared/questions-data';
 import { hm } from '../src/app/labels';
@@ -316,6 +316,7 @@ test('questions, stage B: today against a usual day, next feed, sides, nights, p
   await seed(request, data);
   await page.clock.setFixedTime(NOW);
   await install(page);
+  await forgetBabyName(page, request); // no name saved: "התינוק" (with a name, feedback #14)
   await openInsights(page);
   const m = moreAnswers(data.map((e, i) => ev({ id: `x${i}`, type: e.type!, ...e })), NOW.getTime(), 20);
   const f = m.feedsToday!;
@@ -371,6 +372,7 @@ test('questions: cluster feeding says when and how often, and "מה זה אומ�
   await seed(request, data);
   await page.clock.setFixedTime(NOW);
   await install(page);
+  await forgetBabyName(page, request); // no name saved: "התינוק" (with a name, feedback #14)
   await openInsights(page);
   const card = page.getByTestId('q-cluster');
   await expect(card).toContainText('יש התקבצות הנקות?');
@@ -432,6 +434,7 @@ test('questions: the parts of the day are in the feed-gap card, the next feed on
   await seed(request, data);
   await page.clock.setFixedTime(NOW);
   await install(page);
+  await forgetBabyName(page, request); // no name saved: "התינוק" (with a name, feedback #14)
   await openInsights(page);
   const m = moreAnswers(data.map((e, i) => ev({ id: `x${i}`, type: e.type!, ...e })), NOW.getTime(), 20);
   const n = m.nextFeed!;
@@ -456,6 +459,20 @@ test('questions: the parts of the day are in the feed-gap card, the next feed on
   await expect(page.getByTestId('q-about-part').first()).toContainText('הערכה מתי סביר שהתינוקת תהיה שוב רעבה');
   const order = await page.locator('.q[data-q]').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.q));
   expect(order.indexOf('nextFeed')).toBeLessThan(order.indexOf('gaps'));
+  await page.getByTestId('q-how-close').click();
+  // (feedback #14) with a name saved, the insights say the name instead of "התינוקת"; a Latin name is isolated in the line
+  await api(request, { action: 'settings', set: { babyName: 'נועה' } });
+  await page.reload();
+  await openInsights(page);
+  await expect(page.getByTestId('q-nextFeed')).toContainText(`נועה אוכלת בדרך כלל ${durationHe(n.gapMin)} אחרי סוף ההאכלה הקודמת`);
+  await expect(page.getByTestId('q-nextFeed')).not.toContainText('התינוקת');
+  await page.getByTestId('q-nextFeed-about').click();
+  await expect(page.getByTestId('q-about-part').first()).toContainText('הערכה מתי סביר שנועה תהיה שוב רעבה');
+  await page.getByTestId('q-how-close').click();
+  await api(request, { action: 'settings', set: { babyName: 'Noa' } });
+  await page.reload();
+  await openInsights(page);
+  await expect(page.getByTestId('q-nextFeed')).toContainText(`\u2068Noa\u2069 אוכלת בדרך כלל`);
 });
 
 // (owner bug, iPhone) the explanation sheet was covered by the tab bar and "הבנתי" could not be tapped: on iOS a tab's scrolling
@@ -496,7 +513,8 @@ test('nursing length: the usual length of a side, the middle half, the change ch
   await expect(card.locator('.qa')).toHaveText('כ-10 דק׳ בדרך כלל');
   await expect(card).toContainText('רוב ההנקות: סביב 10 דק׳');
   await expect(page.getByTestId('q-nursingLength-trend')).toHaveText('≈ דומה לימים שלפני');
-  await expect(card.locator('.qbasis')).toHaveText(/^הערכה לפי \d+ מעברים בין צדדים ב-7 ימים$/);
+  // (feedback #18) how it is worked out and that it is not exact, right beside the number
+  await expect(card.locator('.qbasis')).toHaveText(/^לפי הזמן בין הלחיצות, הערכה בלבד · \d+ מעברים בין צדדים ב-7 ימים$/);
   await page.getByTestId('q-nursingLength-about').click();
   const sheet = page.getByTestId('q-how-sheet');
   await expect(sheet).toContainText('בלי שום רישום ביניהן');

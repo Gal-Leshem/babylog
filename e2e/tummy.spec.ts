@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { addDaysLocal, api, install, pinPageDay, resetServer, seed, serverEvents, todayLocal, openSettings } from './helpers';
+import { addDaysLocal, api, install, pinPageDay, pointsRight, resetServer, seed, serverEvents, todayLocal, openSettings } from './helpers';
 
 // (owner, F21, 30 Nov 2026) Tummy time: off until the parents turn it on (shared), a quiet link on Home (F24, 5 Dec: a button of the grid), a window where one tap on
 // about how long it was logs it now (no timer), the parents' own goal as dots, a Summary row, the sources by age, an icon per phone.
@@ -110,6 +110,12 @@ test('the sources open at the baby’s age band, any band can be browsed, every 
   await expect(page.getByTestId('band-title')).toHaveText('רעיונות מגיל 6 שבועות עד 3 חודשים');
   await expect(page.getByTestId('band-source')).toHaveAttribute('href', 'https://me.health.gov.il/parenting/age-menu/6-12-weeks/grow-6-12-weeks/');
   await expect(page.getByTestId('tummy-sources')).toContainText('כל תינוק ותינוקת שונים זה מזה ומתפתחים בזמנם.');
+  // (feedback #13) the arrows were reversed: an RTL line mirrors ‹ and ›. The younger band is on the right and points right.
+  const younger = page.getByTestId('band-younger');
+  const older = page.getByTestId('band-older');
+  expect((await younger.boundingBox())!.x).toBeGreaterThan((await older.boundingBox())!.x);
+  expect(await pointsRight(page, younger), '"גיל צעיר יותר" (on the right) points right').toBe(true);
+  expect(await pointsRight(page, older), '"גיל מבוגר יותר" (on the left) points left').toBe(false);
   await page.getByTestId('band-younger').click();
   await expect(page.getByTestId('band-title')).toHaveText('רעיונות מלידה עד 6 שבועות');
   await expect(page.getByTestId('band-younger')).toBeDisabled();

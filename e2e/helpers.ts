@@ -1,4 +1,4 @@
-import { type APIRequestContext, type Page, expect } from '@playwright/test';
+import { type APIRequestContext, type Locator, type Page, expect } from '@playwright/test';
 import { encodeSetupCode } from '../src/app/config';
 import { addDays, formatLocal, localDate, parseLocal } from '../src/shared/tz';
 import type { BabyEvent } from '../src/shared/types';
@@ -137,4 +137,43 @@ export async function openSettings(page: Page, cat: 'family' | 'feeding' | 'acti
   // (owner, 6 Dec) the medicines category is the medicines screen itself
   // (owner, 7 Dec) and the feedback category is the feedback screen itself
   await page.getByTestId(cat === 'medicines' ? 'medicines' : cat === 'feedback' ? 'feedback' : `sect-${cat}`).waitFor();
+}
+
+/** (F24) Where an arrow's ink sits: a mark pointing right has its middle row further right than its top and bottom. An RTL
+ * line mirrors ‹ and ›, so arrows are tested by their ink in an element screenshot, never by their text. */
+export async function pointsRight(page: Page, b: Locator): Promise<boolean> {
+  const png = (await b.screenshot()).toString('base64');
+  return page.evaluate(async (src) => {
+    const img = new Image();
+    img.src = `data:image/png;base64,${src}`;
+    await img.decode();
+    const c = document.createElement('canvas');
+    c.width = img.width;
+    c.height = img.height;
+    const g = c.getContext('2d')!;
+    g.drawImage(img, 0, 0);
+    const { data } = g.getImageData(0, 0, c.width, c.height);
+    const ink: { x: number; y: number }[] = [];
+    for (let y = 4; y < c.height - 4; y++)
+      for (let x = 4; x < c.width - 4; x++) {
+        const i = (y * c.width + x) * 4;
+        if (data[i]! + data[i + 1]! + data[i + 2]! < 300) ink.push({ x, y });
+      }
+    const ys = ink.map((p) => p.y);
+    const top = Math.min(...ys);
+    const bottom = Math.max(...ys);
+    const mid = (top + bottom) / 2;
+    const avg = (ps: { x: number }[]) => ps.reduce((s, p) => s + p.x, 0) / ps.length;
+    const middle = avg(ink.filter((p) => Math.abs(p.y - mid) <= 1));
+    const ends = avg(ink.filter((p) => p.y <= top + 1 || p.y >= bottom - 1));
+    return middle > ends;
+  }, png);
+}
+
+/** (feedback #14) `install` saves the name "Baby"; for tests of the words without a name, the default name ("התינוק") again. */
+export async function forgetBabyName(page: Page, request: APIRequestContext): Promise<void> {
+  await api(request, { action: 'settings', set: { babyName: 'התינוק' } });
+  await page.reload();
+  await expect(page.getByTestId('home')).toBeVisible();
+  await expect(page.getByTestId('banner-sync')).toBeHidden();
 }

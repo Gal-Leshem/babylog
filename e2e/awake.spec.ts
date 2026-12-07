@@ -1,7 +1,7 @@
-import { type Page, expect, test } from '@playwright/test';
+import { type APIRequestContext, type Page, expect, test } from '@playwright/test';
 import type { BabyEvent } from '../src/shared/types';
 import { addDays } from '../src/shared/tz';
-import { api, install, resetServer, seed } from './helpers';
+import { api, forgetBabyName, install, resetServer, seed } from './helpers';
 
 // (owner, F12, 4 Dec 2026) "כמה זמן ערות בין שינה לשינה?": from 3 months only, from the family's own sleeps since then, shown
 // by itself only once the numbers are stable; its explanation says why 3 months and links the sources.
@@ -23,9 +23,10 @@ function week(): Partial<BabyEvent>[] {
   return out;
 }
 
-async function open(page: Page) {
+async function open(page: Page, request?: APIRequestContext) {
   await page.clock.setFixedTime(NOW);
   await install(page);
+  if (request) await forgetBabyName(page, request); // no name saved: "התינוקת" (with a name, feedback #14)
   await page.getByTestId('tab-summary').click();
   await page.getByTestId('view-insights').click();
 }
@@ -37,7 +38,7 @@ test.beforeEach(async ({ request }) => {
 
 test('awake time: past 3 months with a stable week it shows by itself: the usual, the first of the morning, each part', async ({ page, request }) => {
   await api(request, { action: 'settings', set: { babyBirth: '2026-08-01', babySex: 'girl' } });
-  await open(page);
+  await open(page, request);
   const card = page.getByTestId('q-awake');
   await expect(card).toContainText('כמה זמן ערות בין שינה לשינה?');
   await expect(card.locator('.qa')).toHaveText('כ-2:10 שעות בדרך כלל, ביום');

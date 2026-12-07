@@ -161,6 +161,20 @@ describe('night wake-ups (owner, 7 Dec 2026)', () => {
 
 // (owner, F17 step 3, 7 Dec 2026) one copy button: the report and the questions as plain text, as in the mockup
 describe('the copied text', () => {
+  // (feedback #18) beside the nursing length, how it is worked out and that it is not exact; in the copy too
+  it('the nursing length says it is an estimate from the time between the presses', () => {
+    const events = [0, 1, 2, 3, 4, 5, 6].flatMap((k) => [
+      ev({ type: 'feed', detail: 'left', start: `${day(k)} 10:00` }),
+      ev({ type: 'feed', detail: 'right', start: `${day(k)} 10:${k % 2 ? '08' : '12'}` }),
+      ev({ type: 'feed', detail: 'left', start: `${day(k)} 15:00` }),
+      ev({ type: 'feed', detail: 'right', start: `${day(k)} 15:${k % 2 ? '08' : '12'}` }),
+    ]);
+    const report = visitReport(events, NOW, opts);
+    const sections = visitSections(report, '2026-12-08', { nursing: true });
+    const row = sections[0]!.rows.find((x) => x.id === 'side')!;
+    expect(row).toMatchObject({ value: 'כ-12 דק׳ בכל צד', sub: 'בין 8 ל-12 דק׳ · לפי הזמן בין הלחיצות, הערכה בלבד' });
+    expect(visitCopyText({ title: 'לקראת הביקור', report, sections, questions: [] })).toContain('• הנקה: כ-12 דק׳ בכל צד (בין 8 ל-12 דק׳ · לפי הזמן בין הלחיצות, הערכה בלבד)');
+  });
   it('a title, the range with its basis, the questions, a section per card with its rows; rows still waiting are left out', () => {
     const events = [0, 1, 2, 3, 4, 5, 6].flatMap((k) => [
       ev({ type: 'diaper', detail: 'wet', start: `${day(k)} 08:00` }),

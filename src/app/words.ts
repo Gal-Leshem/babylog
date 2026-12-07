@@ -74,3 +74,12 @@ export const babyWords = (sex: BabySex | undefined): BabyWords => (sex === 'girl
 /** (owner, F19) The baby's name as the parents saved it; the default name ("התינוק") follows the sex ("התינוקת"). */
 export const babyCalled = (name: string | undefined, sex: BabySex | undefined): string =>
   name && name !== DEFAULT_SETTINGS.babyName ? name : babyWords(sex).baby;
+
+/**
+ * (feedback #14, owner 7 Dec) In the insights the baby is called by name when one is saved ("אתמול נועה ישנה..."), otherwise
+ * "התינוק" / "התינוקת". A name with Latin letters is isolated, so the Hebrew around it keeps its order.
+ */
+export const insightWords = (name: string | undefined, sex: BabySex | undefined): BabyWords => {
+  const called = babyCalled(name?.trim(), sex);
+  return { ...babyWords(sex), baby: /[A-Za-z]/.test(called) ? `\u2068${called}\u2069` : called };
+};

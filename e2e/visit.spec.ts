@@ -11,9 +11,26 @@ test.beforeEach(async ({ request }) => {
 
 const open = async (page: Page) => {
   await page.getByTestId('tab-summary').click();
+  // (feedback #15, owner 7 Dec) "לביקור" was not clear enough: the part is "ביקור רופא", on one line at 360 px too
+  await expect(page.getByTestId('view-visit')).toHaveText('ביקור רופא');
   await page.getByTestId('view-visit').click();
   await expect(page.getByTestId('visit-questions')).toBeVisible();
 };
+// (feedback #15) the longer title still fits its part on one line on a narrow phone
+test('the part is "ביקור רופא", on one line at 360 px like the other parts', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 560 });
+  await install(page);
+  await open(page);
+  const h = async (id: string) => (await page.getByTestId(id).boundingBox())!.height;
+  expect(await h('view-visit')).toBe(await h('view-day'));
+  const lines = await page.getByTestId('view-visit').evaluate((b) => {
+    const r = document.createRange();
+    r.selectNodeContents(b);
+    return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size;
+  });
+  expect(lines).toBe(1);
+});
+
 const ask = async (page: Page, text: string) => {
   await page.getByTestId('visit-text').fill(text);
   await page.getByTestId('visit-add').click();
@@ -241,6 +258,12 @@ test('a week of entries: per day, the nights, vitamin D; a date earlier than the
   await expect(page.getByTestId('visit-row-wakings')).not.toContainText('קצרות'); // half an hour is not short
   await expect(page.getByTestId('visit-row-longest')).toContainText('בדרך כלל 6:00 שעות');
   await expect(page.getByTestId('visit-row-med-vitamin_d')).toContainText('ניתן ב-3 מתוך 7 ימים');
+  // (feedback #17) the medicine's icon after its name, at the end of the line (left in RTL), so it does not break the words
+  const med = page.getByTestId('visit-row-med-vitamin_d');
+  const iconBox = (await med.locator('.emo').boundingBox())!;
+  const nameBox = (await med.locator('bdi').boundingBox())!;
+  expect(iconBox.x + iconBox.width).toBeLessThanOrEqual(nameBox.x + 1);
+  expect(Math.abs(iconBox.y + iconBox.height / 2 - (nameBox.y + nameBox.height / 2))).toBeLessThan(6); // on the same line
 
   // a date 20 days back: the phone fetches the days it did not hold, and the day 18 days back is counted
   await pickDate(page, 'visit-from', d(20));

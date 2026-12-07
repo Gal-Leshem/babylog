@@ -29,6 +29,8 @@ Read the section of the area you are about to touch (the general traps stay in `
 - (step 3, reviewer) A lower bound from the date of birth must still leave a valid day: born today, the report's only day
   (yesterday) is before birth for that one day (accepted, said in the changelog).
 - (step 2) "the last X ever" over the engine's events means only the days the phone holds (14 and any fetched) -> say so.
+- (#14) `install()` in the tests saves the baby's name "Baby": a test of the "התינוק" / "התינוקת" wording in insights
+  calls `forgetBabyName` first (an `api` call before `install()` is overwritten by it).
 
 ## Home, soft look and motion (F24, F26)
 - The soft look is the section at the end of `styles.css`, rules prefixed `html:not([data-look='old'])` (both themes); colours

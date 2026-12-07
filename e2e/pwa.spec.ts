@@ -155,6 +155,25 @@ test('night: the full-screen container is black and the sync banner is dark, in 
   }
 });
 
+// (feedback #16) by day the iPhone showed a white strip behind the clock and battery: since the soft look the full-screen
+// container's background is a gradient, whose solid colour is transparent, and iOS 26 tints the bar from that solid colour.
+// The container (and the page under it) now has the gradient's own top colour as its solid colour, so the page runs seamless.
+test('day: the full-screen container has a solid colour equal to the top of its gradient', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-14T10:00:00Z')); // 12:00 in Israel
+  await page.emulateMedia({ colorScheme: 'light' });
+  await install(page);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'day');
+  const look = await page.evaluate(() => {
+    const app = getComputedStyle(document.getElementById('app')!);
+    return { color: app.backgroundColor, image: app.backgroundImage, html: getComputedStyle(document.documentElement).backgroundColor, body: getComputedStyle(document.body).backgroundColor };
+  });
+  const top = look.image.match(/rgb\(\d+, \d+, \d+\)/)?.[0];
+  expect(top, `gradient ${look.image}`).toBeTruthy();
+  expect(look.color).toBe(top);
+  expect(look.html).toBe(top);
+  expect(look.body).toBe(top);
+});
+
 // Owner screenshots: switching day / night while the app stayed open (in Settings, or when 21:00 came) left the iPhone status
 // bar in the old colour (white over the night screen, black over the day screen). iOS 26 reads that colour only when the page
 // loads, so in a home-screen app a theme change reloads the page when nothing can be lost, and the parent stays where they were.

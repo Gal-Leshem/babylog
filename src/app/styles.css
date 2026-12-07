@@ -709,7 +709,9 @@ html:not([data-theme='night']) {
   --tab-fg: #a39dae;
   --chip-on-bg: #2e2a3d;
   --chip-on-fg: #ffffff;
-  --app-bg: linear-gradient(180deg, #fbf7f3 0%, #f7f3fa 55%, #f3f0fa 100%);
+  --app-bg: linear-gradient(180deg, var(--app-top) 0%, #f7f3fa 55%, #f3f0fa 100%);
+  /* (feedback #16) the gradient's top as a solid colour: iOS tints the status bar from the solid colour only */
+  --app-top: #fbf7f3;
   --sage-c: #d9f0dc;
   --soft-danger: #c94a4a;
   --list-shadow: drop-shadow(0 2px 8px rgba(46, 42, 61, 0.05));
@@ -737,6 +739,7 @@ html[data-theme='night'] {
   --chip-on-bg: var(--accent);
   --chip-on-fg: var(--accent-fg);
   --app-bg: var(--bg);
+  --app-top: var(--bg);
   --sage-c: var(--line);
   --soft-danger: var(--danger);
   --list-shadow: drop-shadow(0 0 1px var(--line)) drop-shadow(0 0 1px var(--line));
@@ -746,7 +749,10 @@ html[data-theme='night'] {
   --d: var(--line);
   --k: var(--fg);
 }
-html:not([data-look='old']) #app { background: var(--app-bg); }
+/* (feedback #16) iOS 26 tints the status bar from the full-screen container's solid background colour; a gradient alone has
+   none (transparent) and the bar came out white by day. The solid colour is the gradient's top, on the page under it too. */
+html:not([data-look='old']) #app { background: var(--app-bg); background-color: var(--app-top); }
+html:not([data-look='old']), html:not([data-look='old']) body { background-color: var(--app-top); }
 html:not([data-look='old']) .main { padding-left: 16px; padding-right: 16px; }
 html:not([data-look='old']) .home { gap: 10px; }
 
@@ -926,6 +932,8 @@ html:not([data-look='old']) [data-testid='history-list'] .empty { background: va
 
 /* (owner, F24) the day arrows point outward, the earlier day to the right: an RTL line mirrors ‹ and ›, so they are set LTR */
 .daynav > button:not(.today) { direction: ltr; unicode-bidi: isolate; }
+/* (feedback #13) the same for the age bands in tummy time's sources: an RTL line mirrors ‹ and › */
+.tsrc .bnav .chip { direction: ltr; unicode-bidi: isolate; }
 
 /* ---------- (owner, F24 stage 2) Summary: the age in a white card, the table in cards by subject ---------- */
 html:not([data-look='old']) .sage { background: var(--card); border-radius: 22px; box-shadow: var(--soft-shadow); padding: 12px 14px; margin: 10px 0 4px; }

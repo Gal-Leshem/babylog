@@ -429,7 +429,9 @@ function VisitNumbers({ from, questions }: { from: string | undefined; questions
           {s.rows.map((row) => (
             <div class={`vrow${row.waiting ? ' wait' : ''}`} key={row.id} data-testid={`visit-row-${row.id}`}>
               <span>
-                {row.icon && <span class="emo">{row.icon}</span>} <bdi>{row.label}</bdi>
+                {/* (feedback #17) the medicine's icon after its name: before it, it broke the order of the words */}
+                <bdi>{row.label}</bdi>
+                {row.icon && <> <span class="emo">{row.icon}</span></>}
               </span>
               <b>
                 {row.value}

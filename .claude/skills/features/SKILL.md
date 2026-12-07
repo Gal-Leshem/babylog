@@ -40,7 +40,8 @@ is reviewed against every skill that owns the file.
 - Words about the baby come from `src/app/words.ts` (boy / girl); never write "נרדם" / "ישן" directly in a screen.
 - Diaper wording "פיפי" / "קקי" / "פיפי + קקי" from `KIND_LABEL` in `src/app/labels.ts` only.
 - Mixed Hebrew / Latin text inside `<bdi>`; ranges in words, never "a–b".
-- At night nothing bright at the top (iOS samples the page for the status bar colour); every emoji in an element with class
+- iOS 26 tints the status bar from `#app`'s solid background colour: by day `--app-top` (the gradient's top; a gradient
+  alone is transparent and made a white strip, #16), at night nothing bright at the top; every emoji in an element with class
   `ico`, `hi`, `ti` or `emo` (red night tint).
 - The night theme rule lives twice (`src/app/theme.ts` and the inline script in `index.html`): change both together.
 - No in-app calendar; the system date and time pickers only.
@@ -63,9 +64,12 @@ is reviewed against every skill that owns the file.
   made "90 ml", a bottle nobody gave).
 
 ## Owner decisions in force (newest first; history in `docs/CHANGELOG.md`, F15-F18 rounds in `docs/BACKLOG.md`)
+- Feedback #13-#18 (owner, 7 Dec): the insights call the baby by name when one is saved (`insightWords`; "התינוק/ת" without);
+  every nursing length says "לפי הזמן בין הלחיצות, הערכה בלבד" (`NURSING_ESTIMATE`); Summary's third part is "ביקור רופא";
+  in the visit report a medicine's icon follows its name.
 - Feedback as a Settings category (owner, 7 Dec): "🐞 משוב" / "באג, רעיון או שאלה" above "מתקדם", opening the feedback screen
   itself (back "› הגדרות"), to encourage feedback; no button for it inside "מתקדם". Settings categories: `openSettings(page, cat)` in tests.
-- Visit (F17, 7 Dec; all decisions and the research in `docs/BACKLOG.md` F17): Summary's third part "לביקור" (`Visit.tsx`).
+- Visit (F17, 7 Dec; all decisions and the research in `docs/BACKLOG.md` F17): Summary's third part "ביקור רופא" (was "לביקור"; `Visit.tsx`).
   Step 1 live: the parents' questions (who · when under each; ✕ deletes one at once; "מחיקת כל השאלות" small, quiet, on the
   left, asks once, deletes only the questions shown), in the sheet's own tab, read when the part opens (`visitList` /
   `visitAdd` / `visitDelete`; not in the settings or the sync). Step 2 (the report): whole days from a chosen date to
@@ -149,13 +153,13 @@ is reviewed against every skill that owns the file.
 or timing also `MOCK_DELAY=250` and the three heights. Screenshots of the change to the owner: day, night, 560.
 
 ## Open (keep current; details in `docs/PROGRESS.md` "Where we are")
-- F17 "לביקור": all three steps live 7 Dec (questions with editing, the report, the copy); the owner looks again after
-  the visits to Tipat Halav and the pediatrician (short wake-ups, a visit record, what the copied text should hold). The owner looks
-  again after the visits to Tipat Halav and the pediatrician (short wake-ups, a visit record).
+- F17 "ביקור רופא": all three steps live 7 Dec (questions with editing, the report, the copy); the owner looks again after
+  the visits to Tipat Halav and the pediatrician (short wake-ups, a visit record, what the copied text should hold). Waiting
+  for the owner: tummy time on some days only reads "בדרך כלל 0 פעמים" (say it as days, like bottles?).
 - F11 Siri shortcuts: built and signed; the owner's test on the phones is on hold (owner).
 - F8: which questions get used (usage counts per question in the "שימוש" tab).
 - F25 own icon set (the owner with an image model); F27 onboarding for a new family (research first, owner 6 Dec).
   F26: check on the phones that the press shows and that Reduce Motion turns it off in the installed app.
 - F21b: keeping the tummy time sources current (a monthly check of links and quotes; research first, `docs/BACKLOG.md`).
 
-Last reviewed: 7 December 2026 (F17 step 3, the copy, and the date of birth as the earliest day; editing before that).
+Last reviewed: 7 December 2026 (feedback #13-#18: name in insights, nursing note, "ביקור רופא", status bar by day).

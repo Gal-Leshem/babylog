@@ -16,7 +16,8 @@ import { Feedback } from './Feedback';
 import { overlay } from '../overlay';
 import { sourceLink } from './TummyWindow';
 import type { UsageName } from '../../shared/usage';
-import { type BabyWords, babyWords } from '../words';
+import { type BabyWords, insightWords } from '../words';
+import { NURSING_ESTIMATE } from '../visitRows';
 
 const shortDate = (d: string) => `${Number(d.slice(8, 10))}.${Number(d.slice(5, 7))}`;
 /** minutes after midnight (may pass 24:00) -> 'HH:MM' */
@@ -315,7 +316,10 @@ function answerMore(q: Question, m: MoreAnswers, now: number, w: BabyWords, feed
                 : chip('note', n.trend === 'more' ? `↗ ב-3 הימים האחרונים ארוכות ב-${diff} דק׳` : `↘ ב-3 הימים האחרונים קצרות ב-${diff} דק׳`, 'q-nursingLength-trend')}
             </div>
           )}
-          <div class="qbasis">הערכה לפי {n.usual.n} מעברים בין צדדים ב-7 ימים</div>
+          {/* (feedback #18) how it is worked out and that it is not exact, beside the number */}
+          <div class="qbasis">
+            {NURSING_ESTIMATE} · {n.usual.n} מעברים בין צדדים ב-7 ימים
+          </div>
         </>
       );
     }
@@ -746,7 +750,7 @@ export function Insights() {
                     <bdi>{q.term}</bdi>
                   </div>
                 )}
-                {ready && q.fits !== false ? answer(q, a, now, babyWords(settings.babySex), feeding) : waiting(q, a)}
+                {ready && q.fits !== false ? answer(q, a, now, insightWords(settings.babyName, settings.babySex), feeding) : waiting(q, a)}
                 {q.about && (
                   <button type="button" class="qabout" data-testid={`q-${q.id}-about`} onClick={() => openHow(q.id)}>
                     <span class="emo">ℹ️</span> מה זה אומר?
@@ -777,7 +781,7 @@ export function Insights() {
                 </>
               )}
             </p>
-            {aboutOf(howQ, babyWords(settings.babySex), feeding).map((x) => (
+            {aboutOf(howQ, insightWords(settings.babyName, settings.babySex), feeding).map((x) => (
               <div key={x.title} data-testid="q-about-part">
                 <h3>{x.title}</h3>
                 <p>{x.text}</p>

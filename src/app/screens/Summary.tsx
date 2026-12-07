@@ -81,9 +81,9 @@ export function Summary() {
         <button type="button" role="tab" class={view === 'insights' ? 'on' : ''} aria-selected={view === 'insights'} data-testid="view-insights" onClick={() => setSummaryView('insights')}>
           תובנות
         </button>
-        {/* (owner, F17) the third part: questions for the next visit (and, next, a report of the last days) */}
+        {/* (owner, F17) the third part: the questions and the report for the visit; (feedback #15, owner 7 Dec) "ביקור רופא" */}
         <button type="button" role="tab" class={view === 'visit' ? 'on' : ''} aria-selected={view === 'visit'} data-testid="view-visit" onClick={() => setSummaryView('visit')}>
-          לביקור
+          ביקור רופא
         </button>
       </div>
       {age && (

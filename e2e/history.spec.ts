@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { formatLocal } from '../src/shared/tz';
-import { addDaysLocal, allServerRows, api, install, pinPageDay, pinnedDay, resetServer, seed } from './helpers';
+import { addDaysLocal, allServerRows, api, install, pinPageDay, pinnedDay, pointsRight, resetServer, seed } from './helpers';
 
 // The page's today is yesterday, from 12:00 (see pinPageDay): the times seeded below (00:01 to 00:55) are then always in the past.
 const today = pinnedDay().day;
@@ -253,38 +253,9 @@ test('the day arrows point outward', async ({ page, request }) => {
   const prev = page.getByTestId('day-prev');
   const next = page.getByTestId('day-next');
   expect((await prev.boundingBox())!.x).toBeGreaterThan((await next.boundingBox())!.x);
-  // where the ink sits: a mark pointing right has its middle row further right than its top and bottom
-  const pointsRight = async (b: typeof prev) => {
-    const png = (await b.screenshot()).toString('base64');
-    return page.evaluate(async (src) => {
-      const img = new Image();
-      img.src = `data:image/png;base64,${src}`;
-      await img.decode();
-      const c = document.createElement('canvas');
-      c.width = img.width;
-      c.height = img.height;
-      const g = c.getContext('2d')!;
-      g.drawImage(img, 0, 0);
-      const { data } = g.getImageData(0, 0, c.width, c.height);
-      const ink: { x: number; y: number }[] = [];
-      for (let y = 4; y < c.height - 4; y++)
-        for (let x = 4; x < c.width - 4; x++) {
-          const i = (y * c.width + x) * 4;
-          if (data[i]! + data[i + 1]! + data[i + 2]! < 300) ink.push({ x, y });
-        }
-      const ys = ink.map((p) => p.y);
-      const top = Math.min(...ys);
-      const bottom = Math.max(...ys);
-      const mid = (top + bottom) / 2;
-      const avg = (ps: { x: number }[]) => ps.reduce((s, p) => s + p.x, 0) / ps.length;
-      const middle = avg(ink.filter((p) => Math.abs(p.y - mid) <= 1));
-      const ends = avg(ink.filter((p) => p.y <= top + 1 || p.y >= bottom - 1));
-      return middle > ends;
-    }, png);
-  };
-  expect(await pointsRight(prev), '"היום הקודם" (on the right) points right').toBe(true);
+  expect(await pointsRight(page, prev), '"היום הקודם" (on the right) points right').toBe(true);
   await prev.click(); // the next day is enabled only on an earlier day
-  expect(await pointsRight(next), '"היום הבא" (on the left) points left').toBe(false);
+  expect(await pointsRight(page, next), '"היום הבא" (on the left) points left').toBe(false);
 });
 
 // (owner, F24) by day: each day's entries one white card, the icon in its family's colour, a longer pill for two emoji

@@ -1287,3 +1287,25 @@ No names, addresses or secrets in this file (the repository is public).
   Ship (7 Dec): `dev` green; on `main` the pages went live, but the live test failed on 4 checks that got no answer from
   Google (a cacheProbe timeout too; the server code passed on `dev` minutes before), so prod and the family server were not
   deployed. The owner approved a rerun of the failed job: LIVE TEST PASSED, prod and the family server deployed.
+
+## 7 December 2026: feedback list #13 to #18 (owner: yes to all)
+- #13 **(owner)**: the age arrows in tummy time's sources pointed inward (an RTL line mirrors ‹ and ›, fixed for the day
+  arrows in F24 but not here): `.tsrc .bnav .chip` is `direction: ltr` too. The ink check of the day arrows is now the shared
+  `pointsRight` in `e2e/helpers.ts`; the tummy test failed without the CSS.
+- #17 **(owner)**: in the visit report a medicine's icon is after its name (before it, it broke the order of the words).
+  Browser test: the icon is left of the name on the same line (failed without it).
+- #16 **(owner)**: by day the iPhone showed a white strip behind the clock and battery. Since the soft look (F24) `#app`'s
+  background is a gradient, whose computed background colour is transparent, and iOS 26 tints the status bar from the solid
+  colour. `--app-top` (day: the gradient's top `#fbf7f3`; night: `--bg`) is now the solid colour of `#app`, `html` and
+  `body`. Browser test: by day all three equal the gradient's first colour (failed: `rgba(0, 0, 0, 0)`). Not testable on a
+  real iPhone here: the owner confirms on the phone.
+- #18 **(owner)**: beside every nursing length "לפי הזמן בין הלחיצות, הערכה בלבד" (`NURSING_ESTIMATE` in `visitRows.ts`): the
+  insight card's basis line, the visit report's row and so its copied text. Unit and browser tests failed without it.
+- #14 **(owner)**: the insights call the baby by name when one is saved (`insightWords` in `words.ts`: "אתמול נועה ישנה...",
+  "סביר שנועה תהיה שוב רעבה"); without a name "התינוק" / "התינוקת"; a name in Latin letters is isolated (U+2068 / U+2069).
+  `install()` in the tests saves the name "Baby", so the older tests of the boy / girl wording call `forgetBabyName` first.
+  Browser test with a Hebrew and a Latin name (failed without it).
+- #15 **(owner)**: Summary's third part is "ביקור רופא" (was "לביקור"); the usage counter names and the sheet's "שאלות לביקור"
+  tab are unchanged (counters are never renamed). Browser test: the label, on one line at 360 px.
+- Seen in the screenshots, not changed (for the owner): tummy time in the visit report on 2 of 7 days reads "בדרך כלל 0
+  פעמים", the trap bottles had (a measure not done daily is said as days).
