@@ -1,10 +1,10 @@
 {
   "job": "pages",
   "status": "success",
-  "sha": "9aa9ec3",
+  "sha": "ad51012",
   "ref": "main",
-  "at": "2026-12-07T14:20:51.816Z",
-  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/47839231325",
+  "at": "2026-12-07T17:25:05.591Z",
+  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/47876877647",
   "logs": {
     "build-app": [
       "+ npm run build",
@@ -28,25 +28,25 @@
       "dist/assets/rubik-latin-500-normal-1os41rQk.woff2    19.03 kB",
       "dist/assets/rubik-latin-600-normal-7iWW07_k.woff2    19.06 kB",
       "dist/assets/rubik-latin-700-normal-D-tMm-eS.woff2    19.11 kB",
-      "dist/assets/index-CNd6q64_.css                       63.30 kB │ gzip: 11.91 kB",
-      "dist/assets/index-CTG5u191.js                       282.83 kB │ gzip: 88.50 kB",
+      "dist/assets/index-B4Mi_jdV.css                       63.48 kB │ gzip: 11.94 kB",
+      "dist/assets/index-Dy4Vst1T.js                       283.04 kB │ gzip: 88.75 kB",
       "",
-      "✓ built in 154ms",
+      "✓ built in 191ms",
       "",
       "PWA v2.0.0",
       "mode      generateSW",
-      "precache  18 entries (435.39 KiB)",
+      "precache  18 entries (435.77 KiB)",
       "files generated",
       "  dist/sw.js",
       "  dist/workbox-9c191d2f.js",
       "shortcut templates written (32)",
-      "took 3s"
+      "took 4s"
     ],
     "enable-pages": [
       "+ bash -c gh api -X POST \"repos/$GITHUB_REPOSITORY/pages\" -f \"source[branch]=gh-pages\" -f \"source[path]=/\" --silent && echo \"pages enabled\" || echo \"could not enable pages automatically\"",
       "gh: Resource not accessible by integration (HTTP 403)",
       "could not enable pages automatically",
-      "took 2s"
+      "took 1s"
     ],
     "install": [
       "+ npm ci",
@@ -77,19 +77,20 @@
       "> tsx scripts/privacy-check.ts",
       "",
       "Privacy check passed (9 forbidden words, tree + build + history scanned).",
-      "took 0s"
+      "took 1s"
     ],
     "publish": [
       "+ bash scripts/publish-pages.sh",
-      "published 9aa9ec3 to gh-pages",
-      "took 3s"
+      "published ad51012 to gh-pages",
+      "took 1s"
     ],
     "verify": [
       "+ node scripts/verify-pages.mjs",
-      "attempt 1: serves 4e9e06d, waiting for 9aa9ec3",
-      "attempt 2: serves 4e9e06d, waiting for 9aa9ec3",
-      "site is live and serves 9aa9ec3",
-      "took 21s"
+      "attempt 1: serves 9aa9ec3, waiting for ad51012",
+      "attempt 2: serves 9aa9ec3, waiting for ad51012",
+      "attempt 3: serves 9aa9ec3, waiting for ad51012",
+      "site is live and serves ad51012",
+      "took 30s"
     ]
   }
 }
