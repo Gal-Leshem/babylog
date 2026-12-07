@@ -9,17 +9,19 @@ const uid = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? cry
 /** The last list this phone saw: shown at once when the screen opens, then replaced by the server's. */
 const CACHE = 'bl.visit.v1';
 
+// the copy belongs to the server it came from: a phone set up again for another server never shows the first one's questions
+const server = (): string => engine.getConfig()?.url ?? '';
 function cached(): VisitQuestion[] | null {
   try {
-    const v = JSON.parse(localStorage.getItem(CACHE) ?? 'null') as unknown;
-    return Array.isArray(v) ? (v as VisitQuestion[]) : null;
+    const v = JSON.parse(localStorage.getItem(CACHE) ?? 'null') as { url?: unknown; list?: unknown } | null;
+    return v && v.url === server() && Array.isArray(v.list) ? (v.list as VisitQuestion[]) : null;
   } catch {
     return null;
   }
 }
 function keep(list: VisitQuestion[]): void {
   try {
-    localStorage.setItem(CACHE, JSON.stringify(list));
+    localStorage.setItem(CACHE, JSON.stringify({ url: server(), list }));
   } catch {
     /* a full storage only loses the quick first look */
   }
@@ -49,7 +51,13 @@ export function Visit() {
   const [busy, setBusy] = useState(false);
   const [sure, setSure] = useState(false);
   const [msg, setMsg] = useState('');
-  const addId = useRef(uid());
+  // a send whose answer was lost may still have been stored: the same text goes again with the same id (stored once), an
+  // edited text with a new one (the server would take the old id as the stored question and drop the edit)
+  const pending = useRef({ id: uid(), text: '' });
+  // every change this screen made: an answer to the opening read that started before one is older than the screen
+  const changes = useRef(0);
+  // questions whose delete is on its way: an answer that still lists them does not bring them back
+  const deleting = useRef(new Set<string>());
 
   const take = (l: VisitQuestion[]) => {
     setList(l);
@@ -61,9 +69,10 @@ export function Visit() {
 
   useEffect(() => {
     let live = true;
+    const at = changes.current;
     engine.ask({ action: 'visitList' }).then(
       (r) => {
-        if (!live) return;
+        if (!live || changes.current !== at) return;
         if (r.ok) take(r.visit ?? []);
         else setMsg(refused(r.error, r.detail, 'הרשימה לא נטענה'));
       },
@@ -81,13 +90,15 @@ export function Visit() {
     setMsg('');
     setSure(false);
     try {
-      const r = await engine.ask({ action: 'visitAdd', id: addId.current, user: engine.getConfig()?.me ?? '?', text: body });
+      if (pending.current.text !== body) pending.current = { id: uid(), text: body };
+      const r = await engine.ask({ action: 'visitAdd', id: pending.current.id, user: engine.getConfig()?.me ?? '?', text: body });
       if (r.ok) {
-        take(r.visit ?? []);
+        changes.current++;
+        take((r.visit ?? []).filter((q) => !deleting.current.has(q.id)));
         // only what was sent goes: something typed while it was on its way stays
         setText((t) => (t.trim() === body ? '' : t));
-        addId.current = uid();
-        count('visit.add');
+        pending.current = { id: uid(), text: '' };
+        if (!r.duplicate) count('visit.add');
       } else setMsg(refused(r.error, r.detail, 'השאלה לא נשמרה'));
     } catch (e) {
       setMsg(problem(e, 'השאלה לא נשמרה, הטקסט נשאר כאן'));
@@ -97,23 +108,34 @@ export function Visit() {
   };
 
   const remove = async (ids: string[], what: 'one' | 'all') => {
-    const before = list ?? [];
+    const order = (list ?? []).map((q) => q.id);
+    const gone = (list ?? []).filter((q) => ids.includes(q.id));
+    changes.current++;
+    for (const id of ids) deleting.current.add(id);
     setSure(false);
     setMsg('');
-    setList(before.filter((q) => !ids.includes(q.id))); // at once; put back if the server did not take it
+    setList((l) => (l ?? []).filter((q) => !ids.includes(q.id))); // at once
+    const done = () => ids.forEach((id) => deleting.current.delete(id));
     try {
       const r = await engine.ask({ action: 'visitDelete', ids });
+      done();
       if (r.ok) {
-        take(r.visit ?? []);
+        // the server's list, less the questions another delete on its way has already taken off the screen
+        take((r.visit ?? []).filter((q) => !deleting.current.has(q.id)));
         count(what === 'all' ? 'visit.clear' : 'visit.delete');
-      } else {
-        setList(before);
-        setMsg(refused(r.error, r.detail, 'לא נמחק'));
+        return;
       }
+      setMsg(refused(r.error, r.detail, 'לא נמחק'));
     } catch (e) {
-      setList(before);
+      done();
       setMsg(problem(e, 'לא נמחק'));
     }
+    // not deleted: put back only these questions, in their order (another delete made meanwhile stays done)
+    const at = (id: string) => (order.includes(id) ? order.indexOf(id) : order.length); // a newer one stays after
+    setList((l) => {
+      const now = l ?? [];
+      return [...now, ...gone.filter((g) => !now.some((q) => q.id === g.id))].sort((a, b) => at(a.id) - at(b.id));
+    });
   };
 
   const qs = list ?? [];

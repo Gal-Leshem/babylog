@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { api, control, install, installExisting, resetServer } from './helpers';
+import { startMockServer } from '../scripts/mock-server';
+import { KEY, api, control, install, installExisting, resetServer } from './helpers';
 
 // (owner, F17, 7 Dec 2026) Summary's third part "לביקור": the parents' questions for the next visit, added by both phones,
 // deleted one at a time or all together (after asking once). Read from the server when the part opens: not part of the sync.
@@ -107,4 +108,78 @@ test('layout at 360 x 560: no sideways overflow, touch targets of 44 px, the qui
   expect(clear!.height).toBeGreaterThanOrEqual(40);
   expect(clear!.width).toBeLessThan(card!.width / 2); // small, not a full-width button
   expect(clear!.x - card!.x).toBeLessThan(card!.x + card!.width - (clear!.x + clear!.width)); // nearer the left edge
+});
+
+// (review, 7 Dec) a send stored by the server whose answer never arrived kept its id; an edited text sent again with that id
+// was taken as the stored question and the edit was lost -> an edited text goes with a new id
+test('an answer lost on the way, then an edited question: the edit is stored, not taken as the first one', async ({ page, request }) => {
+  await install(page);
+  await open(page);
+  let cut = true;
+  await page.route('**/*', async (route) => {
+    const body = route.request().postData() ?? '';
+    if (cut && body.includes('"visitAdd"')) {
+      cut = false;
+      await route.fetch(); // the server stores it...
+      return route.abort(); // ...and the phone never hears back
+    }
+    return route.continue();
+  });
+  await page.getByTestId('visit-text').fill('גרסה ראשונה');
+  await page.getByTestId('visit-add').click();
+  await expect(page.getByTestId('visit-msg')).toContainText('אין חיבור');
+  await page.getByTestId('visit-text').fill('גרסה מתוקנת');
+  await page.getByTestId('visit-add').click();
+  await expect(texts(page)).toHaveText(['גרסה ראשונה', 'גרסה מתוקנת']);
+  expect((await api(request, { action: 'visitList' })).visit.map((q: { text: string }) => q.text)).toEqual(['גרסה ראשונה', 'גרסה מתוקנת']);
+});
+
+// (review, 7 Dec) a failed delete put back the whole list it started from, so another delete made meanwhile came back too
+test('two quick deletes, the first fails: only its question comes back', async ({ page, request }) => {
+  await install(page);
+  await open(page);
+  for (const t of ['א', 'ב', 'ג']) await ask(page, t);
+  const ids: string[] = (await api(request, { action: 'visitList' })).visit.map((q: { id: string }) => q.id);
+  let release!: () => void;
+  const held = new Promise<void>((r) => (release = r));
+  await page.route('**/*', async (route) => {
+    const body = route.request().postData() ?? '';
+    if (body.includes('"visitDelete"') && body.includes(ids[0]!)) {
+      await held; // answered only after the second delete is done
+      return route.abort();
+    }
+    return route.continue();
+  });
+  await page.getByTestId('visit-del').nth(0).click(); // א: will fail
+  await expect(texts(page)).toHaveText(['ב', 'ג']);
+  await page.getByTestId('visit-del').nth(0).click(); // ב: goes through
+  await expect(texts(page)).toHaveText(['ג']);
+  await expect.poll(async () => (await api(request, { action: 'visitList' })).visit.length).toBe(2);
+  release();
+  await expect(texts(page)).toHaveText(['א', 'ג']);
+  await expect(page.getByTestId('visit-msg')).toContainText('לא נמחק');
+});
+
+// (review, 7 Dec) the phone's copy of the list was not tied to a server: set up again for another server, it showed the first one's
+test("a phone set up again for another server never shows the first server's questions", async ({ page }) => {
+  await install(page);
+  await open(page);
+  await ask(page, 'של השרת הראשון');
+  const other = startMockServer(0, KEY);
+  await other.listen();
+  try {
+    // the same phone, now connected to another server (as after setting it up again), whose list does not answer yet
+    await page.evaluate((url) => {
+      const c = JSON.parse(localStorage.getItem('bl.config.v1')!);
+      localStorage.setItem('bl.config.v1', JSON.stringify({ ...c, url }));
+    }, `http://127.0.0.1:${other.port()}/`);
+    await page.route('**/*', (route) => ((route.request().postData() ?? '').includes('"visitList"') ? undefined : route.continue()));
+    await page.reload();
+    await page.getByTestId('tab-summary').click();
+    await page.getByTestId('view-visit').click();
+    await expect(page.getByTestId('visit-questions')).toContainText('טוען');
+    await expect(page.getByTestId('visit-questions')).not.toContainText('של השרת הראשון');
+  } finally {
+    await other.close();
+  }
 });
