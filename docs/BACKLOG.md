@@ -203,6 +203,30 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   last visit, a pre-visit report) and the proposal is written; open decisions when it is resumed: where it lives (a fifth tab
   "ביקור" or a third part of "סיכום"), the kinds of items (שאלה / לעקוב / לספר, maybe "לאמא"), what the visit record holds
   (text and next steps, maybe weight), sharing the report as text. Then mockups before building.
+  **Third research round (owner, 7 Dec 2026: a report from the log for the questions Tipat Halav and the pediatrician ask; two
+  `feature-researcher` agents, key quotes re-checked by curl the same day).**
+  - What the clinic asks: the MoH schedule page (me.health.gov.il/.../tipat-halav/tipat-halav-schedule/) has the nurse listen
+    and guide ("תדריך בנושאי האכלה, שינה, בטיחות, התמודדות עם בכי, מתן ויטמין D"), measure weight, length and head every visit,
+    the discharge letter and jaundice at the first, the doctor at 2 months (moved to 6 weeks) "ישאלו אותך שאלות לגבי המצב
+    והתפקוד של התינוק מאז הלידה", vitamin D to 1 year and iron to 18 months, milestones checked by the clinic, "מה שלומך" to
+    the mother; what to bring: "כדאי להגיע עם שאלות מוכנות", no log. Diapers per day and safe sleep are NOT on the MoH pages
+    (an AI answer the owner saw cited GOV.IL for them): they come from AAP Bright Futures' 3-5 day form ("5 or 6 wet
+    disposable diapers ... and 3 or 4 stools a day?", vitamin D drops; checked) and the Rourke Baby Record (urine output and
+    stool pattern in the first 2 weeks); Maccabi has the diaper counts in Hebrew. The numeric history a log answers: feedings
+    per 24 h, hours between, minutes per feeding, ml per bottle, wet and dirty diapers, vitamin D given, sleep pattern. Clinic
+    side only: growth, exam, jaundice, milestones, the mother's EPDS screen.
+  - Apps: pediatrician PDFs from the log are common and often free (Baby Tracker, My Baby one page, BabyTrack paid 2-week PDF,
+    Sprout's visit planner for sick visits: symptoms, medicines, temperature); no review or forum post found saying a doctor
+    actually read one; parents' prep is weak (US poll: 25% often write questions, 21% never; recall falls with more topics).
+    No study of what clinicians want from parent logs; CHI 2018 is 5 families, abstract only: "raw logs overwhelmed
+    clinicians" (round 2) is unverified.
+  - Fit: answerable now from `questions.ts` medians (feeds, gaps, nursing length, bottles, diapers, poop, sleep, night) and
+    medicines (vitamin D X of Y days), tummy time; small additions: free-text questions, iron as a course, a visit-day
+    weight (F10); out: crying, milestones, stool colour (weak case), the mother's mood. Rule for any report: counts and the
+    family's own medians only; every threshold on those forms is a norm and stays out.
+  - Proposal sent (7 Dec): a "for the visit" screen (not a PDF), the last 7 days' medians plus the shared questions list,
+    copy as text; decisions asked: form, period, where it lives, what it holds, questions list, measurements; and a trial by
+    hand at the next visit first.
 - **F18 Bottles: expressed milk and formula (owner, 26 Nov 2026, asked by the second family)**: Settings toggles per family for
   feeding modes (breastfeeding, expressed-milk bottle, formula bottle); Home buttons follow them. Research: trackers model a
   bottle as its own entry with the milk type and an optional amount (ml), saved in one tap with the last amount, corrected in

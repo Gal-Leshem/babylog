@@ -87,7 +87,8 @@ On hold by the owner:
     (owner) and עברית (the other parent), try open and locked, report seconds until Siri answers, Face ID, Hebrew names.
     Not verified on a real iPhone: Show Result spoken, the asking shortcut by voice in Hebrew, network from a locked phone.
     Lessons from the Mac: Google answers a POST with a redirect that takes only GET; `shortcuts sign` needs the `.shortcut` extension.
-8. **F17 visit journal**: researched, proposal written, parked at low priority (open decisions in `docs/BACKLOG.md`).
+8. **F17 visit journal**: resumed by the owner 7 Dec (a report from the log for the visit): third research round done and
+    proposal sent (`docs/BACKLOG.md` F17); waiting for the owner's decisions, then mockups.
 
 Owner-only, optional steps: all done (owner, 4 Dec 2026): the date of birth saved again (vitamin D's first-year course), the
 app on the second parent's phone, the second `rotateKey` with the code reinstalled on both phones.
