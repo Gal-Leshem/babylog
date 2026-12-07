@@ -120,10 +120,14 @@ if an app is left open for over 30 minutes, checks a minute apart and a full lis
 - A clock jump in a browser test counts as a frozen-timer return (`late` in `start()`) and resets the full-list clock -> test the
   full list's timing in the engine tests (`fullDue`), not by jumping the page clock.
 - Right after a deploy Google can answer from the previous version: the live test waits for three answers from this build.
+- (F17 step 2, reviewer) A screen's date picker called `ensureRange` for any past date, the held 14 days included, and
+  dropped a failed fetch silently -> a screen that fetches older days sets a `min`, asks only for days below what it already
+  fetched, and acts on `ensureRange`'s answer (it returns false when offline, refused or overtaken by a sync: the `epoch` check).
 
 ## Verify
 Engine tests in `tests/engine.test.ts`; the built bundle in the fake Google runtime (`tests/gas.test.ts`, `tests/gas-fake.ts`):
 count calls, not only results; browser tests count requests per tap / per open (`/__calls` on the mock). After shipping, the
 `TIMING` table in the `main` server report.
 
-Last reviewed: 7 December 2026 (F17's visit questions kept out of the settings copy and the sync; log 6 is still the newest).
+Last reviewed: 7 December 2026 (F17 step 2: `ensureRange` returns whether the days came; F17's questions kept out of the
+settings copy and the sync; log 6 is still the newest).

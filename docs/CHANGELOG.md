@@ -1230,6 +1230,22 @@ No names, addresses or secrets in this file (the repository is public).
   mock keeps idle connections 65 s, and `api()` in `e2e/helpers.ts` retries a dropped connection (`maxRetries: 2`; shown
   with a server that drops the first request: fails without, passes with). No app change; nothing reached the phones from
   the failed run (pages, prod and families stayed on `253f994`).
+- **F17 step 2: the visit report (owner, 7 Dec)**: under the questions in "לביקור", "הדו״ח מתאריך" (the phone's date picker
+  and a "7 ימים אחרונים" chip) with the basis "מ-29 בנובמבר עד 5 בדצמבר · יש רישום ב-7 מתוך 7 ימים", then "השבוע במספרים":
+  a card per subject in its tone (feeding, diapers, sleep, medicines and activity), "בדרך כלל X" and "בין a ל-b" (median
+  and middle half over days with any entry), never a norm. Rows: feeds per day, the gap between feeds, minutes per nursing
+  side (from 8 measured sides), bottles, night feeds (feedings after the merge window starting 19:00 to 07:00, per night with
+  any entry), pee and poop per day ("פיפי + קקי" one of each), the last poop, sleep per day, the longest night stretch and
+  night wake-ups **(owner's definition)** with "מתוכן X קצרות מ-10 דק׳", each medicine (days given, or doses), tummy time.
+  Missing data is said in the row ("אין רישום", "צריך לפחות 4 לילות (יש n)"). Counting in `src/shared/visit-report.ts`,
+  words in `src/app/visitRows.ts` (for step 3's copy). Found on the way: the real screenshots showed "בקבוקים ביום: בדרך כלל
+  0" for bottles on 2 of 7 days -> said as "ב-2 מתוך 7 ימים"; the `change-reviewer` found an old date fetching years of
+  entries, every date asking again for the 14 days held, and a failed fetch shown as days with nothing logged -> at most 92
+  days back, only the missing days fetched, "טוען את הימים…" / "חלק מהימים לא נטענו" with "לנסות שוב" (`ensureRange` now
+  returns whether the days came). Tests: 8 unit tests (`tests/visit-report.test.ts`) and 3 browser tests; the bottles row
+  and the fetch each failed without their fix (the build compiling). Guides: the features skill condensed from 248 to
+  about 150 lines, its area traps moved to `.claude/skills/features/traps.md`. Left: editing a question (waits for the
+  owner), step 3 (copy), the date picker stopping at the date of birth.
 - "🐞 משוב" is a Settings category of its own, above "מתקדם", with "באג, רעיון או שאלה" under it and a colour of its own; it
   opens the feedback screen itself, whose way back is "› הגדרות" **(owner, 7 Dec: to make feedback easier and used more;
   the button inside "מתקדם" is gone)**. The screen and the owner's parts in it are unchanged; opening it still counts as

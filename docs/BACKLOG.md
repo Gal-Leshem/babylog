@@ -261,6 +261,13 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   middle half); every gap counts, and a line "מתוכן X קצרות מ-10 דק׳" shows the short ones for now (look again after the
   owner's visits). Also a row "האכלות בלילה": feedings (after the merge window, `feedGroups`) starting 19:00 to 07:00 per
   complete night, nights with a logged feed only, median and middle half.
+  **Built (7 Dec):** step 1 (the questions) live in `6b96e08`; step 2 (the report) in `2575431`. Refined while building, to
+  confirm with the owner: night feeds counted per night with any entry in it (a night with nothing logged is not a night with
+  no feeds); bottles not given every day said as days ("ב-2 מתוך 7 ימים", seen in the screenshots); the report reaches at
+  most 92 days back (the reviewer: an old date fetched and counted years); the chosen date is not remembered. **Asked by the
+  owner (7 Dec): editing a question** (proposal sent: a ✎ beside ✕ opens the text in place with "שמירה" / "ביטול"; a
+  `visitEdit {id, text}` action under the lock keeps who asked and when; a question deleted meanwhile says "השאלה נמחקה
+  בינתיים"; open: a "נערכה" mark, the lean is none). Then step 3, the copy.
 - **F18 Bottles: expressed milk and formula (owner, 26 Nov 2026, asked by the second family)**: Settings toggles per family for
   feeding modes (breastfeeding, expressed-milk bottle, formula bottle); Home buttons follow them. Research: trackers model a
   bottle as its own entry with the milk type and an optional amount (ml), saved in one tap with the last amount, corrected in

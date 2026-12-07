@@ -50,13 +50,14 @@ between the recent list's icons and labels.
 **F17 "לביקור" step 1 live in `6b96e08` (7 Dec; with `2e79d53`; LIVE TEST PASSED, prod and the family server deployed)**:
 the parents' questions for the visit in Summary's third part. On the way `main` failed once on an older test ("socket hang
 up" on the mock): the mock now keeps connections 65 s and `api()` retries (watch for a repeat). Next: the owner tries the
-questions on both phones; then F17 step 2 (the report from a date), then step 3 (copy).
+questions on both phones. **F17 step 2 (the report) in `2575431` (7 Dec)**. Waiting for the owner: editing a question
+(proposal sent, ✎ beside ✕ and `visitEdit`; `docs/BACKLOG.md` F17), then step 3 (one copy button); a small follow-up: the
+report's date picker stops at `babyBirth` too.
 Then on `dev`, waiting for the owner's go-ahead on screenshots: "🐞 משוב" as a Settings category above "מתקדם".
 Next: the owner
 looks at it on the phones. F27 onboarding for a new family is in the backlog (research first, later). Then F25 own icon set.
 **F26 light motion** (6 Dec, another conversation): live with F24 stage 2 (`8dceac9`, the owner approved shipping them
-together). Next: the owner checks on the phones that the press shows and that Reduce Motion turns it off. The features skill (221 lines) still runs long: its "Learned" list is the next to
-condense.
+together). Next: the owner checks on the phones that the press shows and that Reduce Motion turns it off. The features skill was condensed on 7 Dec (area traps in `.claude/skills/features/traps.md`).
 
 Next up: nothing in progress. **F21 tummy time** is live (30 Nov): off until the owner turns it on in Settings > "פעילות"
 (shared by both phones; goal and icon there); decisions and what is not in this version in `docs/BACKLOG.md` F21; F21b
@@ -94,7 +95,8 @@ On hold by the owner:
     Lessons from the Mac: Google answers a POST with a redirect that takes only GET; `shortcuts sign` needs the `.shortcut` extension.
 8. **F17 visit journal**: resumed by the owner 7 Dec (a report from the log for the visit): third research round done and
     proposal sent; the owner decided the same day (`docs/BACKLOG.md` F17: a report screen in Summary, 7 days or from a
-    date, copy as text, a shared questions list). Step 1 (the questions) live 7 Dec; step 2 (the report) next.
+    date, copy as text, a shared questions list). Steps 1 (the questions) and 2 (the report) built 7 Dec; editing a
+    question waits for the owner's choice, then step 3 (copy).
 
 Owner-only, optional steps: all done (owner, 4 Dec 2026): the date of birth saved again (vitamin D's first-year course), the
 app on the second parent's phone, the second `rotateKey` with the code reinstalled on both phones.
