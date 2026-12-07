@@ -52,7 +52,7 @@ the parents' questions for the visit in Summary's third part. On the way `main` 
 up" on the mock): the mock now keeps connections 65 s and `api()` retries (watch for a repeat). Next: the owner tries the
 questions on both phones. **F17 step 2 (the report) live in `6c4182d` (7 Dec; with the feedback category; LIVE TEST
 PASSED, servers unchanged)**. Then editing a question (owner, 7 Dec: ✎ beside ✕, "· נערכה"; `visitEdit` on the servers) and
-the title "הדו״ח במספרים". Next: step 3 (one copy button); a small follow-up: the report's date picker stops at `babyBirth` too.
+the title "הדו״ח במספרים", live in `4e9e06d` (LIVE TEST PASSED, prod and the family server deployed). Next: step 3 (one copy button); a small follow-up: the report's date picker stops at `babyBirth` too.
 Then on `dev`, approved by the owner (7 Dec) but NOT shipped: "🐞 משוב" as a Settings category above "מתקדם". The ship
 waits because `dev`'s test report fails on `2575431` and after it: `e2e/visit.spec.ts` lines 202 and 248 (F17 step 2) get "7
 מתוך 20 ימים · חלק מהימים לא נטענו" in CI, pass locally. The owner chose (7 Dec) that the F17 session fixes it; then ship
