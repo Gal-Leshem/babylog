@@ -56,7 +56,8 @@ report's date picker stops at `babyBirth` too.
 Then on `dev`, approved by the owner (7 Dec) but NOT shipped: "🐞 משוב" as a Settings category above "מתקדם". The ship
 waits because `dev`'s test report fails on `2575431` and after it: `e2e/visit.spec.ts` lines 202 and 248 (F17 step 2) get "7
 מתוך 20 ימים · חלק מהימים לא נטענו" in CI, pass locally. The owner chose (7 Dec) that the F17 session fixes it; then ship
-everything together once both `dev` reports say success.
+everything together once both `dev` reports say success. Fixed in `6da0b16` (an app race: a sync landing during the older
+days' fetch; `ensureRange` asks again) and shipped together with the feedback category.
 Next: the owner
 looks at it on the phones. F27 onboarding for a new family is in the backlog (research first, later). Then F25 own icon set.
 **F26 light motion** (6 Dec, another conversation): live with F24 stage 2 (`8dceac9`, the owner approved shipping them
