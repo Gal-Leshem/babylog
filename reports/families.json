@@ -1,10 +1,10 @@
 {
   "job": "families",
   "status": "success",
-  "sha": "6c4182d",
+  "sha": "4e9e06d",
   "ref": "main",
-  "at": "2026-12-07T12:07:39.640Z",
-  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/47815575868",
+  "at": "2026-12-07T12:51:01.608Z",
+  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/47822992424",
   "logs": {
     "deploy-families": [
       "+ npx tsx scripts/deploy-families.ts",
@@ -12,15 +12,18 @@
       "using existing family-r6swjd5e script",
       "::add-mask::[deployment]",
       "::add-mask::[deployment]",
-      "server bundle ready (family, 88 KB)",
-      "server unchanged since 6b96e08: no new version (version 23 stays)",
+      "server bundle ready (family, 90 KB)",
+      "Pushed 2 files at 12:50:56 PM.",
+      "└─ apps-script/dist/appsscript.json",
+      "└─ apps-script/dist/Code.js",
+      "redeployed existing web app deployment (version 24)",
       "::add-mask::[deployment]",
       "deployment version=HEAD entryPoints=[WEB_APP(access=ANYONE_ANONYMOUS, executeAs=USER_DEPLOYING)]",
       "deployment version=23 entryPoints=[WEB_APP(access=ANYONE_ANONYMOUS, executeAs=USER_DEPLOYING)]",
-      "family-r6swjd5e server deployed (unchanged since 6b96e08)",
-      "FAMILY r6swjd5e: unchanged, answers from build 6b96e08",
+      "family-r6swjd5e server deployed",
+      "FAMILY r6swjd5e: deployed, answers from this build",
       "all 1 family servers deployed",
-      "took 5s"
+      "took 12s"
     ],
     "install": [
       "+ npm ci",
