@@ -954,6 +954,7 @@ html:not([data-look='old']) .rrow.new::before { content: ''; position: absolute;
 .sback { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 4px; background: none; border: none; color: var(--accent); font-size: 16px; font-weight: 600; }
 .sback span { font-size: 22px; direction: ltr; unicode-bidi: isolate; }
 html:not([data-theme='night']) .t-fam { --c: #e6def7; --k: #7a5fd0; }
+html:not([data-theme='night']) .t-fb { --c: #f8d2cc; --k: #b8483e; }
 html:not([data-look='old']) .page[data-testid='settings'] > h2 { font-size: 26px; margin: 6px 4px 6px; }
 html:not([data-look='old']) .smenu { border: none; border-radius: 22px; box-shadow: var(--soft-shadow); }
 html:not([data-look='old']) .srow { border-bottom-color: var(--row-line); }

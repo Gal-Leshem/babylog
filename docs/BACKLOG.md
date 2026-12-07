@@ -473,6 +473,8 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   **Owner, 7 Dec:** night has the new look too, only its colours are the night's (it kept the old look: "a bug"); every kind
   one dark circle at night; the three status tiles centred across and down; the nursing, diaper and sleep buttons one size
   (medicines and tummy time may be smaller); "הנקה הבאה" must be seen at a glance (stronger shade, thick ring, filled tag).
+  **Owner, 7 Dec:** "🐞 משוב" is a Settings category of its own, above "מתקדם" ("באג, רעיון או שאלה"), opening the feedback
+  screen itself, to make feedback easier and used more; the button inside "מתקדם" is gone.
   **The look before F24, to go back if the owner wants (owner, 5 Dec):** see "Going back" in `docs/design/README.md`.
 - **F26 Light animations (owner, 5 Dec): to explore**: small, quick motion that makes the soft look feel alive without
   slowing a tap: a button's press (a slight shrink and the circle's colour), the toast sliding in and out, a new entry

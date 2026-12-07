@@ -1206,3 +1206,9 @@ No names, addresses or secrets in this file (the repository is public).
   screenshot)**: the icon column is 48 px with a 10 px gap, so every label moves a little and they stay aligned. Test in
   `e2e/home.spec.ts`: every pill at least 8 px from its label, labels at one edge, at 393 / 360 and at night; failed without it
   (3 px).
+- "🐞 משוב" is a Settings category of its own, above "מתקדם", with "באג, רעיון או שאלה" under it and a colour of its own; it
+  opens the feedback screen itself, whose way back is "› הגדרות" **(owner, 7 Dec: to make feedback easier and used more;
+  the button inside "מתקדם" is gone)**. The screen and the owner's parts in it are unchanged; opening it still counts as
+  "מסך משוב". Test in `e2e/feedback.spec.ts`: the category right above "מתקדם", opening the screen with no page between,
+  back to the list, and "מתקדם" without "משוב"; failed without it. The tests that opened feedback through "מתקדם" go through
+  the category (`openSettings(page, 'feedback')`).

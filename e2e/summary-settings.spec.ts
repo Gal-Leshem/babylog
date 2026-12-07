@@ -149,13 +149,14 @@ test('settings: shows sync state and offers the sheet link when the server provi
 
 // Owner: settings split into sections, each with its own icon and title, so it is easy to find your way.
 // (F24, owner 6 Dec) the sections are now a list of categories, each opening its own page with the same icon and title.
-test('settings: six sections with an icon and a title each, in order', async ({ page }) => {
+// (owner, 7 Dec) and "משוב" a category of its own above "מתקדם", opening the feedback screen itself
+test('settings: seven sections with an icon and a title each, in order', async ({ page }) => {
   await install(page);
   await page.getByTestId('tab-settings').click();
   // (F18) feeding: the kinds of feeding and the default bottle amounts
   // (owner, F21) activity: tummy time on or off, its goal and this phone's icon (the section's icon)
-  await expect(page.locator('.srow .sic')).toHaveText(['👤', '🍼', '🦭', '💊', '🌙', '🛠️']);
-  await expect(page.locator('.srow b')).toHaveText(['אני והמשפחה', 'האכלה', 'פעילות', 'תרופות', 'תצוגה והתנהגות', 'מתקדם']);
+  await expect(page.locator('.srow .sic')).toHaveText(['👤', '🍼', '🦭', '💊', '🌙', '🐞', '🛠️']);
+  await expect(page.locator('.srow b')).toHaveText(['אני והמשפחה', 'האכלה', 'פעילות', 'תרופות', 'תצוגה והתנהגות', 'משוב', 'מתקדם']);
   // (owner, 6 Dec) "תרופות" opens the medicines screen itself, with no page of its own in between
   await page.getByTestId('set-medicines').click();
   await expect(page.getByTestId('medicines')).toBeVisible();
@@ -334,8 +335,8 @@ test('settings: a list of categories, each with what is set, each opening its ow
   await install(page);
   await page.getByTestId('tab-settings').click();
   const rows = page.locator('[data-testid="settings-menu"] .srow');
-  await expect(rows).toHaveCount(6);
-  expect(await rows.locator('b').allTextContents()).toEqual(['אני והמשפחה', 'האכלה', 'פעילות', 'תרופות', 'תצוגה והתנהגות', 'מתקדם']);
+  await expect(rows).toHaveCount(7); // (owner, 7 Dec) "משוב" joined, above "מתקדם"
+  expect(await rows.locator('b').allTextContents()).toEqual(['אני והמשפחה', 'האכלה', 'פעילות', 'תרופות', 'תצוגה והתנהגות', 'משוב', 'מתקדם']);
   await expect(page.getByTestId('set-family')).toContainText('Parent One · Baby');
   await expect(page.getByTestId('set-feeding')).toContainText('הנקה');
   await expect(page.getByTestId('set-activity')).toContainText('זמן בטן · מטרה 4 ביום');
@@ -349,7 +350,7 @@ test('settings: a list of categories, each with what is set, each opening its ow
   await expect(page.getByTestId('set-behaviour')).toContainText('מצב לילה: אף פעם');
   // by day each category's icon is in its own colour
   const circles = await page.locator('.srow .sic').evaluateAll((cs) => cs.map((c) => getComputedStyle(c).backgroundColor));
-  expect(new Set(circles).size).toBe(6);
+  expect(new Set(circles).size).toBe(7);
   // the sync log opened from "מתקדם" comes back to "מתקדם"
   await page.getByTestId('set-advanced').click();
   await page.getByTestId('open-sync-log').click();

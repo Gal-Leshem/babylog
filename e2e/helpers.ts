@@ -124,7 +124,7 @@ export async function pickDate(page: Page, testId: string, date: string): Promis
 }
 
 /** (owner, F24, 6 Dec) Settings is a list of categories: open the tab, go back to the list if a category is open, open this one. */
-export async function openSettings(page: Page, cat: 'family' | 'feeding' | 'activity' | 'medicines' | 'behaviour' | 'advanced'): Promise<void> {
+export async function openSettings(page: Page, cat: 'family' | 'feeding' | 'activity' | 'medicines' | 'behaviour' | 'feedback' | 'advanced'): Promise<void> {
   // already in Settings: go through the list, as a parent would (tapping the tab again would start the screen over and lose
   // unsaved edits and messages)
   const inSettings = (await page.getByTestId('settings-menu').isVisible()) || (await page.getByTestId('settings-back').isVisible());
@@ -133,5 +133,6 @@ export async function openSettings(page: Page, cat: 'family' | 'feeding' | 'acti
   if (await back.isVisible()) await back.click();
   await page.getByTestId(`set-${cat}`).click();
   // (owner, 6 Dec) the medicines category is the medicines screen itself
-  await page.getByTestId(cat === 'medicines' ? 'medicines' : `sect-${cat}`).waitFor();
+  // (owner, 7 Dec) and the feedback category is the feedback screen itself
+  await page.getByTestId(cat === 'medicines' ? 'medicines' : cat === 'feedback' ? 'feedback' : `sect-${cat}`).waitFor();
 }

@@ -319,7 +319,7 @@ function syncLogText(): string {
  * (owner) A quick place to note a bug, an idea or anything else: kept in the sheet's "משוב" tab with a number from the
  * server, seen by both phones. Settings > מתקדם > "🐞 משוב". Sent directly (not queued): a failure says so and keeps the text.
  */
-export function Feedback({ onBack, start, backLabel = 'חזרה להגדרות' }: { onBack: () => void; /** (F16) opened from "הציעו שאלה": the kind and a first line */ start?: { kind: FeedbackKind; text: string }; backLabel?: string }) {
+export function Feedback({ onBack, start, backLabel = 'חזרה להגדרות', cat = false }: { onBack: () => void; /** (F16) opened from "הציעו שאלה": the kind and a first line */ start?: { kind: FeedbackKind; text: string }; backLabel?: string; /** (owner, 7 Dec) opened as a Settings category: that category's way back */ cat?: boolean }) {
   const [kind, setKind] = useState<FeedbackKind>(start?.kind ?? 'bug');
   const [text, setText] = useState(start?.text ?? '');
   // the sync log helps with a bug ("it was slow"); the owner did not decide the default for the other kinds: off
@@ -410,11 +410,17 @@ export function Feedback({ onBack, start, backLabel = 'חזרה להגדרות' 
 
   return (
     <div data-testid="feedback">
-      <div class="actions">
-        <button type="button" data-testid="fb-back" onClick={onBack}>
-          {backLabel}
+      {cat ? (
+        <button type="button" class="sback" data-testid="fb-back" onClick={onBack}>
+          <span aria-hidden="true">›</span> הגדרות
         </button>
-      </div>
+      ) : (
+        <div class="actions">
+          <button type="button" data-testid="fb-back" onClick={onBack}>
+            {backLabel}
+          </button>
+        </div>
+      )}
       <h2>
         <span class="emo">🐞</span> משוב
       </h2>
