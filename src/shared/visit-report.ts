@@ -111,6 +111,12 @@ export function visitReport(
   const poops = evs.filter((e) => e.type === 'diaper' && (e.detail === 'poop' || e.detail === 'both') && e.start && at(e) <= nowEpoch);
   const lastPoop = poops.length ? poops.reduce((a, b) => (a.start > b.start ? a : b)).start : null;
 
+  // (7 Dec, the screenshots) a kind with nothing logged in the whole range is "אין רישום", not "בדרך כלל 0" (a family that
+  // logs only diapers); within a kind a zero day stays (no poop on a day when diapers were logged is worth saying)
+  const anyFeed = sums.some((s) => s.feeds.count > 0);
+  const anyDiaper = sums.some((s) => s.diapers.wet + s.diapers.poop + s.diapers.both > 0);
+  const anySleep = sums.some((s) => s.sleep.totalMin > 0);
+
   const tummy = days.map((d) => tummyDay(evs, d));
   const anyTummy = tummy.some((t) => t.times > 0);
 
@@ -119,7 +125,7 @@ export function visitReport(
     to,
     days: all.length,
     daysWithEntries: days.length,
-    feeds: counts(sums.map((s) => s.feeds.count)),
+    feeds: anyFeed ? counts(sums.map((s) => s.feeds.count)) : null,
     gap: (() => {
       const g = feedGaps(evs, lo, hi, opts.mergeWindowMin).all;
       return g.length ? spread(g, 5) : null;
@@ -135,10 +141,10 @@ export function visitReport(
       : null,
     nightFeeds: nightFeedsOf(evs, from, to, nowEpoch, opts.mergeWindowMin),
     // (owner) "פיפי + קקי" is one pee AND one poop
-    wet: counts(sums.map((s) => s.diapers.wet + s.diapers.both)),
-    poop: counts(sums.map((s) => s.diapers.poop + s.diapers.both)),
+    wet: anyDiaper ? counts(sums.map((s) => s.diapers.wet + s.diapers.both)) : null,
+    poop: anyDiaper ? counts(sums.map((s) => s.diapers.poop + s.diapers.both)) : null,
     lastPoop,
-    sleep: sums.length ? spread(sums.map((s) => s.sleep.totalMin), 10) : null,
+    sleep: anySleep ? spread(sums.map((s) => s.sleep.totalMin), 10) : null,
     nights: nightsIn(evs, from, to, nowEpoch),
     medicines: medicinesIn(evs, opts.medicines, all),
     tummy: opts.tummyOn || anyTummy ? { times: spread(tummy.map((t) => t.times), 1), minutes: spread(tummy.map((t) => t.minutes), 1) } : null,

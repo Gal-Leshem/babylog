@@ -114,4 +114,4 @@ After shipping: `scripts/ship.sh` prints one line per family ("answers from this
 ## Open
 - First family live (November 2026): hear how it goes; its feedback reaches the owner's phone through the admin code.
 
-Last reviewed: 7 December 2026 (F17 visit questions: a family's own data, refused to the admin key).
+Last reviewed: 7 December 2026 (F17 visit questions, `visitEdit` too: a family's own data, refused to the admin key).

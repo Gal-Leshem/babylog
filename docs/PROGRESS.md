@@ -51,9 +51,8 @@ between the recent list's icons and labels.
 the parents' questions for the visit in Summary's third part. On the way `main` failed once on an older test ("socket hang
 up" on the mock): the mock now keeps connections 65 s and `api()` retries (watch for a repeat). Next: the owner tries the
 questions on both phones. **F17 step 2 (the report) live in `6c4182d` (7 Dec; with the feedback category; LIVE TEST
-PASSED, servers unchanged)**. Waiting for the owner: editing a question
-(proposal sent, ✎ beside ✕ and `visitEdit`; `docs/BACKLOG.md` F17), then step 3 (one copy button); a small follow-up: the
-report's date picker stops at `babyBirth` too.
+PASSED, servers unchanged)**. Then editing a question (owner, 7 Dec: ✎ beside ✕, "· נערכה"; `visitEdit` on the servers) and
+the title "הדו״ח במספרים". Next: step 3 (one copy button); a small follow-up: the report's date picker stops at `babyBirth` too.
 Then on `dev`, approved by the owner (7 Dec) but NOT shipped: "🐞 משוב" as a Settings category above "מתקדם". The ship
 waits because `dev`'s test report fails on `2575431` and after it: `e2e/visit.spec.ts` lines 202 and 248 (F17 step 2) get "7
 מתוך 20 ימים · חלק מהימים לא נטענו" in CI, pass locally. The owner chose (7 Dec) that the F17 session fixes it; then ship
@@ -100,8 +99,8 @@ On hold by the owner:
     Lessons from the Mac: Google answers a POST with a redirect that takes only GET; `shortcuts sign` needs the `.shortcut` extension.
 8. **F17 visit journal**: resumed by the owner 7 Dec (a report from the log for the visit): third research round done and
     proposal sent; the owner decided the same day (`docs/BACKLOG.md` F17: a report screen in Summary, 7 days or from a
-    date, copy as text, a shared questions list). Steps 1 (the questions) and 2 (the report) live 7 Dec; editing a
-    question waits for the owner's choice, then step 3 (copy).
+    date, copy as text, a shared questions list). Steps 1 (the questions) and 2 (the report) and editing live 7 Dec;
+    next step 3 (copy).
 
 Owner-only, optional steps: all done (owner, 4 Dec 2026): the date of birth saved again (vitamin D's first-year course), the
 app on the second parent's phone, the second `rotateKey` with the code reinstalled on both phones.

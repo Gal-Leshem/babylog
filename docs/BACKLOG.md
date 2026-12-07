@@ -267,7 +267,10 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   most 92 days back (the reviewer: an old date fetched and counted years); the chosen date is not remembered. **Asked by the
   owner (7 Dec): editing a question** (proposal sent: a ✎ beside ✕ opens the text in place with "שמירה" / "ביטול"; a
   `visitEdit {id, text}` action under the lock keeps who asked and when; a question deleted meanwhile says "השאלה נמחקה
-  בינתיים"; open: a "נערכה" mark, the lean is none). Then step 3, the copy.
+  בינתיים"). Then step 3, the copy.
+  **Owner, 7 Dec (third round):** editing as option A, a ✎ beside ✕ (not a tap on the text); a question that was edited shows
+  "· נערכה" after who · when (without who edited). The numbers' title is "הדו״ח במספרים" for any range (the period itself is
+  in the line above), replacing "השבוע במספרים" / "במספרים".
 - **F18 Bottles: expressed milk and formula (owner, 26 Nov 2026, asked by the second family)**: Settings toggles per family for
   feeding modes (breastfeeding, expressed-milk bottle, formula bottle); Home buttons follow them. Research: trackers model a
   bottle as its own entry with the milk type and an optional amount (ml), saved in one tap with the last amount, corrected in

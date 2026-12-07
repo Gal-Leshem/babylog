@@ -593,6 +593,17 @@ button.prow .t small { display: block; }
 .vq .vt { flex: 1; min-width: 0; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
 .vq .vt small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
 .vq .vx { flex: none; width: 44px; height: 44px; margin: -10px -8px -10px 0; border: 0; background: none; color: var(--muted); font-size: 18px; }
+/* (owner, 7 Dec) editing in place: ✎ beside ✕; the text opens with "ביטול" / "שמירה" on the left */
+.vq .vx.ve { font-size: 17px; margin-inline-end: 0; }
+/* (review) ✕ after ✎ keeps no negative margin toward it: each keeps its whole 44 px to tap */
+.vq .ve + .vx { margin-inline-start: 0; }
+.vq .vedit { flex: 1; min-width: 0; }
+.vq .vedit textarea { width: 100%; min-height: 64px; resize: none; line-height: 1.4; }
+.vq .vedit .vbtns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.vq .vedit .vbtns button { min-height: 44px; padding: 0 18px; border-radius: 12px; font-weight: 700; font-size: 15px; }
+.vq .vedit .yes { background: var(--accent); color: var(--accent-fg); border: 0; }
+.vq .vedit .yes:disabled { opacity: 0.45; }
+.vq .vedit .no { background: var(--surface); border: 1px solid var(--line); }
 .vq .vadd { display: flex; gap: 8px; margin-top: 10px; }
 .vq .vadd input { flex: 1; min-width: 0; min-height: 44px; }
 .vq .vadd button { min-height: 44px; padding: 0 16px; border-radius: 12px; border: 0; background: var(--accent); color: var(--accent-fg); font-weight: 700; }

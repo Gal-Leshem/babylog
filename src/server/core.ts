@@ -62,6 +62,8 @@ export interface Store {
   visitAdd(q: VisitQuestion): void;
   /** Removes the questions with these ids (call under the lock). */
   visitDelete(ids: readonly string[]): void;
+  /** (owner, 7 Dec) A question's new text and when it was edited; false when no question has this id. */
+  visitEdit(id: string, text: string, edited: string): boolean;
 }
 
 export interface Deps {
@@ -417,6 +419,8 @@ function dispatch(o: Obj, deps: Deps): ApiResponse {
         return { ok: true, visit: store.visitAll() };
       });
     }
+    case 'visitEdit':
+      return deps.withLock(() => editVisitQuestion(o, store, now));
     // (owner, F15) not log data and nobody waits for it: no lock (each phone writes only its own rows), no revision
     case 'usage':
       return saveUsage(o, store, now);
@@ -804,14 +808,35 @@ function addFeedback(o: Obj, store: Store, now: number): ApiResponse {
 function addVisitQuestion(o: Obj, store: Store, now: number): ApiResponse {
   const id = reqString(o, 'id', 64);
   const user = reqString(o, 'user', 20);
-  const text = typeof o.text === 'string' ? o.text.trim().replace(/\s+/g, ' ') : '';
-  if (!text) return fail('bad_request', 'text missing');
-  if (text.length > VISIT_TEXT_MAX) return fail('bad_request', `text longer than ${VISIT_TEXT_MAX}`);
+  const text = visitText(o);
+  if (typeof text !== 'string') return text;
   const all = store.visitAll();
   if (all.some((q) => q.id === id)) return { ok: true, duplicate: true, visit: all };
   if (all.length >= VISIT_MAX) return fail('too_many', `at most ${VISIT_MAX} questions`);
   store.visitAdd({ id, created: stamp(now), user, text });
   return { ok: true, visit: store.visitAll() };
+}
+
+/**
+ * (owner, 7 Dec) A question's new text: who asked and when stay, `edited` says it changed. The same text again (a retry whose
+ * answer was lost) writes nothing; a question deleted meanwhile is `not_found`.
+ */
+function editVisitQuestion(o: Obj, store: Store, now: number): ApiResponse {
+  const id = reqString(o, 'id', 64);
+  const text = visitText(o);
+  if (typeof text !== 'string') return text;
+  const q = store.visitAll().find((x) => x.id === id);
+  if (!q) return fail('not_found', 'the question was deleted');
+  if (q.text !== text) store.visitEdit(id, text, stamp(now));
+  return { ok: true, visit: store.visitAll() };
+}
+
+/** A question's text, spaces collapsed, or the refusal. */
+function visitText(o: Obj): string | ApiResponse {
+  const text = typeof o.text === 'string' ? o.text.trim().replace(/\s+/g, ' ') : '';
+  if (!text) return fail('bad_request', 'text missing');
+  if (text.length > VISIT_TEXT_MAX) return fail('bad_request', `text longer than ${VISIT_TEXT_MAX}`);
+  return text;
 }
 
 /** The sentences for Siri in the language the request asks for (owner: Hebrew for one phone). */

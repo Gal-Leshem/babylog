@@ -17,6 +17,11 @@ Read the section of the area you are about to touch (the general traps stay in `
   what is held (remember it), and say "טוען" / "לא נטענו" with "לנסות שוב" (`engine.ensureRange` returns whether it came).
 - (step 2, CI only) A test that counts a screen's requests ran while the install's syncs were still in flight on a slow
   runner -> it starts from a quiet phone (`page.waitForLoadState('networkidle')` after opening).
+- (editing, reviewer) A message said the typed text "moved to the field" while the field held other text and the edit was
+  dropped -> such a message holds in every case (here: the text is added after what is there); an open edit whose question
+  an answer no longer lists is handled the same way, never vanishing in silence (`editGone` in `Visit.tsx`).
+- (editing, reviewer) ✎ added beside ✕ kept ✕'s old negative margin, which covered a few px of ✎ -> two buttons side by
+  side give up negative margins toward each other; test with `elementFromPoint` near the edges (2 px; 6 px passed on nothing).
 - (step 2) "the last X ever" over the engine's events means only the days the phone holds (14 and any fetched) -> say so.
 
 ## Home, soft look and motion (F24, F26)

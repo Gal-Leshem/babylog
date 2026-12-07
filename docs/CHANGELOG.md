@@ -1260,3 +1260,15 @@ No names, addresses or secrets in this file (the repository is public).
   "מסך משוב". Test in `e2e/feedback.spec.ts`: the category right above "מתקדם", opening the screen with no page between,
   back to the list, and "מתקדם" without "משוב"; failed without it. The tests that opened feedback through "מתקדם" go through
   the category (`openSettings(page, 'feedback')`).
+- **Editing a visit question, and the report's title (owner, 7 Dec)**: a ✎ beside each question's ✕ opens its text in place
+  with "ביטול" / "שמירה" **(owner: option A, not a tap on the text)**; who asked and when stay, and "· נערכה" follows them
+  **(owner: the mark, without who edited)**. New server action `visitEdit {id, text}` under the lock; the "שאלות לביקור" tab
+  gets a 5th column "נערך" (a tab made before gets its title with the first edit); the same text again writes nothing (a
+  retry after a lost answer); a question deleted meanwhile answers `not_found`, and the phone drops it and puts what was
+  typed in the new-question field (after anything already there). Until the servers have it, a server a version behind
+  answers `unknown_action`: the edit stays open with "השרת עוד מתעדכן". The numbers' title is "הדו״ח במספרים" for any
+  range **(owner)**. Also from the screenshots: a kind with nothing logged in the range (feeds, diapers, sleep) is
+  "אין רישום", not "בדרך כלל 0". The `change-reviewer` found a message claiming the text moved while it was dropped (the
+  field was not empty), an open edit vanishing silently when an answer no longer listed it, ✕ covering a few px of ✎, and a
+  double tap counting twice: all fixed. Tests: 4 server unit tests, a sheet test, 1 report test, 6 browser tests; each
+  fix failed without it (a compiling build; the overlap only when sampled 2 px from the edge).

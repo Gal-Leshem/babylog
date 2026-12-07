@@ -117,6 +117,11 @@ export class MemoryStore implements Store {
   visitAdd(q: VisitQuestion): void {
     this.visit.push({ ...q });
   }
+  visitEdit(id: string, text: string, edited: string): boolean {
+    const q = this.visit.find((x) => x.id === id);
+    if (q) Object.assign(q, { text, edited });
+    return !!q;
+  }
   visitDelete(ids: readonly string[]): void {
     this.visit = this.visit.filter((q) => !ids.includes(q.id));
   }

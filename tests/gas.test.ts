@@ -639,7 +639,7 @@ describe('built Apps Script bundle against a fake Google runtime', () => {
     add('b', '=1+1 שאלה שנייה');
     expect(add('a', 'שאלה ראשונה').duplicate).toBe(true);
     const tab = b.rt.sheets.get('שאלות לביקור')!;
-    expect(tab[0]).toEqual(['נוצר', 'מי', 'שאלה', 'id']);
+    expect(tab[0]).toEqual(['נוצר', 'מי', 'שאלה', 'id', 'נערך']); // (7 Dec) 'נערך' since editing
     expect(tab.length).toBe(3);
     const list = b.post({ key, action: 'visitList' }).visit;
     expect(list.map((q: { id: string; user: string; text: string }) => [q.id, q.user, q.text])).toEqual([
@@ -652,6 +652,27 @@ describe('built Apps Script bundle against a fake Google runtime', () => {
     add('c', 'שלישית');
     expect(b.post({ key, action: 'visitList' }).visit.map((q: { id: string }) => q.id)).toEqual(['b', 'c']);
     expect(b.rt.props.get('REV')).toBe(rev);
+  });
+
+  // (owner, 7 Dec) editing: the new text and when in the question's own row; a tab made before editing gets "נערך" then
+  it('questions for the visit: an edit writes its own row, and the title "נערך" in a tab made before it', () => {
+    const b = boot();
+    b.g.setup!();
+    const key = b.rt.props.get('API_KEY')!;
+    b.post({ key, action: 'visitAdd', id: 'a', user: 'P', text: 'ראשונה' });
+    b.post({ key, action: 'visitAdd', id: 'b', user: 'P', text: 'שנייה' });
+    const tab = b.rt.sheets.get('שאלות לביקור')!;
+    tab[0] = ['נוצר', 'מי', 'שאלה', 'id']; // as made before editing
+    const list = b.post({ key, action: 'visitEdit', id: 'b', text: '=שנייה ערוכה' }).visit;
+    expect(list.map((q: { id: string; text: string; edited?: string }) => [q.id, q.text, !!q.edited])).toEqual([
+      ['a', 'ראשונה', false],
+      ['b', '=שנייה ערוכה', true],
+    ]);
+    expect(tab[0]).toEqual(['נוצר', 'מי', 'שאלה', 'id', 'נערך']);
+    expect(tab[2]![2]).toBe("'=שנייה ערוכה"); // kept as text in the sheet
+    expect(b.post({ key, action: 'visitEdit', id: 'zz', text: 'x' })).toMatchObject({ ok: false, error: 'not_found' });
+    b.post({ key, action: 'visitDelete', ids: ['b'] });
+    expect(tab[2]!.every((c) => c === '')).toBe(true); // the delete empties the edited column too
   });
 
   it('rotateKey invalidates the old key', () => {

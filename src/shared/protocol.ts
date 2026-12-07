@@ -62,6 +62,8 @@ export type ApiRequest =
   | { action: 'visitList' }
   | { action: 'visitAdd'; id: string; user: string; text: string }
   | { action: 'visitDelete'; ids: string[] }
+  /** (owner, 7 Dec) a question's new text; who asked and when stay; `not_found` when it was deleted meanwhile */
+  | { action: 'visitEdit'; id: string; text: string }
   | { action: 'feedbackList' }
   /**
    * (owner, F15) Usage counts of one phone for whole past days, sent once a day in the background (beacon, no answer read).
@@ -123,6 +125,8 @@ export interface VisitQuestion {
   created: string;
   user: string;
   text: string;
+  /** (owner, 7 Dec) when its text was last edited (local time); shown as "· נערכה" */
+  edited?: string;
 }
 
 /** One feedback item as stored: `no` is the server's number (#N), `created` local time "YYYY-MM-DD HH:mm". */
@@ -183,7 +187,7 @@ export interface ApiOk {
   /** `feedback` on a family's server: this phone may only send (it may answer before the list's `send_only` arrives). */
   sendOnly?: true;
   feedback?: FeedbackItem[];
-  /** `visitList` / `visitAdd` / `visitDelete`: the questions for the visit, oldest first. */
+  /** `visitList` / `visitAdd` / `visitDelete` / `visitEdit`: the questions for the visit, oldest first. */
   visit?: VisitQuestion[];
   /** `usageTotals`: one entry per day, oldest first. */
   usageTotals?: UsageTotal[];

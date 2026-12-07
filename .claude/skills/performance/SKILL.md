@@ -133,5 +133,6 @@ Engine tests in `tests/engine.test.ts`; the built bundle in the fake Google runt
 count calls, not only results; browser tests count requests per tap / per open (`/__calls` on the mock). After shipping, the
 `TIMING` table in the `main` server report.
 
-Last reviewed: 7 December 2026 (F17 step 2: `ensureRange` returns whether the days came; F17's questions kept out of the
+Last reviewed: 7 December 2026 (F17 `visitEdit`: off the sync, under the lock, a few reads of the small tab; step 2:
+`ensureRange` returns whether the days came; F17's questions kept out of the
 settings copy and the sync; log 6 is still the newest).

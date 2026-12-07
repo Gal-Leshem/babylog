@@ -41,7 +41,8 @@ const FB_HEADER = ['מספר', 'נוצר', 'מי', 'סוג', 'טקסט', 'גרס
 const FB_KIND: Record<FeedbackKind, string> = { bug: 'באג', idea: 'רעיון', other: 'אחר' };
 /** (owner, F17) The parents' questions for the next visit: their own tab, read only when the "לביקור" screen asks. */
 const VISIT = 'שאלות לביקור';
-const VISIT_HEADER = ['נוצר', 'מי', 'שאלה', 'id'];
+// (owner, 7 Dec) 'נערך' added at the end: a tab made before it gets the title with its first edit
+const VISIT_HEADER = ['נוצר', 'מי', 'שאלה', 'id', 'נערך'];
 /** A cell that starts with = + - or @ would be taken as a formula: an apostrophe in front keeps it text (Sheets hides it). */
 // (owner, F15) usage counts: one row per day, parent and phone; a column per counter (new counters get a column at the end)
 const USAGE = 'שימוש';
@@ -345,7 +346,7 @@ class SheetStore implements Store {
     if (!sh || last < 2) return [];
     return timed('read', () => sh.getRange(2, 1, last - 1, VISIT_HEADER.length).getValues())
       .filter((r) => r[3] !== '' && r[2] !== '')
-      .map((r) => ({ created: toLocal(r[0]), user: String(r[1] ?? ''), text: fromText(r[2]), id: String(r[3] ?? '') }));
+      .map((r) => ({ created: toLocal(r[0]), user: String(r[1] ?? ''), text: fromText(r[2]), id: String(r[3] ?? ''), ...(r[4] !== '' && r[4] != null ? { edited: toLocal(r[4]) } : {}) }));
   }
   visitAdd(q: VisitQuestion): void {
     const sh = this.visitSheet(true)!;
@@ -353,6 +354,20 @@ class SheetStore implements Store {
       sh.appendRow([toCell(q.created), q.user, asText(q.text), q.id]);
       SpreadsheetApp.flush();
     });
+  }
+  visitEdit(id: string, text: string, edited: string): boolean {
+    const sh = this.visitSheet(false);
+    const last = sh ? sh.getLastRow() : 0;
+    if (!sh || last < 2) return false;
+    const at = timed('read', () => sh.getRange(2, 4, last - 1, 1).getValues()).findIndex((r) => String(r[0] ?? '') === id);
+    if (at < 0) return false;
+    timed('write', () => {
+      if (sh.getRange(1, 5).getValue() === '') sh.getRange(1, 5).setValue(VISIT_HEADER[4]!).setFontWeight('bold');
+      sh.getRange(at + 2, 3).setValue(asText(text));
+      sh.getRange(at + 2, 5).setNumberFormat(DATE_FORMAT).setValue(toCell(edited));
+      SpreadsheetApp.flush();
+    });
+    return true;
   }
   visitDelete(ids: readonly string[]): void {
     const sh = this.visitSheet(false);

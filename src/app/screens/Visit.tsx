@@ -66,10 +66,29 @@ export function Visit() {
   const changes = useRef(0);
   // questions whose delete is on its way: an answer that still lists them does not bring them back
   const deleting = useRef(new Set<string>());
+  // (owner, 7 Dec) the question open for editing (the ✎ beside ✕), with the text as typed so far
+  const [edit, setEditState] = useState<{ id: string; text: string } | null>(null);
+  const [saving, setSaving] = useState(false);
+  // the same, readable at once by an answer that arrives (state is read only at the next render); `savingNow` stops a double tap
+  const editing = useRef<{ id: string; text: string } | null>(null);
+  const savingNow = useRef(false);
+  const setEdit = (v: { id: string; text: string } | null) => {
+    editing.current = v;
+    setEditState(v);
+  };
+  // (review) a question open for editing that is gone (the other parent deleted it): what was typed waits in the new-question
+  // field, after anything already there, and the message says so
+  const editGone = (typed: string) => {
+    setEdit(null);
+    setText((t) => (t.trim() ? `${t.trim()} ${typed}` : typed));
+    setMsg('השאלה נמחקה בינתיים. מה שכתבתם נמצא עכשיו בשדה למטה, אפשר להוסיף אותו מחדש.');
+  };
 
   const take = (l: VisitQuestion[]) => {
     setList(l);
     keep(l);
+    const e = editing.current;
+    if (e && !l.some((q) => q.id === e.id)) editGone(e.text.trim().replace(/\s+/g, ' '));
   };
   const problem = (e: unknown, what: string): string => (e instanceof NetworkError ? `${what}: אין חיבור לשרת. נסו שוב.` : what);
   const refused = (error: string, detail: string | undefined, what: string): string =>
@@ -115,11 +134,47 @@ export function Visit() {
     }
   };
 
+  const save = async () => {
+    if (!edit || savingNow.current) return;
+    const { id } = edit;
+    const body = edit.text.trim().replace(/\s+/g, ' ');
+    if (!body) return;
+    if ((list ?? []).find((q) => q.id === id)?.text === body) return setEdit(null); // nothing changed
+    savingNow.current = true;
+    setSaving(true);
+    setMsg('');
+    try {
+      const r = await engine.ask({ action: 'visitEdit', id, text: body });
+      if (r.ok) {
+        changes.current++;
+        if (editing.current?.id === id) setEdit(null);
+        take((r.visit ?? []).filter((q) => !deleting.current.has(q.id)));
+        count('visit.edit');
+      } else if (r.error === 'not_found') {
+        // the other parent deleted it meanwhile: it goes, and what was typed is not lost (it waits in the field, to add again);
+        // a question this phone deleted itself while the save was on its way just goes
+        changes.current++;
+        setList((l) => {
+          const left = (l ?? []).filter((q) => q.id !== id);
+          keep(left);
+          return left;
+        });
+        if (editing.current?.id === id) editGone(body);
+      } else setMsg(refused(r.error, r.detail, 'השינוי לא נשמר'));
+    } catch (e) {
+      setMsg(problem(e, 'השינוי לא נשמר, הטקסט נשאר פתוח'));
+    } finally {
+      savingNow.current = false;
+      setSaving(false);
+    }
+  };
+
   const remove = async (ids: string[], what: 'one' | 'all') => {
     const order = (list ?? []).map((q) => q.id);
     const gone = (list ?? []).filter((q) => ids.includes(q.id));
     changes.current++;
     for (const id of ids) deleting.current.add(id);
+    if (editing.current && ids.includes(editing.current.id)) setEdit(null);
     setSure(false);
     setMsg('');
     setList((l) => (l ?? []).filter((q) => !ids.includes(q.id))); // at once
@@ -162,19 +217,63 @@ export function Visit() {
           </p>
         ) : (
           <ul>
-            {qs.map((q) => (
-              <li key={q.id} data-testid="visit-q">
-                <div class="vt">
-                  <span dir="auto">{q.text}</span>
-                  <small>
-                    <bdi>{q.user}</bdi> · {askedWhen(q.created, today)}
-                  </small>
-                </div>
-                <button type="button" class="vx" aria-label="מחיקת השאלה" data-testid="visit-del" onClick={() => void remove([q.id], 'one')}>
-                  ✕
-                </button>
-              </li>
-            ))}
+            {qs.map((q) =>
+              edit?.id === q.id ? (
+                <li key={q.id} data-testid="visit-q" class="vediting">
+                  <form
+                    class="vedit"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      void save();
+                    }}
+                  >
+                    <textarea
+                      data-testid="visit-edit-text"
+                      dir="auto"
+                      rows={2}
+                      maxLength={VISIT_TEXT_MAX}
+                      value={edit.text}
+                      autoFocus
+                      onInput={(e) => setEdit({ id: q.id, text: (e.target as HTMLTextAreaElement).value })}
+                    />
+                    <div class="vbtns">
+                      <button type="button" class="no" data-testid="visit-edit-cancel" onClick={() => setEdit(null)}>
+                        ביטול
+                      </button>
+                      <button type="submit" class="yes" data-testid="visit-edit-save" disabled={saving || !edit.text.trim()}>
+                        שמירה
+                      </button>
+                    </div>
+                  </form>
+                </li>
+              ) : (
+                <li key={q.id} data-testid="visit-q">
+                  <div class="vt">
+                    <span dir="auto">{q.text}</span>
+                    <small>
+                      <bdi>{q.user}</bdi> · {askedWhen(q.created, today)}
+                      {q.edited && <span data-testid="visit-edited"> · נערכה</span>}
+                    </small>
+                  </div>
+                  <button
+                    type="button"
+                    class="vx ve"
+                    aria-label="עריכת השאלה"
+                    data-testid="visit-edit"
+                    onClick={() => {
+                      setEdit({ id: q.id, text: q.text });
+                      setSure(false);
+                      setMsg('');
+                    }}
+                  >
+                    ✎
+                  </button>
+                  <button type="button" class="vx" aria-label="מחיקת השאלה" data-testid="visit-del" onClick={() => void remove([q.id], 'one')}>
+                    ✕
+                  </button>
+                </li>
+              ),
+            )}
           </ul>
         )}
         <form
@@ -291,7 +390,8 @@ function VisitNumbers({ from }: { from: string | undefined }) {
   return (
     <div data-testid="visit-numbers">
       <div class="qsec">
-        <span class="ico">📋</span> {from === undefined ? 'השבוע במספרים' : 'במספרים'}
+        {/* (owner, 7 Dec) one title for any range: the period itself is in the line above */}
+        <span class="ico">📋</span> הדו״ח במספרים
       </div>
       {sections.map((s) => (
         <div class={`vs t-${s.tone}`} key={s.tone} data-testid={`visit-sec-${s.tone}`}>

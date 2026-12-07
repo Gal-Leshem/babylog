@@ -78,6 +78,17 @@ describe('the report', () => {
     expect(visitSections(daily, '2026-12-08', { nursing: true })[0]!.rows.find((x) => x.id === 'bottles')).toMatchObject({ label: 'בקבוקים ביום', value: 'בדרך כלל 1' });
   });
 
+  // (7 Dec, the screenshots) a family logging only diapers saw "שינה ביממה: בדרך כלל 0 דק׳"
+  it('a kind with nothing logged in the range is missing, not a usual 0; a day of no poop among logged diapers stays a 0', () => {
+    const r = visitReport([0, 1, 2, 3].map((k) => ev({ type: 'diaper', detail: 'wet', start: `${day(k)} 08:00` })), NOW, opts);
+    expect([r.feeds, r.sleep]).toEqual([null, null]);
+    expect(r.wet).toMatchObject({ median: 1 });
+    expect(r.poop).toMatchObject({ median: 0 });
+    const f = visitReport([ev({ type: 'feed', detail: 'left', start: `${day(0)} 08:00` })], NOW, opts);
+    expect([f.wet, f.poop, f.sleep]).toEqual([null, null, null]);
+    expect(f.feeds).toMatchObject({ median: 1 });
+  });
+
   it('vitamin D: on how many days it was given; a medicine archived and not given in the range is left out', () => {
     const d = (k: number) => ev({ type: 'vitamin_d', start: `${day(k)} 09:00` });
     const old = { ...DEFAULT_VITAMIN_D, id: 'old', name: 'ישן', status: 'archived' as const };

@@ -75,8 +75,11 @@ is reviewed against every skill that owns the file.
   a gap between sleeps whose end is in the night and another sleep starts before 07:00, from 4 nights with a logged sleep,
   those under 10 minutes said apart ("מתוכן X קצרות מ-10 דק׳", the owner looks again after the visits); night feeds per
   night with any entry; "פיפי + קקי" is one of each; bottles not given daily said as days ("ב-2 מתוך 7 ימים"), ml only
-  measured. Missing data is said in the row ("אין רישום", "צריך לפחות 4 לילות"). The chosen date is not remembered.
-  Step 3: one copy button for the report and the questions. A visit record: only if asked after the owner's visits.
+  measured. Missing data is said in the row ("אין רישום", "צריך לפחות 4 לילות"; a kind with nothing logged in the range
+  is "אין רישום", never "בדרך כלל 0"). The chosen date is not remembered. One title for any range: "הדו״ח במספרים".
+  Editing (owner, 7 Dec): ✎ beside ✕ opens the text in place ("ביטול" / "שמירה"; `visitEdit`, the tab's 5th column
+  "נערך"); who asked and when stay, "· נערכה" after them (not who edited); a question deleted meanwhile drops, and what
+  was typed waits in the new-question field. Step 3: one copy button for the report and the questions. A visit record: only if asked after the owner's visits.
 - Light motion (F26, owner, 6 Dec): the press (button 0.95, circle pops with `flash`), the toast rises and fades out in place,
   a new row of the recent list eases in, the tummy dot that just filled pops, windows rise (`.sheet-backdrop` / `.sheet`);
   no tab fade; night the same as day; off by this phone's switch (Settings "תנועות עדינות", `prefs.motion`,
@@ -143,8 +146,8 @@ is reviewed against every skill that owns the file.
 or timing also `MOCK_DELAY=250` and the three heights. Screenshots of the change to the owner: day, night, 560.
 
 ## Open (keep current; details in `docs/PROGRESS.md` "Where we are")
-- F17 "לביקור": steps 1 (questions) and 2 (the report) live 7 Dec; next the owner's decision on editing a question (proposal
-  sent: ✎ beside ✕, a `visitEdit` action), then step 3 (copy); the date picker may also stop at `babyBirth`. The owner looks
+- F17 "לביקור": steps 1 (questions) and 2 (the report) and editing a question live 7 Dec; next step 3 (copy); the date
+  picker may also stop at `babyBirth`. The owner looks
   again after the visits to Tipat Halav and the pediatrician (short wake-ups, a visit record).
 - F11 Siri shortcuts: built and signed; the owner's test on the phones is on hold (owner).
 - F8: which questions get used (usage counts per question in the "שימוש" tab).
@@ -152,4 +155,4 @@ or timing also `MOCK_DELAY=250` and the three heights. Screenshots of the change
   F26: check on the phones that the press shows and that Reduce Motion turns it off in the installed app.
 - F21b: keeping the tummy time sources current (a monthly check of links and quotes; research first, `docs/BACKLOG.md`).
 
-Last reviewed: 7 December 2026 (F17 step 2: the visit report; area traps moved to `traps.md`, the skill condensed).
+Last reviewed: 7 December 2026 (F17: editing a question and the report's title; before that step 2 and the condensing).

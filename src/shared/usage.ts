@@ -93,6 +93,7 @@ const LABELS = {
   'visit.add': 'לביקור: שאלה נוספה',
   'visit.delete': 'לביקור: שאלה נמחקה',
   'visit.clear': 'לביקור: כל השאלות נמחקו',
+  'visit.edit': 'לביקור: שאלה נערכה',
 } as const;
 
 export type UsageName = keyof typeof LABELS;

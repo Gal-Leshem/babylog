@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { startMockServer } from '../scripts/mock-server';
 import type { BabyEvent } from '../src/shared/types';
-import { KEY, addDaysLocal, api, control, install, installExisting, pickDate, pinPageDay, resetServer, seed } from './helpers';
+import { KEY, actionsSeen, addDaysLocal, api, control, install, installExisting, pickDate, pinPageDay, resetCalls, resetServer, seed } from './helpers';
 
 // (owner, F17, 7 Dec 2026) Summary's third part "לביקור": the parents' questions for the next visit, added by both phones,
 // deleted one at a time or all together (after asking once). Read from the server when the part opens: not part of the sync.
@@ -109,6 +109,19 @@ test('layout at 360 x 560: no sideways overflow, touch targets of 44 px, the qui
   expect(clear!.height).toBeGreaterThanOrEqual(40);
   expect(clear!.width).toBeLessThan(card!.width / 2); // small, not a full-width button
   expect(clear!.x - card!.x).toBeLessThan(card!.x + card!.width - (clear!.x + clear!.width)); // nearer the left edge
+  // (owner, 7 Dec) the ✎ beside ✕, and the question open for editing, at the same size
+  expect((await page.getByTestId('visit-edit').first().boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await page.getByTestId('visit-edit').first().click();
+  for (const id of ['visit-edit-save', 'visit-edit-cancel']) expect((await page.getByTestId(id).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  // (review) ✎ and ✕ side by side: the middle of each is its own button (the old negative margin of ✕ covered part of ✎)
+  const row = page.getByTestId('visit-q').nth(1);
+  for (const id of ['visit-edit', 'visit-del']) {
+    const b = (await row.getByTestId(id).boundingBox())!;
+    expect(b.width).toBeGreaterThanOrEqual(44);
+    for (const dx of [2, b.width / 2, b.width - 2])
+      expect(await page.evaluate(([x, y]) => (document.elementFromPoint(x!, y!) as HTMLElement | null)?.dataset.testid, [b.x + dx, b.y + b.height / 2])).toBe(id);
+  }
+  expect(await page.evaluate(() => document.querySelector('.main')!.scrollWidth <= document.querySelector('.main')!.clientWidth)).toBe(true);
 });
 
 // (review, 7 Dec) a send stored by the server whose answer never arrived kept its id; an edited text sent again with that id
@@ -218,7 +231,7 @@ test('a week of entries: per day, the nights, vitamin D; a date earlier than the
   await open(page);
 
   await expect(page.getByTestId('visit-basis')).toContainText('יש רישום ב-7 מתוך 7 ימים');
-  await expect(page.getByTestId('visit-numbers')).toContainText('השבוע במספרים');
+  await expect(page.getByTestId('visit-numbers')).toContainText('הדו״ח במספרים');
   await expect(page.getByTestId('visit-row-feeds')).toContainText('בדרך כלל 6');
   await expect(page.getByTestId('visit-row-gap')).toContainText('בדרך כלל 4:00 שעות');
   await expect(page.getByTestId('visit-row-nightFeeds')).toContainText('בדרך כלל 3'); // 22:00, 02:00, 06:00
@@ -232,10 +245,10 @@ test('a week of entries: per day, the nights, vitamin D; a date earlier than the
   // a date 20 days back: the phone fetches the days it did not hold, and the day 18 days back is counted
   await pickDate(page, 'visit-from', d(20));
   await expect(page.getByTestId('visit-basis')).toContainText('יש רישום ב-8 מתוך 20 ימים');
-  await expect(page.getByTestId('visit-numbers')).not.toContainText('השבוע');
+  await expect(page.getByTestId('visit-numbers')).toContainText('הדו״ח במספרים'); // (owner, 7 Dec) one title for any range
   await page.getByTestId('visit-7').click();
   await expect(page.getByTestId('visit-basis')).toContainText('יש רישום ב-7 מתוך 7 ימים');
-  await expect(page.getByTestId('visit-numbers')).toContainText('השבוע במספרים');
+  await expect(page.getByTestId('visit-numbers')).toContainText('הדו״ח במספרים');
 
   // the smallest screen: nothing wider than the screen
   await page.setViewportSize({ width: 360, height: 560 });
@@ -312,4 +325,97 @@ test('older days asked for while a sync lands are fetched again, not reported as
   await expect(page.getByTestId('visit-basis')).toContainText('יש רישום ב-4 מתוך 20 ימים');
   await expect(page.getByTestId('visit-load-failed')).toHaveCount(0);
   expect(lists).toBe(2);
+});
+
+// (owner, 7 Dec) editing a question: the ✎ beside ✕ opens its text in place with "ביטול" / "שמירה"; who asked and when stay,
+// and "· נערכה" says it changed, on both phones
+test('a question is edited in place: saved for both phones with "· נערכה"; "ביטול" and an unchanged text send nothing', async ({ page, request }) => {
+  await install(page);
+  await open(page);
+  await ask(page, 'פריחה על הלחי');
+  await expect(page.getByTestId('visit-edited')).toHaveCount(0);
+  // "ביטול" keeps it as it was
+  await page.getByTestId('visit-edit').click();
+  await expect(page.getByTestId('visit-edit-text')).toHaveValue('פריחה על הלחי');
+  await page.getByTestId('visit-edit-text').fill('משהו אחר');
+  await page.getByTestId('visit-edit-cancel').click();
+  await expect(texts(page)).toHaveText(['פריחה על הלחי']);
+  // the same text again: closes, nothing sent
+  await resetCalls(request);
+  await page.getByTestId('visit-edit').click();
+  await page.getByTestId('visit-edit-save').click();
+  await expect(page.getByTestId('visit-edit-text')).toHaveCount(0);
+  expect(await actionsSeen(request)).not.toContain('visitEdit');
+  // a real change
+  await page.getByTestId('visit-edit').click();
+  await page.getByTestId('visit-edit-text').fill('פריחה על הלחי, לשאול אם זה מהחום');
+  await page.getByTestId('visit-edit-save').click();
+  await expect(texts(page)).toHaveText(['פריחה על הלחי, לשאול אם זה מהחום']);
+  await expect(page.getByTestId('visit-q')).toContainText('Parent One · היום · נערכה');
+  const stored = (await api(request, { action: 'visitList' })).visit;
+  expect(stored).toEqual([expect.objectContaining({ user: 'Parent One', text: 'פריחה על הלחי, לשאול אם זה מהחום', edited: expect.any(String) })]);
+  // read again from the server when the part opens (as the other phone does)
+  await page.getByTestId('view-day').click();
+  await page.getByTestId('view-visit').click();
+  await expect(page.getByTestId('visit-edited')).toHaveCount(1);
+});
+
+test('an edit of a question the other parent deleted meanwhile: it goes, and what was typed waits in the field', async ({ page, request }) => {
+  await install(page);
+  await open(page);
+  await ask(page, 'שאלה ישנה');
+  const [q] = (await api(request, { action: 'visitList' })).visit;
+  await page.getByTestId('visit-edit').click();
+  await page.getByTestId('visit-edit-text').fill('שאלה ישנה, בניסוח חדש');
+  await page.getByTestId('visit-text').fill('התחלה של שאלה'); // (review) the field was not empty: nothing in it is lost either
+  await api(request, { action: 'visitDelete', ids: [q.id] }); // the other phone
+  await page.getByTestId('visit-edit-save').click();
+  await expect(page.getByTestId('visit-msg')).toContainText('השאלה נמחקה בינתיים');
+  await expect(page.getByTestId('visit-q')).toHaveCount(0);
+  await expect(page.getByTestId('visit-text')).toHaveValue('התחלה של שאלה שאלה ישנה, בניסוח חדש');
+});
+
+// (review) an open edit vanished with no word when an answer brought a list without its question
+test('a question open for editing that another answer shows deleted: what was typed is kept, with a message', async ({ page, request }) => {
+  await install(page);
+  await open(page);
+  await ask(page, 'שאלה א');
+  await ask(page, 'שאלה ב');
+  const [a] = (await api(request, { action: 'visitList' })).visit;
+  await page.getByTestId('visit-edit').first().click();
+  await page.getByTestId('visit-edit-text').fill('שאלה א, ערוכה');
+  await api(request, { action: 'visitDelete', ids: [a.id] }); // the other phone
+  await page.getByTestId('visit-del').click(); // this phone deletes ב: the answer's list has no א either
+  await expect(page.getByTestId('visit-q')).toHaveCount(0);
+  await expect(page.getByTestId('visit-msg')).toContainText('השאלה נמחקה בינתיים');
+  await expect(page.getByTestId('visit-text')).toHaveValue('שאלה א, ערוכה');
+});
+
+// (review) the pages ship before the servers: for a while a server a version behind answers unknown_action
+test('a server that does not know editing yet: the edit stays open with its text and "השרת עוד מתעדכן"', async ({ page, request }) => {
+  await install(page);
+  await open(page);
+  await ask(page, 'שאלה');
+  await control(request, 'refuse=visitEdit');
+  await page.getByTestId('visit-edit').click();
+  await page.getByTestId('visit-edit-text').fill('שאלה ערוכה');
+  await page.getByTestId('visit-edit-save').click();
+  await expect(page.getByTestId('visit-msg')).toContainText('השרת עוד מתעדכן');
+  await expect(page.getByTestId('visit-edit-text')).toHaveValue('שאלה ערוכה');
+});
+
+test('an edit that could not be sent stays open with its text and a message; sent again, it is saved', async ({ page, request }) => {
+  await install(page);
+  await open(page);
+  await ask(page, 'שאלה');
+  await page.getByTestId('visit-edit').click();
+  await page.getByTestId('visit-edit-text').fill('שאלה ערוכה');
+  await control(request, 'offline=1');
+  await page.getByTestId('visit-edit-save').click();
+  await expect(page.getByTestId('visit-msg')).toContainText('השינוי לא נשמר');
+  await expect(page.getByTestId('visit-edit-text')).toHaveValue('שאלה ערוכה');
+  await control(request, 'offline=0');
+  await page.getByTestId('visit-edit-save').click();
+  await expect(texts(page)).toHaveText(['שאלה ערוכה']);
+  expect((await api(request, { action: 'visitList' })).visit[0].text).toBe('שאלה ערוכה');
 });
