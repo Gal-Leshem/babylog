@@ -373,7 +373,7 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   `ci-status` report and becomes a task (update the quote and its date, or drop it); the sources live in one file with the
   date each was checked, shown in the app; a unit test that every source has a link, a date and an age band. gov.il refuses
   automated reads (403) -> prefer me.health.gov.il pages, and check gov.il ones by hand.
-- **F22 A bottle without a measured amount (feedback #12, owner, 4 Dec): proposal sent, waiting for the owner's decisions**:
+- **F22 A bottle without a measured amount (feedback #12, owner, 4 Dec): live 4 Dec (`5a0dd37`)**:
   with nursing beside the bottles there is no real daily amount to measure, so the owner wants "ללא מדידה" as an option and as
   the default. Proposed: per bottle kind in Settings the default is "ללא מדידה" or an amount; an unmeasured bottle is logged in
   one tap as the detail `formula` / `expressed` with no numbers (no new column; the server accepts it; a phone a version behind
@@ -391,7 +391,7 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   "+ כמות" in the toast, the Settings switch per kind that hides the amount); the window stays for choosing the kind.
 - **F23 Pumping (feedback #11): dropped (owner, 4 Dec)**: #11 asked for a pumping entry (side, length, ml); the owner then
   said it is not really a bug and the app does not need it. Not built; F18's "the owner decides later" on pumping is decided: no.
-- **F24 A soft, pastel look (owner, 5 Dec): Home and the shared pieces shipped 5 Dec; History and Summary (with insights) 6 Dec; Settings next**: the owner saw another parent's baby app and asked for a
+- **F24 A soft, pastel look (owner, 5 Dec): Home and the shared pieces shipped 5 Dec; History, Summary (with insights) and Settings 6 Dec (`97861fa`)**: the owner saw another parent's baby app and asked for a
   softer, friendlier look that feels like a professional app for parents. Research: App Store screenshots of eight leading
   trackers (Huckleberry, Nara, Glow, Sprout, Baby Tracker, PiyoLog, Baby Daybook, My Baby): none uses emoji (each has its own
   drawn icon set in a coloured circle); one colour per activity everywhere; colour in the icon and a light tint, text a neutral
