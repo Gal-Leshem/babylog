@@ -234,7 +234,17 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   Tipat Halav app has it automatically). (5) The visit record (what was said, next steps, per visit): an option to look at
   again after the owner's visits or if a family asks. (6) No measurements (no parallel tracking of the Tipat Halav app).
   (7) No stool colour or texture (against one-tap logging). (8) The owner updates the feature after the visits to the
-  pediatrician and Tipat Halav. Next: the exact contents of two apps' reports (asked), then mockups.
+  pediatrician and Tipat Halav.
+  **Two apps' reports (asked by the owner, 7 Dec; App Store pages read with a browser User-Agent):** "Baby Tracker - Newborn
+  Log" (Nighp): "Export records as a PDF" to email or print, and day / week / month charts, are listing and website claims
+  only; no sample, help page or review shows what the PDF holds (the earlier lead id1561787685 is another developer's app
+  with no report). "My Baby" (renamed "Lumo Baby" on the App Store, Dec 2026): its own screenshot (demo data) shows, top to
+  bottom, the baby's age and birth date, "Based on entries from the last 30 days ... entries on 11 of them", a 7 / 30 / 90
+  days switch, a "For the doctor" box with Copy (highest temperature, vitamin D doses, new foods, reactions), four tiles
+  per day (feedings, volume, sleep, diapers; averages by appearance), a weight-gain line and a weight chart against WHO
+  bands; free for one phone; a shared to-do list ("ask the doctor") exists but is not part of the report. To take: what the
+  numbers rest on ("entries on N of 7 days"), a short copyable text, a few plain tiles. To avoid: growth and WHO bands,
+  averages. A questions list inside the report is found in neither. Next: mockups.
 - **F18 Bottles: expressed milk and formula (owner, 26 Nov 2026, asked by the second family)**: Settings toggles per family for
   feeding modes (breastfeeding, expressed-milk bottle, formula bottle); Home buttons follow them. Research: trackers model a
   bottle as its own entry with the milk type and an optional amount (ml), saved in one tap with the last amount, corrected in
