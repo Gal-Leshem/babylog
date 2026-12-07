@@ -249,7 +249,12 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   אחרונים" chip; "מ-1 עד 7 בדצמבר · יש רישום ב-7 מתוך 7 ימים"); "שאלות לביקור" (who and when under each, ✕ each, a field
   and "הוספה", "מחיקת כל השאלות"); "השבוע במספרים": a card per subject in its tone (feeding, diapers, sleep, medicines and
   activity) with "בדרך כלל X" and "בין a ל-b"; a note on what the numbers are; "העתקת הדו״ח והשאלות" and the pasted text.
-  Waiting for the owner's comments.
+  **Owner, 7 Dec (on the mockups):** (1) questions above the numbers; (2) "delete all" asks once more, and looks like a
+  button, not text (proposed: an outlined danger button "🗑️ מחיקת כל השאלות", then a box "למחוק את כל 3 השאלות?" with
+  "ביטול" / "מחיקה"; one question is deleted without asking); (3) keep "who · when" under each question; (4) keep
+  "התעוררויות בלילה", its exact definition to be agreed (proposal sent: wake-ups between 19:00 and 07:00 that are followed by
+  another sleep before 07:00, only nights with a logged sleep, median and middle half of the nights); (5) one copy button
+  for the report and the questions; (6) the name "לביקור" for now.
 - **F18 Bottles: expressed milk and formula (owner, 26 Nov 2026, asked by the second family)**: Settings toggles per family for
   feeding modes (breastfeeding, expressed-milk bottle, formula bottle); Home buttons follow them. Research: trackers model a
   bottle as its own entry with the milk type and an optional amount (ml), saved in one tap with the last amount, corrected in
