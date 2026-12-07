@@ -1313,3 +1313,4 @@ No names, addresses or secrets in this file (the repository is public).
 - Ship: `dev` green; on `main` the live test (real Google test server) failed on one check, "second asleep is a no-op", with
   the server code unchanged since `9aa9ec3`, which passed it today; the check printed nothing to go on. It now prints the
   server's answer when it fails (`scripts/live-test.ts`; passed against the mock), shipped with this change instead of a rerun.
+  Live in `80294ee`: LIVE TEST PASSED, pages deployed, prod and the family server unchanged since `9aa9ec3`.
