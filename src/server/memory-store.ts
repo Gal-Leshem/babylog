@@ -1,4 +1,4 @@
-import type { FeedbackItem, UsageTotal } from '../shared/protocol';
+import type { FeedbackItem, UsageTotal, VisitQuestion } from '../shared/protocol';
 import { DEFAULT_SETTINGS, type BabyEvent, type Settings } from '../shared/types';
 import type { Store, UsageStored } from './core';
 import type { UsageDay } from '../shared/usage';
@@ -26,6 +26,7 @@ export class MemoryStore implements Store {
   private journal: Journal | null = null;
   private feedback: FeedbackItem[] = [];
   private feedbackSeq = 0;
+  private visit: VisitQuestion[] = [];
   private usage: UsageRow[] = [];
 
   constructor(rows: readonly BabyEvent[] = [], settings: Settings = DEFAULT_SETTINGS, rev = 0) {
@@ -109,5 +110,14 @@ export class MemoryStore implements Store {
   }
   feedbackClear(ids?: readonly string[]): void {
     this.feedback = ids ? this.feedback.filter((f) => !ids.includes(f.id)) : [];
+  }
+  visitAll(): VisitQuestion[] {
+    return this.visit.map((q) => ({ ...q }));
+  }
+  visitAdd(q: VisitQuestion): void {
+    this.visit.push({ ...q });
+  }
+  visitDelete(ids: readonly string[]): void {
+    this.visit = this.visit.filter((q) => !ids.includes(q.id));
   }
 }

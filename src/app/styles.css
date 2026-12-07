@@ -586,6 +586,27 @@ button.prow .t small { display: block; }
 .cnt.wide { grid-column: 1 / -1; }
 /* (owner) the day the baby turns a whole number of months: quiet, in the list's own colours */
 .recent .mday { padding: 8px 4px; font-size: 14px; color: var(--muted); border-bottom: 1px solid var(--line); }
+/* (owner, F17) "לביקור": the parents' questions for the visit */
+.vq ul { list-style: none; margin: 0; padding: 0; }
+.vq li { display: flex; align-items: flex-start; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); }
+.vq li:first-child { border-top: 0; }
+.vq .vt { flex: 1; min-width: 0; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.vq .vt small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.vq .vx { flex: none; width: 44px; height: 44px; margin: -10px -8px -10px 0; border: 0; background: none; color: var(--muted); font-size: 18px; }
+.vq .vadd { display: flex; gap: 8px; margin-top: 10px; }
+.vq .vadd input { flex: 1; min-width: 0; min-height: 44px; }
+.vq .vadd button { min-height: 44px; padding: 0 16px; border-radius: 12px; border: 0; background: var(--accent); color: var(--accent-fg); font-weight: 700; }
+.vq .vadd button:disabled { opacity: 0.45; }
+.vq .err { margin: 8px 2px 0; font-size: 14px; }
+/* "delete all": small and quiet (owner: needed, but not inviting); its question box is the clear one */
+.vq .vclear { display: flex; align-items: center; gap: 4px; min-height: 40px; margin: 10px 0 0; margin-inline-start: auto; padding: 0 12px; background: transparent; border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent); border-radius: 10px; color: color-mix(in srgb, var(--danger) 80%, var(--muted)); font-size: 13px; font-weight: 500; }
+.vq .vclear .ico { font-size: 13px; }
+.vq .vsure { margin-top: 12px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--danger) 10%, transparent); text-align: center; }
+.vq .vsure p { margin: 0 0 8px; font-weight: 700; color: var(--danger); }
+.vq .vsure div { display: flex; gap: 8px; }
+.vq .vsure button { flex: 1; min-height: 44px; border-radius: 12px; font-weight: 700; font-size: 15px; }
+.vq .vsure .yes { background: var(--danger); color: #fff; border: 0; }
+.vq .vsure .no { background: var(--surface); border: 1px solid var(--line); }
 .sage { margin: 8px 2px 0; text-align: center; }
 .sage b { display: block; font-size: 17px; color: var(--fg); }
 .sage .t { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
