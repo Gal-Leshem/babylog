@@ -1286,4 +1286,4 @@ No names, addresses or secrets in this file (the repository is public).
   its change (a compiling build).
   Ship (7 Dec): `dev` green; on `main` the pages went live, but the live test failed on 4 checks that got no answer from
   Google (a cacheProbe timeout too; the server code passed on `dev` minutes before), so prod and the family server were not
-  deployed: they lack the label `visit.copy` and skip it, so copies are not counted there until the next deploy.
+  deployed. The owner approved a rerun of the failed job: LIVE TEST PASSED, prod and the family server deployed.
