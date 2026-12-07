@@ -809,7 +809,8 @@ html:not([data-look='old']) .lrow .pic { display: inline-flex; align-items: cent
 /* (both themes) the icon's own box: one icon and two icons make rows of the same height */
 .ri .dot { display: inline-flex; align-items: center; justify-content: center; height: 28px; }
 html:not([data-look='old']) .recent { background: var(--surface); border-radius: 22px; box-shadow: var(--soft-shadow); padding: 0 12px; }
-html:not([data-look='old']) .rrow { border-bottom-color: var(--row-line); padding: 4px 0; font-size: 15px; }
+/* (owner, 7 Dec) the "💧💩" pill is wider than 40px and touched its label: a column that holds it and a clear gap after it */
+html:not([data-look='old']) .rrow { grid-template-columns: 48px minmax(0, 1fr) 48px 76px; column-gap: 10px; border-bottom-color: var(--row-line); padding: 4px 0; font-size: 15px; }
 html:not([data-look='old']) .recent li:last-child .rrow { border-bottom-color: transparent; }
 html:not([data-look='old']) .rl { font-weight: 500; }
 html:not([data-look='old']) .ri .dot { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; padding: 0 5px; border-radius: 999px; background: var(--d, transparent); font-size: 14px; letter-spacing: -1px; }

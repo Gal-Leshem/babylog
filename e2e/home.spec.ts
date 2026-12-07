@@ -252,6 +252,39 @@ test('recent list and history: two icons stay on one line, centred like a single
   check(await measure('[data-testid="history-row"]', '.hi'));
 });
 
+// Owner screenshot (7 Dec): the "💧💩" pill touched the words "פיפי + קקי" (the pill was wider than its 40px column). Every row's
+// pill keeps a clear gap from its label, and all the labels start at one edge, at 393 and 360 wide, by day and at night.
+for (const [width, night] of [[393, false], [360, false], [360, true]] as const) {
+  test(`recent list: the icon pill keeps a gap from the label, labels aligned (${width}${night ? ', night' : ''})`, async ({ page, request }) => {
+    const d = await pinPageDay(page);
+    await page.setViewportSize({ width, height: 852 });
+    await seed(request, [
+      { type: 'diaper', detail: 'both', start: `${d} 00:03` },
+      { type: 'feed', detail: 'left', start: `${d} 00:02` },
+      { type: 'diaper', detail: 'wet', start: `${d} 00:01` },
+    ]);
+    await install(page);
+    if (night) {
+      await openSettings(page, 'behaviour');
+      await page.getByTestId('night-always').click();
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'night');
+      await page.getByTestId('tab-home').click();
+    }
+    await expect(page.getByTestId('recent-row')).toHaveCount(3);
+    const rows = await page.evaluate(() =>
+      [...document.querySelectorAll('[data-testid="recent-row"]')].map((row) => {
+        const pill = row.querySelector('.ri .dot')!.getBoundingClientRect();
+        const r = document.createRange();
+        r.selectNodeContents(row.querySelector('.rl')!);
+        const label = r.getBoundingClientRect();
+        return { gap: pill.left - label.right, start: label.right };
+      }),
+    );
+    for (const row of rows) expect(row.gap).toBeGreaterThanOrEqual(8);
+    for (const row of rows) expect(Math.abs(row.start - rows[0]!.start)).toBeLessThanOrEqual(1);
+  });
+}
+
 // Owner: the recent list shows falling asleep and waking up as separate rows, so a missing wake-up is easy to spot.
 test('recent list: a sleep shows as "נרדם" and "התעורר" at their own times; an open sleep only as "נרדם"', async ({ page, request }) => {
   const d = await pinPageDay(page);

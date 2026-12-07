@@ -1202,3 +1202,7 @@ No names, addresses or secrets in this file (the repository is public).
   end. Test in `e2e/feedback.spec.ts`: every advanced row starts at the first row's edge, by day and at night; failed
   without it. Also: two tummy time tests in `e2e/motion.spec.ts` seeded logs "30 / 60 minutes ago", which just after
   midnight fell on yesterday (failed 8 of 8 at 00:40) -> they pin the page's day and seed at 11:00 / 11:30 of it.
+- Home's recent list: the "💧💩" pill touched "פיפי + קקי" (the pill is wider than its 40 px column) **(owner, 7 Dec, a
+  screenshot)**: the icon column is 48 px with a 10 px gap, so every label moves a little and they stay aligned. Test in
+  `e2e/home.spec.ts`: every pill at least 8 px from its label, labels at one edge, at 393 / 360 and at night; failed without it
+  (3 px).
