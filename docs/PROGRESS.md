@@ -47,10 +47,10 @@ scroll reset that ran after paint (found by CI). Then live in `411b84e` (owner, 
 the night's colours, the status tiles centred, nursing / diaper / sleep buttons one size, "הנקה הבאה" clear at a glance.
 Then `b2c4ce2` (owner, 7 Dec): the feed tile "לפני 1:24" with "בצד שמאל" on the line below. Then live in `253f994` (owner, 7 Dec): "🐞 משוב" aligned with the other advanced rows; a clear gap
 between the recent list's icons and labels.
-**F17 "לביקור" step 1 (7 Dec, questions for the visit): `2e79d53` is on `main` but NOT live**: the `main` test failed on
-an older flaky test (`e2e/home.spec.ts` "an edit of the wake-up keeps who marked it": socket hang up on the mock server;
-the `dev` run of the same commit passed); pages, prod and families stay on `253f994`, only the test server took it. Next: fix
-that test's race (a `ci-investigator` is on it), push the fix: the next `main` run ships `2e79d53` too. Then F17 step 2.
+**F17 "לביקור" step 1 live in `6b96e08` (7 Dec; with `2e79d53`; LIVE TEST PASSED, prod and the family server deployed)**:
+the parents' questions for the visit in Summary's third part. On the way `main` failed once on an older test ("socket hang
+up" on the mock): the mock now keeps connections 65 s and `api()` retries (watch for a repeat). Next: the owner tries the
+questions on both phones; then F17 step 2 (the report from a date), then step 3 (copy).
 Next: the owner
 looks at it on the phones. F27 onboarding for a new family is in the backlog (research first, later). Then F25 own icon set.
 **F26 light motion** (6 Dec, another conversation): live with F24 stage 2 (`8dceac9`, the owner approved shipping them
@@ -93,7 +93,7 @@ On hold by the owner:
     Lessons from the Mac: Google answers a POST with a redirect that takes only GET; `shortcuts sign` needs the `.shortcut` extension.
 8. **F17 visit journal**: resumed by the owner 7 Dec (a report from the log for the visit): third research round done and
     proposal sent; the owner decided the same day (`docs/BACKLOG.md` F17: a report screen in Summary, 7 days or from a
-    date, copy as text, a shared questions list). Mockups sent 7 Dec (`docs/BACKLOG.md` F17); waiting for comments.
+    date, copy as text, a shared questions list). Step 1 (the questions) live 7 Dec; step 2 (the report) next.
 
 Owner-only, optional steps: all done (owner, 4 Dec 2026): the date of birth saved again (vitamin D's first-year course), the
 app on the second parent's phone, the second `rotateKey` with the code reinstalled on both phones.
