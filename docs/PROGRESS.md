@@ -53,7 +53,10 @@ up" on the mock): the mock now keeps connections 65 s and `api()` retries (watch
 questions on both phones. **F17 step 2 (the report) in `2575431` (7 Dec)**. Waiting for the owner: editing a question
 (proposal sent, ✎ beside ✕ and `visitEdit`; `docs/BACKLOG.md` F17), then step 3 (one copy button); a small follow-up: the
 report's date picker stops at `babyBirth` too.
-Then on `dev`, waiting for the owner's go-ahead on screenshots: "🐞 משוב" as a Settings category above "מתקדם".
+Then on `dev`, approved by the owner (7 Dec) but NOT shipped: "🐞 משוב" as a Settings category above "מתקדם". The ship
+waits because `dev`'s test report fails on `2575431` and after it: `e2e/visit.spec.ts` lines 202 and 248 (F17 step 2) get "7
+מתוך 20 ימים · חלק מהימים לא נטענו" in CI, pass locally. The owner chose (7 Dec) that the F17 session fixes it; then ship
+everything together once both `dev` reports say success.
 Next: the owner
 looks at it on the phones. F27 onboarding for a new family is in the backlog (research first, later). Then F25 own icon set.
 **F26 light motion** (6 Dec, another conversation): live with F24 stage 2 (`8dceac9`, the owner approved shipping them
