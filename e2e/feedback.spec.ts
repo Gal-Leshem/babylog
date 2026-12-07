@@ -9,8 +9,7 @@ test.beforeEach(async ({ request }) => {
 });
 
 const open = async (page: Page) => {
-  await openSettings(page, 'advanced');
-  await page.getByTestId('open-feedback').click();
+  await openSettings(page, 'feedback');
   await expect(page.getByTestId('feedback')).toBeVisible();
 };
 const write = async (page: Page, kind: 'bug' | 'idea' | 'other', text: string) => {
@@ -19,14 +18,24 @@ const write = async (page: Page, kind: 'bug' | 'idea' | 'other', text: string) =
   await page.getByTestId('fb-send').click();
 };
 
-test('the feedback button sits next to the sync log; each kind is sent with a number and listed newest first', async ({ page, request }) => {
+// (owner, 7 Dec 2026) feedback is a category of its own, right above "מתקדם", and opens the feedback screen itself (it was a
+// button inside "מתקדם", next to "יומן סנכרון"; that button is gone)
+test('feedback is a category above "מתקדם" that opens the screen itself; each kind is sent with a number and listed newest first', async ({ page, request }) => {
   await install(page);
-  await openSettings(page, 'advanced');
-  const [log, fb] = await Promise.all([page.getByTestId('open-sync-log').boundingBox(), page.getByTestId('open-feedback').boundingBox()]);
-  // (F24, owner 6 Dec) the page's actions are rows now: feedback right below "יומן סנכרון" (or beside it, as before)
-  const gap = fb!.y - (log!.y + log!.height);
-  expect(Math.abs(log!.y - fb!.y) < 4 || (gap >= -1 && gap < 16), 'next to "יומן סנכרון"').toBe(true);
-  await page.getByTestId('open-feedback').click();
+  await page.getByTestId('tab-settings').click();
+  const ids = await page.locator('[data-testid="settings-menu"] .srow').evaluateAll((rs) => rs.map((r) => r.getAttribute('data-testid')));
+  expect(ids.slice(-2)).toEqual(['set-feedback', 'set-advanced']);
+  await expect(page.getByTestId('set-feedback')).toContainText('משוב');
+  await expect(page.getByTestId('set-feedback')).toContainText('באג, רעיון או שאלה');
+  await expect(page.getByTestId('set-advanced')).not.toContainText('משוב');
+  await page.getByTestId('set-feedback').click();
+  await expect(page.getByTestId('feedback')).toBeVisible(); // no page in between
+  await expect(page.getByTestId('fb-back')).toHaveText(/הגדרות/);
+  await page.getByTestId('fb-back').click();
+  await expect(page.getByTestId('settings-menu')).toBeVisible(); // back to the list of categories
+  await page.getByTestId('set-advanced').click();
+  await expect(page.getByTestId('sect-advanced')).not.toContainText('משוב');
+  await openSettings(page, 'feedback');
   await expect(page.getByTestId('fb-kind-bug')).toHaveAttribute('aria-checked', 'true'); // a bug by default
   await expect(page.getByTestId('fb-attach')).toBeChecked(); // with the sync log, for a bug
   await expect(page.getByTestId('fb-send')).toBeDisabled(); // nothing written yet
@@ -53,7 +62,7 @@ test('the feedback button sits next to the sync log; each kind is sent with a nu
   ]);
   expect(stored[0]!.log).toMatch(/פתיחה|בדיקה|רישום/); // the sync log lines, as the sync log copies them
   await page.getByTestId('fb-back').click();
-  await expect(page.getByTestId('sect-advanced')).toBeVisible();
+  await expect(page.getByTestId('settings-menu')).toBeVisible(); // (owner, 7 Dec) back to the categories, not "מתקדם"
 });
 
 test('the other phone sees the same list; copy gives the whole list as text; clear asks once more and keeps the numbering', async ({ page, browser, context, request }) => {
@@ -75,7 +84,7 @@ test('the other phone sees the same list; copy gives the whole list as text; cle
   await ctx2.close();
 
   await page.getByTestId('fb-back').click();
-  await page.getByTestId('open-feedback').click(); // opening again fetches the list
+  await page.getByTestId('set-feedback').click(); // opening again fetches the list
   await expect(page.getByTestId('fb-item')).toHaveCount(2);
   await page.getByTestId('fb-copy').click();
   await expect(page.getByTestId('fb-msg')).toHaveText('הועתק');
@@ -223,8 +232,8 @@ test("the owner adds a family with its admin code, reads its feedback, clears wh
 });
 
 // (owner, 7 Dec 2026, a screenshot) the advanced page's rows: "🐞 משוב" sat in the middle of its row; every row starts its words
-// at the same edge, an icon right beside them, the arrow at the far end
-test('the advanced rows start at one edge, "🐞 משוב" too, by day and at night', async ({ page }) => {
+// at the same edge, the arrow at the far end (feedback has since become a category of its own; the rule stays for the rest)
+test('the advanced rows start at one edge, by day and at night', async ({ page }) => {
   await install(page);
   for (const mode of ['never', 'always'] as const) {
     await openSettings(page, 'behaviour');
@@ -239,8 +248,7 @@ test('the advanced rows start at one edge, "🐞 משוב" too, by day and at ni
         return { id: b.getAttribute('data-testid'), start: Math.round(box.right - Math.max(...content.map((x) => x.right))), span: Math.round(Math.max(...content.map((x) => x.right)) - Math.min(...content.map((x) => x.left))) };
       }),
     );
-    const fb = rows.find((x) => x.id === 'open-feedback')!;
+    expect(rows.length, `${mode}: rows to compare`).toBeGreaterThan(1);
     for (const x of rows) expect.soft(Math.abs(x.start - rows[0]!.start), `${mode}: ${x.id} starts at the edge`).toBeLessThanOrEqual(2);
-    expect(fb.span, `${mode}: the bug beside "משוב"`).toBeLessThan(90);
   }
 });

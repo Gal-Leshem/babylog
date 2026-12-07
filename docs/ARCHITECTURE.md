@@ -100,7 +100,7 @@ One round trip (`sync`, API 0.4.0; plan and reasons in `REFACTOR_PLAN.md`):
   new or a status change hands the screens the very same objects, so `useMemo` on them works (Insights, the recent list).
   At start the stored copy drops days from before the usual window (History fetches an older day again when it is opened).
 - Feedback (owner): `feedback` / `feedbackList` / `feedbackClear` are sent directly (`Engine.ask`, not queued and not inside
-  `sync`) from Settings > מתקדם > "🐞 משוב" (`Feedback.tsx`). Items live in the sheet's "משוב" tab (number, created, who, kind
+  `sync`) from the Settings category "🐞 משוב" (`Feedback.tsx`; owner, 7 Dec: its own category, above "מתקדם"). Items live in the sheet's "משוב" tab (number, created, who, kind
   in Hebrew, text, version, sync log, id); the number comes from the script property `FEEDBACK_SEQ` under the lock and is never
   reset (clearing empties the rows' contents and keeps the titles); the uuid `id` makes a retry harmless. Not log data: the
   revision does not move.
@@ -169,8 +169,8 @@ Hebrew sleep shortcuts are picked by the baby's sex in the settings. Shortcuts m
 ## App structure and UI rules (keep these; each one came from a real bug)
 - **Screens** (`src/app/screens`): Home, History, Summary, Settings, plus the Install (first run) screen and the add/edit form (a bottom sheet).
 - **Tabs:** tapping the current tab again starts its screen over (`key` = tab + a counter), e.g. back to Settings from the medicines screen.
-- **Settings** (F24, owner 6 Dec) opens on a list of six categories (`catRow`: family, feeding, activity, medicines, display and
-  behaviour, advanced), each with a line of what is set; one category at a time is drawn as its section card (`section()`), with
+- **Settings** (F24, owner 6 Dec) opens on a list of seven categories (`catRow`: family, feeding, activity, medicines, display and
+  behaviour, feedback, advanced; medicines and feedback open their screens themselves), each with a line of what is set; one category at a time is drawn as its section card (`section()`), with
   "› הגדרות" back to the list. The open category is kept in the nav saved before a theme reload (`Nav.cat` in `statusbar.ts`).
 - **Medicines on Home** (`Home.tsx`, `MedsWindow.tsx`, `medicineToday` in `src/shared/medicines.ts`): the button and tile follow the
   active medicines (none: neither is shown and the grid drops a row; one: one tap logs it; several: a window to mark doses). Status

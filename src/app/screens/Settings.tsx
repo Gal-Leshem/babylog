@@ -36,8 +36,8 @@ const FEEDING: ['breast' | 'expressed' | 'formula', string, string][] = [
  * (owner, F24, 6 Dec) Settings is a screen of categories, each opening its own page: parents come here rarely, so a short
  * list with a line of what is set beats one long page. The icon's circle is in the category's colour (by day).
  */
-type Cat = 'family' | 'feeding' | 'activity' | 'medicines' | 'behaviour' | 'advanced';
-const CAT_TONE: Record<Cat, string> = { family: 'fam', feeding: 'feed', activity: 'tummy', medicines: 'meds', behaviour: 'sleep', advanced: 'other' };
+type Cat = 'family' | 'feeding' | 'activity' | 'medicines' | 'behaviour' | 'feedback' | 'advanced';
+const CAT_TONE: Record<Cat, string> = { family: 'fam', feeding: 'feed', activity: 'tummy', medicines: 'meds', behaviour: 'sleep', feedback: 'fb', advanced: 'other' };
 
 /** One row of the categories list (a plain function, not a component defined inside one). */
 function catRow(id: Cat, icon: string, title: string, sub: string, open: (c: Cat) => void): JSX.Element {
@@ -103,7 +103,6 @@ export function Settings() {
   const [confirmReset, setConfirmReset] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [logOpen, setLogOpen] = useState(false);
-  const [fbOpen, setFbOpen] = useState(false);
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const synced = useRef(JSON.stringify([st.settings.babyName, st.settings.parents[0], st.settings.parents[1], st.settings.mergeWindowMin]));
 
@@ -142,14 +141,6 @@ export function Settings() {
     setMsg('נשמר');
   };
 
-  if (fbOpen) {
-    return (
-      <section class="page" data-testid="settings">
-        <Feedback onBack={() => setFbOpen(false)} />
-      </section>
-    );
-  }
-
   if (privacyOpen) {
     return (
       <section class="page" data-testid="settings">
@@ -175,12 +166,22 @@ export function Settings() {
       </section>
     );
   }
+  // (owner, 7 Dec) feedback is a category of its own, above "מתקדם", opening the feedback screen itself (it was a button inside
+  // "מתקדם"): easier to find, so parents (and other families) leave more of it
+  if (cat === 'feedback') {
+    return (
+      <section class="page" data-testid="settings">
+        <Feedback onBack={() => setCat(null)} cat />
+      </section>
+    );
+  }
 
   const feeding = feedingOf(st.settings);
   const tummy = tummyOf(st.settings);
   // (F21) this phone's icon, set with its prefs (usePrefs above re-renders on a change)
   const tummyIcon = KIND_ICON.tummy;
   const activeMeds = st.settings.medicines.filter((m) => m.status === 'active');
+  const openFeedback = (c: Cat) => (count('settings.feedback'), setCat(c));
   const msgAt = (where: 'details' | 'feeding') => msg && msgWhere === where && <span data-testid="settings-msg">{msg}</span>;
   return (
     <section class="page" data-testid="settings">
@@ -193,7 +194,8 @@ export function Settings() {
             {catRow('activity', tummyIcon, 'פעילות', tummy.on ? `זמן בטן${tummy.goal ? ` · מטרה ${tummy.goal} ביום` : ''}` : 'כבוי', setCat)}
             {catRow('medicines', '💊', 'תרופות', activeMeds.length ? activeMeds.map((m) => m.name).join(' · ') : 'אין תרופות פעילות', setCat)}
             {catRow('behaviour', '🌙', 'תצוגה והתנהגות', `מצב לילה: ${NIGHT.find(([id]) => id === prefs.nightMode)?.[1] ?? ''} · ${TINT.find(([id]) => id === prefs.nightTint)?.[1] ?? ''} · תנועות ${(prefs.motion ?? 'on') === 'on' ? 'פועלות' : 'כבויות'}`, setCat)}
-            {catRow('advanced', '🛠️', 'מתקדם', 'סנכרון, יומן סנכרון, משוב, ניתוק', setCat)}
+            {catRow('feedback', '🐞', 'משוב', 'באג, רעיון או שאלה', openFeedback)}
+            {catRow('advanced', '🛠️', 'מתקדם', 'סנכרון, יומן סנכרון, ניתוק', setCat)}
           </div>
         </>
       ) : (
@@ -463,10 +465,6 @@ export function Settings() {
               העתקת נתוני שימוש
             </button>
           )}
-          {/* (owner) a quick place to note a bug or an idea, next to the sync log */}
-          <button type="button" data-testid="open-feedback" onClick={() => (count('settings.feedback'), setFbOpen(true))}>
-            <span class="emo">🐞</span> משוב
-          </button>
         </div>,
         !!usageMsg && (
           <p class="muted" data-testid="usage-msg" role="status" key="um">

@@ -40,8 +40,7 @@ async function phone(browser: Browser, baseURL: string, f: Fam, names: [string, 
 }
 
 const sendFeedback = async (page: Page, text: string) => {
-  await openSettings(page, 'advanced');
-  await page.getByTestId('open-feedback').click();
+  await openSettings(page, 'feedback');
   await page.getByTestId('fb-kind-idea').click();
   await page.getByTestId('fb-text').fill(text);
   await page.getByTestId('fb-send').click();
@@ -88,8 +87,7 @@ test('two families and the owner side by side: each sees only its own log; both 
     // feedback: the families only send; it reaches the owner, each under its own name
     await sendFeedback(a1, 'רעיון ממשפחה א');
     await sendFeedback(b1, 'רעיון ממשפחה ב');
-    await openSettings(page, 'advanced');
-    await page.getByTestId('open-feedback').click();
+    await openSettings(page, 'feedback');
     await expect(page.getByTestId('fb-item')).toHaveCount(0); // the owner's own list: nothing from the families mixed in
     for (const [label, f] of [['משפחה א', a], ['משפחה ב', b]] as const) {
       await page.getByTestId('fam-add-open').click();
@@ -118,8 +116,7 @@ test("the owner sees yesterday's load of his server and each family's, and a war
     expect((await usage(a.url, a.key, { 'sync.requests': 30_000, 'sync.ops': 100 }, 'a1')).ok).toBe(true);
     expect((await usage(`${MOCK}/`, 'test-key', { 'sync.requests': 900, 'sync.ops': 30 }, 'o1')).ok).toBe(true);
     await install(page);
-    await openSettings(page, 'advanced');
-    await page.getByTestId('open-feedback').click();
+    await openSettings(page, 'feedback');
     const row = (label: string) => page.locator(`[data-testid="srv-load-row"][data-label="${label}"]`);
     await expect(row('שלנו')).toContainText('כ-960 פעולות (900 בקשות)'); // 900 + 2 × 30
     await expect(page.getByTestId('srv-load-total')).not.toHaveClass(/err/);
@@ -138,8 +135,7 @@ test("the owner sees yesterday's load of his server and each family's, and a war
       ['עומס על השרתים (אתמול)', 'שלנו: כ-960 פעולות (900 בקשות)', 'משפחה א: כ-30,200 פעולות (30,000 בקשות)', 'סך הכל: כ-31,160 מתוך 50,000 ביום (62%)'].join('\n'),
     );
     expect((await usage(a.url, a.key, { 'sync.requests': 40_000, 'sync.ops': 100 }, 'a1')).ok).toBe(true);
-    await openSettings(page, 'advanced');
-    await page.getByTestId('open-feedback').click();
+    await openSettings(page, 'feedback');
     await expect(page.getByTestId('srv-load-total')).toHaveClass(/err/);
     await expect(page.getByTestId('srv-load-total')).toContainText('קרוב למכסה היומית המשותפת');
   } finally {
@@ -159,15 +155,14 @@ test('the owner copies the usage days of his server and each family\'s at once, 
     await install(page);
     expect((await post(`${MOCK}/`, { key: 'test-key', action: 'usage', user: 'Parent One', install: 'o-phone', version: 'v9', days: [{ date: today, counts: { 'log.feed_left': 2 } }] })).ok).toBe(true);
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-    await openSettings(page, 'advanced');
-    await page.getByTestId('open-feedback').click();
+    await openSettings(page, 'feedback');
     await page.getByTestId('fam-add-open').click();
     await page.getByTestId('fam-label').fill('משפחה א');
     await page.getByTestId('fam-code').fill(encodeAdminCode(a.url, a.admin));
     await page.getByTestId('fam-add').click();
     // (owner, 6 Dec) the button moved to Settings > מתקדם > סנכרון
     await expect(page.getByTestId('usage-copy')).toHaveCount(0);
-    await page.getByTestId('fb-back').click();
+    await openSettings(page, 'advanced');
     await page.getByTestId('usage-copy').click();
     await expect(page.getByTestId('usage-msg')).toHaveText('נתוני השימוש הועתקו (14 ימים)');
     const copied = await page.evaluate(() => navigator.clipboard.readText());

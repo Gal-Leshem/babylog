@@ -63,6 +63,8 @@ is reviewed against every skill that owns the file.
   made "90 ml", a bottle nobody gave).
 
 ## Owner decisions in force (newest first; history in `docs/CHANGELOG.md`, F15-F18 rounds in `docs/BACKLOG.md`)
+- Feedback as a Settings category (owner, 7 Dec): "🐞 משוב" / "באג, רעיון או שאלה" above "מתקדם", opening the feedback screen
+  itself (back "› הגדרות"), to encourage feedback; no button for it inside "מתקדם". Settings categories: `openSettings(page, cat)` in tests.
 - Visit (F17, 7 Dec; all decisions and the research in `docs/BACKLOG.md` F17): Summary's third part "לביקור" (`Visit.tsx`).
   Step 1 live: the parents' questions (who · when under each; ✕ deletes one at once; "מחיקת כל השאלות" small, quiet, on the
   left, asks once, deletes only the questions shown), in the sheet's own tab, read when the part opens (`visitList` /
