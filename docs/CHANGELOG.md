@@ -1322,3 +1322,4 @@ No names, addresses or secrets in this file (the repository is public).
   with nothing logged "אין רישום" (a waiting row, not copied). Unit test failed without it.
 - Owner (8 Dec): light motion checked on the phones (the press shows, Reduce Motion turns it off); the double-entry warning has
   not come up yet, kept; the deletes on one phone checked when it fits.
+- Live in `d8eee06`: LIVE TEST PASSED, pages deployed, prod and the family server unchanged since `9aa9ec3`.
