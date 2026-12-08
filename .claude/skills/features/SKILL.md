@@ -66,6 +66,8 @@ is reviewed against every skill that owns the file.
   made "90 ml", a bottle nobody gave).
 
 ## Owner decisions in force (newest first; history in `docs/CHANGELOG.md`, F15-F18 rounds in `docs/BACKLOG.md`)
+- Onboarding (F27, owner, 8 Dec; details `docs/BACKLOG.md` F27): one first-run screen for a new family (sex required, nothing
+  preselected; bottles "ללא מדידה", no amount); a joining phone only chooses who it is. Gate `isNewFamily`, server settings.
 - Visit report (owner, 8 Dec): tummy time not done daily is said as days ("ב-2 מתוך 7 ימים") with the usual minutes
   on those days; none logged is "אין רישום".
 - Feedback #19 (owner, 8 Dec): the sync pill (option A, content 8 px under the status bar; the owner checks whether 8 is
@@ -147,8 +149,8 @@ or timing also `MOCK_DELAY=250` and the three heights. Screenshots of the change
   for the owner: nothing.
 - F11 Siri shortcuts: built and signed; the owner's test on the phones is on hold (owner).
 - F8: which questions get used (usage counts per question in the "שימוש" tab).
-- F25 own icon set (the owner with an image model); F27 onboarding for a new family (research first, owner 6 Dec).
+- F25 own icon set (the owner with an image model). F27 onboarding: live, the owner tries it with the next family.
   F26: check on the phones that the press shows and that Reduce Motion turns it off in the installed app.
 - F21b: keeping the tummy time sources current (a monthly check of links and quotes; research first, `docs/BACKLOG.md`).
 
-Last reviewed: 8 December 2026 (feedback #19: the sync pill and equal button rows; before it #13-#18 and tummy time as days).
+Last reviewed: 8 December 2026 (F27 onboarding; before it feedback #19, the sync pill and equal button rows).
