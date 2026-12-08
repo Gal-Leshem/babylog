@@ -1,8 +1,8 @@
 # F25: the icons the app needs (inventory, 8 Dec 2026)
 
-Every emoji the app shows today, grouped into batches by how often a parent sees them. `id` is the name the drawn icon gets
+Every emoji the app shows today (50 to draw), grouped into batches by how often a parent sees them. `id` is the name the drawn icon gets
 (its file name and its name in code). An emoji used for two meanings gets two ids where the meanings differ (the sun is
-both "woke up" and vitamin D today). Status: `todo` -> `drawn` (PNG received) -> `in app` (traced, approved, shipped).
+both "woke up" and vitamin D today). The icons are in colour, like the emoji today (owner, 8 Dec: critical). Status: `todo` -> `drawn` (PNG received) -> `in app` (traced, approved, shipped).
 
 Stored data holds no icons except the parents' choices (a medicine's icon, tummy time's icon per phone), which are kept as
 the emoji itself: a drawn icon is looked up by that emoji, so the data, the server and an older phone do not change.
@@ -10,13 +10,14 @@ the emoji itself: a drawn icon is looked up by that emoji, so the data, the serv
 ## Batch 1: the activities (Home buttons, History, Summary, the toast)
 | id | today | meaning (Hebrew in the app) | where | status |
 |---|---|---|---|---|
-| nursing | 🤱 | הנקה (שמאל / ימין: the side is said by the text and tag) | Home, History, Summary, toast | todo |
+| nursing_left | 🤱 | הנקה שמאל (owner, 8 Dec: its own icon; likely the mirror of the right one) | Home, History, Summary, toast | todo |
+| nursing_right | 🤱 | הנקה ימין | Home, History, Summary, toast | todo |
 | pee | 💧 | פיפי; also the diapers section | Home, History, Summary, Insights, Week | todo |
 | poop | 💩 | קקי ("פיפי + קקי" = pee and poop side by side in a pill) | Home, History, Summary | todo |
 | sleep | 🌙 | שינה / ישן כבר; also the sleep section, "בלילה", the display settings | everywhere | todo |
 | wake | ☀️ | התעורר / ער כבר; "ביום" in Insights | Home, status card, toast, Insights | todo |
 | bottle | 🍼 | בקבוק חלב שאוב; also the feeding section | Home, History, Summary, Settings | todo |
-| formula | 🍼 | בקבוק תמ״ל (the same emoji today: owner decides, Q4) | Home, History, Summary | todo |
+| formula | 🍼 | בקבוק תמ״ל (owner, 8 Dec: the bottle with one small difference, not a different icon) | Home, History, Summary | todo |
 | vitamin_d | ☀️ | ויטמין D (a medicine's default icon) | Home, History, medicines | todo |
 | medicine | 💊 | תרופה (generic) | Home, History, Settings | todo |
 | tummy | 🦭 | זמן בטן (the seal: lies on its tummy and lifts its head) | Home, History, Settings | todo |
@@ -53,7 +54,11 @@ A medicine's icon, cheerful (☀️ is `vitamin_d`): `teddy` 🧸 (also the Home
 active), `strawberry` 🍓, `orange` 🍊, `blueberries` 🫐, `lemon` 🍋, `blossom` 🌸, `daisy` 🌼, `star` ⭐, `rainbow` 🌈,
 `chick` 🐣, `unicorn` 🦄, `balloon` 🎈, `clover` 🍀.
 A medicine's icon, standard (💊 is `medicine`): `lotion` 🧴, `spoon` 🥄, `bandage` 🩹, `thermometer` 🌡️.
-All `todo`. Rule for medicines: each must be told apart from the others by shape alone (no colour inside the icon).
+All `todo`, drawn (owner, 8 Dec). Each medicine choice must be told apart from the others at a glance.
+
+## The app icon (home-screen icon, owner 8 Dec: yes)
+Today a pale crescent moon with two dots on navy (`public/icon-*.png`, `apple-touch-icon.png`). The owner picks a
+concept; the image chat draws it (STYLE-PROMPT section 10); we make 180, 192, 512 and the maskable 512 from it. Status: todo.
 
 ## Not drawn (typographic signs that follow the text's font and colour)
 ✓ (given / done), ✕, ✎, ↗ ↘ (trends), ← (Install), ● (tummy dots), ‹ (chevrons).
