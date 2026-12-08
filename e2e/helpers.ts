@@ -1,7 +1,7 @@
 import { type APIRequestContext, type Locator, type Page, expect } from '@playwright/test';
 import { encodeSetupCode } from '../src/app/config';
 import { addDays, formatLocal, localDate, parseLocal } from '../src/shared/tz';
-import type { BabyEvent } from '../src/shared/types';
+import { type BabyEvent, isNewFamily } from '../src/shared/types';
 
 /**
  * Every Playwright worker talks to its own mock server (port 8787 + its parallel index), so tests running at the same time
@@ -83,6 +83,15 @@ export async function allServerRows(request: APIRequestContext): Promise<BabyEve
 
 /** Walks through first-run setup on a fresh browser profile. */
 export async function install(page: Page, who: 1 | 2 = 1): Promise<void> {
+  // (F27) a test that set settings first (feeding, sex, date of birth...) gets the joining screen, which saves nothing: save
+  // the names the old install screen saved, then only say who this phone is
+  const before = (await api(page.request, { action: 'settings' })).settings;
+  if (!isNewFamily(before)) {
+    await api(page.request, { action: 'settings', set: { parents: ['Parent One', 'Parent Two'], babyName: 'Baby' } });
+    await installExisting(page, who);
+    await expect(page.getByTestId('banner-sync')).toBeHidden();
+    return;
+  }
   await page.goto('/');
   await page.getByTestId('setup-code').fill(CODE);
   await page.getByTestId('connect').click();
@@ -90,13 +99,14 @@ export async function install(page: Page, who: 1 | 2 = 1): Promise<void> {
   await page.getByTestId('name-1').fill('Parent One');
   await page.getByTestId('name-2').fill('Parent Two');
   await page.getByTestId('name-baby').fill('Baby');
+  await page.getByTestId('ob-sex-boy').click(); // (F27) required for a new family
   await page.getByTestId(`me-${who}`).click();
   await page.getByTestId('finish').click();
   await expect(page.getByTestId('home')).toBeVisible();
   await expect(page.getByTestId('banner-sync')).toBeHidden(); // first-run syncing is done
 }
 
-/** Sets up a device that is already installed against a server that already has names. */
+/** Sets up a device that is already installed against a server whose family is set up: (F27) it only says who it is. */
 export async function installExisting(page: Page, who: 1 | 2 = 2): Promise<void> {
   await page.goto('/');
   await page.getByTestId('setup-code').fill(CODE);

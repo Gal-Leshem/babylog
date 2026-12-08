@@ -21,7 +21,7 @@ async function family(name: string): Promise<Fam> {
   return { server, url, key, admin };
 }
 
-/** A phone of its own (own storage), set up with a family's code. The first parent fills the names; the second finds them filled. */
+/** A phone of its own (own storage), set up with a family's code. The first parent fills the names; (F27) the second only says who it is. */
 async function phone(browser: Browser, baseURL: string, f: Fam, names: [string, string, string] | null, who: 1 | 2): Promise<Page> {
   const page = await (await browser.newContext({ baseURL, viewport: { width: 393, height: 852 } })).newPage();
   await page.goto('/');
@@ -32,6 +32,7 @@ async function phone(browser: Browser, baseURL: string, f: Fam, names: [string, 
     await page.getByTestId('name-1').fill(names[0]);
     await page.getByTestId('name-2').fill(names[1]);
     await page.getByTestId('name-baby').fill(names[2]);
+    await page.getByTestId('ob-sex-girl').click(); // (F27) required for a new family
   }
   await page.getByTestId(`me-${who}`).click();
   await page.getByTestId('finish').click();

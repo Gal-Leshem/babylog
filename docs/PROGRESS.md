@@ -72,7 +72,7 @@ LIVE TEST PASSED, servers unchanged).
 left open), the screen starts 8 px under the status bar (was 22), Home's four button rows the same height. Live in `2d02074`
 (LIVE TEST PASSED, servers unchanged). The owner confirmed it on the phone (9 Dec): 8 px under the status bar stays. Done.
 Next: the owner
-looks at it on the phones. **F27 onboarding for a new family**: research done 8 Dec (`docs/BACKLOG.md` F27); the owner's first decisions (8 Dec) are in `docs/BACKLOG.md` F27; mockups of one long screen (before / after, first and second parent, night, 560) sent from a prototype kept on the branch `claude/blissful-hawking-uzlvl4` (not on `dev`); the owner's corrections (8 Dec) are in the prototype; corrected screens sent: build only after the owner approves them. Then F25 own icon set.
+looks at it on the phones. **F27 onboarding for a new family** (owner, 8 Dec, `docs/BACKLOG.md` F27): built (a welcome, one first-run screen, the joining phone only says who it is), shipping from `dev`; next: the owner sees it with the next family (the existing phones never see it). Then F25 own icon set.
 **F26 light motion** (6 Dec, another conversation): live with F24 stage 2 (`8dceac9`, the owner approved shipping them
 together). The owner confirmed on the phones (8 Dec): the press shows and Reduce Motion turns it off. The features skill was condensed on 7 Dec (area traps in `.claude/skills/features/traps.md`).
 

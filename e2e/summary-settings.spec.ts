@@ -81,7 +81,15 @@ test('settings: names, baby name and merge window are saved to the sheet', async
   await openSettings(page, 'family');
   await page.getByTestId('save-settings').click();
   await expect(page.getByTestId('settings-msg')).toHaveText('נשמר');
-  await expect.poll(async () => (await api(request, { action: 'settings' })).settings).toEqual({ babyName: 'Little One', mergeWindowMin: 30, parents: ['Parent One', 'Parent B'], medicines: [DEFAULT_VITAMIN_D] });
+  await expect.poll(async () => (await api(request, { action: 'settings' })).settings).toEqual({
+    babyName: 'Little One',
+    mergeWindowMin: 30,
+    parents: ['Parent One', 'Parent B'],
+    medicines: [DEFAULT_VITAMIN_D],
+    // (F27) saved by the first-run screen
+    babySex: 'boy',
+    feeding: { breast: true, expressed: false, formula: false, expressedMl: 60, formulaMl: 90 },
+  });
 });
 
 test('settings: invalid values are refused', async ({ page }) => {
