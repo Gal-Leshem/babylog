@@ -619,6 +619,19 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   - Open for the owner: which questions and which are required; one screen or a few short steps; the sex question (no
     preselected value, or a "how do we write about the baby" wording); what the second phone sees; after the flow, Home
     empty or one quiet line.
+  **Owner, 8 Dec:** a warmer, quick entry ("ברוכים הבאים", a funnel feel), not tiring for tired new parents; ONE long
+  screen after the code; no questions about tummy time or medicines. Feeding: nursing on by default, expressed and formula
+  bottles can be turned on with a default amount in ml, and a line that it can be changed in Settings at any time. Under it:
+  vitamin D is followed by default because it is recommended in the first year, and in Settings medicines and supplements
+  can be changed, removed and added. Under it: tummy time / activity can be turned on in Settings. Required: the parents'
+  names, who am I, the baby's name and sex (no preselection); the date of birth is optional. Then straight to Home.
+  Mockups sent (prototype on the session branch): open: the vitamin D wording ("משרד הבריאות ממליץ"; vitamin D can only
+  be archived, so "להפסיק את המעקב"), a bottle turned on here is measured (Settings keeps "ללא מדידה"), the second phone
+  chooses who it is with nothing preselected.
+  **Owner, 8 Dec (answers):** the vitamin D wording with "משרד הבריאות ממליץ" and "להפסיק את המעקב": yes; the tone and
+  titles ("ברוכים הבאים", "נעים להכיר", "מתחילים", "שלב X מתוך 2"): yes. No amount at first run: a bottle turned on there is
+  "ללא מדידה", and a line under it says a default amount is set in Settings ("האכלה"). The sex hint and its error say
+  "ער או ערה" (not "ישן או ישנה"). Build only after the owner approves the corrected screens.
 
 ### Not possible or not wanted
 - Home-screen / lock-screen widgets, Live Activities, Apple Watch app, haptic feedback, local scheduled reminders: not available to
