@@ -1330,8 +1330,8 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   for the sync note). Mockups of A (a floating pill) and B ("✓ מסונכרן" in the strip) on the real app; the owner chose A. The
   note is a small pill (20 px) right under the status bar, over the top edge of the first card, with a gentle motion in (drops
   6 px and fades in) and out (`motion.css`, off by the switch and Reduce Motion); every screen starts 8 px under the status bar
-  (`--top-gap`, was 22: the first build's room for iOS fading content under the status bar; the owner checks on the phone
-  whether 8 is right). The element stays in the page (`off`, hidden) with its last words so it can fade out.
+  (`--top-gap`, was 22: the first build's room for iOS fading content under the status bar; the owner confirmed
+  8 px on the phone). The element stays in the page (`off`, hidden) with its last words so it can fade out.
 - **(owner)** An app left open untouched: the pill shows "עדכני לשעה HH:MM" and turns to "מתעדכן…" while one of the slow checks
   runs (engine state `slowCheck`, set in `sync()` only when the pace is slower than 15 s: no extra re-render at the usual pace).
 - **(owner)** The pill covers no text on any screen: measured on every tab and the Settings pages at 852 / 700 / 560 with its
@@ -1374,3 +1374,9 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   nothing is sent, so the sync banner was not up yet when `install()` waited for it to be hidden, and the test went on
   before the data had loaded. `install()` / `installExisting()` now wait for the first sync to be saved (`firstSyncDone`);
   reproduced locally with `MOCK_DELAY=250` (2 of 4 failed), then 86 of 86 twice.
+
+## 9 December 2026: backlog decisions (owner)
+- F10 growth tracking removed from the backlog.
+- F13 widened from push notifications to turning BabyLog into a real installed app with what only such an app can do
+  (notifications and more); very low priority, deep research before any proposal.
+- The first family: the owner is in touch with them and passes on their notes; the sessions no longer follow it.

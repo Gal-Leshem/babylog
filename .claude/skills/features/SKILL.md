@@ -70,8 +70,8 @@ is reviewed against every skill that owns the file.
   preselected; bottles "ללא מדידה", no amount); a joining phone only chooses who it is. Gate `isNewFamily`, server settings.
 - Visit report (owner, 8 Dec): tummy time not done daily is said as days ("ב-2 מתוך 7 ימים") with the usual minutes
   on those days; none logged is "אין רישום".
-- Feedback #19 (owner, 8 Dec): the sync pill (option A, content 8 px under the status bar; the owner checks whether 8 is
-  right), "עדכני לשעה" in it for an app left open, "מתעדכן…" during its slow checks; Home's four button rows the same height.
+- Feedback #19 (owner, 8 Dec): the sync pill (option A, content 8 px under the status bar, confirmed on
+  the phone), "עדכני לשעה" in it for an app left open, "מתעדכן…" during its slow checks; Home's four button rows the same height.
 - Feedback #13-#18 (owner, 7 Dec): the insights call the baby by name when one is saved (`insightWords`; "התינוק/ת" without);
   every nursing length says "לפי הזמן בין הלחיצות, הערכה בלבד" (`NURSING_ESTIMATE`); Summary's third part is "ביקור רופא";
   in the visit report a medicine's icon follows its name.

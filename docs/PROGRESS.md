@@ -70,8 +70,7 @@ question in "ביקור רופא" works. Then (owner, 8 Dec): tummy time on some
 LIVE TEST PASSED, servers unchanged).
 **Feedback #19** (owner, 8 Dec: option A, 14 px): the sync note is a floating pill (with "עדכני לשעה" / "מתעדכן…" for an app
 left open), the screen starts 8 px under the status bar (was 22), Home's four button rows the same height. Live in `2d02074`
-(LIVE TEST PASSED, servers unchanged). The owner checks on the phone whether raising it 14 px was right (iOS may fade the top
-line); if raising it only 8 px is better, `--top-gap` becomes 14 (and the pill's coverage test in `e2e/home.spec.ts` with it).
+(LIVE TEST PASSED, servers unchanged). The owner confirmed it on the phone (9 Dec): 8 px under the status bar stays. Done.
 Next: the owner
 looks at it on the phones. **F27 onboarding for a new family** (owner, 8 Dec, `docs/BACKLOG.md` F27): built (a welcome, one first-run screen, the joining phone only says who it is), shipping from `dev`; next: the owner sees it with the next family (the existing phones never see it). Then F25 own icon set.
 **F26 light motion** (6 Dec, another conversation): live with F24 stage 2 (`8dceac9`, the owner approved shipping them
@@ -98,8 +97,8 @@ Waiting for something from the owner's daily use:
 2. **The next sync log** (Settings > מתקדם > "יומן סנכרון" > "העתקה"): log 6 (3 Dec, `REFACTOR_PLAN.md` section 8) was
    read: nothing to change, 4% of the quota. Still unseen: a stretch of more than 30 minutes open and untouched. Script cache
    stage 1: not now (owner; `BACKLOG.md`, look again when a family is added or a day goes above about 20%).
-3. **The first family** (live, `families.json`): hear how it goes; its feedback reaches the owner's phone through the admin code.
-   Adding another: the `families` skill ("Adding a family, end to end") and `INSTALL.he.md` "משפחה נוספת".
+3. **The first family** (live, `families.json`): the owner is in touch with them and passes on their notes (owner, 9 Dec): not
+   followed here. Adding another: the `families` skill ("Adding a family, end to end") and `INSTALL.he.md` "משפחה נוספת".
 4. **Feedback list** (Settings > מתקדם > "🐞 משוב"): the owner pastes it when they want; never ask for it. Items #2 to #5 handled and live (27 Nov);
    the owner clears the list.
 5. **Which questions get used** (F8 / F16): the per-question states in the usage days ("העתקת נתוני שימוש" under "משפחות
