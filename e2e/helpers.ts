@@ -1,7 +1,7 @@
 import { type APIRequestContext, type Locator, type Page, expect } from '@playwright/test';
 import { encodeSetupCode } from '../src/app/config';
 import { addDays, formatLocal, localDate, parseLocal } from '../src/shared/tz';
-import type { BabyEvent } from '../src/shared/types';
+import { type BabyEvent, isNewFamily } from '../src/shared/types';
 
 /**
  * Every Playwright worker talks to its own mock server (port 8787 + its parallel index), so tests running at the same time
@@ -83,6 +83,15 @@ export async function allServerRows(request: APIRequestContext): Promise<BabyEve
 
 /** Walks through first-run setup on a fresh browser profile. */
 export async function install(page: Page, who: 1 | 2 = 1): Promise<void> {
+  // (F27) a test that set settings first (feeding, sex, date of birth...) gets the joining screen, which saves nothing: save
+  // the names the old install screen saved, then only say who this phone is
+  const before = (await api(page.request, { action: 'settings' })).settings;
+  if (!isNewFamily(before)) {
+    await api(page.request, { action: 'settings', set: { parents: ['Parent One', 'Parent Two'], babyName: 'Baby' } });
+    await installExisting(page, who);
+    await expect(page.getByTestId('banner-sync')).toBeHidden();
+    return;
+  }
   await page.goto('/');
   await page.getByTestId('setup-code').fill(CODE);
   await page.getByTestId('connect').click();
