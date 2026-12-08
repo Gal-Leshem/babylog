@@ -621,6 +621,10 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   Mockups sent (prototype on the session branch): open: the vitamin D wording ("משרד הבריאות ממליץ"; vitamin D can only
   be archived, so "להפסיק את המעקב"), a bottle turned on here is measured (Settings keeps "ללא מדידה"), the second phone
   chooses who it is with nothing preselected.
+  **Owner, 8 Dec (answers):** the vitamin D wording with "משרד הבריאות ממליץ" and "להפסיק את המעקב": yes; the tone and
+  titles ("ברוכים הבאים", "נעים להכיר", "מתחילים", "שלב X מתוך 2"): yes. No amount at first run: a bottle turned on there is
+  "ללא מדידה", and a line under it says a default amount is set in Settings ("האכלה"). The sex hint and its error say
+  "ער או ערה" (not "ישן או ישנה"). Build only after the owner approves the corrected screens.
 
 ### Not possible or not wanted
 - Home-screen / lock-screen widgets, Live Activities, Apple Watch app, haptic feedback, local scheduled reminders: not available to
