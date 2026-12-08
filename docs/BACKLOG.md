@@ -22,7 +22,7 @@ No names or private details here (public repository).
   days (built 8 Dec).
 - Feedback #19, the sync note **(owner, 8 Dec 2026: option A, 14 px)**: the note floats as a small pill over the top edge of the
   first card (no text covered), with a gentle motion in and out; the content starts 14 px higher (8 px under the status bar
-  instead of 22; the owner checks on the phone whether 8 px would be better). The pill carries every state: "מתעדכן…"
+  instead of 22; the owner confirmed 8 px on the phone, 9 Dec). The pill carries every state: "מתעדכן…"
   while checking, "עדכני לשעה HH:MM" while an app left open checks slowly (the pill shows it, then switches to "מתעדכן…" when
   a check runs), sending and no connection as today. The height gained goes to Home's buttons: the medicines / activity row
   grows so the four rows of buttons are the same height. (owner, same day) The pill may lie over Summary's tab switcher; where
