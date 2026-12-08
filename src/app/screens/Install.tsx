@@ -8,9 +8,8 @@ import type { JSX } from 'preact';
 import { storageWorks } from '../storage';
 import { iosHomeScreen } from '../statusbar';
 import { DateField } from './DateField';
-import { amountStepper } from './Amount';
 import { localDate } from '../../shared/tz';
-import { BOTTLE_MAX_ML, BOTTLE_STEP_ML, DEFAULT_FEEDING, type Feeding } from '../../shared/bottle';
+import { DEFAULT_FEEDING, type Feeding } from '../../shared/bottle';
 import { DEFAULT_SETTINGS } from '../../shared/types';
 import type { BabySex } from '../../shared/types';
 
@@ -89,8 +88,8 @@ export function Install() {
     engine.configure({ url: conn.url, key: conn.key, me: chosen }, conn.settings);
     const s = conn.settings;
     if (fresh) {
-      // (F27) one save for the whole new family; a bottle kind turned on here starts with its amount (measured)
-      const f: Feeding = { ...feeding, ...(feeding.expressed ? { expressedMeasure: true } : {}), ...(feeding.formula ? { formulaMeasure: true } : {}) };
+      // (F27, owner) one save for the whole new family; a bottle kind turned on here is "ללא מדידה" (amounts only in Settings)
+      const f: Feeding = { ...feeding, ...(feeding.expressed ? { expressedMeasure: false } : {}), ...(feeding.formula ? { formulaMeasure: false } : {}) };
       engine.dispatch({ action: 'settings', set: { parents: [a, b], babyName: baby.trim(), babySex: sex!, ...(birth ? { babyBirth: birth } : {}), feeding: f } });
     } else if (a !== s.parents[0] || b !== s.parents[1] || baby.trim() !== s.babyName) {
       engine.dispatch({ action: 'settings', set: { parents: [a, b], babyName: baby.trim() } });
@@ -196,22 +195,7 @@ export function Install() {
       </button>
     );
   };
-  const mlRow = (k: 'expressed' | 'formula') =>
-    feeding[k] && (
-      <div class="prow">
-        <span class="t">
-          <b>כמות רגילה</b>
-          <small>כל בקבוק מתחיל ממנה</small>
-        </span>
-        {amountStepper({
-          value: k === 'formula' ? feeding.formulaMl : feeding.expressedMl,
-          min: BOTTLE_STEP_ML,
-          max: BOTTLE_MAX_ML,
-          testId: `ob-ml-${k}`,
-          onChange: (ml) => setFeeding({ ...feeding, [k === 'formula' ? 'formulaMl' : 'expressedMl']: ml }),
-        })}
-      </div>
-    );
+  const anyBottle = feeding.expressed || feeding.formula;
 
   return (
     <main class="install" data-testid="install-step2">
@@ -257,10 +241,10 @@ export function Install() {
         </div>
         {sexErr ? (
           <p class="err" role="alert" data-testid="sex-need">
-            רק עוד דבר אחד: בן או בת? כך נדע איך לכתוב (ישן או ישנה).
+            רק עוד דבר אחד: בן או בת? כך נדע איך לכתוב (ער או ערה).
           </p>
         ) : (
-          <small class="muted">כדי שנכתוב נכון: ישן או ישנה, התעורר או התעוררה.</small>
+          <small class="muted">כדי שנכתוב נכון: ער או ערה, התעורר או התעוררה.</small>
         )}
         <label class="fl">תאריך לידה (לא חובה)</label>
         <DateField testId="ob-birth" value={birth} max={localDate(Date.now())} placeholder="לבחירת תאריך" onChange={setBirth} />
@@ -274,10 +258,12 @@ export function Install() {
         </div>
         {feedRow('breast', 'הנקה')}
         {feedRow('expressed', 'בקבוק חלב שאוב')}
-        {mlRow('expressed')}
         {feedRow('formula', 'בקבוק תמ״ל')}
-        {mlRow('formula')}
-        <p class="muted">אפשר לשנות את הבחירה בכל שלב בהגדרות, תחת ״האכלה״.</p>
+        <p class="muted" data-testid="ob-feeding-note">
+          {anyBottle
+            ? 'בקבוק נרשם בלי כמות. בהגדרות, תחת ״האכלה״, אפשר להגדיר כמות ברירת מחדל ולשנות את הבחירה בכל שלב.'
+            : 'אפשר לשנות את הבחירה בכל שלב בהגדרות, תחת ״האכלה״.'}
+        </p>
       </div>
 
       <div class="sect t-meds">
