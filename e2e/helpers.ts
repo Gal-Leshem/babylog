@@ -123,7 +123,15 @@ export async function installExisting(page: Page, who: 1 | 2 = 2): Promise<void>
  * data was there (slow mock in CI).
  */
 export async function firstSyncDone(page: Page): Promise<void> {
-  await page.waitForFunction(() => JSON.parse(localStorage.getItem('bl.state.v1') ?? '{}').lastSync != null);
+  await page.waitForFunction(() => {
+    try {
+      localStorage.setItem('bl.probe', '1'); // a phone that keeps nothing (a test blocks storage) has nothing to wait for
+      localStorage.removeItem('bl.probe');
+    } catch {
+      return true;
+    }
+    return JSON.parse(localStorage.getItem('bl.state.v1') ?? '{}').lastSync != null;
+  });
   await expect(page.getByTestId('banner-sync')).toBeHidden();
 }
 
