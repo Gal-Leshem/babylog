@@ -4,6 +4,7 @@ import { decodeSetupCode, isEditorTestUrl, isServerUrl } from '../config';
 import type { Settings } from '../../shared/types';
 import { engine } from '../state';
 import { privacyText } from './Privacy';
+import { overlay } from '../overlay';
 import type { JSX } from 'preact';
 import { storageWorks } from '../storage';
 import { iosHomeScreen } from '../statusbar';
@@ -139,7 +140,20 @@ export function Install() {
         <button type="button" class="linklike" data-testid="install-privacy" onClick={() => setShowPrivacy(!showPrivacy)}>
           פרטיות ותנאים
         </button>
-        {showPrivacy && privacyText()}
+        {showPrivacy &&
+          overlay(
+            <div class="sheet-backdrop" data-testid="privacy-sheet" onClick={(e) => e.target === e.currentTarget && setShowPrivacy(false)}>
+              <div class="sheet" role="dialog" aria-modal="true" aria-label="פרטיות ותנאים">
+                <h2>פרטיות ותנאים</h2>
+                {privacyText()}
+                <div class="actions">
+                  <button type="button" class="primary" data-testid="privacy-close" onClick={() => setShowPrivacy(false)}>
+                    סגירה
+                  </button>
+                </div>
+              </div>
+            </div>,
+          )}
       </main>
     );
   }

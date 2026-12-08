@@ -89,7 +89,6 @@ export async function install(page: Page, who: 1 | 2 = 1): Promise<void> {
   if (!isNewFamily(before)) {
     await api(page.request, { action: 'settings', set: { parents: ['Parent One', 'Parent Two'], babyName: 'Baby' } });
     await installExisting(page, who);
-    await expect(page.getByTestId('banner-sync')).toBeHidden();
     return;
   }
   await page.goto('/');
@@ -103,7 +102,7 @@ export async function install(page: Page, who: 1 | 2 = 1): Promise<void> {
   await page.getByTestId(`me-${who}`).click();
   await page.getByTestId('finish').click();
   await expect(page.getByTestId('home')).toBeVisible();
-  await expect(page.getByTestId('banner-sync')).toBeHidden(); // first-run syncing is done
+  await firstSyncDone(page); // first-run syncing is done
 }
 
 /** Sets up a device that is already installed against a server whose family is set up: (F27) it only says who it is. */
@@ -115,6 +114,17 @@ export async function installExisting(page: Page, who: 1 | 2 = 2): Promise<void>
   await page.getByTestId(`me-${who}`).click();
   await page.getByTestId('finish').click();
   await expect(page.getByTestId('home')).toBeVisible();
+  await firstSyncDone(page);
+}
+
+/**
+ * The first sync after setup has landed (the engine saved its time). (F27) The joining screen sends nothing, so the sync
+ * banner may not have come up yet when Home shows: waiting for it to be hidden passed at once and a test went on before the
+ * data was there (slow mock in CI).
+ */
+export async function firstSyncDone(page: Page): Promise<void> {
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('bl.state.v1') ?? '{}').lastSync != null);
+  await expect(page.getByTestId('banner-sync')).toBeHidden();
 }
 
 /** Forgets the requests seen so far (the data stays). */

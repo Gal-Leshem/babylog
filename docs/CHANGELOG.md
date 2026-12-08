@@ -1366,3 +1366,11 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   bottles' "ללא מדידה" and the gate each proven by breaking them); `install()` picks a sex; `families.spec.ts` follows the
   new joining screen. The family message in `INSTALL.he.md` says "מסך קצר אחד". Not changed: the script log line "Settings
   screen on first launch" in `gas.ts` (a server change; with the next one).
+- **(owner)** "פרטיות ותנאים" on the first screen opens as a window rising from below (drawn through `overlay()`), with a
+  purple "סגירה" always in view; a tap above it closes it too, the code typed stays. Settings keeps its page. Browser test
+  (the window outside the screen, the button's class and hit point, both ways to close) failed without it, both ways.
+- The first push of F27 (`2fdad78`) got no pipeline run of its own (two later pushes from another session overtook it, and
+  `ship.sh` waited for its reports until stopped); the newest `dev` failed in the slow run on 4 tests: on the joining screen
+  nothing is sent, so the sync banner was not up yet when `install()` waited for it to be hidden, and the test went on
+  before the data had loaded. `install()` / `installExisting()` now wait for the first sync to be saved (`firstSyncDone`);
+  reproduced locally with `MOCK_DELAY=250` (2 of 4 failed), then 86 of 86 twice.
