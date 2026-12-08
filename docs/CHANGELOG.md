@@ -1366,3 +1366,9 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   bottles' "ללא מדידה" and the gate each proven by breaking them); `install()` picks a sex; `families.spec.ts` follows the
   new joining screen. The family message in `INSTALL.he.md` says "מסך קצר אחד". Not changed: the script log line "Settings
   screen on first launch" in `gas.ts` (a server change; with the next one).
+
+## 9 December 2026: backlog decisions (owner)
+- F10 growth tracking removed from the backlog.
+- F13 widened from push notifications to turning BabyLog into a real installed app with what only such an app can do
+  (notifications and more); very low priority, deep research before any proposal.
+- The first family: the owner is in touch with them and passes on their notes; the sessions no longer follow it.

@@ -117,6 +117,6 @@ Removing: drop the id from `families.json` (no more deploys), the owner deletes 
 After shipping: `scripts/ship.sh` prints one line per family ("answers from this build" or "waiting for the owner's setup").
 
 ## Open
-- First family live (November 2026): hear how it goes; its feedback reaches the owner's phone through the admin code.
+- First family live (November 2026): the owner is in touch with them and passes on their notes (owner, 9 Dec): not followed by the sessions; its in-app feedback still reaches the owner's phone through the admin code.
 
 Last reviewed: 8 December 2026 (F27 onboarding: the install screen for a new family and the joining phone).

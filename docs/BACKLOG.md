@@ -61,7 +61,6 @@ other screens or into the existing tiles unless the owner asks otherwise.
 | F7 | ~~Medicines (more than one)~~ done | Fever and dosing come up in the first months; "when is the next dose allowed" | M | All four stages live; spec below. |
 | F8 | ~~7-day trends and insights~~ done (first version) | Patterns and the last week at a glance | M | Reshape after the owner sees which parts get used. Ideas: cluster feeding in the evening, a trend note when the last 3 days differ from the week. |
 | F9 | ~~Report for the pediatrician~~ part of F17 **(owner, 3 Dec 2026)** | The goal is to come prepared to the pediatrician or טיפת חלב | M | Lives on as the one-page summary before a visit in F17. |
-| F10 | Growth: weight, length, head | Parents note clinic measurements; percentile vs. WHO tables | M-L | WHO tables are static data in the app. Lower priority for a newborn. |
 
 ### F7 research: several medicines (November 2026, before any design)
 What others do: baby trackers mostly log medicine as a plain entry behind one "health/medicine" category (no tile per medicine);
@@ -156,8 +155,14 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   `docs/MULTI_FAMILY_PLAN.md` (inventory of single-family assumptions, three directions, recommended direction B: one shared
   server with a sheet per family, data in the family's Drive or with the owner; stages; decisions for the owner). Waiting for the
   owner's decisions (section 8 of the plan) before anything is built.
-- F13 Push notifications ("the other parent logged a feed", vitamin D reminder): iPhone home-screen apps can receive web push, but
-  someone must send it; that needs a small extra server with signing keys. Not planned unless the owner accepts that.
+- F13 A real app instead of a web app, with what only a real app can do **(owner, 9 Dec 2026: widened from push notifications;
+  in the backlog, very low priority; needs deep research and understanding before any proposal)**: turn BabyLog from a
+  home-screen web app into an installed app, and add advanced features such as notifications ("the other parent logged a
+  feed", a medicine or vitamin D reminder). Today's limits it would lift are under "Not possible or not wanted" below
+  (widgets, Live Activities, the Watch, haptics, local reminders). Known so far: iPhone home-screen apps can receive web push,
+  but someone must send it (a small extra server with signing keys, `docs/REFACTOR_PLAN.md`). To research when it comes up:
+  the ways there (a wrapper around the web app or a native app), the App Store and its developer account and review, what
+  changes for updates (today every push to `main` reaches the phones), the cost, and what it means for other families.
 
 ### From the owner's ideas (feedback #2, November 2026)
 - **F15 Usage measurement (owner: wanted, with conditions)**: per parent (not per family); no cost to the app's speed (if there
@@ -245,7 +250,7 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
     clinicians" (round 2) is unverified.
   - Fit: answerable now from `questions.ts` medians (feeds, gaps, nursing length, bottles, diapers, poop, sleep, night) and
     medicines (vitamin D X of Y days), tummy time; small additions: free-text questions, iron as a course, a visit-day
-    weight (F10); out: crying, milestones, stool colour (weak case), the mother's mood. Rule for any report: counts and the
+    weight (growth tracking, F10, removed by the owner 9 Dec); out: crying, milestones, stool colour (weak case), the mother's mood. Rule for any report: counts and the
     family's own medians only; every threshold on those forms is a norm and stays out.
   - Proposal sent (7 Dec): a "for the visit" screen (not a PDF), the last 7 days' medians plus the shared questions list,
     copy as text; decisions asked: form, period, where it lives, what it holds, questions list, measurements; and a trial by
@@ -634,8 +639,9 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   "ער או ערה" (not "ישן או ישנה"). Build only after the owner approves the corrected screens.
 
 ### Not possible or not wanted
+- F10 growth (weight, length, head against WHO tables) **(owner, 9 Dec 2026)**: removed from the backlog.
 - Home-screen / lock-screen widgets, Live Activities, Apple Watch app, haptic feedback, local scheduled reminders: not available to
-  iPhone web apps.
+  iPhone web apps (a real app would open them: F13).
 - F3 today's counts on Home **(owner, 3 Dec 2026)**: not wanted: none of the four mockups (a line under the tiles, counts
   in the feed tile and on the diaper buttons, on the "+ הוספה בדיעבד" line, a line atop the recent list) adds more than it
   takes from Home; "כמה האכלות היום, לעומת יום רגיל?" in "תובנות" already answers "is it enough today?".
