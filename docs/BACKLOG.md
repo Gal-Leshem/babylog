@@ -585,6 +585,26 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   (nursing / bottles), medicines such as vitamin D, tummy time on or off), instead of opening the app and having to find
   Settings. The owner expects parents to open Settings rarely if ever. Open: which steps are required and which can be
   skipped, what the other parent's phone asks (it joins an existing family), and how it meets the install screen.
+  **Research (8 Dec, two researchers, checked against the code):**
+  - Today: after a valid `BL1.` code, Install's step 2 "כמעט סיימנו" asks parent 1, parent 2, the baby's name and "מי אני
+    במכשיר הזה?", prefilled from the server (`Install.tsx`); the second parent's phone sees the same step already filled.
+    Sex, date of birth, feeding kinds and tummy time are asked nowhere at first run and the family message does not mention
+    them: a new family gets breast only, tummy time off, boy wording (an unset `babySex` reads as boy) and no age line or
+    vitamin D course until it finds Settings. F27 closes this gap by extending step 2, not by a new screen.
+  - Vitamin D needs no question: saving the date of birth sets its default course (`withVitaminDYear` in `saveSettings`).
+  - Gate: the flow lives inside Install only (shown only while the phone has no stored connection), so the owner's and the
+    first family's configured phones can never see it after an update; never a gate on a phone pref (missing on every
+    existing phone). "New family" = the server's settings are still defaults (baby name "התינוק", no date of birth); no
+    server change. A deliberate "setup done" row would change every server (the owner's too).
+  - Other apps: account-first and long (Huckleberry about 13 to 18 screens with a paywall); small newer apps fork at the
+    first screen into "a new family" / "join the other parent" with an invite code. NN/g: tutorials add nothing (91% vs 94%
+    task success, readers vs skippers): ask only what changes the wording or the first log; no tour.
+  - Risks: `install()` in `e2e/helpers.ts` is used by nearly every spec (a required new field breaks them all); `feeding` and
+    `tummy` are saved as whole objects (two phones setting up at once: last write wins); the script log line "Settings screen
+    on first launch" (`gas.ts`) is stale.
+  - Open for the owner: which questions and which are required; one screen or a few short steps; the sex question (no
+    preselected value, or a "how do we write about the baby" wording); what the second phone sees; after the flow, Home
+    empty or one quiet line.
 
 ### Not possible or not wanted
 - Home-screen / lock-screen widgets, Live Activities, Apple Watch app, haptic feedback, local scheduled reminders: not available to
