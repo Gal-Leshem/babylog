@@ -66,18 +66,18 @@ medicine icon after its name in the visit report, the white status-bar strip by 
 the baby's name in insights, Summary's third part "ביקור רופא". Live in `80294ee` (LIVE TEST PASSED, pages report
 success, servers unchanged since 9aa9ec3; the first try failed once on the live test's "second asleep is a no-op", which now
 prints the server's answer: watch for a repeat). The owner confirmed on the phones (8 Dec): everything looks right, the status bar by day included, and editing a
-question in "ביקור רופא" works. Waiting for the owner: tummy time on some days reads "בדרך כלל 0 פעמים" in the visit report (say it as days?).
+question in "ביקור רופא" works. Then (owner, 8 Dec): tummy time on some days only is said as days in the visit report, with its minutes.
 Next: the owner
 looks at it on the phones. F27 onboarding for a new family is in the backlog (research first, later). Then F25 own icon set.
 **F26 light motion** (6 Dec, another conversation): live with F24 stage 2 (`8dceac9`, the owner approved shipping them
-together). Next: the owner checks on the phones that the press shows and that Reduce Motion turns it off. The features skill was condensed on 7 Dec (area traps in `.claude/skills/features/traps.md`).
+together). The owner confirmed on the phones (8 Dec): the press shows and Reduce Motion turns it off. The features skill was condensed on 7 Dec (area traps in `.claude/skills/features/traps.md`).
 
 Next up: nothing in progress. **F21 tummy time** is live (30 Nov): off until the owner turns it on in Settings > "פעילות"
 (shared by both phones; goal and icon there); decisions and what is not in this version in `docs/BACKLOG.md` F21; F21b
 (keeping the sources current) waits for research. **F20 nursing length** is live too ("כמה זמן נמשכת כל הנקה?", `9b233e4`).
 **F1 double-entry guard** is live (4 Dec, `a75d5fb`; the owner's decisions in `docs/BACKLOG.md` F1). F2 and F3 dropped,
 F9 is part of F17 (owner, 3 Dec). **F12 awake time** ("כמה זמן ערות בין שינה לשינה?", 4 Dec): built and shipped; shows by
-itself only from 3 months and once stable (`BACKLOG.md` F12). Next: hear from the owner whether F1 helps at night and whether
+itself only from 3 months and once stable (`BACKLOG.md` F12). F1 (owner, 8 Dec): not needed yet at night, kept. Next: hear whether
 F12 appears and reads right once the baby is 3 months.
 **F22 bottle without a measured amount** (feedback #12, 4 Dec): live (`5a0dd37`, LIVE TEST PASSED, prod and the family
 server deployed). Kinds already on keep measuring; the owner switches "ללא מדידה" per kind in Settings > האכלה. Next: hear
@@ -98,6 +98,8 @@ Waiting for something from the owner's daily use:
    the owner clears the list.
 5. **Which questions get used** (F8 / F16): the per-question states in the usage days ("העתקת נתוני שימוש" under "משפחות
    נוספות": every server's 14 days in one tap).
+5b. **Deletes on one phone** (usage: 3 to 6 a day, about one in 10 entries): the owner checks when it fits whether they are
+   mistaken taps (owner, 8 Dec: not urgent); if so, a topic to look at.
 6. A tap that went through a disappearing toast was fixed (tap shield); "could not get back" was never reproduced: ask for a
    screenshot if it happens again.
 

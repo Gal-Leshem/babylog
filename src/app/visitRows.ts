@@ -113,7 +113,17 @@ export function visitSections(r: VisitReport, today: string, opts: { nursing: bo
     value: m.daily ? `ניתן ב-${m.days} מתוך ${r.days} ימים` : m.doses ? `${m.doses} מנות בתקופה` : 'לא ניתן בתקופה',
     sub: !m.daily && m.doses ? `ב-${m.days} ימים` : undefined,
   }));
-  if (r.tummy) meds.push({ id: 'tummy', label: KIND_LABEL.tummy, value: usual(r.tummy.times, (x) => (x === 1 ? 'פעם אחת' : `${x} פעמים`)), sub: `${r.tummy.minutes.median} דק׳ ביום` });
+  // (owner, 8 Dec) like bottles: not every day -> on how many days, with the usual minutes on those days; none -> missing
+  if (r.tummy) {
+    const t = r.tummy;
+    meds.push(
+      !t.minutesOnDays
+        ? { id: 'tummy', label: KIND_LABEL.tummy, value: none, waiting: true }
+        : t.times.median >= 1
+          ? { id: 'tummy', label: KIND_LABEL.tummy, value: usual(t.times, (x) => (x === 1 ? 'פעם אחת' : `${x} פעמים`)), sub: `${t.minutes.median} דק׳ ביום` }
+          : { id: 'tummy', label: KIND_LABEL.tummy, value: `ב-${t.days} מתוך ${r.days} ימים`, sub: `בדרך כלל ${t.minutesOnDays.median} דק׳ ביום עם זמן בטן` },
+    );
+  }
 
   const out: VisitSection[] = [
     { tone: 'feed', icon: '🍼', title: 'האכלה', rows: feed },

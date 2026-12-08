@@ -60,7 +60,8 @@ export interface VisitReport {
   sleep: Spread | null;
   nights: VisitNights;
   medicines: VisitMedicine[];
-  tummy: { times: Spread; minutes: Spread } | null;
+  /** per day over days with any entry; `days`: the days with tummy time; `minutesOnDays`: the minutes on those days only */
+  tummy: { times: Spread; minutes: Spread; days: number; minutesOnDays: Spread | null } | null;
 }
 
 const counts = (values: number[]): Spread | null => (values.length ? spread(values, 1) : null);
@@ -150,7 +151,15 @@ export function visitReport(
     sleep: anySleep ? spread(sums.map((s) => s.sleep.totalMin), 10) : null,
     nights: nightsIn(evs, from, to, nowEpoch),
     medicines: medicinesIn(evs, opts.medicines, all),
-    tummy: opts.tummyOn || anyTummy ? { times: spread(tummy.map((t) => t.times), 1), minutes: spread(tummy.map((t) => t.minutes), 1) } : null,
+    tummy:
+      opts.tummyOn || anyTummy
+        ? {
+            times: spread(tummy.map((t) => t.times), 1),
+            minutes: spread(tummy.map((t) => t.minutes), 1),
+            days: tummy.filter((t) => t.times > 0).length,
+            minutesOnDays: anyTummy ? spread(tummy.filter((t) => t.times > 0).map((t) => t.minutes), 1) : null,
+          }
+        : null,
   };
 }
 

@@ -83,6 +83,20 @@ describe('the report', () => {
     expect(visitSections(daily, '2026-12-08', { nursing: true })[0]!.rows.find((x) => x.id === 'bottles')).toMatchObject({ label: 'בקבוקים ביום', value: 'בדרך כלל 1' });
   });
 
+  // (owner, 8 Dec) tummy time on 2 of 7 days read "בדרך כלל 0 פעמים": said as days, with the usual minutes on those days
+  it('tummy time on only some days is said as "ב-2 מתוך 7 ימים" with its minutes; every day as before; none at all is missing', () => {
+    const meds = (r: ReturnType<typeof visitReport>) => visitSections(r, '2026-12-08', { nursing: true }).find((s) => s.tone === 'meds')!.rows.find((x) => x.id === 'tummy')!;
+    const events = [0, 1, 2, 3, 4, 5, 6].map((k) => ev({ type: 'diaper', detail: 'wet', start: `${day(k)} 08:00` }));
+    events.push(ev({ type: 'activity', detail: 'tummy:5', start: `${day(2)} 11:00` }), ev({ type: 'activity', detail: 'tummy:3', start: `${day(2)} 15:00` }));
+    events.push(ev({ type: 'activity', detail: 'tummy:10', start: `${day(5)} 11:00` }));
+    const some = meds(visitReport(events, NOW, { ...opts, tummyOn: true }));
+    expect([some.label, some.value, some.sub]).toEqual(['זמן בטן', 'ב-2 מתוך 7 ימים', 'בדרך כלל 9 דק׳ ביום עם זמן בטן']);
+    const every = meds(visitReport([0, 1, 2, 3, 4, 5, 6].map((k) => ev({ type: 'activity', detail: 'tummy:5', start: `${day(k)} 11:00` })), NOW, { ...opts, tummyOn: true }));
+    expect([every.value, every.sub]).toEqual(['בדרך כלל פעם אחת', '5 דק׳ ביום']);
+    const none = meds(visitReport(events.slice(0, 7), NOW, { ...opts, tummyOn: true }));
+    expect(none).toMatchObject({ value: 'אין רישום', waiting: true });
+  });
+
   // (7 Dec, the screenshots) a family logging only diapers saw "שינה ביממה: בדרך כלל 0 דק׳"
   it('a kind with nothing logged in the range is missing, not a usual 0; a day of no poop among logged diapers stays a 0', () => {
     const r = visitReport([0, 1, 2, 3].map((k) => ev({ type: 'diaper', detail: 'wet', start: `${day(k)} 08:00` })), NOW, opts);

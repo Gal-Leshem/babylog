@@ -18,6 +18,8 @@ No names or private details here (public repository).
   בין הלחיצות, הערכה בלבד" (insight card, visit report and its copy); #14 the insights call the baby by name when one is saved
   ("התינוק" / "התינוקת" without one); #15 Summary's third part is called "ביקור רופא" (was "לביקור"; the usage counters and the
   sheet's tab keep their names).
+- Visit report, tummy time **(owner, 8 Dec 2026)**: not done daily -> "ב-X מתוך Y ימים" with the usual minutes on those
+  days (built 8 Dec).
 Add items here as the owner reports them (date, what was seen, screenshot/recording studied). Move done items to `CHANGELOG.md`.
 - In progress **(owner, November 2026)**: (a) done: "undo edit". (b) done: "earlier" buttons in the toast. (c) done: the sleep improvements (forgotten wake-up, length, since when, overlap). (d) done: the wording ("שעת ההתעוררות לפני שעת ההירדמות").
 - Slow sync and performance **(owner report)**: diagnosis and a phased plan in `docs/REFACTOR_PLAN.md` (owner: the full plan).

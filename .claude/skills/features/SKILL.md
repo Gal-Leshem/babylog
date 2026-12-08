@@ -64,6 +64,8 @@ is reviewed against every skill that owns the file.
   made "90 ml", a bottle nobody gave).
 
 ## Owner decisions in force (newest first; history in `docs/CHANGELOG.md`, F15-F18 rounds in `docs/BACKLOG.md`)
+- Visit report (owner, 8 Dec): tummy time not done daily is said as days ("ב-2 מתוך 7 ימים") with the usual minutes
+  on those days; none logged is "אין רישום".
 - Feedback #13-#18 (owner, 7 Dec): the insights call the baby by name when one is saved (`insightWords`; "התינוק/ת" without);
   every nursing length says "לפי הזמן בין הלחיצות, הערכה בלבד" (`NURSING_ESTIMATE`); Summary's third part is "ביקור רופא";
   in the visit report a medicine's icon follows its name.
@@ -155,7 +157,7 @@ or timing also `MOCK_DELAY=250` and the three heights. Screenshots of the change
 ## Open (keep current; details in `docs/PROGRESS.md` "Where we are")
 - F17 "ביקור רופא": all three steps live 7 Dec (questions with editing, the report, the copy); the owner looks again after
   the visits to Tipat Halav and the pediatrician (short wake-ups, a visit record, what the copied text should hold). Waiting
-  for the owner: tummy time on some days only reads "בדרך כלל 0 פעמים" (say it as days, like bottles?).
+  for the owner: nothing.
 - F11 Siri shortcuts: built and signed; the owner's test on the phones is on hold (owner).
 - F8: which questions get used (usage counts per question in the "שימוש" tab).
 - F25 own icon set (the owner with an image model); F27 onboarding for a new family (research first, owner 6 Dec).

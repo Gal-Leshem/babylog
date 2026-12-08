@@ -1315,3 +1315,10 @@ No names, addresses or secrets in this file (the repository is public).
   server's answer when it fails (`scripts/live-test.ts`; passed against the mock), shipped with this change instead of a rerun.
   Live in `80294ee`: LIVE TEST PASSED, pages deployed, prod and the family server unchanged since `9aa9ec3`.
 - Owner (8 Dec): checked on the phones, all looks right (the status bar by day too); editing a visit question works.
+
+## 8 December 2026: tummy time in the visit report said as days (owner)
+- **(owner)** Tummy time on 2 of 7 days read "בדרך כלל 0 פעמים" (seen in the #13-#18 screenshots): now "ב-2 מתוך 7 ימים" with
+  "בדרך כלל N דק׳ ביום עם זמן בטן" (the median over the days with tummy time), like bottles; every day as before; turned on
+  with nothing logged "אין רישום" (a waiting row, not copied). Unit test failed without it.
+- Owner (8 Dec): light motion checked on the phones (the press shows, Reduce Motion turns it off); the double-entry warning has
+  not come up yet, kept; the deletes on one phone checked when it fits.
