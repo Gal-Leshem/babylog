@@ -1374,6 +1374,8 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   nothing is sent, so the sync banner was not up yet when `install()` waited for it to be hidden, and the test went on
   before the data had loaded. `install()` / `installExisting()` now wait for the first sync to be saved (`firstSyncDone`);
   reproduced locally with `MOCK_DELAY=250` (2 of 4 failed), then 86 of 86 twice.
+- Live in `c7e24e0` (with the privacy window): LIVE TEST PASSED, pages deployed, prod and the family server unchanged since
+  `9aa9ec3`.
 
 ## 9 December 2026: backlog decisions (owner)
 - F10 growth tracking removed from the backlog.
