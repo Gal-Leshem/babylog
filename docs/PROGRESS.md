@@ -68,6 +68,10 @@ success, servers unchanged since 9aa9ec3; the first try failed once on the live 
 prints the server's answer: watch for a repeat). The owner confirmed on the phones (8 Dec): everything looks right, the status bar by day included, and editing a
 question in "ביקור רופא" works. Then (owner, 8 Dec): tummy time on some days only is said as days in the visit report, with its minutes (live in `d8eee06`,
 LIVE TEST PASSED, servers unchanged).
+**Feedback #19** (8 Dec): after a sync the strip under the status bar looks empty. Mockups sent (real app, simulated status
+bar, day / night / 852 / 560): A, the sync note floats as a small pill over the top edge of the first card (no text covered)
+and the content starts 14 px higher; B, the strip keeps "✓ מסונכרן". Waiting for the owner's choice (A moves content into the
+area iOS fades under the status bar: the reason for the 22 px gap; to check on the phone). Mockup spec in no commit.
 Next: the owner
 looks at it on the phones. **F27 onboarding for a new family**: research done 8 Dec (`docs/BACKLOG.md` F27); proposal sent, waiting for the owner's decisions, then mockups of the chosen shape. Then F25 own icon set.
 **F26 light motion** (6 Dec, another conversation): live with F24 stage 2 (`8dceac9`, the owner approved shipping them
