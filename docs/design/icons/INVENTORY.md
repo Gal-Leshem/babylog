@@ -1,0 +1,62 @@
+# F25: the icons the app needs (inventory, 8 Dec 2026)
+
+Every emoji the app shows today, grouped into batches by how often a parent sees them. `id` is the name the drawn icon gets
+(its file name and its name in code). An emoji used for two meanings gets two ids where the meanings differ (the sun is
+both "woke up" and vitamin D today). Status: `todo` -> `drawn` (PNG received) -> `in app` (traced, approved, shipped).
+
+Stored data holds no icons except the parents' choices (a medicine's icon, tummy time's icon per phone), which are kept as
+the emoji itself: a drawn icon is looked up by that emoji, so the data, the server and an older phone do not change.
+
+## Batch 1: the activities (Home buttons, History, Summary, the toast)
+| id | today | meaning (Hebrew in the app) | where | status |
+|---|---|---|---|---|
+| nursing | 🤱 | הנקה (שמאל / ימין: the side is said by the text and tag) | Home, History, Summary, toast | todo |
+| pee | 💧 | פיפי; also the diapers section | Home, History, Summary, Insights, Week | todo |
+| poop | 💩 | קקי ("פיפי + קקי" = pee and poop side by side in a pill) | Home, History, Summary | todo |
+| sleep | 🌙 | שינה / ישן כבר; also the sleep section, "בלילה", the display settings | everywhere | todo |
+| wake | ☀️ | התעורר / ער כבר; "ביום" in Insights | Home, status card, toast, Insights | todo |
+| bottle | 🍼 | בקבוק חלב שאוב; also the feeding section | Home, History, Summary, Settings | todo |
+| formula | 🍼 | בקבוק תמ״ל (the same emoji today: owner decides, Q4) | Home, History, Summary | todo |
+| vitamin_d | ☀️ | ויטמין D (a medicine's default icon) | Home, History, medicines | todo |
+| medicine | 💊 | תרופה (generic) | Home, History, Settings | todo |
+| tummy | 🦭 | זמן בטן (the seal: lies on its tummy and lifts its head) | Home, History, Settings | todo |
+| note | 📝 | רישום (a type this version does not know) | History | todo |
+
+## Batch 2: navigation, Settings, Insights sections
+| id | today | meaning | where | status |
+|---|---|---|---|---|
+| tab_home | 🏠 | בית | tab bar | todo |
+| tab_history | 📋 | היסטוריה; also "הדו״ח במספרים" | tab bar, visit report | todo |
+| tab_summary | 📊 | סיכום | tab bar | todo |
+| tab_settings | ⚙️ | הגדרות | tab bar | todo |
+| family | 👤 | אני והמשפחה | Settings | todo |
+| bug | 🐞 | משוב / באג | Settings, Feedback | todo |
+| advanced | 🛠️ | מתקדם | Settings | todo |
+| calendar | 📅 | כללי (Insights section); the date field | Insights, forms | todo |
+| idea | 💡 | רעיון; "חסרה לכם שאלה?" | Feedback, Insights | todo |
+| chat | 💬 | אחר (feedback kind) | Feedback | todo |
+| hide | 🙈 | לא להציג יותר | Insights | todo |
+
+## Batch 3: notes, toasts, the visit report
+| id | today | meaning | where | status |
+|---|---|---|---|---|
+| parents | 👥 | כבר נרשם ע״י (the other parent) | toast | todo |
+| celebrate | 🎉 | the baby's month birthday | Home | todo |
+| siri | 🎙 | logged by Siri | Home list, History | todo |
+| sprout | 🌱 | the baby's age | Summary | todo |
+| question | ❓ | שאלות לביקור | visit report | todo |
+| trash | 🗑️ | מחיקת כל השאלות | visit report | todo |
+
+## Batch 4: the parents' choices (looked up by the stored emoji)
+Tummy time, per phone: 🦭 is `tummy` above; `turtle` 🐢, `frog` 🐸, `caterpillar` 🐛, `bear` 🐻.
+A medicine's icon, cheerful (☀️ is `vitamin_d`): `teddy` 🧸 (also the Home button when more than three medicines are
+active), `strawberry` 🍓, `orange` 🍊, `blueberries` 🫐, `lemon` 🍋, `blossom` 🌸, `daisy` 🌼, `star` ⭐, `rainbow` 🌈,
+`chick` 🐣, `unicorn` 🦄, `balloon` 🎈, `clover` 🍀.
+A medicine's icon, standard (💊 is `medicine`): `lotion` 🧴, `spoon` 🥄, `bandage` 🩹, `thermometer` 🌡️.
+All `todo`. Rule for medicines: each must be told apart from the others by shape alone (no colour inside the icon).
+
+## Not drawn (typographic signs that follow the text's font and colour)
+✓ (given / done), ✕, ✎, ↗ ↘ (trends), ← (Install), ● (tummy dots), ‹ (chevrons).
+
+## Added by later features (an emoji stands in until the icon is drawn)
+(none yet)
