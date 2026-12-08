@@ -123,6 +123,9 @@ test("(owner) this phone's switch turns every motion off and is kept; the phone'
   expect(await anim(page, '[data-testid="recent-row"]')).toBe('none');
   await page.getByTestId('add-late').click();
   expect(await anim(page, '[data-testid="event-form"] > .sheet')).toBe('none');
+  // (#19) the sync pill appears and goes without moving
+  const pill = () => page.getByTestId('banner-sync').evaluate((e) => getComputedStyle(e).transitionDuration);
+  expect((await pill()).split(',').every((d) => parseFloat(d) === 0), 'no transition').toBe(true);
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'off');
   await openSettings(page, 'behaviour');
@@ -131,10 +134,12 @@ test("(owner) this phone's switch turns every motion off and is kept; the phone'
   await expect(page.locator('html')).not.toHaveAttribute('data-motion', 'off');
   await page.getByTestId('tab-home').click();
   expect(await tapAndReadPop(page, 'btn-poop')).toBe('m-pop');
+  expect((await pill()).split(',').some((d) => parseFloat(d) > 0), 'the pill moves with the motion on').toBe(true);
   // the phone asks for less motion
   await page.emulateMedia({ reducedMotion: 'reduce' });
   expect(await tapAndReadPop(page, 'btn-both')).toBe('none');
   expect(await anim(page, '[data-testid="toast"]')).toBe('none');
+  expect((await pill()).split(',').every((d) => parseFloat(d) === 0), 'no transition with Reduce Motion').toBe(true);
 });
 
 // (reviewer) what is not new must not move

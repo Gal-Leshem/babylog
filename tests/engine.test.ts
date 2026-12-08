@@ -1367,6 +1367,39 @@ describe('what the screens are told', () => {
     await e.returned();
     expect(e.getState()).toMatchObject({ checking: false, status: 'offline' });
   });
+
+  // (owner, feedback #19, 8 Dec) an app left open shows "עדכני לשעה HH:MM" and, while one of its slow regular checks runs, "מתעדכן…"
+  it('says "slowCheck" while a regular check runs in an app left untouched; not at the usual pace, and never after a failure', async () => {
+    const e = makeEngine();
+    await e.refresh();
+    e.touched(); // in use
+    clock += 10_000; // at the usual pace: an ordinary check is not shown
+    expect(e.nextCheckIn()).toBe(15_000);
+    let release!: () => void;
+    gate = new Promise<void>((r) => (release = r));
+    let poll = e.pollOnce();
+    await idle();
+    expect(e.getState().slowCheck).toBe(false);
+    gate = null;
+    release();
+    await poll;
+
+    clock += 11 * 60_000; // untouched for eleven minutes: checks every 30 s
+    expect(e.nextCheckIn()).toBe(30_000);
+    gate = new Promise<void>((r) => (release = r));
+    poll = e.pollOnce();
+    await idle();
+    expect(e.getState()).toMatchObject({ slowCheck: true, checking: false });
+    gate = null;
+    release();
+    await poll;
+    expect(e.getState().slowCheck).toBe(false);
+
+    offline = true;
+    clock += 30_000;
+    await e.pollOnce();
+    expect(e.getState()).toMatchObject({ slowCheck: false, status: 'offline' });
+  });
 });
 
 

@@ -73,7 +73,9 @@ this skill means the `sync` / `list` paths. `src/app/screens/SyncLog.tsx` with f
 - Pace (owner chose the full option): 5 s for 2 min after open / return / tap, 15 s, 30 s after 10 min untouched, 60 s after 30;
   a touch checks at once when the last check is older than 15 s and brings back 15 s.
 - Sync mark (owner): "מתעדכן… · עודכן לאחרונה HH:MM" when the last update is over a minute old; "עדכני לשעה HH:MM" (no dot) while
-  the pace is slower than 15 s; one line at 360 x 560, muted colour at night (features' conditions).
+  the pace is slower than 15 s, and (feedback #19, 8 Dec) "מתעדכן…" with the dot while one of those slow checks runs (engine
+  `slowCheck`: emitted only at the slow pace, so the usual 5 s checks add no re-render); one line at 360 x 560, muted colour at
+  night; a floating pill since #19 (features owns its look).
 - Full list (owner, 27 Nov): every 5 minutes, 15 after 10 minutes untouched, 30 after 30 (`fullRefreshDelay`); a touch after
   such a slowdown, when one is due by the usual 5 minutes, makes the touch's check a full list; never in normal use (no
   "מתעדכן…" for it). Keep it with the checks' pace if either changes.
@@ -133,6 +135,6 @@ Engine tests in `tests/engine.test.ts`; the built bundle in the fake Google runt
 count calls, not only results; browser tests count requests per tap / per open (`/__calls` on the mock). After shipping, the
 `TIMING` table in the `main` server report.
 
-Last reviewed: 7 December 2026 (F17 `visitEdit`: off the sync, under the lock, a few reads of the small tab; step 2:
+Last reviewed: 8 December 2026 (#19: `slowCheck` for the sync pill). Before: 7 December 2026 (F17 `visitEdit`: off the sync, under the lock, a few reads of the small tab; step 2:
 `ensureRange` returns whether the days came; F17's questions kept out of the
 settings copy and the sync; log 6 is still the newest).

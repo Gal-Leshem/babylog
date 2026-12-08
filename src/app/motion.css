@@ -28,6 +28,10 @@
   html:not([data-motion='off']) .sheet-backdrop { animation: m-fade 0.2s ease-out; }
   html:not([data-motion='off']) .sheet-backdrop > .sheet { animation: m-sheet 0.26s cubic-bezier(0.2, 0.8, 0.2, 1); }
   html:not([data-motion='off']) .sheet-backdrop.confirm > .sheet { animation: m-grow 0.2s ease-out; }
+
+  /* 6. (owner, feedback #19) the sync pill drops in a little and fades in; it fades out rising, then is hidden */
+  html:not([data-motion='off']) .syncmark { transition: opacity 0.22s ease-out, transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s; }
+  html:not([data-motion='off']) .syncmark.off { transform: translate(-50%, -6px); transition: opacity 0.18s ease-in, transform 0.18s ease-in, visibility 0s 0.18s; }
 }
 @keyframes m-pop { 0% { transform: scale(0.9); } 55% { transform: scale(1.14); } 100% { transform: scale(1); } }
 @keyframes m-rise { from { opacity: 0; transform: translateY(12px); } }

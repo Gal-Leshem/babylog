@@ -58,6 +58,9 @@ Read the section of the area you are about to touch (the general traps stay in `
   `transform` to be `none` (prove it by slowing the motion).
 - Motion mockups: a temporary spec with `recordVideo`, CDP `Animation.setPlaybackRate` for slow motion, ffmpeg to H.264 mp4 with
   `drawtext` (DejaVu does the Hebrew order itself: never reverse the string).
+- (#19) A Playwright check that a measure is not covered ran on the old build: a temporary spec's type error failed the build
+  (it compiles `e2e/` too) -> read the build's error count after adding a temporary spec, not only the run's result.
+- (#19) `home.spec.ts` runs with motion on: the sync pill's position is read after it settles (`expect.poll` on its top).
 - Side-by-side icon and label broke "הנקה שמאל" on a 375 x 667 iPhone -> check widths 393 / 375 / 360 too. A longer word in
   a Home tile squeezed the buttons at 560 -> tile values stay one line. Three-digit numbers overflowed half-width bar cards
   at 360 -> such a card spans the full width.
@@ -100,3 +103,6 @@ Read the section of the area you are about to touch (the general traps stay in `
 - me.health.gov.il answers curl only with a browser User-Agent; its sleep page is under
   `/parenting/raising-children/early-childhood-care/sleep/`. AAP and CPS contradict each other on keeping a baby awake by day
   -> the app quotes neither as advice.
+- (#19, reviewer) The pill's coverage test measured only the offline words; the widest words (server error, entries waiting,
+  the old time) were never measured -> a floating element is tested in the widest state it can show, and its text clips
+  ("…") rather than spill outside its box.

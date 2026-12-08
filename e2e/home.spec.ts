@@ -448,8 +448,25 @@ test('recent list: the time stays in place whatever the length of the name', asy
 });
 
 // Owner (refactor plan, phase 5): the sync strip made Home jump after every tap and made the app feel slow.
+// (owner, feedback #19, 8 Dec: replaces "in the empty strip, never a coloured band") the mark is a small pill floating right under
+// the status bar over the top edge of the first card: the screen starts 8 px under the status bar, nothing moves when the pill
+// comes and goes, it never swallows a tap, and its longest words cover no text on any screen (where they did, that text was
+// lowered by the minimum; the tab switcher in Summary only lies under the pill).
+const textUnder = (page: import('@playwright/test').Page) =>
+  page.evaluate(() => {
+    const pill = document.querySelector('.syncmark')!.getBoundingClientRect();
+    const out: string[] = [];
+    const walker = document.createTreeWalker(document.querySelector('.main')!, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      if (!n.textContent!.trim()) continue;
+      const range = document.createRange();
+      range.selectNodeContents(n);
+      for (const x of range.getClientRects()) if (x.bottom > pill.top && x.top < pill.bottom && x.right > pill.left && x.left < pill.right) out.push(n.textContent!.trim().slice(0, 30));
+    }
+    return out;
+  });
 for (const [width, height] of [[393, 852], [393, 700], [393, 560], [360, 560]] as const) {
-  test(`the sync mark never moves the screen and is never a coloured band (${width} x ${height})`, async ({ page, request }) => {
+  test(`the sync pill never moves the screen, never takes a tap and covers no text on any screen (${width} x ${height})`, async ({ page, request }) => {
     await page.setViewportSize({ width, height });
     await install(page);
     const top = () => page.getByTestId('tile-feed').evaluate((e) => e.getBoundingClientRect().top);
@@ -457,22 +474,74 @@ for (const [width, height] of [[393, 852], [393, 700], [393, 560], [360, 560]] a
     await control(request, 'offline=1');
     await page.getByTestId('btn-wet').click();
     const mark = page.getByTestId('banner-sync');
-    await expect(mark).toContainText('אין חיבור · 1 ממתינים לסנכרון');
+    await expect(mark).toContainText('אין חיבור · 1 ממתינים לסנכרון'); // the longest words it shows in daily use
+    await expect.poll(() => mark.evaluate((e) => e.getBoundingClientRect().top), 'settled after its motion in').toBe(0);
     expect(await top(), 'the tiles stay where they were').toBe(before);
     expect(await page.getByTestId('sync-text').evaluate((e) => e.getClientRects().length), 'one line').toBe(1);
-    const box = await mark.evaluate((e) => ({ bottom: e.getBoundingClientRect().bottom, bg: getComputedStyle(e).backgroundColor, events: getComputedStyle(e).pointerEvents }));
-    expect(box.bottom, 'the mark sits in the empty strip above the tiles').toBeLessThanOrEqual(before);
-    expect(box.bg).toBe('rgba(0, 0, 0, 0)');
+    const box = await mark.evaluate((e) => {
+      const r = e.getBoundingClientRect();
+      return { top: r.top, left: r.left, right: r.right, events: getComputedStyle(e).pointerEvents };
+    });
+    expect(box.left >= 0 && box.right <= width, 'inside the screen').toBe(true);
     expect(box.events).toBe('none'); // it can never swallow a tap
+    expect(await page.evaluate(() => document.querySelector('.home')!.getBoundingClientRect().top), 'the screen starts 8 px under the status bar').toBe(8);
     const main = await page.evaluate(() => {
       const m = document.querySelector('.main')!;
       return m.scrollHeight > m.clientHeight + 1;
     });
     expect(main).toBe(false);
+    expect(await textUnder(page), 'Home').toEqual([]);
+    await page.getByTestId('tab-history').click();
+    expect(await textUnder(page), 'History').toEqual([]);
+    await page.getByTestId('tab-summary').click();
+    for (const v of ['day', 'insights', 'visit']) {
+      await page.getByTestId(`view-${v}`).click();
+      expect(await textUnder(page), `Summary ${v}`).toEqual([]);
+    }
+    await page.getByTestId('tab-settings').click();
+    await expect(page.getByTestId('settings-menu')).toBeVisible();
+    expect(await textUnder(page), 'Settings').toEqual([]);
+    for (const cat of ['family', 'feeding', 'medicines', 'feedback'] as const) {
+      await openSettings(page, cat);
+      expect(await textUnder(page), `Settings ${cat}`).toEqual([]);
+    }
+    await page.getByTestId('tab-home').click();
     await control(request, 'offline=0');
     await page.evaluate(() => window.dispatchEvent(new Event('online')));
     await expect(mark).toBeHidden({ timeout: 10_000 });
     expect(await top()).toBe(before);
+  });
+}
+
+// (reviewer, #19) the widest words the pill can say (a server error lasting over 2 minutes, with entries waiting): written into
+// the pill directly, since reaching them takes that long; they stay on one line inside the pill and over no text of Home
+test('the widest words of the sync pill stay inside it, on one line, over no text (360 x 560)', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 560 });
+  await install(page);
+  const fit = await page.evaluate(() => {
+    const m = document.querySelector<HTMLElement>('.syncmark')!;
+    m.classList.remove('off');
+    m.classList.add('bad');
+    m.style.transition = 'none';
+    m.style.transform = 'translateX(-50%)';
+    const s = m.querySelector('span') ?? m.appendChild(document.createElement('span'));
+    s.textContent = 'שגיאת שרת, מנסה שוב · 12 ממתינים לסנכרון · עודכן 23:59';
+    const p = m.getBoundingClientRect();
+    const t = s.getBoundingClientRect();
+    return { inside: t.left >= p.left && t.right <= p.right && p.left >= 0 && p.right <= 360, whole: s.scrollWidth <= s.clientWidth, lines: s.getClientRects().length };
+  });
+  expect(fit).toEqual({ inside: true, whole: true, lines: 1 });
+  expect(await textUnder(page)).toEqual([]);
+});
+
+// (owner, feedback #19, 8 Dec) the height the pill freed goes to the buttons: the four rows of Home's buttons are the same height
+for (const [width, height] of [[393, 852], [393, 700], [360, 560]] as const) {
+  test(`the four rows of buttons are the same height, the medicines row too (${width} x ${height})`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await install(page);
+    const rows = await page.locator('.grid > *').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
+    expect(rows).toHaveLength(4);
+    for (const h of rows) expect(Math.abs(h - rows[0]!), `rows ${rows.join(', ')}`).toBeLessThanOrEqual(1);
   });
 }
 

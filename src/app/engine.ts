@@ -85,6 +85,8 @@ export interface EngineState {
   timing: SyncTiming | null;
   /** The app was just opened or returned to and its first check is still on its way: what is shown may be a moment old. */
   checking: boolean;
+  /** (owner, feedback #19) A regular check is on its way in an app left untouched (the slow pace): the mark says "מתעדכן…". */
+  slowCheck: boolean;
   /** Entries that just arrived from the other phone (shown highlighted for a few seconds). */
   arrived: { ids: ReadonlySet<string>; at: number };
 }
@@ -218,6 +220,7 @@ export class Engine {
   private opened = false;
   private log: SyncLogEntry[] = [];
   private checking = false;
+  private slowCheck = false;
   private arrived: { ids: ReadonlySet<string>; at: number } = { ids: new Set(), at: 0 };
   private lastBeaconAt = -Infinity;
   private readonly stopwatch: () => number;
@@ -316,6 +319,7 @@ export class Engine {
       sheetUrl: this.p.sheetUrl,
       timing: this.timing,
       checking: this.checking,
+      slowCheck: this.slowCheck,
       arrived: this.arrived,
     };
   }
@@ -463,6 +467,9 @@ export class Engine {
     if (soft && !this.checking) {
       this.checking = true; // the screens say "updating" until this first check after a return is back
       this.emit(false);
+    } else if (!soft && !this.slowCheck && this.nextCheckIn() > POLL_IDLE_MS) {
+      this.slowCheck = true; // (owner, feedback #19) "עדכני לשעה" turns into "מתעדכן…" while this check runs
+      this.emit(false);
     }
     if (this.retryTimer) {
       this.clearTimer(this.retryTimer);
@@ -484,8 +491,9 @@ export class Engine {
       if (seq === this.syncSeq) {
         this.syncing = false;
         this.inFlight.clear();
-        if (this.checking) {
+        if (this.checking || this.slowCheck) {
           this.checking = false;
+          this.slowCheck = false;
           this.emit(false);
         }
         // A remembered request, a second batch, or taps made meanwhile. Not after a failure: the retry timer and the next check take over.

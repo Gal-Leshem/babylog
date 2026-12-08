@@ -35,7 +35,9 @@ is reviewed against every skill that owns the file.
 ## Rules that must not break (each came from a real bug; details in `docs/ARCHITECTURE.md`)
 - Home is a fixed, non-scrolling screen; only the recent list scrolls in its own box; the button grid shrinks, never scrolls.
 - Never define a component inside a component (lost taps on re-render).
-- No `vh` / `dvh`; `#app` is `position: fixed; inset: 0`; content starts `--top-gap` below the safe area.
+- No `vh` / `dvh`; `#app` is `position: fixed; inset: 0`; content starts `--top-gap` (8 px, #19) below the safe area.
+- The sync note is a floating pill under the status bar (#19): its longest words cover no text on any screen (test in
+  `e2e/home.spec.ts`); a new element at the top of a screen keeps clear of it, lowered by the minimum.
 - Buttons at least 56 px at every supported height; check heights 852, 700 and 560.
 - Words about the baby come from `src/app/words.ts` (boy / girl); never write "נרדם" / "ישן" directly in a screen.
 - Diaper wording "פיפי" / "קקי" / "פיפי + קקי" from `KIND_LABEL` in `src/app/labels.ts` only.
@@ -66,6 +68,8 @@ is reviewed against every skill that owns the file.
 ## Owner decisions in force (newest first; history in `docs/CHANGELOG.md`, F15-F18 rounds in `docs/BACKLOG.md`)
 - Visit report (owner, 8 Dec): tummy time not done daily is said as days ("ב-2 מתוך 7 ימים") with the usual minutes
   on those days; none logged is "אין רישום".
+- Feedback #19 (owner, 8 Dec): the sync pill (option A, content 8 px under the status bar; the owner checks whether 8 is
+  right), "עדכני לשעה" in it for an app left open, "מתעדכן…" during its slow checks; Home's four button rows the same height.
 - Feedback #13-#18 (owner, 7 Dec): the insights call the baby by name when one is saved (`insightWords`; "התינוק/ת" without);
   every nursing length says "לפי הזמן בין הלחיצות, הערכה בלבד" (`NURSING_ESTIMATE`); Summary's third part is "ביקור רופא";
   in the visit report a medicine's icon follows its name.
@@ -164,4 +168,4 @@ or timing also `MOCK_DELAY=250` and the three heights. Screenshots of the change
   F26: check on the phones that the press shows and that Reduce Motion turns it off in the installed app.
 - F21b: keeping the tummy time sources current (a monthly check of links and quotes; research first, `docs/BACKLOG.md`).
 
-Last reviewed: 7 December 2026 (feedback #13-#18: name in insights, nursing note, "ביקור רופא", status bar by day).
+Last reviewed: 8 December 2026 (feedback #19: the sync pill and equal button rows; before it #13-#18 and tummy time as days).
