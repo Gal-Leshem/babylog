@@ -1325,6 +1325,7 @@ No names, addresses or secrets in this file (the repository is public).
 - Live in `d8eee06`: LIVE TEST PASSED, pages deployed, prod and the family server unchanged since `9aa9ec3`.
 
 ## 8 December 2026: feedback #19, the sync note as a floating pill (owner)
+Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app alone).
 - **(owner: option A, 14 px)** After a sync the strip under the status bar looked empty (the content started under the space kept
   for the sync note). Mockups of A (a floating pill) and B ("✓ מסונכרן" in the strip) on the real app; the owner chose A. The
   note is a small pill (20 px) right under the status bar, over the top edge of the first card, with a gentle motion in (drops

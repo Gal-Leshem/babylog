@@ -69,8 +69,9 @@ prints the server's answer: watch for a repeat). The owner confirmed on the phon
 question in "ביקור רופא" works. Then (owner, 8 Dec): tummy time on some days only is said as days in the visit report, with its minutes (live in `d8eee06`,
 LIVE TEST PASSED, servers unchanged).
 **Feedback #19** (owner, 8 Dec: option A, 14 px): the sync note is a floating pill (with "עדכני לשעה" / "מתעדכן…" for an app
-left open), the screen starts 8 px under the status bar, Home's four button rows the same height. Shipping; the owner checks on
-the phone whether 8 px is right (iOS may fade the top line) or 14 px higher was too much (then 8 px higher: `--top-gap` 14).
+left open), the screen starts 8 px under the status bar (was 22), Home's four button rows the same height. Live in `2d02074`
+(LIVE TEST PASSED, servers unchanged). The owner checks on the phone whether raising it 14 px was right (iOS may fade the top
+line); if raising it only 8 px is better, `--top-gap` becomes 14 (and the pill's coverage test in `e2e/home.spec.ts` with it).
 Next: the owner
 looks at it on the phones. **F27 onboarding for a new family**: research done 8 Dec (`docs/BACKLOG.md` F27); the owner's first decisions (8 Dec) are in `docs/BACKLOG.md` F27; mockups of one long screen (before / after, first and second parent, night, 560) sent from a prototype kept on the branch `claude/blissful-hawking-uzlvl4` (not on `dev`); the owner's corrections (8 Dec) are in the prototype; corrected screens sent: build only after the owner approves them. Then F25 own icon set.
 **F26 light motion** (6 Dec, another conversation): live with F24 stage 2 (`8dceac9`, the owner approved shipping them
