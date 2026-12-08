@@ -65,7 +65,8 @@ days' fetch; `ensureRange` asks again); both live in `6c4182d`.
 medicine icon after its name in the visit report, the white status-bar strip by day (`--app-top`), the nursing-length note,
 the baby's name in insights, Summary's third part "ביקור רופא". Live in `80294ee` (LIVE TEST PASSED, pages report
 success, servers unchanged since 9aa9ec3; the first try failed once on the live test's "second asleep is a no-op", which now
-prints the server's answer: watch for a repeat). The owner checks the status bar by day on the phone. Waiting for the owner: tummy time on some days reads "בדרך כלל 0 פעמים" in the visit report (say it as days?).
+prints the server's answer: watch for a repeat). The owner confirmed on the phones (8 Dec): everything looks right, the status bar by day included, and editing a
+question in "ביקור רופא" works. Waiting for the owner: tummy time on some days reads "בדרך כלל 0 פעמים" in the visit report (say it as days?).
 Next: the owner
 looks at it on the phones. F27 onboarding for a new family is in the backlog (research first, later). Then F25 own icon set.
 **F26 light motion** (6 Dec, another conversation): live with F24 stage 2 (`8dceac9`, the owner approved shipping them

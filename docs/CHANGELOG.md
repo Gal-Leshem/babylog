@@ -1314,3 +1314,4 @@ No names, addresses or secrets in this file (the repository is public).
   the server code unchanged since `9aa9ec3`, which passed it today; the check printed nothing to go on. It now prints the
   server's answer when it fails (`scripts/live-test.ts`; passed against the mock), shipped with this change instead of a rerun.
   Live in `80294ee`: LIVE TEST PASSED, pages deployed, prod and the family server unchanged since `9aa9ec3`.
+- Owner (8 Dec): checked on the phones, all looks right (the status bar by day too); editing a visit question works.
