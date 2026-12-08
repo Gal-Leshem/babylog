@@ -164,6 +164,13 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   of the page before a wider opening. "בלי התחייבות" was removed by the owner; back if the app goes commercial.
 - **Move a family's sheet to its own Drive: not now (owner, 27 Nov 2026).** Little privacy gain (the server keeps the owner's
   access), untested between free accounts; look into it only when a family asks.
+- **F28 Offer new families their own Google Drive as the data store (owner, 8 Dec 2026: in the backlog, needs a spec)**: when a
+  new family starts, offer to have the app work against a sheet / database kept in the family's own private Google Drive
+  instead of the owner's. This updates the "not now" of 27 Nov above: offered to new families, not only when one asks. Needs
+  a spec and research first: how a family's Drive is reached (ownership transfer of the sheet, or Google sign-in with only
+  `drive.file`: directions B and C in `docs/MULTI_FAMILY_PLAN.md`), whether the owner keeps any access, what moves for an
+  existing family, the install steps, the quota (whose Google account runs the server), and what happens if the family
+  revokes access. Ties in with F27 (onboarding) and the consent at install.
 - **F16 Questions instead of insight cards (owner: liked)**: every insight is a question with a short answer, grouped by topic
   (feeding, sleep, diapers, general, visit); each parent picks the questions that interest them ("בחירת שאלות", "לא להציג
   יותר"), and a "הציעו שאלה" link sends a suggestion through the feedback. Mockups shown (owner liked the design).
