@@ -173,6 +173,8 @@ test('history: a drag that starts on a row scrolls, like in settings', async ({ 
   await expect(page.getByTestId('event-form')).toBeVisible();
 });
 
+// (owner, feedback #19, 8 Dec: replaces the 22 px of the first build) 8 px under the status bar, the sync note floats as a pill;
+// the owner checks on the phone whether iOS fades that top line
 test('every screen starts a little below the top edge', async ({ page }) => {
   await install(page);
   for (const tab of ['home', 'history', 'summary', 'settings']) {
@@ -182,7 +184,7 @@ test('every screen starts a little below the top edge', async ({ page }) => {
       const first = main.firstElementChild!.getBoundingClientRect();
       return first.top - main.getBoundingClientRect().top;
     });
-    expect(top, tab).toBeGreaterThanOrEqual(20);
+    expect(top, tab).toBeGreaterThanOrEqual(8);
   }
 });
 

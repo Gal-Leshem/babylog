@@ -75,18 +75,22 @@ const UPDATING_OLD_MS = 60_000;
 const hhmm = (t: number) => new Date(t).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jerusalem' });
 
 /**
- * The quiet sync mark. It lives in the empty strip under the status bar, so nothing on the screen moves when it comes and goes,
- * and it is never a coloured band (at night iOS would tint the status bar with one). A small turning dot while something is
- * being sent or the first check after opening is on its way; words only when they help: "מתעדכן…" on opening, the number
- * waiting when sending takes long, and the reason when there is no connection (with the time of the last update when old).
- * (owner) After a quiet while (an opening, a touch on an app left open), "מתעדכן…" also says when the data was last updated.
- * (owner) While an app left untouched checks only every 30 s or more (`Engine.nextCheckIn`), the mark says quietly how current
- * the screen is: "עדכני לשעה HH:MM" (no dot); a touch brings back the usual pace and the words go.
+ * The quiet sync mark. (owner, feedback #19, 8 Dec) A small pill that floats under the status bar over the top edge of the first
+ * card (never over text), so the screen starts right under the status bar and nothing moves when it comes and goes; it comes
+ * in and goes out with a gentle motion (`motion.css`). At night it is dark (iOS tints the status bar from what is at the top).
+ * A small turning dot while something is being sent or a check the screen waits for is on its way; words only when they help:
+ * "מתעדכן…" on opening, the number waiting when sending takes long, and the reason when there is no connection (with the time
+ * of the last update when old). (owner) After a quiet while (an opening, a touch on an app left open), "מתעדכן…" also says when
+ * the data was last updated. (owner) While an app left untouched checks only every 30 s or more (`Engine.nextCheckIn`), the pill
+ * says quietly how current the screen is, "עדכני לשעה HH:MM" (no dot), and "מתעדכן…" while one of those checks runs
+ * (`slowCheck`); a touch brings back the usual pace and the pill goes.
+ * It stays in the page when there is nothing to say (class `off`, hidden), keeping its last words, so it can fade out.
  */
 function SyncMark() {
   const st = useEngine();
   useNow(30_000); // the slow pace begins with no event of its own: look again every 30 s (only the mark redraws)
   const [slow, setSlow] = useState(false);
+  const last = useRef<{ text: string; dot: boolean; bad: boolean }>({ text: '', dot: true, bad: false });
   const sending = st.pending > 0;
   useEffect(() => {
     if (!sending) return setSlow(false);
@@ -96,19 +100,28 @@ function SyncMark() {
 
   const trouble = st.status === 'offline' || st.status === 'error';
   const lazy = !trouble && !sending && !st.checking && st.lastSync !== null && engine.nextCheckIn() > POLL_IDLE_MS;
-  if (!trouble && !sending && !st.checking && !lazy) return null;
+  const on = trouble || sending || st.checking || lazy;
   const waiting = st.pending > 0 ? ` · ${st.pending} ממתינים לסנכרון` : '';
   let text = '';
   if (trouble) {
     const old = st.lastSync !== null && Date.now() - st.lastSync > STALE_MS ? ` · עודכן ${hhmm(st.lastSync)}` : '';
     text = `${st.status === 'offline' ? 'אין חיבור' : 'שגיאת שרת, מנסה שוב'}${waiting}${old}`;
   } else if (sending) text = slow ? `מסנכרן${waiting}` : '';
-  else if (lazy) text = `עדכני לשעה ${hhmm(st.lastSync!)}`;
+  else if (lazy) text = st.slowCheck ? 'מתעדכן…' : `עדכני לשעה ${hhmm(st.lastSync!)}`;
   else text = st.lastSync !== null && Date.now() - st.lastSync > UPDATING_OLD_MS ? `מתעדכן… · עודכן לאחרונה ${hhmm(st.lastSync)}` : 'מתעדכן…';
+  if (on) last.current = { text, dot: !lazy || st.slowCheck, bad: trouble };
+  const show = last.current;
   return (
-    <div class={`syncmark ${trouble ? 'bad' : ''}`} role="status" aria-label={text || 'מסנכרן'} data-testid="banner-sync" data-state={trouble ? st.status : sending ? 'sending' : lazy ? 'current' : 'checking'}>
-      {!lazy && <i />}
-      {text && <span data-testid="sync-text">{text}</span>}
+    <div
+      class={`syncmark ${show.bad ? 'bad' : ''} ${on ? '' : 'off'}`}
+      role="status"
+      aria-hidden={!on}
+      aria-label={on ? show.text || 'מסנכרן' : undefined}
+      data-testid="banner-sync"
+      data-state={!on ? 'off' : trouble ? st.status : sending ? 'sending' : lazy ? (st.slowCheck ? 'checking' : 'current') : 'checking'}
+    >
+      {show.dot && <i />}
+      {show.text && <span data-testid={on ? 'sync-text' : undefined}>{show.text}</span>}
     </div>
   );
 }

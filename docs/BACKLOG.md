@@ -20,6 +20,13 @@ No names or private details here (public repository).
   sheet's tab keep their names).
 - Visit report, tummy time **(owner, 8 Dec 2026)**: not done daily -> "ב-X מתוך Y ימים" with the usual minutes on those
   days (built 8 Dec).
+- Feedback #19, the sync note **(owner, 8 Dec 2026: option A, 14 px)**: the note floats as a small pill over the top edge of the
+  first card (no text covered), with a gentle motion in and out; the content starts 14 px higher (8 px under the status bar
+  instead of 22; the owner checks on the phone whether 8 px would be better). The pill carries every state: "מתעדכן…"
+  while checking, "עדכני לשעה HH:MM" while an app left open checks slowly (the pill shows it, then switches to "מתעדכן…" when
+  a check runs), sending and no connection as today. The height gained goes to Home's buttons: the medicines / activity row
+  grows so the four rows of buttons are the same height. (owner, same day) The pill may lie over Summary's tab switcher; where
+  its words would cover text, that text is lowered by the minimum needed, no more (built 8 Dec).
 Add items here as the owner reports them (date, what was seen, screenshot/recording studied). Move done items to `CHANGELOG.md`.
 - In progress **(owner, November 2026)**: (a) done: "undo edit". (b) done: "earlier" buttons in the toast. (c) done: the sleep improvements (forgotten wake-up, length, since when, overlap). (d) done: the wording ("שעת ההתעוררות לפני שעת ההירדמות").
 - Slow sync and performance **(owner report)**: diagnosis and a phased plan in `docs/REFACTOR_PLAN.md` (owner: the full plan).

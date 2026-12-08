@@ -1324,6 +1324,27 @@ No names, addresses or secrets in this file (the repository is public).
   not come up yet, kept; the deletes on one phone checked when it fits.
 - Live in `d8eee06`: LIVE TEST PASSED, pages deployed, prod and the family server unchanged since `9aa9ec3`.
 
+## 8 December 2026: feedback #19, the sync note as a floating pill (owner)
+- **(owner: option A, 14 px)** After a sync the strip under the status bar looked empty (the content started under the space kept
+  for the sync note). Mockups of A (a floating pill) and B ("✓ מסונכרן" in the strip) on the real app; the owner chose A. The
+  note is a small pill (20 px) right under the status bar, over the top edge of the first card, with a gentle motion in (drops
+  6 px and fades in) and out (`motion.css`, off by the switch and Reduce Motion); every screen starts 8 px under the status bar
+  (`--top-gap`, was 22: the first build's room for iOS fading content under the status bar; the owner checks on the phone
+  whether 8 is right). The element stays in the page (`off`, hidden) with its last words so it can fade out.
+- **(owner)** An app left open untouched: the pill shows "עדכני לשעה HH:MM" and turns to "מתעדכן…" while one of the slow checks
+  runs (engine state `slowCheck`, set in `sync()` only when the pace is slower than 15 s: no extra re-render at the usual pace).
+- **(owner)** The pill covers no text on any screen: measured on every tab and the Settings pages at 852 / 700 / 560 with its
+  longest words ("אין חיבור · 1 ממתינים לסנכרון"); where it touched text that text was lowered by the minimum (Home's status card
+  padding-top 8 to 11, the Settings title 6 to 13); Summary's tab switcher only lies under it (the owner allowed that).
+- **(owner)** The height freed goes to Home's buttons: the four rows are the same height (the medicines / activity row was 0.8).
+- Tests: the old test of "a transparent mark in its own strip" replaced by the pill's rules (nothing moves, never a tap, one
+  line, covers no text on 9 screens at 4 sizes); equal rows at 3 heights; the slow check's "מתעדכן…" (browser and engine);
+  "every screen starts 8 px down". Each failed without its change (rows and covered text with the old CSS, the slow check
+  without `slowCheck`).
+- **(reviewer)** The widest words (a server error over 2 minutes with entries waiting) are 320 px at 360: they fit, and past the
+  width they now end in "…" instead of spilling; a hidden pill's dot stops turning; the motion switch and Reduce Motion leave
+  the pill without a transition (`e2e/motion.spec.ts`, failed with a transition outside the motion rules).
+
 ## 8 December 2026: F27 onboarding for a new family (owner)
 - Research (two `feature-researcher` agents, checked against the code): Install's step 2 already asked the names and "מי אני";
   sex, date of birth, bottles and tummy time were asked nowhere at first run, so a new family got boy wording, no age line and

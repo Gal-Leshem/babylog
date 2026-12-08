@@ -37,7 +37,7 @@ test('a touch on the screen after a quiet minute checks the server at once (logg
 // Owner: while an app left untouched checks only every 30 s or more, the top says how current the screen is ("עדכני לשעה HH:MM").
 // (features session's conditions for the mark) one line, nothing moves at 360 x 560, the muted colour at night.
 for (const night of [false, true]) {
-  test(`an app left untouched for 10 minutes says "עדכני לשעה HH:MM" at the top; a touch takes it away (360 x 560, ${night ? 'night' : 'day'})`, async ({ page }) => {
+  test(`an app left untouched for 10 minutes says "עדכני לשעה HH:MM" at the top; a touch takes it away (360 x 560, ${night ? 'night' : 'day'})`, async ({ page, request }) => {
     await page.setViewportSize({ width: 360, height: 560 });
     const start = new Date(night ? '2026-11-14T21:00:00Z' : '2026-11-14T10:00:00Z'); // 23:00 / 12:00 in Israel
     await page.clock.install({ time: start });
@@ -72,6 +72,21 @@ for (const night of [false, true]) {
       return { lines: e.getClientRects().length, inside: r.left >= 0 && r.right <= window.innerWidth, color: getComputedStyle(e).color, muted, theme: document.documentElement.dataset.theme };
     });
     expect(look).toEqual({ lines: 1, inside: true, color: look.muted, muted: look.muted, theme: night ? 'night' : 'day' });
+
+    // (owner, feedback #19) while one of the slow checks runs, the pill says "מתעדכן…" with the turning dot, then the time again
+    await control(request, 'delay=3000');
+    for (let t = 0; t < 35 && (await mark.getAttribute('data-state')) !== 'checking'; t++) {
+      await page.clock.runFor(1_000); // until the next slow check starts (at most 30 s), then the clock stands while it runs
+      await page.waitForTimeout(40);
+    }
+    await expect(mark).toHaveAttribute('data-state', 'checking');
+    await expect(text).toHaveText('מתעדכן…');
+    await expect(mark.locator('i')).toHaveCount(1);
+    await control(request, 'delay=0');
+    await page.waitForTimeout(3_200); // the slow answer comes back
+    await page.clock.runFor(100);
+    await expect(mark).toHaveAttribute('data-state', 'current');
+    await expect(text).toHaveText(/^עדכני לשעה \d\d:\d\d$/);
 
     await page.getByTestId('home').click({ position: { x: 5, y: 5 } }); // a touch: the usual pace again
     await page.clock.runFor(600);
