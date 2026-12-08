@@ -1323,3 +1323,24 @@ No names, addresses or secrets in this file (the repository is public).
 - Owner (8 Dec): light motion checked on the phones (the press shows, Reduce Motion turns it off); the double-entry warning has
   not come up yet, kept; the deletes on one phone checked when it fits.
 - Live in `d8eee06`: LIVE TEST PASSED, pages deployed, prod and the family server unchanged since `9aa9ec3`.
+
+## 8 December 2026: F27 onboarding for a new family (owner)
+- Research (two `feature-researcher` agents, checked against the code): Install's step 2 already asked the names and "מי אני";
+  sex, date of birth, bottles and tummy time were asked nowhere at first run, so a new family got boy wording, no age line and
+  no vitamin D course until it found Settings. Other apps: account-first and long; NN/g: tutorials add nothing.
+- **(owner)** a warm, quick entry for tired new parents: "ברוכים הבאים" with "שלב 1 מתוך 2" before the code, then ONE long
+  screen "נעים להכיר": the parents (empty fields, no "הורה 1" to delete), who am I, the baby's name, "בן או בת?" (required,
+  nothing preselected; skipping scrolls to it and says "רק עוד דבר אחד: בן או בת? כך נדע איך לכתוב (ער או ערה).") and the
+  date of birth (optional); feeding: nursing on, expressed / formula bottles can be turned on, saved "ללא מדידה" with a line
+  that a default amount is set in Settings (no amount here, owner); a note that vitamin D is followed because "משרד הבריאות
+  ממליץ" and can be changed or stopped in Settings; a note that tummy time is turned on in Settings; "מתחילים" -> Home. One
+  `settings` save for all of it (vitamin D's course follows the date of birth by itself).
+- A phone joining a family that is set up only chooses who it is, nothing preselected (before, parent 1 was preselected and a
+  second parent who tapped "סיום" logged as the other), and saves nothing. `isNewFamily` (`src/shared/types.ts`) reads the
+  server's settings at code entry; a connected phone never reaches Install, so the existing phones see nothing new.
+- `change-reviewer`: an older family that kept "התינוק" would have looked new and a joining phone would have overwritten its
+  bottles and names -> new only if the parents, feeding and tummy time are untouched too (unit and browser tests); the
+  install screen's chips and button now 56 px. Tests: `e2e/onboarding.spec.ts`, `tests/onboarding.test.ts` (the sex, the
+  bottles' "ללא מדידה" and the gate each proven by breaking them); `install()` picks a sex; `families.spec.ts` follows the
+  new joining screen. The family message in `INSTALL.he.md` says "מסך קצר אחד". Not changed: the script log line "Settings
+  screen on first launch" in `gas.ts` (a server change; with the next one).

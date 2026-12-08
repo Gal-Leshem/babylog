@@ -83,3 +83,20 @@ export const DEFAULT_SETTINGS: Settings = {
   parents: ['הורה 1', 'הורה 2'],
   medicines: [],
 };
+
+/**
+ * (F27, owner) The family on this server was never set up: the baby's name is still the default and neither the date of
+ * birth nor the sex is set, nor any other setting a family makes. The first phone then gets the whole first-run screen; a phone joining a family that is set up
+ * (every family since F27 has a sex, every older one a name) only says who it is. Read from the server's settings when the
+ * code is entered, never from a phone pref: a phone already connected never reaches the install screen.
+ */
+export const isNewFamily = (s: Pick<Settings, 'babyName' | 'babyBirth' | 'babySex' | 'parents' | 'feeding' | 'tummy'>): boolean =>
+  s.babyName === DEFAULT_SETTINGS.babyName &&
+  !s.babyBirth &&
+  !s.babySex &&
+  // the old install screen let a family keep "התינוק": any other trace of a set-up family counts too (a first-run save
+  // writes the whole feeding object, and would undo the family's bottles)
+  s.parents[0] === DEFAULT_SETTINGS.parents[0] &&
+  s.parents[1] === DEFAULT_SETTINGS.parents[1] &&
+  s.feeding === undefined &&
+  s.tummy === undefined;

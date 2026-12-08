@@ -90,13 +90,14 @@ export async function install(page: Page, who: 1 | 2 = 1): Promise<void> {
   await page.getByTestId('name-1').fill('Parent One');
   await page.getByTestId('name-2').fill('Parent Two');
   await page.getByTestId('name-baby').fill('Baby');
+  await page.getByTestId('ob-sex-boy').click(); // (F27) required for a new family
   await page.getByTestId(`me-${who}`).click();
   await page.getByTestId('finish').click();
   await expect(page.getByTestId('home')).toBeVisible();
   await expect(page.getByTestId('banner-sync')).toBeHidden(); // first-run syncing is done
 }
 
-/** Sets up a device that is already installed against a server that already has names. */
+/** Sets up a device that is already installed against a server whose family is set up: (F27) it only says who it is. */
 export async function installExisting(page: Page, who: 1 | 2 = 2): Promise<void> {
   await page.goto('/');
   await page.getByTestId('setup-code').fill(CODE);
