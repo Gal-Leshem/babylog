@@ -91,7 +91,8 @@ whether it reads right in daily use. **F23 pumping** (feedback #11): dropped by 
 Waiting for the owner (ask when it fits, do not build before):
 1. **Families, consent at install**: on hold until the owner's legal research (`docs/BACKLOG.md`).
 
-Decided not now (owner, 27 Nov): moving a family's sheet to its own Drive (only when a family asks).
+Moving a family's sheet to its own Drive: not now (owner, 27 Nov); in the backlog as F28 (owner, 8 Dec): offer it to new
+families, needs a spec first (`docs/BACKLOG.md` F28).
 
 Waiting for something from the owner's daily use:
 2. **The next sync log** (Settings > מתקדם > "יומן סנכרון" > "העתקה"): log 6 (3 Dec, `REFACTOR_PLAN.md` section 8) was
