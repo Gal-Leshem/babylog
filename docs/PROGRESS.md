@@ -72,7 +72,7 @@ LIVE TEST PASSED, servers unchanged).
 left open), the screen starts 8 px under the status bar (was 22), Home's four button rows the same height. Live in `2d02074`
 (LIVE TEST PASSED, servers unchanged). The owner confirmed it on the phone (9 Dec): 8 px under the status bar stays. Done.
 Next: the owner
-looks at it on the phones. **F27 onboarding for a new family** (owner, 8 Dec, `docs/BACKLOG.md` F27): built (a welcome, one first-run screen, the joining phone only says who it is), shipping from `dev`; next: the owner sees it with the next family (the existing phones never see it). Then F25 own icon set.
+looks at it on the phones. **F27 onboarding for a new family** (owner, 8 Dec, `docs/BACKLOG.md` F27): built (a welcome, one first-run screen, the joining phone only says who it is; "פרטיות ותנאים" on the first screen as a window with a purple "סגירה"), shipping from `dev`; next: the owner sees it with the next family (the existing phones never see it). Then F25 own icon set.
 **F26 light motion** (6 Dec, another conversation): live with F24 stage 2 (`8dceac9`, the owner approved shipping them
 together). The owner confirmed on the phones (8 Dec): the press shows and Reduce Motion turns it off. The features skill was condensed on 7 Dec (area traps in `.claude/skills/features/traps.md`).
 
