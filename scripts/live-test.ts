@@ -9,7 +9,7 @@ import { formatLocal } from '../src/shared/tz';
  * state before the owner has approved the script once. Any other failure is a failure.
  */
 const file = join(process.env.RUNNER_TEMP ?? tmpdir(), 'server-test.json');
-const deployed = process.env.LIVE_URL ? null : (JSON.parse(readFileSync(file, 'utf8')) as { url: string; build?: string });
+const deployed = process.env.LIVE_URL ? null : (JSON.parse(readFileSync(file, 'utf8')) as { url: string; build?: string; existed?: boolean });
 const url = process.env.LIVE_URL ?? deployed!.url;
 const key = process.env.LIVE_KEY ?? process.env.FIXED_KEY ?? '';
 if (!key) throw new Error('no key for the live test');
@@ -100,6 +100,12 @@ if (!first.json) {
     console.log(`page text: ${text}`);
     console.log(await redirectTrace('POST'));
     console.log(await redirectTrace('GET'));
+    // A web app that answered before (approved long ago) and now shows a sign-in page lost its access (F28: e.g. the sheet's
+    // new owner removed the deploying account). That must fail: production would otherwise go out with an untested bundle.
+    if (deployed?.existed) {
+      console.log('FAIL  this web app existed before this run, so it was approved: a sign-in page now means it lost access');
+      process.exit(1);
+    }
     process.exit(0);
   }
   console.log(`FAIL  ping returned a non-JSON answer (HTTP ${first.status}, ${first.raw.length} chars)`);

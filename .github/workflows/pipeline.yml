@@ -168,6 +168,10 @@ jobs:
           echo "FIXED_KEY=$KEY" >> "$GITHUB_ENV"
       - run: bash scripts/status-branch.sh init
       - name: Deploy test server
+        # "[redeploy test]" in the commit message deploys the test server even when its bundle is unchanged (F28: proves the
+        # pipeline can still update a server whose sheet another account owns). Each use costs one of the 200 versions.
+        env:
+          FORCE_DEPLOY: ${{ contains(github.event.head_commit.message, '[redeploy test]') && '1' || '' }}
         run: bash scripts/run-logged.sh deploy-test npx tsx scripts/deploy-server.ts test
       - name: Live test against the test server
         run: bash scripts/run-logged.sh live-test npx tsx scripts/live-test.ts
