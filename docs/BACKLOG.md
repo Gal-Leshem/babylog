@@ -238,6 +238,15 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   delete only what it logged itself, up to 3 hours after; never what the parents or caregivers logged. Entries waiting on a
   phone whose access ended: an edge case to the owner (default proposed: refused, the phone says access ended). The rest
   of the temporary role's permissions: to be specified next.
+  **Owner, 9 Dec 2026 (the temporary role, approved):** a waiting entry refused once access ended: yes (the phone says
+  access ended). The babysitter opens a link in Safari, no install and no code. Invite: Settings > "בני המשפחה" >
+  "הזמנת בייביסיטר"; the person creating the link (a parent or a permanent caregiver) gives the name then (default
+  "בייביסיטר 1" / "בייביסיטר 2"), and every entry is logged under that name; up to two at once; the link works once; access
+  ends 24 hours after the link was CREATED (opened or not); no extend button (a new link); the page shows whether it was
+  opened, the time left and "ביטול גישה" (at once). Screens: Home as a parent; History the last 48 hours, editing or
+  deleting only its own entries up to 3 hours after; Summary (insights, "ביקור רופא") hidden; Settings only the phone's own
+  preferences (night, motion), no family settings, medicines editing, feedback or "בני המשפחה"; no Siri. Its entries stay in
+  the log under its name after access ends; the double guard works against it. Next: mockups (day, night, 560), then the spec.
 - **F16 Questions instead of insight cards (owner: liked)**: every insight is a question with a short answer, grouped by topic
   (feeding, sleep, diapers, general, visit); each parent picks the questions that interest them ("בחירת שאלות", "לא להציג
   יותר"), and a "הציעו שאלה" link sends a suggestion through the feedback. Mockups shown (owner liked the design).
