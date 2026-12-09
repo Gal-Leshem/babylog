@@ -1465,6 +1465,7 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   with the old pipe).
 - Live in `5ca3381`: `dev` green 3 min 53 s after the push, the whole ship (`dev`, `main`, site, production, families) 8 min 5 s
   (was about 21); LIVE TEST PASSED, prod and the family server unchanged since 9aa9ec3.
-- Not changed, for the owner to decide: `main` runs the same tests again for a commit that already passed them on `dev`
-  (about 4 more minutes per ship now; that second run failed on a racy test four times since 26 Nov: 26 Nov twice, 5 and 7 Dec, each
-  then fixed). Skipping it would make a ship faster but drop that second run.
+- `main` keeps running the tests again for a commit that already passed them on `dev` **(owner, 9 Dec, as recommended)**:
+  skipping it would save only about 2 minutes now (the live test on `main`, about 2 minutes, still runs and production waits
+  for it), and that second run failed on a racy test 4 times in 55 `main` runs since 26 Nov (26 Nov twice, 5 and 7 Dec; each
+  time the same commit had passed on `dev`; all test races, each then fixed). Not built: a third shard (about 40 s a run).

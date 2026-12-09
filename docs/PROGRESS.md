@@ -84,7 +84,8 @@ together). The owner confirmed on the phones (8 Dec): the press shows and Reduce
 **Faster pipeline** (owner, 9 Dec: "faster, without weakening the tests"): every browser test read; none cut; the suite runs in
 four parts at once with a check that every test ran at both speeds (`CHANGELOG.md` 9 Dec); two tests made safe across
 midnight; `ship.sh` reads the bigger report whole. Live in `5ca3381` (LIVE TEST PASSED; servers unchanged since 9aa9ec3):
-a `dev` run 4 minutes (was 10), a ship 8 (was 21). Next: the owner decides whether `main` keeps re-running the tests that already passed on `dev` (kept for now).
+a `dev` run 4 minutes (was 10), a ship 8 (was 21). Owner (9 Dec): `main` keeps running the tests again (skipping
+it would save only about 2 minutes; that second run caught 4 racy tests since 26 Nov). Done.
 
 Next up: nothing in progress. **F21 tummy time** is live (30 Nov): off until the owner turns it on in Settings > "פעילות"
 (shared by both phones; goal and icon there); decisions and what is not in this version in `docs/BACKLOG.md` F21; F21b
