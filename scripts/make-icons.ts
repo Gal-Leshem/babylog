@@ -1,30 +1,61 @@
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 
-/** Renders the app icon (a crescent moon and a star on dark blue) to PNG files in public/. */
-const svg = (inset: number) => `
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" fill="#0b1630"/>
-  <g transform="translate(256 256) scale(${1 - inset}) translate(-256 -256)">
-    <path d="M300 96a160 160 0 1 0 116 270A130 130 0 0 1 300 96z" fill="#f3d9a4"/>
-    <circle cx="372" cy="150" r="14" fill="#f3d9a4"/>
-    <circle cx="420" cy="214" r="8" fill="#f3d9a4"/>
-  </g>
-</svg>`;
+/**
+ * (F25, owner 9 Dec) Renders the app icon (the sleepy moon cradling a swaddled baby, drawn with an image model) from its
+ * source `docs/design/icons/appicon/appicon-1024.png` to the PNG files in public/. The maskable icon (Android crops it to a
+ * circle) shrinks the picture into the middle and continues the background: the picture's own left-edge column (its
+ * vertical gradient) stretched across the square.
+ */
+const SOURCE = 'docs/design/icons/appicon/appicon-1024.png';
+const src = `data:image/png;base64,${readFileSync(SOURCE).toString('base64')}`;
 
 const jobs: [string, number, number][] = [
-  ['public/icon-512.png', 512, 0],
-  ['public/icon-192.png', 192, 0],
-  ['public/apple-touch-icon.png', 180, 0],
-  ['public/icon-maskable-512.png', 512, 0.22],
+  ['public/icon-512.png', 512, 1],
+  ['public/icon-192.png', 192, 1],
+  ['public/apple-touch-icon.png', 180, 1],
+  ['public/icon-maskable-512.png', 512, 0.78],
 ];
 
 const browser = await chromium.launch();
-for (const [file, size, inset] of jobs) {
-  const page = await browser.newPage({ viewport: { width: size, height: size } });
-  await page.setContent(`<style>html,body{margin:0}svg{width:${size}px;height:${size}px;display:block}</style>${svg(inset)}`);
-  writeFileSync(file, await page.screenshot({ type: 'png' }));
-  await page.close();
+const page = await browser.newPage();
+for (const [file, size, scale] of jobs) {
+  const data = await page.evaluate(
+    async ({ src, size, scale }) => {
+      const img = new Image();
+      img.src = src;
+      await img.decode();
+      const c = document.createElement('canvas');
+      c.width = c.height = size;
+      const g = c.getContext('2d')!;
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(img, 2, 0, 1, img.height, 0, 0, size, size); // the background's gradient, edge to edge
+      const s = size * scale;
+      if (scale === 1) g.drawImage(img, 0, 0, size, size);
+      else {
+        // the shrunk picture's edges fade into the stretched background, so no square seam shows inside the circle
+        const o = document.createElement('canvas');
+        o.width = o.height = s;
+        const og = o.getContext('2d')!;
+        og.drawImage(img, 0, 0, s, s);
+        og.globalCompositeOperation = 'destination-out';
+        const f = s * 0.12;
+        for (const [x0, y0, x1, y1, rx, ry, rw, rh] of [
+          [0, 0, f, 0, 0, 0, f, s], [s, 0, s - f, 0, s - f, 0, f, s], [0, 0, 0, f, 0, 0, s, f], [0, s, 0, s - f, 0, s - f, s, f],
+        ] as const) {
+          const gr = og.createLinearGradient(x0, y0, x1, y1);
+          gr.addColorStop(0, 'rgba(0,0,0,1)');
+          gr.addColorStop(1, 'rgba(0,0,0,0)');
+          og.fillStyle = gr;
+          og.fillRect(rx, ry, rw, rh);
+        }
+        g.drawImage(o, (size - s) / 2, (size - s) / 2);
+      }
+      return c.toDataURL('image/png');
+    },
+    { src, size, scale },
+  );
+  writeFileSync(file, Buffer.from(data.split(',')[1]!, 'base64'));
 }
 await browser.close();
 console.log('icons written');
