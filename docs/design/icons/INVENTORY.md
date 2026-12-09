@@ -11,7 +11,9 @@ the emoji itself: a drawn icon is looked up by that emoji, so the data, the serv
 Drawn 9 Dec, the owner's picks in `docs/design/icons/batch1/` (512 px, transparent, cleaned of stray specks):
 nursing_left the long-hair one without a bun (sheet 1, cell 1); pee, poop, sleep, bottle, formula from sheet 1; wake and
 vitamin_d from sheet 3 (vitamin D: the round sun WITHOUT a "D", owner); medicine, tummy, note from sheet 2.
-nursing_right: the mirror of nursing_left (proposed, the owner to confirm).
+nursing_right: the mirror of nursing_left (owner, 9 Dec: "a mirror image is great"; the app flips the picture, no own file).
+Build (owner, 9 Dec): all together, once batches 2 and 3 are drawn, with the app icon (the phones re-add the app once).
+The master sheet for every later batch: `docs/design/icons/master.png`.
 | id | today | meaning (Hebrew in the app) | where | status |
 |---|---|---|---|---|
 | nursing_left | 🤱 | הנקה שמאל (owner, 8 Dec: its own icon; likely the mirror of the right one) | Home, History, Summary, toast | drawn |

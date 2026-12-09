@@ -88,7 +88,7 @@ The rendering of Round 0's **A (Sticker)** with the colouring of **C (Storybook 
   star each its own colour), with a few slightly darker inner shapes for depth (a fold, a shadow side), never muddy.
 - References (repository, these are style references, not icons to reuse): `docs/design/icons/reference/round0-a-sticker.png`
   for the outline, highlight, face and proportions; `docs/design/icons/reference/round0-c-storybook.png` for the colours.
-Once batch 1 is approved, its sheet becomes the master sheet and replaces both references. After that, always match the approved master sheet (`docs/design/icons/master.png`, branch
+Batch 1 is approved (9 Dec): its icons are the master sheet (`docs/design/icons/master.png`) and replace both references. After that, always match the approved master sheet (`docs/design/icons/master.png`, branch
 `dev` of the repository) in colour, outline, shading, face, size and level of detail. When a new icon and the master sheet
 disagree, the master sheet wins.
 
