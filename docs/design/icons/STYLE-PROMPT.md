@@ -132,7 +132,7 @@ repository's list of what is still missing is `docs/design/icons/INVENTORY.md` (
 6. **Never upload before the owner approves the batch in this chat.**
 
 ## 9. Uploading an approved batch to the repository
-Repository `gal-leshem/babylog`, branch **`icons-inbox`** only (create it from `dev` if it does not exist). Never commit to
+The BabyLog repository (the one this chat can reach), branch **`icons-inbox`** only (create it from `dev` if it does not exist). Never commit to
 `dev` or `main`, never change anything outside `design/icons/inbox/`.
 ```
 design/icons/inbox/<YYYY-MM-DD>-<batch>/        e.g. design/icons/inbox/2026-12-09-batch1/
