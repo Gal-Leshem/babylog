@@ -24,7 +24,7 @@ Adding a family, the owner's steps: `docs/INSTALL.he.md` ("משפחה נוספת
 - `scripts/deploy-skip.ts`
 - `scripts/mock-server.ts`
 - `.github/workflows/pipeline.yml`
-- `scripts/ship.sh`
+- `scripts/ship.sh`, `scripts/ship-lib.sh`
 - `e2e/families.spec.ts`
 - `docs/MULTI_FAMILY_PLAN.md`
 - `docs/INSTALL.he.md`
@@ -111,6 +111,11 @@ Removing: drop the id from `families.json` (no more deploys), the owner deletes 
   read from the "שימוש" tab ends yesterday.
 - The labels the owner gives families on the phone may be real names, and they head the copied texts ("== label ==") -> never
   copy a pasted feedback or usage text's labels into the repository; write "a family".
+
+- (9 Dec) `ship.sh` waited forever for `dev` reports that were there: under `pipefail`, `git show | grep -q` killed `git show`
+  with SIGPIPE once the `test` report (the logs of every browser part, about 100 KB) outgrew a pipe's buffer -> reports are
+  read whole (`scripts/ship-lib.sh`, `tests/ship-lib.test.ts` with a 400 KB report); in a `pipefail` script never pipe into a
+  reader that stops early (`grep -q`, `head`) where the exit code counts.
 
 ## Verify
 `tests/families.test.ts`, `tests/quota.test.ts`, the built `--family` bundle in `tests/gas.test.ts`, `e2e/families.spec.ts`.

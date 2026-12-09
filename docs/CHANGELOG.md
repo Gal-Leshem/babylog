@@ -1456,6 +1456,13 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   page's day (`pinPageDay`) or read the server's last two days; every check is as before. (A harness that shifts node's `Date`
   must leave Playwright's own library on the real clock: its clock API converts page times with it, and the page moved by the
   shift.)
+- The first `dev` run of it (`a899f40`): `test` report 3 min 27 s after the push (was about 10 min); 354 of 354 at both speeds;
+  the parts 115, 83, 153 and 121 s, their setup about 25 s each. Then `ship.sh` waited for ever for those `dev` reports, which
+  were there: it read them with `git show | grep -q` under `pipefail`, and the `test` report (now about 100 KB, the logs of
+  every part) outgrew a pipe's buffer, so `grep -q` stopping early killed `git show` (SIGPIPE) and the report read as
+  missing. Stopped before `main`; the reading moved to `scripts/ship-lib.sh` (each report read whole), with
+  `tests/ship-lib.test.ts` (a 400 KB report, the right branch's report of a commit, none for another commit; both failed
+  with the old pipe).
 - Not changed, for the owner to decide: `main` runs the same tests again for a commit that already passed them on `dev`
   (about 4 more minutes per ship now; that second run failed on a racy test four times since 26 Nov: 26 Nov twice, 5 and 7 Dec, each
   then fixed). Skipping it would make a ship faster but drop that second run.

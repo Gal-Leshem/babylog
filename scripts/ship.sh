@@ -17,13 +17,7 @@ repo=$(basename "$remote")
 site="https://$(echo "$owner" | tr '[:upper:]' '[:lower:]').github.io/$repo/version.json"
 
 fetch() { git fetch -q origin '+refs/heads/ci-status:refs/remotes/origin/ci-status' 2>/dev/null; }
-# report commit for <job> <ref>, or nothing
-rep() {
-  for c in $(git log origin/ci-status --format='%h %s' | grep "report: $1 $H" | awk '{print $1}'); do
-    git show "$c:reports/$1.json" | grep -q "\"ref\": \"$2\"" && { echo "$c"; return; }
-  done
-}
-status() { git show "$1:reports/$2.json" | grep -o '"status": "[a-z]*"' | head -1 | cut -d'"' -f4; }
+source scripts/ship-lib.sh # rep, status, report
 wait_for() { # wait_for <ref> <jobs...>
   local ref=$1; shift
   for _ in $(seq 1 90); do
@@ -35,7 +29,7 @@ wait_for() { # wait_for <ref> <jobs...>
       s=$(status "$c" "$j")
       if [ "$s" != success ]; then
         echo "$ref $j: $s"
-        git show "$c:reports/$j.json" | grep -E "FAIL|Error|failed" | head -12
+        report "$c" "$j" | grep -E "FAIL|Error|failed" | head -12
         return 1
       fi
     done
