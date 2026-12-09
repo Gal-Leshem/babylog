@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { bundleHash, deployedAs, describeAs } from './deploy-skip';
 import { familyEnv } from './families';
-import { describeDeployments } from './google-api';
+import { describeDeployments, sheetAccess } from './google-api';
 
 /**
  * Deploys the Apps Script server (creates the sheet + script on first run).
@@ -132,7 +132,14 @@ try {
 } catch (e) {
   console.log(`could not describe deployments: ${e instanceof Error ? e.message : String(e)}`);
 }
+// F28 (ownership transfer of a family's sheet, tried first on the test server): who owns the bound sheet now. Counts only.
+try {
+  console.log(await sheetAccess(join(authDir, '.clasprc.json'), scriptId));
+} catch (e) {
+  console.log(`sheet access: could not read: ${e instanceof Error ? e.message : String(e)}`);
+}
 
 // 4. Hand the (secret) URL to later steps of this job only
-writeFileSync(join(outDir, `server-${env}.json`), JSON.stringify({ url: `https://script.google.com/macros/s/${deploymentId}/exec`, build: servedBuild }));
+// `existed`: the web app was there before this run, so its owner approved it long ago and a sign-in page from it is a failure
+writeFileSync(join(outDir, `server-${env}.json`), JSON.stringify({ url: `https://script.google.com/macros/s/${deploymentId}/exec`, build: servedBuild, existed: webApps.length > 0 }));
 console.log(`${env} server deployed${servedBuild === sha ? '' : ` (unchanged since ${servedBuild})`}`);
