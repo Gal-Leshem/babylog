@@ -262,6 +262,13 @@ Hebrew sleep shortcuts are picked by the baby's sex in the settings. Shortcuts m
   colour: amber (default) or dim red (`data-tint='red'` on `<html>`). In red, colour emoji are tinted with a CSS filter; every emoji the app
   shows must sit in an element with class `ico`, `hi`, `ti` or `emo` so the tint reaches it. The theme is applied before the first paint
   by an inline script in `index.html` (same rule as `src/app/theme.ts`, checked by `tests/theme.test.ts`); change both together.
+- **Own icons (F25):** the code keeps emoji as keys (stored medicine and tummy choices, copied texts, tests, older phones);
+  `Emo` (`src/app/Emo.tsx`) draws each emoji that has a picture (`EMOJI_ICON` in `src/app/icons.ts`, variants `wake`,
+  `formula`, `right`) as an `<img>` with the emoji kept as hidden text, inside the tint classes above. The pictures are
+  `src/app/icons/*.webp` (120 px, made by `scripts/icons-build.ts` from `docs/design/icons/batch*/`), hashed files precached
+  by the service worker (`globPatterns` includes `webp`; `assetsInlineLimit` never inlines them). An emoji without a picture
+  shows as itself and is listed in `docs/design/icons/INVENTORY.md` (`tests/icons.test.ts`). The home-screen icon is
+  `public/icon-*.png` / `apple-touch-icon.png` (`scripts/make-icons.ts`); iOS copies it only when the app is added.
 - **Summary tab:** a switch between "סיכום" (the day table, then the week at a glance: timeline and daily counts, `Week.tsx`)
   and "תובנות" (questions, `Insights.tsx` + `src/app/questions.ts`), remembered per phone (`summaryView`). A question is
   automatic (shown once `insights().progress` says it has enough data) unless the parent turned it on or off by hand on this

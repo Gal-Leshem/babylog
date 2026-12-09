@@ -533,15 +533,11 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   the sleep tile has no title, its sun or moon on top, then "ער כבר" / "ישן כבר"; the medicine tile's dot is gone (unclear),
   and a dose not yet given reads "עדיין לא קיבל" / "עדיין לא קיבלה" instead of a bare "עדיין לא" (several medicines keep
   "חסר: ..." and "ועוד N", which name what is missing).
-- **F25 The app's own icon set (owner, 5 Dec; the owner makes it with an image model)**: replace emoji with a set of our own,
-  drawn in one style, for every activity and choice in the app. Needs, before drawing: the full list of icons in use (`KIND_ICON`
-  in `src/app/labels.ts`, the medicine and tummy icon choices, Settings, the summary and question cards, the tab bar); one style
-  (line or soft filled, stroke width, corner radius, a 24 px grid) that reads both on the pastel circles by day and in amber or
-  red at night (one colour, so the night tint works without the emoji filter); SVG output (an image model draws a picture, so a
-  vector pass is needed: trace and clean by hand, or redraw as paths), checked at 18 px and 30 px; the parents' own choices
-  (a medicine's or tummy time's icon) need either enough drawn choices or emoji kept for them; licence: our own drawings, or
-  a free set (Tabler, MIT, was used in the round 2 mockup) as a base. Then mockups, then build: one icon component, an older
-  phone keeps working (the stored data holds no icons, only types and the parents' emoji choices).
+- **F25 The app's own icon set (owner, 5 Dec; the owner makes it with an image model)**: **done, live 9 Dec** (`69a72d6`).
+  The owner's decisions changed the first plan: colour pictures like the emoji (not one-colour SVG), the parents' choices drawn
+  too, the iOS emoji as each icon's inspiration; see `docs/CHANGELOG.md` (9 Dec) and `docs/design/icons/`. Later (owner):
+  the gender-neutral families, drawn and kept in `docs/design/icons/later/` for when the app is offered more widely.
+  (The F24 stage 2 rounds below stayed under this item.)
   **Stage 2, round 1 (6 Dec, sent; day only, night unchanged):** History: the filter chips in one row that scrolls sideways
   (the chosen one dark), each day's entries in a white card, every icon in a circle of its kind's colour, the time on the
   left in bold. Summary: the age line in a white card with the sprout in a green circle; the day table as four cards by

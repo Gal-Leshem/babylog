@@ -71,6 +71,9 @@ is reviewed against every skill that owns the file.
   made "90 ml", a bottle nobody gave).
 
 ## Owner decisions in force (newest first; history in `docs/CHANGELOG.md`, F15-F18 rounds in `docs/BACKLOG.md`)
+- Own icons (F25, owner, 8 and 9 Dec; `docs/design/icons/`): 52 drawn in colour in one locked style, each inspired by its iOS
+  emoji; the right side = the left mirrored; formula = the bottle with a scoop; the app icon is the sleepy moon with a swaddled
+  baby, no nightcap. Gender-neutral families are drawn for later (`later/`), not in the app until the owner asks.
 - Onboarding (F27, owner, 8 Dec; details `docs/BACKLOG.md` F27): one first-run screen for a new family (sex required, nothing
   preselected; bottles "ללא מדידה", no amount); a joining phone only chooses who it is. Gate `isNewFamily`, server settings.
 - Visit report (owner, 8 Dec): tummy time not done daily is said as days ("ב-2 מתוך 7 ימים") with the usual minutes
@@ -82,18 +85,11 @@ is reviewed against every skill that owns the file.
   in the visit report a medicine's icon follows its name.
 - Feedback as a Settings category (owner, 7 Dec): "🐞 משוב" / "באג, רעיון או שאלה" above "מתקדם", opening the feedback screen
   itself (back "› הגדרות"), to encourage feedback; no button for it inside "מתקדם". Settings categories: `openSettings(page, cat)` in tests.
-- Visit (F17, 7 Dec; every decision and the research in `docs/BACKLOG.md` F17): Summary's third part "ביקור רופא" (`Visit.tsx`).
-  Questions in the sheet's own tab, read when the part opens (`visitList` / `visitAdd` / `visitDelete` / `visitEdit`; never in
-  the settings or the sync); ✎ edits in place ("· נערכה"), ✕ deletes at once. The report: whole days to yesterday (default 7,
-  at most `VISIT_MAX_DAYS` = 92, never before birth, the date not remembered), the basis "יש רישום ב-X מתוך Y ימים", a card
-  per subject with the family's medians over days with any entry, never a norm; missing data said in the row ("אין רישום",
-  never "בדרך כלל 0"). Counting in `src/shared/visit-report.ts`, words in `src/app/visitRows.ts`; "📋 העתקת הדו״ח והשאלות"
-  copies `visitCopyText`. A visit record only if asked after the owner's visits.
-- Light motion (F26, owner, 6 Dec): the press (button 0.95, circle pops with `flash`), the toast rises and fades out in place,
-  a new row of the recent list eases in, the tummy dot that just filled pops, windows rise (`.sheet-backdrop` / `.sheet`);
-  no tab fade; night the same as day; off by this phone's switch (Settings "תנועות עדינות", `prefs.motion`,
-  `data-motion="off"`) or the phone's Reduce Motion. All in `src/app/motion.css`: transform and opacity only, never in the
-  way of a log or the double-tap guard; the toast's box never moves during the tap shield.
+- Visit (F17, 7 Dec; every decision in `docs/BACKLOG.md` F17): Summary's "ביקור רופא" (`Visit.tsx`): the parents' questions
+  in the sheet's own tab (never in the sync), the report over whole days to yesterday with the family's medians, never a norm,
+  missing data said in the row; counting `src/shared/visit-report.ts`, words and the copy `src/app/visitRows.ts`.
+- Light motion (F26, owner, 6 Dec; details in `docs/CHANGELOG.md`): press, toast, new recent row, tummy dot, windows; all in
+  `src/app/motion.css`, transform and opacity only, never in the way of a log; off by `prefs.motion` or Reduce Motion.
 - Soft look (F24, owner, 5 to 7 Dec; every detail in `docs/BACKLOG.md` F24, the way back in `docs/design/README.md`):
   one tone per kind (`toneOf` in `labels.ts`, `t-<tone>` classes with `--c` / `--t` / `--d` / `--k`) and **every Home
   kind clearly apart** (`e2e/soft.spec.ts` deltaE: circle >= 12, tint >= 6; a new kind or colour must pass it); emoji in
@@ -124,7 +120,7 @@ is reviewed against every skill that owns the file.
 - Feedback list: the owner pastes it when they want; never ask; recognise items by #number. The owner's private notes are
   used only for structure, never stored.
 
-## Learned (general traps; the traps of each area are in `traps.md`: read its section before working there)
+## Learned (general traps; the traps of each area, and of tests and mockups, are in `traps.md`: read its section first)
 - Tests about "today" or seeded dates: see "Learned across domains" in `CLAUDE.md` (`pinPageDay`, seed relative to today).
 - A browser test must wait for the state it means, not for a text shown one step earlier. Playwright `toBeVisible` ignores
   opacity: a toast that "went" is invisible but present -> check `data-gone`.
@@ -133,16 +129,12 @@ is reviewed against every skill that owns the file.
 - Proving a test: `git stash push src/` alone failed the build and the old build "passed" -> stash `src/` and `tests/`
   together; a `sed` replacement with `&` in it inserts the matched text (a garbled line, a failed build, the old build
   passing) -> break a fix with an exact replace and read `build=0` before the run; rebuild before every run after a break.
+  `git stash` leaves a NEW test file behind: its import of the stashed code failed the build (F25) -> move it aside too.
+- (F25) A regex that moved emoji into `Emo` matched only `{expr}` and one character range: the visit screen's ❓ stayed an
+  iOS emoji (the review and the owner caught it) -> after a mechanical conversion, a test that scans for what is left.
 - An old browser test encoded an owner rule later replaced -> find the tests of the old rule and say which decision replaced it.
 - `npx prettier` reformatted whole files -> never run it; edit only the lines you mean.
-- A sheet behind the tab bar on iPhone could not be reproduced in Chromium -> test that the sheet is not inside `.main` and
-  that `elementFromPoint` at its button hits the button.
 - The phone stored question states but did not read them back -> unit-test the round trip of anything stored.
-- The fake Google runtime had no 26-column limit, the real sheet has -> model real limits in `tests/gas-fake.ts` before trusting it.
-- Mock server `delay` of 10 s or more makes regular checks time out -> slow only the taps with `opsDelay`.
-- Mockups: a temporary `e2e/zz-*.spec.ts` that screenshots the real app to the scratchpad, moved out before any commit; the
-  combined sheet embeds images as `data:` URIs (`file://` stays blank); Hebrew in a `.grid` button badge needs `dir="rtl"`.
-  Real screenshots with realistic data find what tests do not (F17's "בדרך כלל 0").
 
 ## Verify
 `npm test`, `npm run typecheck`, `npm run build && npx playwright test --trace off` (one Playwright run at a time), and for layout
@@ -154,8 +146,9 @@ or timing also `MOCK_DELAY=250` and the three heights. Screenshots of the change
   for the owner: nothing.
 - F11 Siri shortcuts: built and signed; the owner's test on the phones is on hold (owner).
 - F8: which questions get used (usage counts per question in the "שימוש" tab).
-- F25 own icon set (the owner with an image model). F27 onboarding: live, the owner tries it with the next family.
-  F26: check on the phones that the press shows and that Reduce Motion turns it off in the installed app.
+- F25 own icons: live 9 Dec (`69a72d6`). A new emoji goes on the missing list; the owner has it drawn (`STYLE-PROMPT.md`).
+  The phones' home-screen icon changes only when the app is added again (iOS keeps its copy): the owner's choice, no rush.
+- F27 onboarding: live, the owner tries it with the next family.
 - F21b: keeping the tummy time sources current (a monthly check of links and quotes; research first, `docs/BACKLOG.md`).
 
-Last reviewed: 8 December 2026 (F27 onboarding; before it feedback #19, the sync pill and equal button rows).
+Last reviewed: 9 December 2026 (F25 own icons live; before it F27 onboarding).

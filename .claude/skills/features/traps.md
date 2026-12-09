@@ -111,3 +111,15 @@ Read the section of the area you are about to touch (the general traps stay in `
 - (#19, reviewer) The pill's coverage test measured only the offline words; the widest words (server error, entries waiting,
   the old time) were never measured -> a floating element is tested in the widest state it can show, and its text clips
   ("…") rather than spill outside its box.
+
+## Tests and mockups (moved from the skill, 9 Dec)
+- The fake Google runtime had no 26-column limit, the real sheet has -> model real limits in `tests/gas-fake.ts` before trusting it.
+- Mock server `delay` of 10 s or more makes regular checks time out -> slow only the taps with `opsDelay`.
+- Mockups: a temporary `e2e/zz-*.spec.ts` that screenshots the real app to the scratchpad, moved out before any commit; the
+  combined sheet embeds images as `data:` URIs (`file://` stays blank); Hebrew in a `.grid` button badge needs `dir="rtl"`.
+  Real screenshots with realistic data find what tests do not (F17's "בדרך כלל 0").
+- A sheet behind the tab bar on iPhone could not be reproduced in Chromium -> test that the sheet is not inside `.main` and
+  that `elementFromPoint` at its button hits the button.
+- (F25) Icon mockups before a build: replace the emoji text nodes with the drawn PNGs as `data:` URLs in a temporary spec
+  (never on the live DOM of a committed test: Preact keeps its text nodes); cut a sheet by shapes (each opaque shape to the cell
+  its centre falls in), never by a fixed grid (it cut off the bottles' teats), and look at every icon whole on white and on the night colour before sending.

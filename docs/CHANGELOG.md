@@ -1400,5 +1400,9 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   the conversion that way; the owner saw it in the screenshots too).
 - **(owner)** Gender-neutral families drawn for later (two dads, two moms, two parents of no stated gender; with the baby and
   without): `docs/design/icons/later/`, in the master sheet, not in the app.
+- Tested: `tests/icons.test.ts` and `e2e/icons.spec.ts` (Home's icons and variants, every screen's files load, the night's
+  red tint) failed without the change; 543 unit and 352 browser tests, also with `MOCK_DELAY=250`. Live in `69a72d6`: LIVE
+  TEST PASSED, prod and the family server unchanged since `9aa9ec3`. The phones get the icons at their next return; the
+  home-screen icon only when the app is added again (iOS keeps its copy): the owner's choice.
 - Found on the way: the image chat's prompt named the repository with its account; the privacy test caught it before `dev`,
   and the prompt now names it without the account (the earlier text stays in the session branch's pushed history).
