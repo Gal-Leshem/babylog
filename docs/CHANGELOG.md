@@ -1382,3 +1382,20 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
 - F13 widened from push notifications to turning BabyLog into a real installed app with what only such an app can do
   (notifications and more); very low priority, deep research before any proposal.
 - The first family: the owner is in touch with them and passes on their notes; the sessions no longer follow it.
+
+## 9 December 2026: F25 own icons in the app (owner)
+- **(owner)** The set: 50 icons drawn by the owner with an image model in one locked style (sticker outline, gloss, a kawaii face,
+  the colours of the round-0 storybook option), each inspired by the iOS emoji it replaces; nursing on the right is the left one
+  mirrored; formula is the bottle with a scoop; the app icon is the sleepy moon cradling a swaddled baby, without a nightcap
+  (four rounds). Inventory, the image chat's skill and every source: `docs/design/icons/`.
+- The code keeps the emoji as keys (stored medicine and tummy choices, copied texts, tests, an older phone: nothing changes in
+  the data or the server); `Emo` (`src/app/Emo.tsx`) draws each emoji that has an icon (`EMOJI_ICON` in `src/app/icons.ts`)
+  and keeps the emoji as hidden text. Variants where one emoji has two drawings: the wake-up's sun (a bare ☀️ is vitamin D),
+  the formula bottle, the right side (`kindVariant`). The files are 120 px WebP (`scripts/icons-build.ts`, about 240 KB for 49),
+  precached by the service worker and never inlined into the script. The night's red tint covers them through their wrappers.
+- Not drawn yet, shown as the emoji until they are: 👶 and 👋 (F27's welcome, built meanwhile) and ℹ️ (the Insights note, missed
+  by the first inventory). `tests/icons.test.ts` fails on a new emoji in the code that is neither drawn nor listed under
+  "Added by later features" in `INVENTORY.md`, and on a drawn emoji written as plain text between tags (the review found the
+  visit screen's ❓ missed by the conversion that way).
+- Found on the way: the image chat's prompt named the repository with its account; the privacy test caught it before `dev`,
+  and the prompt now names it without the account (the earlier text stays in the session branch's pushed history).

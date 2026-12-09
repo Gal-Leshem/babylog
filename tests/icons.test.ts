@@ -47,6 +47,18 @@ describe('own icons (F25)', () => {
     expect(missing.map(([e, where]) => `${e} ${where}`)).toEqual([]);
   });
 
+  it('no drawn emoji is written as plain text between tags in a screen (it would show as the iOS emoji)', () => {
+    const raw: string[] = [];
+    for (const p of walk('src/app').filter((f) => f.endsWith('.tsx'))) {
+      for (const [i, line] of readFileSync(p, 'utf8').split('\n').entries()) {
+        for (const m of line.matchAll(/>\s*([^<>{}]*\p{Extended_Pictographic}[^<>{}]*)</gu)) {
+          for (const e of m[1]!.match(/\p{Extended_Pictographic}/gu) ?? []) if (EMOJI_ICON[iconKey(e)]) raw.push(`${e} ${p}:${i + 1}`);
+        }
+      }
+    }
+    expect(raw).toEqual([]);
+  });
+
   it('the variants: the wake-up sun, the formula bottle, nursing on the right mirrored', () => {
     expect(iconOf('☀️')?.id).toBe('vitamin_d');
     expect(iconOf('☀')?.id).toBe('vitamin_d'); // an older medicine stored without U+FE0F

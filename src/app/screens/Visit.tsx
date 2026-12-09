@@ -208,7 +208,9 @@ export function Visit() {
     <div data-testid="visit">
       <VisitRange from={from} onChange={setFrom} />
       <div class="qsec">
-        <span class="ico">❓</span> שאלות לביקור
+        <span class="ico">
+            <Emo s="❓" />
+          </span> שאלות לביקור
       </div>
       <div class="q vq" data-testid="visit-questions">
         {list === null ? (
