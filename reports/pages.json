@@ -1,10 +1,10 @@
 {
   "job": "pages",
   "status": "success",
-  "sha": "30a2d5d",
+  "sha": "0065e8f",
   "ref": "main",
-  "at": "2026-12-09T10:34:44.272Z",
-  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/48280858717",
+  "at": "2026-12-09T11:02:11.207Z",
+  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/48285718958",
   "logs": {
     "build-app": [
       "transforming...",
@@ -13,7 +13,7 @@
       "computing gzip size...",
       "dist/registerSW.js                                    0.13 kB",
       "dist/manifest.webmanifest                             0.46 kB",
-      "dist/index.html                                       1.77 kB │ gzip:  0.85 kB",
+      "dist/index.html                                       1.77 kB │ gzip:  0.84 kB",
       "dist/assets/tab_history-GUvoGIlc.webp                 3.29 kB",
       "dist/assets/tab_summary-CjdHAlK1.webp                 3.36 kB",
       "dist/assets/balloon-DVoocvL5.webp                     3.41 kB",
@@ -75,13 +75,13 @@
       "dist/assets/rubik-latin-600-normal-7iWW07_k.woff2    19.06 kB",
       "dist/assets/rubik-latin-700-normal-D-tMm-eS.woff2    19.11 kB",
       "dist/assets/index-CJ_cHDE6.css                       65.06 kB │ gzip: 12.34 kB",
-      "dist/assets/index-Bzz6sylD.js                       296.36 kB │ gzip: 92.65 kB",
+      "dist/assets/index-Cdsplq8K.js                       296.76 kB │ gzip: 92.76 kB",
       "",
-      "✓ built in 180ms",
+      "✓ built in 222ms",
       "",
       "PWA v2.0.0",
       "mode      generateSW",
-      "precache  70 entries (676.46 KiB)",
+      "precache  70 entries (676.84 KiB)",
       "files generated",
       "  dist/sw.js",
       "  dist/workbox-9c191d2f.js",
@@ -100,7 +100,7 @@
       "npm warn deprecated glob@11.1.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting [email]",
       "npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting [email]",
       "",
-      "added 657 packages, and audited 658 packages in 5s",
+      "added 657 packages, and audited 658 packages in 9s",
       "",
       "210 packages are looking for funding",
       "  run `npm fund` for details",
@@ -114,7 +114,7 @@
       "  npm audit fix --force",
       "",
       "Run `npm audit` for details.",
-      "took 5s"
+      "took 9s"
     ],
     "privacy": [
       "+ npm run privacy",
@@ -127,15 +127,15 @@
     ],
     "publish": [
       "+ bash scripts/publish-pages.sh",
-      "published 30a2d5d to gh-pages",
+      "published 0065e8f to gh-pages",
       "took 2s"
     ],
     "verify": [
       "+ node scripts/verify-pages.mjs",
-      "attempt 1: serves daba4fe, waiting for 30a2d5d",
-      "attempt 2: serves daba4fe, waiting for 30a2d5d",
-      "attempt 3: serves daba4fe, waiting for 30a2d5d",
-      "site is live and serves 30a2d5d",
+      "attempt 1: serves 30a2d5d, waiting for 0065e8f",
+      "attempt 2: serves 30a2d5d, waiting for 0065e8f",
+      "attempt 3: serves 30a2d5d, waiting for 0065e8f",
+      "site is live and serves 0065e8f",
       "took 30s"
     ]
   }
