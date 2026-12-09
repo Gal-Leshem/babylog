@@ -13,7 +13,7 @@ nursing_left the long-hair one without a bun (sheet 1, cell 1); pee, poop, sleep
 vitamin_d from sheet 3 (vitamin D: the round sun WITHOUT a "D", owner); medicine, tummy, note from sheet 2.
 nursing_right: the mirror of nursing_left (owner, 9 Dec: "a mirror image is great"; the app flips the picture, no own file).
 Build (owner, 9 Dec): all together, once batches 2 and 3 are drawn, with the app icon (the phones re-add the app once).
-The master sheet for every later batch: `docs/design/icons/master.png` (all 55 drawn icons, batches 1 to 4 and the families for later).
+The master sheet for every later batch: `docs/design/icons/master.png` (all 58 drawn icons: batches 1 to 4 and 6, and the families for later).
 | id | today | meaning (Hebrew in the app) | where | status |
 |---|---|---|---|---|
 | nursing_left | 🤱 | הנקה שמאל (owner, 8 Dec: its own icon; likely the mirror of the right one) | Home, History, Summary, toast | drawn |
@@ -87,6 +87,6 @@ Settings), with its id added to `EMOJI_ICON` or chosen by that setting.
 ## Added by later features (an emoji stands in until the icon is drawn)
 A new emoji in the app's code fails `tests/icons.test.ts` until it is drawn (in `EMOJI_ICON`, `src/app/icons.ts`) or listed
 here; the screen shows it through `Emo` either way, so the drawing replaces it by itself once it is added.
-- 👶 `welcome` · F27 onboarding: the welcome screen's big circle (`Install.tsx`).
-- 👋 `hello` · F27 onboarding: the joining phone's greeting (`Install.tsx`).
-- ℹ️ `info` · Insights: the "not medical advice" note (was missed by the first inventory).
+(none waiting.) Batch 6, drawn 9 Dec (`docs/design/icons/batch6/`): 👶 `welcome` (F27's welcome circle), 👋 `hello`
+(the joining parent's greeting), ℹ️ `info` (Insights: "מה זה אומר?", "איך זה מחושב?", the not-medical note; missed by the
+first inventory).

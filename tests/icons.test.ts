@@ -68,13 +68,13 @@ describe('own icons (F25)', () => {
     expect(iconOf('🤱', kindVariant('feed_right'))).toMatchObject({ id: 'nursing_left', mirror: true });
     expect(iconOf('🤱', kindVariant('feed_left'))).toMatchObject({ id: 'nursing_left', mirror: false });
     expect(iconOf('🌙', 'wake')?.id).toBe('sleep'); // a variant changes only its own emoji
-    expect(iconOf('👶')).toBeNull();
+    expect(iconOf('🦒')).toBeNull();
   });
 
   it('a text is cut around its drawn emoji, and the words stay', () => {
     expect(splitIcons('#7 · 🐞 באג · היום')).toEqual(['#7 · ', '🐞', ' באג · היום']);
     expect(splitIcons('💧💩')).toEqual(['', '💧', '', '💩', '']);
     expect(splitIcons('⚙️ הגדרות')).toEqual(['', '⚙️', ' הגדרות']);
-    expect(splitIcons('👶 ברוכים הבאים')).toEqual(['👶 ברוכים הבאים']);
+    expect(splitIcons('🦒 ברוכים הבאים')).toEqual(['🦒 ברוכים הבאים']);
   });
 });

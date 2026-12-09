@@ -61,6 +61,10 @@ export const EMOJI_ICON: Readonly<Record<string, string>> = {
   '🥄': 'spoon',
   '🩹': 'bandage',
   '🌡': 'thermometer',
+  // batch 6: added by later features (F27's welcome, the Insights notes)
+  '👶': 'welcome',
+  '👋': 'hello',
+  'ℹ': 'info',
 };
 
 /**
@@ -69,7 +73,7 @@ export const EMOJI_ICON: Readonly<Record<string, string>> = {
  */
 export type IconVariant = 'wake' | 'formula' | 'right';
 
-export const iconKey = (emoji: string): string => emoji.replace(/️/g, '');
+export const iconKey = (emoji: string): string => emoji.replace(/\uFE0F/g, '');
 
 export function iconUrl(id: string): string | undefined {
   return FILES[`./icons/${id}.webp`];
