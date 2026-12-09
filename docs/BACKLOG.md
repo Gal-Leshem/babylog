@@ -230,6 +230,14 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
     medicines and checks before dosing (childcare licensing guidance); grandparents drift from safe-sleep advice (studies;
     the app gives no advice). Android is about two thirds of Israel's mobile web traffic (StatCounter, all ages); the app has
     no Android code or test (checked), so a grandparent's Android phone must be tried before it is promised.
+  **Owner, 9 Dec 2026 (decisions):** both stages are built one after the other in this conversation. Stage 1: permanent
+  caregivers named like the parents, "מטפל/ת 1" and "מטפל/ת 2" by default (up to two), with full access, the same family
+  code; temporary ones get a similar default name. Both iPhones (no Android work). No new dedicated screens (no "caregiver
+  mode"): the existing screens, with parts hidden for the temporary role. A lost phone in stage 1 means `rotateKey` and
+  every phone again, as today: fine. Stage 2 (temporary, limited): access lasts 24 hours; sees 48 hours back; may edit or
+  delete only what it logged itself, up to 3 hours after; never what the parents or caregivers logged. Entries waiting on a
+  phone whose access ended: an edge case to the owner (default proposed: refused, the phone says access ended). The rest
+  of the temporary role's permissions: to be specified next.
 - **F16 Questions instead of insight cards (owner: liked)**: every insight is a question with a short answer, grouped by topic
   (feeding, sleep, diapers, general, visit); each parent picks the questions that interest them ("בחירת שאלות", "לא להציג
   יותר"), and a "הציעו שאלה" link sends a suggestion through the feedback. Mockups shown (owner liked the design).
