@@ -78,6 +78,9 @@ same kawaii faces; they differ in rendering:
   outline.
 - **C. Storybook flat**: flat pastel-bright fills without an outline, shapes separated by colour, a few darker inner shapes
   for depth, like a modern children's picture book.
+If the image tool asks for a source image, use the attached layout sketch (`docs/design/icons/round0-sketch.png`: four
+grey line drawings in the order above) only for the order and the rough composition, never for its look; the app's
+screenshot (`docs/design/f24-home.png`) shows where the icons live and the palette.
 Under each image: the style's letter and the order. Then **stop and wait** for the owner's choice (they will see each style
 inside the real app before choosing).
 
