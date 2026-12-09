@@ -66,6 +66,11 @@ Read the section of the area you are about to touch (the general traps stay in `
   at 360 -> such a card spans the full width.
 
 ## Settings (F24)
+- `install()` in `e2e/helpers.ts` runs in nearly every spec: a new required field on the install screen failed 20 specs that
+  set settings first (F27). It now reads the server: a set-up family gets the joining screen, a fresh one the whole form.
+  An exact `toEqual` on the settings after `install()` includes what the first-run screen saves (`babySex`, `feeding`).
+- Waiting for `banner-sync` to be hidden proves nothing when nothing was sent (F27's joining screen): it passed before the
+  first sync began and 4 tests failed only in CI's slow run -> wait for the saved `lastSync` (`firstSyncDone` in helpers).
 - Opening a Settings page by tapping the tab remounts the screen and drops unsaved edits -> tests use `openSettings(page, cat)`;
   a message check stays on the category that shows it (`settings-msg` follows `msgWhere`).
 - One category's page fits at 852, so scroll tests passed on nothing -> they run at height 560.

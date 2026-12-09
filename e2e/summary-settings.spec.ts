@@ -81,7 +81,15 @@ test('settings: names, baby name and merge window are saved to the sheet', async
   await openSettings(page, 'family');
   await page.getByTestId('save-settings').click();
   await expect(page.getByTestId('settings-msg')).toHaveText('נשמר');
-  await expect.poll(async () => (await api(request, { action: 'settings' })).settings).toEqual({ babyName: 'Little One', mergeWindowMin: 30, parents: ['Parent One', 'Parent B'], medicines: [DEFAULT_VITAMIN_D] });
+  await expect.poll(async () => (await api(request, { action: 'settings' })).settings).toEqual({
+    babyName: 'Little One',
+    mergeWindowMin: 30,
+    parents: ['Parent One', 'Parent B'],
+    medicines: [DEFAULT_VITAMIN_D],
+    // (F27) saved by the first-run screen
+    babySex: 'boy',
+    feeding: { breast: true, expressed: false, formula: false, expressedMl: 60, formulaMl: 90 },
+  });
 });
 
 test('settings: invalid values are refused', async ({ page }) => {
@@ -231,6 +239,25 @@ test('privacy and terms: on the install screen before connecting, and in Setting
   await expect(page.getByTestId('privacy-text')).toHaveCount(0);
   await page.getByTestId('install-privacy').click();
   await expect(page.getByTestId('privacy-text')).toContainText('בלי ייעוץ רפואי');
+  // (owner, 8 Dec) a window rising from below, drawn over the screen (not inside it), with a purple "סגירה" always in view
+  const sheet = page.getByTestId('privacy-sheet');
+  await expect(sheet.getByRole('dialog', { name: 'פרטיות ותנאים' })).toBeVisible();
+  await expect(page.getByTestId('install').getByTestId('privacy-text')).toHaveCount(0);
+  const close = page.getByTestId('privacy-close');
+  await expect(close).toHaveClass(/primary/);
+  await expect(close).toBeInViewport();
+  const box = (await close.boundingBox())!;
+  const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  expect(await page.evaluate(({ x, y }) => (document.elementFromPoint(x, y) as HTMLElement | null)?.dataset.testid, at)).toBe('privacy-close');
+  await close.click();
+  await expect(sheet).toHaveCount(0);
+  // a tap on the dimmed screen above it closes it too, back to the code as it was
+  await page.getByTestId('setup-code').fill('BL1.abc');
+  await page.getByTestId('install-privacy').click();
+  await sheet.click({ position: { x: 20, y: 20 } });
+  await expect(sheet).toHaveCount(0);
+  await expect(page.getByTestId('setup-code')).toHaveValue('BL1.abc');
+  await page.getByTestId('setup-code').fill('');
   await install(page);
   await openSettings(page, 'advanced');
   await page.getByTestId('open-privacy').click();

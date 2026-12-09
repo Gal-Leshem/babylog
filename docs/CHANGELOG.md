@@ -1325,12 +1325,13 @@ No names, addresses or secrets in this file (the repository is public).
 - Live in `d8eee06`: LIVE TEST PASSED, pages deployed, prod and the family server unchanged since `9aa9ec3`.
 
 ## 8 December 2026: feedback #19, the sync note as a floating pill (owner)
+Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app alone).
 - **(owner: option A, 14 px)** After a sync the strip under the status bar looked empty (the content started under the space kept
   for the sync note). Mockups of A (a floating pill) and B ("✓ מסונכרן" in the strip) on the real app; the owner chose A. The
   note is a small pill (20 px) right under the status bar, over the top edge of the first card, with a gentle motion in (drops
   6 px and fades in) and out (`motion.css`, off by the switch and Reduce Motion); every screen starts 8 px under the status bar
-  (`--top-gap`, was 22: the first build's room for iOS fading content under the status bar; the owner checks on the phone
-  whether 8 is right). The element stays in the page (`off`, hidden) with its last words so it can fade out.
+  (`--top-gap`, was 22: the first build's room for iOS fading content under the status bar; the owner confirmed
+  8 px on the phone). The element stays in the page (`off`, hidden) with its last words so it can fade out.
 - **(owner)** An app left open untouched: the pill shows "עדכני לשעה HH:MM" and turns to "מתעדכן…" while one of the slow checks
   runs (engine state `slowCheck`, set in `sync()` only when the pace is slower than 15 s: no extra re-render at the usual pace).
 - **(owner)** The pill covers no text on any screen: measured on every tab and the Settings pages at 852 / 700 / 560 with its
@@ -1344,3 +1345,40 @@ No names, addresses or secrets in this file (the repository is public).
 - **(reviewer)** The widest words (a server error over 2 minutes with entries waiting) are 320 px at 360: they fit, and past the
   width they now end in "…" instead of spilling; a hidden pill's dot stops turning; the motion switch and Reduce Motion leave
   the pill without a transition (`e2e/motion.spec.ts`, failed with a transition outside the motion rules).
+
+## 8 December 2026: F27 onboarding for a new family (owner)
+- Research (two `feature-researcher` agents, checked against the code): Install's step 2 already asked the names and "מי אני";
+  sex, date of birth, bottles and tummy time were asked nowhere at first run, so a new family got boy wording, no age line and
+  no vitamin D course until it found Settings. Other apps: account-first and long; NN/g: tutorials add nothing.
+- **(owner)** a warm, quick entry for tired new parents: "ברוכים הבאים" with "שלב 1 מתוך 2" before the code, then ONE long
+  screen "נעים להכיר": the parents (empty fields, no "הורה 1" to delete), who am I, the baby's name, "בן או בת?" (required,
+  nothing preselected; skipping scrolls to it and says "רק עוד דבר אחד: בן או בת? כך נדע איך לכתוב (ער או ערה).") and the
+  date of birth (optional); feeding: nursing on, expressed / formula bottles can be turned on, saved "ללא מדידה" with a line
+  that a default amount is set in Settings (no amount here, owner); a note that vitamin D is followed because "משרד הבריאות
+  ממליץ" and can be changed or stopped in Settings; a note that tummy time is turned on in Settings; "מתחילים" -> Home. One
+  `settings` save for all of it (vitamin D's course follows the date of birth by itself).
+- A phone joining a family that is set up only chooses who it is, nothing preselected (before, parent 1 was preselected and a
+  second parent who tapped "סיום" logged as the other), and saves nothing. `isNewFamily` (`src/shared/types.ts`) reads the
+  server's settings at code entry; a connected phone never reaches Install, so the existing phones see nothing new.
+- `change-reviewer`: an older family that kept "התינוק" would have looked new and a joining phone would have overwritten its
+  bottles and names -> new only if the parents, feeding and tummy time are untouched too (unit and browser tests); the
+  install screen's chips and button now 56 px. Tests: `e2e/onboarding.spec.ts`, `tests/onboarding.test.ts` (the sex, the
+  bottles' "ללא מדידה" and the gate each proven by breaking them); `install()` picks a sex; `families.spec.ts` follows the
+  new joining screen. The family message in `INSTALL.he.md` says "מסך קצר אחד". Not changed: the script log line "Settings
+  screen on first launch" in `gas.ts` (a server change; with the next one).
+- **(owner)** "פרטיות ותנאים" on the first screen opens as a window rising from below (drawn through `overlay()`), with a
+  purple "סגירה" always in view; a tap above it closes it too, the code typed stays. Settings keeps its page. Browser test
+  (the window outside the screen, the button's class and hit point, both ways to close) failed without it, both ways.
+- The first push of F27 (`2fdad78`) got no pipeline run of its own (two later pushes from another session overtook it, and
+  `ship.sh` waited for its reports until stopped); the newest `dev` failed in the slow run on 4 tests: on the joining screen
+  nothing is sent, so the sync banner was not up yet when `install()` waited for it to be hidden, and the test went on
+  before the data had loaded. `install()` / `installExisting()` now wait for the first sync to be saved (`firstSyncDone`);
+  reproduced locally with `MOCK_DELAY=250` (2 of 4 failed), then 86 of 86 twice.
+- Live in `c7e24e0` (with the privacy window): LIVE TEST PASSED, pages deployed, prod and the family server unchanged since
+  `9aa9ec3`.
+
+## 9 December 2026: backlog decisions (owner)
+- F10 growth tracking removed from the backlog.
+- F13 widened from push notifications to turning BabyLog into a real installed app with what only such an app can do
+  (notifications and more); very low priority, deep research before any proposal.
+- The first family: the owner is in touch with them and passes on their notes; the sessions no longer follow it.

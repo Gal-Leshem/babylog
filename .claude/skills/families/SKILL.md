@@ -49,6 +49,8 @@ Shared: in `src/server/core.ts` / `src/server/gas.ts` this skill means `familySe
 - Every family runs the same bundle as production: a server change for one is a change for all (and for the owner).
 
 ## Owner decisions in force
+- (F27, 8 Dec) A new family's first phone fills one first-run screen after the code; the second parent's phone only says
+  who it is. The family message in `INSTALL.he.md` says so.
 - One server per family (section 0), at most two or three families for now; only the owner invites; free for friends.
 - Everything runs on the owner's personal Google account for now (the owner accepted it; a separate account only if it grows).
 - Sheets start in the owner's Drive. "Move the sheet to my Drive" (ownership transfer) is wanted later but NOT built yet: build
@@ -86,6 +88,9 @@ Removing: drop the id from `families.json` (no more deploys), the owner deletes 
 30 days in the trash). An unused server costs nothing (Apps Script runs only on requests).
 
 ## Learned (add one line per new trap: what happened -> the rule)
+- (F27) "a new family" first meant only the default baby name: the old install screen let a family keep "התינוק", and a
+  joining phone would have overwritten its bottles and names -> `isNewFamily` also needs untouched parents, feeding and
+  tummy time; the gate reads the server's settings at code entry, never a phone pref (connected phones never see Install).
 - Before the owner runs `setup` in a new family's script, Google answers with a plain HTTP 403: the deploy reports it as
   "waiting for the owner's setup", not as a failure.
 - Apps Script keeps 200 versions a script: an unchanged bundle is not deployed again (`scripts/deploy-skip.ts`); "limit of 200
@@ -112,6 +117,6 @@ Removing: drop the id from `families.json` (no more deploys), the owner deletes 
 After shipping: `scripts/ship.sh` prints one line per family ("answers from this build" or "waiting for the owner's setup").
 
 ## Open
-- First family live (November 2026): hear how it goes; its feedback reaches the owner's phone through the admin code.
+- First family live (November 2026): the owner is in touch with them and passes on their notes (owner, 9 Dec): not followed by the sessions; its in-app feedback still reaches the owner's phone through the admin code.
 
-Last reviewed: 7 December 2026 (F17 visit questions, `visitEdit` too: a family's own data, refused to the admin key).
+Last reviewed: 8 December 2026 (F27 onboarding: the install screen for a new family and the joining phone).

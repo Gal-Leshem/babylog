@@ -66,50 +66,35 @@ is reviewed against every skill that owns the file.
   made "90 ml", a bottle nobody gave).
 
 ## Owner decisions in force (newest first; history in `docs/CHANGELOG.md`, F15-F18 rounds in `docs/BACKLOG.md`)
+- Onboarding (F27, owner, 8 Dec; details `docs/BACKLOG.md` F27): one first-run screen for a new family (sex required, nothing
+  preselected; bottles "ללא מדידה", no amount); a joining phone only chooses who it is. Gate `isNewFamily`, server settings.
 - Visit report (owner, 8 Dec): tummy time not done daily is said as days ("ב-2 מתוך 7 ימים") with the usual minutes
   on those days; none logged is "אין רישום".
-- Feedback #19 (owner, 8 Dec): the sync pill (option A, content 8 px under the status bar; the owner checks whether 8 is
-  right), "עדכני לשעה" in it for an app left open, "מתעדכן…" during its slow checks; Home's four button rows the same height.
+- Feedback #19 (owner, 8 Dec): the sync pill (option A, content 8 px under the status bar, confirmed on
+  the phone), "עדכני לשעה" in it for an app left open, "מתעדכן…" during its slow checks; Home's four button rows the same height.
 - Feedback #13-#18 (owner, 7 Dec): the insights call the baby by name when one is saved (`insightWords`; "התינוק/ת" without);
   every nursing length says "לפי הזמן בין הלחיצות, הערכה בלבד" (`NURSING_ESTIMATE`); Summary's third part is "ביקור רופא";
   in the visit report a medicine's icon follows its name.
 - Feedback as a Settings category (owner, 7 Dec): "🐞 משוב" / "באג, רעיון או שאלה" above "מתקדם", opening the feedback screen
   itself (back "› הגדרות"), to encourage feedback; no button for it inside "מתקדם". Settings categories: `openSettings(page, cat)` in tests.
-- Visit (F17, 7 Dec; all decisions and the research in `docs/BACKLOG.md` F17): Summary's third part "ביקור רופא" (was "לביקור"; `Visit.tsx`).
-  Step 1 live: the parents' questions (who · when under each; ✕ deletes one at once; "מחיקת כל השאלות" small, quiet, on the
-  left, asks once, deletes only the questions shown), in the sheet's own tab, read when the part opens (`visitList` /
-  `visitAdd` / `visitDelete`; not in the settings or the sync). Step 2 (the report): whole days from a chosen date to
-  yesterday (default the last 7, at most `VISIT_MAX_DAYS` = 92 back), the basis "יש רישום ב-X מתוך Y ימים", then a card per
-  subject; counts and the family's medians over days with any entry, never a norm, no growth, no stool colour. Counting in
-  `src/shared/visit-report.ts`, words in `src/app/visitRows.ts` (they feed step 3's copy). Night 19:00 to 07:00; wake-ups:
-  a gap between sleeps whose end is in the night and another sleep starts before 07:00, from 4 nights with a logged sleep,
-  those under 10 minutes said apart ("מתוכן X קצרות מ-10 דק׳", the owner looks again after the visits); night feeds per
-  night with any entry; "פיפי + קקי" is one of each; bottles not given daily said as days ("ב-2 מתוך 7 ימים"), ml only
-  measured. Missing data is said in the row ("אין רישום", "צריך לפחות 4 לילות"; a kind with nothing logged in the range
-  is "אין רישום", never "בדרך כלל 0"). The chosen date is not remembered. One title for any range: "הדו״ח במספרים".
-  Editing (owner, 7 Dec): ✎ beside ✕ opens the text in place ("ביטול" / "שמירה"; `visitEdit`, the tab's 5th column
-  "נערך"); who asked and when stay, "· נערכה" after them (not who edited); a question deleted meanwhile drops, and what
-  was typed waits in the new-question field. Never before the date of birth (the range and the picker's `min`). Step 3
-  (live 7 Dec): one button "📋 העתקת הדו״ח והשאלות" at the end copies `visitCopyText` (`visitRows.ts`): "לקראת הביקור" with
-  the age line, the range with its basis, the questions, a section per card ("• label: value (sub)"; waiting rows and
-  empty sections left out), a short note. A visit record: only if asked after the owner's visits.
+- Visit (F17, 7 Dec; every decision and the research in `docs/BACKLOG.md` F17): Summary's third part "ביקור רופא" (`Visit.tsx`).
+  Questions in the sheet's own tab, read when the part opens (`visitList` / `visitAdd` / `visitDelete` / `visitEdit`; never in
+  the settings or the sync); ✎ edits in place ("· נערכה"), ✕ deletes at once. The report: whole days to yesterday (default 7,
+  at most `VISIT_MAX_DAYS` = 92, never before birth, the date not remembered), the basis "יש רישום ב-X מתוך Y ימים", a card
+  per subject with the family's medians over days with any entry, never a norm; missing data said in the row ("אין רישום",
+  never "בדרך כלל 0"). Counting in `src/shared/visit-report.ts`, words in `src/app/visitRows.ts`; "📋 העתקת הדו״ח והשאלות"
+  copies `visitCopyText`. A visit record only if asked after the owner's visits.
 - Light motion (F26, owner, 6 Dec): the press (button 0.95, circle pops with `flash`), the toast rises and fades out in place,
   a new row of the recent list eases in, the tummy dot that just filled pops, windows rise (`.sheet-backdrop` / `.sheet`);
   no tab fade; night the same as day; off by this phone's switch (Settings "תנועות עדינות", `prefs.motion`,
   `data-motion="off"`) or the phone's Reduce Motion. All in `src/app/motion.css`: transform and opacity only, never in the
   way of a log or the double-tap guard; the toast's box never moves during the tap shield.
-- Soft look by day (F24, owner, 5 and 6 Dec; the old look and the way back: `docs/design/README.md`): one tone per kind
-  (`toneOf` in `labels.ts`, `t-<tone>` classes with `--c` circle, `--t` tint, `--d` dot, `--k` text; palette A: feeding
-  apricot, sleep indigo, other slate) and **every Home kind clearly apart** (`e2e/soft.spec.ts` deltaE check: circle >= 12,
-  tint >= 6; a new kind or colour must pass it). Emoji in coloured circles above the labels, white cards without outlines,
-  Rubik; tummy time a grid button; **(7 Dec) night the same look in its colours** (one dark circle for every kind, a
-  hairline for shadows); status tiles centred; nursing / diaper / sleep buttons one size; the next nursing side in a
-  stronger shade with a thick ring and a filled tag; the feed tile "לפני 1:24" with "בצד שמאל" below it (a bottle: one line);
-  own icons are F25. History: toggle filters, a white card per day, pills;
-  Summary: cards by subject, timeline layers (sleep and feeds by default, remembered per phone); insight sections in their
-  colours. **Settings (option 2, 6 Dec)**: a list of six categories with a line of what is set, each its own page ("›
-  הגדרות" back); "תרופות" opens the medicines screen itself; the merge window ("חלון איחוד האכלות") is under feeding; the
-  tab starts over at the list; a theme reload reopens the open category. Parents rarely open Settings.
+- Soft look (F24, owner, 5 to 7 Dec; every detail in `docs/BACKLOG.md` F24, the way back in `docs/design/README.md`):
+  one tone per kind (`toneOf` in `labels.ts`, `t-<tone>` classes with `--c` / `--t` / `--d` / `--k`) and **every Home
+  kind clearly apart** (`e2e/soft.spec.ts` deltaE: circle >= 12, tint >= 6; a new kind or colour must pass it); emoji in
+  coloured circles, white cards without outlines, Rubik; night the same look in its colours (one dark circle, hairlines for shadows); own icons are F25.
+  **Settings**: a list of categories with a line of what is set, each its own page ("› הגדרות" back); "תרופות" opens the
+  medicines screen; the tab starts over at the list. Parents rarely open Settings.
 - Bottle without an amount (F22, 4 Dec): per kind "ללא מדידה" or a default amount; missing = measured; detail = the kind alone
   (`formula`); counts take every bottle, ml figures measured ones only ("180 (ועוד 2 ללא מדידה)"). Pumping: not wanted.
 - Double entry (F1, 4 Dec): the other parent's same kind up to 5 minutes before (`src/app/double.ts`; not sleep or medicines)
@@ -164,8 +149,8 @@ or timing also `MOCK_DELAY=250` and the three heights. Screenshots of the change
   for the owner: nothing.
 - F11 Siri shortcuts: built and signed; the owner's test on the phones is on hold (owner).
 - F8: which questions get used (usage counts per question in the "שימוש" tab).
-- F25 own icon set (the owner with an image model); F27 onboarding for a new family (research first, owner 6 Dec).
+- F25 own icon set (the owner with an image model). F27 onboarding: live, the owner tries it with the next family.
   F26: check on the phones that the press shows and that Reduce Motion turns it off in the installed app.
 - F21b: keeping the tummy time sources current (a monthly check of links and quotes; research first, `docs/BACKLOG.md`).
 
-Last reviewed: 8 December 2026 (feedback #19: the sync pill and equal button rows; before it #13-#18 and tummy time as days).
+Last reviewed: 8 December 2026 (F27 onboarding; before it feedback #19, the sync pill and equal button rows).
