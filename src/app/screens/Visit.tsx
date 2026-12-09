@@ -11,6 +11,7 @@ import { count, engine, useEngine, useNow } from '../state';
 import { rangeText, visitCopyText, visitSections } from '../visitRows';
 import { babyCalled, babyWords } from '../words';
 import { DateField } from './DateField';
+import { Emo } from '../Emo';
 
 const uid = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`);
 /** The last list this phone saw: shown at once when the screen opens, then replaced by the server's. */
@@ -317,7 +318,7 @@ export function Visit() {
             </div>
           ) : (
             <button type="button" class="vclear" data-testid="visit-clear" onClick={() => setSure(true)}>
-              <span class="ico">🗑️</span> מחיקת כל השאלות
+              <span class="ico"><Emo s="🗑️" /></span> מחיקת כל השאלות
             </button>
           ))}
       </div>
@@ -418,12 +419,12 @@ function VisitNumbers({ from, questions }: { from: string | undefined; questions
     <div data-testid="visit-numbers">
       <div class="qsec">
         {/* (owner, 7 Dec) one title for any range: the period itself is in the line above */}
-        <span class="ico">📋</span> הדו״ח במספרים
+        <span class="ico"><Emo s="📋" /></span> הדו״ח במספרים
       </div>
       {sections.map((s) => (
         <div class={`vs t-${s.tone}`} key={s.tone} data-testid={`visit-sec-${s.tone}`}>
           <h3>
-            <span class="sc ico">{s.icon}</span>
+            <span class="sc ico"><Emo s={s.icon} /></span>
             {s.title}
           </h3>
           {s.rows.map((row) => (
@@ -431,7 +432,7 @@ function VisitNumbers({ from, questions }: { from: string | undefined; questions
               <span>
                 {/* (feedback #17) the medicine's icon after its name: before it, it broke the order of the words */}
                 <bdi>{row.label}</bdi>
-                {row.icon && <> <span class="emo">{row.icon}</span></>}
+                {row.icon && <> <span class="emo"><Emo s={row.icon} /></span></>}
               </span>
               <b>
                 {row.value}
@@ -443,7 +444,7 @@ function VisitNumbers({ from, questions }: { from: string | undefined; questions
       ))}
       <p class="vnote">״בדרך כלל״ הוא האמצע של הימים, ״בין״ הוא חצי הימים האמצעיים. נרשם ע״י ההורים; לא ייעוץ רפואי.</p>
       <button type="button" class="vcopy" data-testid="visit-copy" onClick={copy}>
-        <span class="ico">📋</span> {questions?.length ? 'העתקת הדו״ח והשאלות' : 'העתקת הדו״ח'}
+        <span class="ico"><Emo s="📋" /></span> {questions?.length ? 'העתקת הדו״ח והשאלות' : 'העתקת הדו״ח'}
       </button>
       {copied && (
         <p class="vcopied" data-testid="visit-copied" role="status">

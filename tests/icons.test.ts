@@ -1,0 +1,68 @@
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { EMOJI_ICON, iconKey, iconOf, splitIcons } from '../src/app/icons';
+import { KIND_ICON, kindVariant } from '../src/app/labels';
+import { CHEERFUL_ICONS, GENERIC_ICON, STANDARD_ICONS } from '../src/shared/medicines';
+import { TUMMY_ICONS } from '../src/shared/activity';
+
+// (F25) BabyLog's own icons: the map, the files and the list of emoji still waiting for a drawing stay together.
+
+const walk = (d: string): string[] =>
+  readdirSync(d).flatMap((f) => {
+    const p = `${d}/${f}`;
+    return statSync(p).isDirectory() ? walk(p) : /\.tsx?$/.test(f) ? [p] : [];
+  });
+
+/** Every pictographic character the app's code writes (comments left out), with where it is. */
+function emojiInCode(): Map<string, string> {
+  const seen = new Map<string, string>();
+  for (const p of [...walk('src/app'), ...walk('src/shared')]) {
+    for (const [i, line] of readFileSync(p, 'utf8').split('\n').entries()) {
+      if (/^\s*(\/\/|\*|\/\*|\{\/\*)/.test(line)) continue;
+      for (const m of line.matchAll(/\p{Extended_Pictographic}/gu)) if (!seen.has(m[0])) seen.set(m[0], `${p}:${i + 1}`);
+    }
+  }
+  return seen;
+}
+
+describe('own icons (F25)', () => {
+  it('every icon in the map has its file, and every file is in the map', () => {
+    const files = readdirSync('src/app/icons').map((f) => f.replace(/\.webp$/, ''));
+    const ids = new Set([...Object.values(EMOJI_ICON), 'wake', 'formula']);
+    for (const id of ids) expect(files, id).toContain(id);
+    for (const f of files) expect(ids.has(f), f).toBe(true);
+    for (const e of Object.keys(EMOJI_ICON)) expect(iconOf(e)?.url, e).toBeTruthy();
+  });
+
+  it('every emoji a parent can choose or a kind shows is drawn', () => {
+    for (const e of [...CHEERFUL_ICONS, ...STANDARD_ICONS, GENERIC_ICON, ...TUMMY_ICONS, ...Object.values(KIND_ICON)]) {
+      for (const ch of e.match(/\p{Extended_Pictographic}/gu) ?? []) expect(iconOf(ch), e).not.toBeNull();
+    }
+  });
+
+  it('a new emoji in the code is drawn or on the missing list of the inventory', () => {
+    const inv = readFileSync('docs/design/icons/INVENTORY.md', 'utf8');
+    const waiting = inv.slice(inv.indexOf('## Not drawn'));
+    const missing = [...emojiInCode()].filter(([e]) => !EMOJI_ICON[iconKey(e)] && !waiting.includes(e));
+    expect(missing.map(([e, where]) => `${e} ${where}`)).toEqual([]);
+  });
+
+  it('the variants: the wake-up sun, the formula bottle, nursing on the right mirrored', () => {
+    expect(iconOf('☀️')?.id).toBe('vitamin_d');
+    expect(iconOf('☀')?.id).toBe('vitamin_d'); // an older medicine stored without U+FE0F
+    expect(iconOf('☀️', 'wake')?.id).toBe('wake');
+    expect(iconOf('🍼', kindVariant('bottle_formula'))?.id).toBe('formula');
+    expect(iconOf('🍼', kindVariant('bottle_expressed'))?.id).toBe('bottle');
+    expect(iconOf('🤱', kindVariant('feed_right'))).toMatchObject({ id: 'nursing_left', mirror: true });
+    expect(iconOf('🤱', kindVariant('feed_left'))).toMatchObject({ id: 'nursing_left', mirror: false });
+    expect(iconOf('🌙', 'wake')?.id).toBe('sleep'); // a variant changes only its own emoji
+    expect(iconOf('👶')).toBeNull();
+  });
+
+  it('a text is cut around its drawn emoji, and the words stay', () => {
+    expect(splitIcons('#7 · 🐞 באג · היום')).toEqual(['#7 · ', '🐞', ' באג · היום']);
+    expect(splitIcons('💧💩')).toEqual(['', '💧', '', '💩', '']);
+    expect(splitIcons('⚙️ הגדרות')).toEqual(['', '⚙️', ' הגדרות']);
+    expect(splitIcons('👶 ברוכים הבאים')).toEqual(['👶 ברוכים הבאים']);
+  });
+});

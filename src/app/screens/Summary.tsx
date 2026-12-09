@@ -12,6 +12,7 @@ import { DayNav } from './DayNav';
 import { Insights } from './Insights';
 import { Visit } from './Visit';
 import { Week } from './Week';
+import { Emo } from '../Emo';
 
 type Row = [label: string, value: (s: DailySummary) => string];
 
@@ -49,7 +50,7 @@ function groupHead(tone: string, icon: string, title: string) {
   return (
     <tr class="shead" data-testid={`sum-group-${tone}`}>
       <th colSpan={3} scope="rowgroup">
-        <span class="sc ico">{icon}</span>
+        <span class="sc ico"><Emo s={icon} /></span>
         {title}
       </th>
     </tr>
@@ -90,7 +91,7 @@ export function Summary() {
         // (owner, F19) a warmer age line: "🌱 <name> בת חודשיים ו-5 ימים" and under it "היום ה-67 שלה בעולם"
         <p class="sage" data-testid="summary-age">
           <b>
-            <span class="ico">🌱</span> <bdi>{babyCalled(settings.babyName, settings.babySex)}</bdi>
+            <span class="ico"><Emo s="🌱" /></span> <bdi>{babyCalled(settings.babyName, settings.babySex)}</bdi>
             {day === 1 ? '' : ` ${w.aged} ${age}`}
           </b>
           <span class="t" data-testid="summary-day">
@@ -173,7 +174,7 @@ function DaySummary() {
           {meds.map((m) => (
             <tr key={m.id} data-testid={`sum-${m.name}`}>
               <th scope="row">
-                <span class="emo">{m.icon}</span> <bdi>{m.name}</bdi>
+                <span class="emo"><Emo s={m.icon} /></span> <bdi>{m.name}</bdi>
               </th>
               <td>{medValue(m, events, date)}</td>
               <td class="dim">{medValue(m, events, prev)}</td>
@@ -183,7 +184,7 @@ function DaySummary() {
           {withTummy && (
             <tr data-testid="sum-tummy">
               <th scope="row">
-                <span class="emo">{KIND_ICON.tummy}</span> {KIND_LABEL.tummy}
+                <span class="emo"><Emo s={KIND_ICON.tummy} /></span> {KIND_LABEL.tummy}
               </th>
               <td>{tummyCell(ta)}</td>
               <td class="dim">{tummyCell(tb)}</td>

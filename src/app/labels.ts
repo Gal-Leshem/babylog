@@ -1,4 +1,5 @@
 import { type Bottle, type BottleKind, eaten, parseBottle } from '../shared/bottle';
+import type { IconVariant } from './icons';
 import { DEFAULT_TUMMY_ICON, TUMMY_ICONS, activityDetail, minutesText, parseActivity } from '../shared/activity';
 import { eventTime } from '../shared/domain';
 import { addDays, formatLocal, parseLocal } from '../shared/tz';
@@ -143,6 +144,8 @@ export const eventLabel = (e: BabyEvent, meds: readonly Medicine[] = []): string
   return b ? (b.given === null ? KIND_LABEL[kindOf(e)] : `${KIND_LABEL[kindOf(e)]} · ${bottleAmountText(b)}`) : (medicineOf(e, meds)?.name ?? KIND_LABEL[kindOf(e)]);
 };
 export const eventIcon = (e: BabyEvent, meds: readonly Medicine[] = []): string => medicineOf(e, meds)?.icon ?? KIND_ICON[kindOf(e)];
+/** (F25) Which drawing a kind's emoji takes where one emoji has two: the formula bottle, nursing on the right (mirrored). */
+export const kindVariant = (k: Kind): IconVariant | undefined => (k === 'bottle_formula' ? 'formula' : k === 'feed_right' ? 'right' : undefined);
 
 export const FILTERS: { id: 'all' | EventType; label: string }[] = [
   { id: 'all', label: 'הכל' },

@@ -8,6 +8,7 @@ import { DAILY_PROPS_QUOTA, propsEstimate, quotaCheck } from '../../shared/quota
 import { errorText } from '../labels';
 import { count, engine } from '../state';
 import { day, logLines } from './SyncLog';
+import { Emo } from '../Emo';
 
 const KINDS: [FeedbackKind, string, string][] = [
   ['bug', '🐞', 'באג'],
@@ -249,7 +250,9 @@ function FamiliesFeedback() {
               {(l?.items ?? []).map((x) => (
                 <li key={x.id} data-testid="fam-item">
                   <div class="lh">
-                    <bdi>{feedbackHead(x)}</bdi>
+                    <bdi>
+                      <Emo s={feedbackHead(x)} alone />
+                    </bdi>
                   </div>
                   <div class="fbbody">
                     <bdi>{x.text}</bdi>
@@ -422,7 +425,7 @@ export function Feedback({ onBack, start, backLabel = 'חזרה להגדרות',
         </div>
       )}
       <h2>
-        <span class="emo">🐞</span> משוב
+        <span class="emo"><Emo s="🐞" /></span> משוב
       </h2>
       <p class="muted" data-testid="fb-intro">
         {sendOnly
@@ -445,7 +448,7 @@ export function Feedback({ onBack, start, backLabel = 'חזרה להגדרות',
               setAttach(k === 'bug');
             }}
           >
-            <span class="emo">{icon}</span> {label}
+            <span class="emo"><Emo s={icon} /></span> {label}
           </button>
         ))}
       </div>
@@ -482,7 +485,9 @@ export function Feedback({ onBack, start, backLabel = 'חזרה להגדרות',
             {(items ?? []).map((f) => (
               <li key={f.id} data-testid="fb-item">
                 <div class="lh">
-                  <bdi>{feedbackHead(f)}</bdi>
+                  <bdi>
+                    <Emo s={feedbackHead(f)} alone />
+                  </bdi>
                 </div>
                 <div class="fbbody">
                   <bdi>{f.text}</bdi>

@@ -78,4 +78,8 @@ rounds); source `docs/design/icons/appicon/appicon-1024.png`; public/ icons made
 ✓ (given / done), ✕, ✎, ↗ ↘ (trends), ← (Install), ● (tummy dots), ‹ (chevrons).
 
 ## Added by later features (an emoji stands in until the icon is drawn)
-(none yet)
+A new emoji in the app's code fails `tests/icons.test.ts` until it is drawn (in `EMOJI_ICON`, `src/app/icons.ts`) or listed
+here; the screen shows it through `Emo` either way, so the drawing replaces it by itself once it is added.
+- 👶 `welcome` · F27 onboarding: the welcome screen's big circle (`Install.tsx`).
+- 👋 `hello` · F27 onboarding: the joining phone's greeting (`Install.tsx`).
+- ℹ️ `info` · Insights: the "not medical advice" note (was missed by the first inventory).

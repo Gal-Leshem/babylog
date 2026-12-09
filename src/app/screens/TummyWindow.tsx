@@ -6,6 +6,7 @@ import { logTummy } from '../actions';
 import { KIND_ICON, lifeDay } from '../labels';
 import { count, useEngine } from '../state';
 import { AMOUNTS, BANDS, CHECKED, OWN_PACE, type Source, bandAt } from '../tummy-sources';
+import { Emo } from '../Emo';
 
 /** "3 פעמים · 7 דק׳" (under a minute adds no minutes; a day with none says so) */
 export function tummyDayText(d: { times: number; minutes: number }): string {
@@ -106,7 +107,7 @@ export function TummyWindow({ onClose }: { onClose: () => void }) {
     <div class="sheet-backdrop" data-testid="tummy-window" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div class="sheet" role="dialog" aria-modal="true" aria-label="זמן בטן">
         <h2 class="th">
-          <span class="emo">{KIND_ICON.tummy}</span> זמן בטן
+          <span class="emo"><Emo s={KIND_ICON.tummy} /></span> זמן בטן
         </h2>
         <p class="tday" data-testid="tummy-today">
           היום: {tummyDayText(d)} {tummyDots(d.times, goal)}

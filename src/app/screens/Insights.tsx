@@ -18,6 +18,7 @@ import { sourceLink } from './TummyWindow';
 import type { UsageName } from '../../shared/usage';
 import { type BabyWords, insightWords } from '../words';
 import { NURSING_ESTIMATE } from '../visitRows';
+import { Emo } from '../Emo';
 
 const shortDate = (d: string) => `${Number(d.slice(8, 10))}.${Number(d.slice(5, 7))}`;
 /** minutes after midnight (may pass 24:00) -> 'HH:MM' */
@@ -90,7 +91,7 @@ function answerFirst(q: Question, r: InsightsData, m: MoreAnswers, now: number):
     const cell = (icon: string, label: string, s: NonNullable<typeof g.day>, id: string) => (
       <div data-testid={`q-gaps-${id}`}>
         <div class="k">
-          <span class="emo">{icon}</span> {label}
+          <span class="emo"><Emo s={icon} v="wake" /></span> {label}
         </div>
         <div class="v">
           {hm(s.median)} <small>{s.median < 60 ? 'דק׳' : 'שעות'}</small>
@@ -563,14 +564,16 @@ function waiting(q: Question, a: AllData): JSX.Element {
 
 const disclaimer = (testId: string) => (
   <div class="disc" data-testid={testId}>
-    <span class="emo">ℹ️</span>
+    <span class="emo">
+      <Emo s="ℹ️" />
+    </span>
     <span>{NOT_MEDICAL}</span>
   </div>
 );
 
 const suggestButton = (onClick: () => void) => (
   <button type="button" class="suggest" data-testid="q-suggest" onClick={onClick}>
-    <span class="emo">💡</span> חסרה לכם שאלה? הציעו אותה<small>נשלח אלינו דרך המשוב</small>
+    <span class="emo"><Emo s="💡" /></span> חסרה לכם שאלה? הציעו אותה<small>נשלח אלינו דרך המשוב</small>
   </button>
 );
 
@@ -641,7 +644,7 @@ export function Insights() {
         {CATEGORIES.map((c) => (
           <div key={c.id} class={`isec t-${CAT_TONE[c.id]}`}>
             <div class="qsec">
-              <span class="emo">{c.icon}</span> {c.title}
+              <span class="emo"><Emo s={c.icon} /></span> {c.title}
             </div>
             {states
               .filter((s) => s.q.cat === c.id)
@@ -721,7 +724,7 @@ export function Insights() {
       {CATEGORIES.filter((c) => shown.some((s) => s.q.cat === c.id)).map((c) => (
         <div key={c.id} class={`isec t-${CAT_TONE[c.id]}`} data-testid={`sec-${c.id}`}>
           <div class="qsec">
-            <span class="emo">{c.icon}</span> {c.title}
+            <span class="emo"><Emo s={c.icon} /></span> {c.title}
           </div>
           {shown
             .filter((s) => s.q.cat === c.id)
@@ -733,7 +736,7 @@ export function Insights() {
                 {menu === q.id && (
                   <div class="qpop" data-testid="q-pop">
                     <button type="button" data-testid="q-hide" onClick={() => hide(q.id)}>
-                      <span class="emo">🙈</span> לא להציג יותר
+                      <span class="emo"><Emo s="🙈" /></span> לא להציג יותר
                     </button>
                     <button
                       type="button"

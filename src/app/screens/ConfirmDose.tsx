@@ -1,6 +1,7 @@
 import type { BabyEvent } from '../../shared/types';
 import type { Medicine } from '../../shared/medicines';
 import { timeOf } from '../labels';
+import { Emo } from '../Emo';
 
 /**
  * The one case where logging takes a second tap: the parents' own limits say "not now" (too early, today's doses given, the daily
@@ -27,7 +28,7 @@ export function ConfirmDose({
     <div class="sheet-backdrop confirm" data-testid="confirm-dose" onClick={(e) => e.target === e.currentTarget && onCancel()}>
       <div class="sheet" role="alertdialog" aria-modal="true" aria-label="אישור מנה">
         <h2>
-          <span class="emo">{medicine.icon}</span> <bdi>{medicine.name}</bdi>
+          <span class="emo"><Emo s={medicine.icon} /></span> <bdi>{medicine.name}</bdi>
         </h2>
         <ul class="warnlist" data-testid="confirm-warnings">
           {warnings.map((w) => (

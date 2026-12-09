@@ -5,10 +5,11 @@ import { formatLocal, localDate } from '../../shared/tz';
 import type { BabyEvent } from '../../shared/types';
 import { bottleKindsOn, feedingOf } from '../../shared/bottle';
 import { tummyOf } from '../../shared/activity';
-import { FILTERS, type FilterId, dayName, eventIcon, eventLabel, eventTimeText, inFilter, isBackfilled, kindOf, sleepDurationText, toneOf, toggleFilter } from '../labels';
+import { FILTERS, type FilterId, dayName, eventIcon, eventLabel, eventTimeText, inFilter, isBackfilled, kindOf, kindVariant, sleepDurationText, toneOf, toggleFilter } from '../labels';
 import { count, engine, setHistoryView, useEngine, useNow, usePrefs } from '../state';
 import { DayNav } from './DayNav';
 import { babyWords } from '../words';
+import { Emo } from '../Emo';
 
 const DAY_MS = 24 * 3_600_000;
 
@@ -18,7 +19,9 @@ function historyRow(e: BabyEvent, settings: ReturnType<typeof useEngine>['settin
     <li key={e.id} class={edge || undefined}>
       <button type="button" class={`hrow t-${toneOf(kindOf(e))}`} data-testid="history-row" onClick={() => onEdit(e)}>
         <span class="ht">{eventTimeText(e)}</span>
-        <span class="hi">{eventIcon(e, settings.medicines)}</span>
+        <span class="hi">
+          <Emo s={eventIcon(e, settings.medicines)} v={kindVariant(kindOf(e))} />
+        </span>
         <span class="hl">
           {eventLabel(e, settings.medicines)}
           {e.type === 'sleep' && sleepDurationText(e) && <small> · {sleepDurationText(e)}</small>}
@@ -27,7 +30,14 @@ function historyRow(e: BabyEvent, settings: ReturnType<typeof useEngine>['settin
         </span>
         <span class="hm">
           {e.user}
-          {e.source === 'siri' ? ' 🎙' : ''}
+          {e.source === 'siri' && (
+            <>
+              {' '}
+              <span class="emo">
+                <Emo s="🎙" />
+              </span>
+            </>
+          )}
           {isBackfilled(e) ? ' · בדיעבד' : ''}
           {e.edited ? ' · נערך' : ''}
         </span>

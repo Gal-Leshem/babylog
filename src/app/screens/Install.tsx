@@ -12,6 +12,7 @@ import { DateField } from './DateField';
 import { localDate } from '../../shared/tz';
 import { DEFAULT_FEEDING, type Feeding } from '../../shared/bottle';
 import { type BabySex, isNewFamily } from '../../shared/types';
+import { Emo } from '../Emo';
 
 /** What to say when the phone does not keep what the app saves (here and in the banner on every screen). */
 export function storageBlocked(): JSX.Element {
@@ -103,7 +104,7 @@ export function Install() {
     return (
       <main class="install" data-testid="install">
         <div class="welcome">
-          <span class="wlogo emo">👶</span>
+          <span class="wlogo emo"><Emo s="👶" /></span>
           <h1>ברוכים הבאים</h1>
           <p>יומן משותף לשני ההורים: האכלות, חיתולים, שינה ותרופות, בלחיצה אחת מכל טלפון.</p>
         </div>
@@ -175,7 +176,7 @@ export function Install() {
       <main class="install" data-testid="install-step2">
         <p class="steps">שלב 2 מתוך 2 · מי אתם</p>
         <div class="welcome">
-          <span class="wlogo emo">👋</span>
+          <span class="wlogo emo"><Emo s="👋" /></span>
           <h1>ברוכים הבאים</h1>
           <p>
             <bdi>{conn.settings.babyName}</bdi> כבר ביומן: ההורה השני הגדיר את המשפחה. נשאר רק לבחור מי אתם.
@@ -183,7 +184,7 @@ export function Install() {
         </div>
         <div class="sect t-fam">
           <div class="sect-h">
-            <span class="emo">👤</span>
+            <span class="emo"><Emo s="👤" /></span>
             <span>מי אני בטלפון הזה?</span>
           </div>
           {meChips}
@@ -215,14 +216,14 @@ export function Install() {
     <main class="install" data-testid="install-step2">
       <p class="steps">שלב 2 מתוך 2 · היכרות</p>
       <div class="welcome">
-        <span class="wlogo emo">👋</span>
+        <span class="wlogo emo"><Emo s="👋" /></span>
         <h1>נעים להכיר</h1>
         <p>כמה פרטים קצרים ומתחילים. הכול אפשר לשנות אחר כך בהגדרות.</p>
       </div>
 
       <div class="sect t-fam">
         <div class="sect-h">
-          <span class="emo">👤</span>
+          <span class="emo"><Emo s="👤" /></span>
           <span>ההורים</span>
         </div>
         <label class="fl">הורה 1</label>
@@ -235,7 +236,7 @@ export function Install() {
 
       <div class="sect t-sleep">
         <div class="sect-h">
-          <span class="emo">👶</span>
+          <span class="emo"><Emo s="👶" /></span>
           <span>התינוק/ת</span>
         </div>
         <label class="fl">שם</label>
@@ -267,7 +268,7 @@ export function Install() {
 
       <div class="sect t-feed">
         <div class="sect-h">
-          <span class="emo">🍼</span>
+          <span class="emo"><Emo s="🍼" /></span>
           <span>האכלה</span>
         </div>
         {feedRow('breast', 'הנקה')}
@@ -282,7 +283,7 @@ export function Install() {
 
       <div class="sect t-meds">
         <div class="sect-h">
-          <span class="emo">💊</span>
+          <span class="emo"><Emo s="💊" /></span>
           <span>ויטמין D</span>
         </div>
         <p class="note">
@@ -293,7 +294,7 @@ export function Install() {
 
       <div class="sect t-tummy">
         <div class="sect-h">
-          <span class="emo">🦭</span>
+          <span class="emo"><Emo s="🦭" /></span>
           <span>זמן בטן ופעילות</span>
         </div>
         <p class="note">רוצים לעקוב גם אחרי זמן הבטן והפעילות של התינוק/ת? אפשר להפעיל את זה בכל שלב בהגדרות, תחת ״פעילות״.</p>

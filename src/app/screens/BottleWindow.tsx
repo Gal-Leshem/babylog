@@ -3,6 +3,7 @@ import { BOTTLE_MAX_ML, BOTTLE_STEP_ML, type BottleKind, bottleKindsOn, defaultM
 import { logBottle } from '../actions';
 import { setBottleKind, useEngine, usePrefs } from '../state';
 import { amountStepper, measureChoice } from './Amount';
+import { Emo } from '../Emo';
 
 const NAMES: Record<BottleKind, string> = { formula: 'תמ״ל', expressed: 'חלב שאוב' };
 
@@ -34,7 +35,7 @@ export function BottleWindow({ onClose }: { onClose: () => void }) {
         <div class="btype" role="radiogroup">
           {kinds.map((k) => (
             <button type="button" key={k} role="radio" aria-checked={k === kind} class={k === kind ? 'on' : ''} data-testid={`bottle-kind-${k}`} onClick={() => pick(k)}>
-              <span class="emo">🍼</span>
+              <span class="emo"><Emo s="🍼" v={k === 'formula' ? 'formula' : undefined} /></span>
               {NAMES[k]}
             </button>
           ))}

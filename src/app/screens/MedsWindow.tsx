@@ -5,6 +5,7 @@ import { EARLIER_MIN, type Mark, archiveMedicine, logMedicine, undoMarks } from 
 import { dayName, timeOf } from '../labels';
 import { count, engine, useEngine, useNow, useOlderDoses, withOlderDoses } from '../state';
 import { ConfirmDose } from './ConfirmDose';
+import { Emo } from '../Emo';
 
 /**
  * Where a medicine stands, as separate parts: given today (when, by whom) or not yet; next allowed time; course progress.
@@ -115,7 +116,7 @@ export function MedsWindow({ onClose }: { onClose: () => void }) {
                       ✓
                     </span>
                   ) : (
-                    <span class="mi emo">{m.icon}</span>
+                    <span class="mi emo"><Emo s={m.icon} /></span>
                   )}
                   <span class="mtext">
                     <span class="mn">

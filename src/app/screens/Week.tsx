@@ -6,6 +6,7 @@ import { type TimelineRow, insightWindow, timeline } from '../../shared/insights
 import { addDays, localDate } from '../../shared/tz';
 import { type Layer, layersOn, toggleLayer } from '../config';
 import { count, engine, setTimelineLayers, useEngine, useNow, usePrefs } from '../state';
+import { Emo } from '../Emo';
 
 /**
  * The last week at a glance, under the day table in "סיכום" (owner: a dashboard, not an insight): a timeline row per day from
@@ -161,7 +162,7 @@ export function Week() {
             const isOn = layers.includes(id);
             return (
               <button type="button" key={id} class={isOn ? 'on' : ''} aria-pressed={isOn} data-testid={`layer-${id}`} onClick={() => setTimelineLayers(toggleLayer(layers, id))}>
-                <span class="emo">{icon}</span> {name}
+                <span class="emo"><Emo s={icon} /></span> {name}
               </button>
             );
           })}

@@ -18,6 +18,7 @@ import {
 import { addDays, localDate } from '../../shared/tz';
 import { engine, useEngine, useNow, useOlderDoses, withOlderDoses } from '../state';
 import { DateField } from './DateField';
+import { Emo } from '../Emo';
 
 const uid = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`);
 
@@ -105,7 +106,7 @@ function iconChips(group: readonly string[], value: string, set: (v: string) => 
     <div class="chips icons" role="radiogroup">
       {group.map((ic, i) => (
         <button type="button" key={ic} class={`chip ${value === ic ? 'on' : ''}`} data-testid={`${testPrefix}-${i}`} aria-pressed={value === ic} onClick={() => set(ic)}>
-          <span class="emo">{ic}</span>
+          <span class="emo"><Emo s={ic} /></span>
         </button>
       ))}
     </div>
@@ -292,7 +293,7 @@ export function Medicines({ onBack }: { onBack: () => void }) {
           return (
             <li class="med" key={m.id} data-testid="med-row" data-id={m.id}>
               <div class="mt">
-                <span class="emo">{m.icon}</span> <bdi>{m.name}</bdi>
+                <span class="emo"><Emo s={m.icon} /></span> <bdi>{m.name}</bdi>
               </div>
               <div class="ms">{medLine(m, !course)}</div>
               {course && (
@@ -331,7 +332,7 @@ export function Medicines({ onBack }: { onBack: () => void }) {
             {archived.map((m) => (
               <li class="med archived" key={m.id} data-testid="med-archived-row" data-id={m.id}>
                 <div class="mt">
-                  <span class="emo">{m.icon}</span> <bdi>{m.name}</bdi>
+                  <span class="emo"><Emo s={m.icon} /></span> <bdi>{m.name}</bdi>
                 </div>
                 <div class="ms">{medLine(m, true)}</div>
                 <div class="actions">

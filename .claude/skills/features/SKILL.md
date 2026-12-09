@@ -44,12 +44,17 @@ is reviewed against every skill that owns the file.
 - Mixed Hebrew / Latin text inside `<bdi>`; ranges in words, never "a–b".
 - iOS 26 tints the status bar from `#app`'s solid background colour: by day `--app-top` (the gradient's top; a gradient
   alone is transparent and made a white strip, #16), at night nothing bright at the top; every emoji in an element with class
-  `ico`, `hi`, `ti` or `emo` (red night tint).
+  `ico`, `hi`, `ti` or `emo` (red night tint), drawn through `<Emo s=... />` (F25, below).
 - The night theme rule lives twice (`src/app/theme.ts` and the inline script in `index.html`): change both together.
 - No in-app calendar; the system date and time pickers only.
 - No medical advice: medicine numbers are only what the parents entered; insights compare only with this family's own data
   (medians and the middle half, never means; minimum data per card).
-- The look stays as it is: no new icon set or visual polish unless the owner asks.
+- The look stays as it is: no visual polish unless the owner asks.
+- (F25) Own icons: the code keeps emoji as keys (stored choices, copied texts, tests); the screen draws them with `<Emo s={emoji}
+  v={variant} />` (`src/app/Emo.tsx`, map `EMOJI_ICON` in `src/app/icons.ts`, files `src/app/icons/*.webp` made by
+  `scripts/icons-build.ts`). Variants: `wake` (the wake-up's sun; ☀️ alone is vitamin D), `formula`, `right` (nursing mirrored;
+  `kindVariant(kind)`). A new feature uses the iOS emoji through `Emo` and lists it under "Added by later features" in
+  `docs/design/icons/INVENTORY.md` (`tests/icons.test.ts` fails otherwise); the owner has it drawn (`STYLE-PROMPT.md`).
 - Keep Home calm: new things go to other screens or into existing tiles unless the owner asks otherwise.
 - A new event type or detail format: no new sheet column if the detail can carry it (bottles: `formula:120:30`); an older app
   must show it without crashing (`kindOf` shows an unknown type as the neutral "רישום" 📝, kind `other`, never offered as a

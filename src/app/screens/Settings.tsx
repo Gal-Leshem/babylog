@@ -13,6 +13,7 @@ import { localDate } from '../../shared/tz';
 import { Feedback, copyUsage } from './Feedback';
 import { Privacy } from './Privacy';
 import { SyncLog } from './SyncLog';
+import { Emo } from '../Emo';
 
 const NIGHT: [NightMode, string][] = [
   ['auto', 'אוטומטי'],
@@ -43,7 +44,7 @@ const CAT_TONE: Record<Cat, string> = { family: 'fam', feeding: 'feed', activity
 function catRow(id: Cat, icon: string, title: string, sub: string, open: (c: Cat) => void): JSX.Element {
   return (
     <button type="button" class={`srow t-${CAT_TONE[id]}`} key={id} data-testid={`set-${id}`} onClick={() => open(id)}>
-      <span class="sic emo">{icon}</span>
+      <span class="sic emo"><Emo s={icon} /></span>
       <span class="stx">
         <b>{title}</b>
         <small>
@@ -385,7 +386,7 @@ export function Settings() {
           <div class="chips icons" role="radiogroup" aria-label="אייקון" key="icon">
             {TUMMY_ICONS.map((i) => (
               <button type="button" key={i} role="radio" aria-checked={i === tummyIcon} class={`chip ${i === tummyIcon ? 'on' : ''}`} data-testid={`tummy-icon-${i}`} onClick={() => setTummyIconPref(i)}>
-                <span class="emo">{i}</span>
+                <span class="emo"><Emo s={i} /></span>
               </button>
             ))}
           </div>
@@ -504,7 +505,7 @@ function section(id: string, icon: string, title: string, children: (JSX.Element
   return (
     <div class="sect" data-testid={`sect-${id}`}>
       <div class="sect-h">
-        <span class="emo">{icon}</span>
+        <span class="emo"><Emo s={icon} /></span>
         <span>{title}</span>
       </div>
       {children}

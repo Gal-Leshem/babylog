@@ -31,8 +31,9 @@ export default defineConfig({
           { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: { globPatterns: ['**/*.{js,css,html,woff2}'], navigateFallback: 'index.html', cleanupOutdatedCaches: true, clientsClaim: true, skipWaiting: true },
+      workbox: { globPatterns: ['**/*.{js,css,html,woff2,webp}'], navigateFallback: 'index.html', cleanupOutdatedCaches: true, clientsClaim: true, skipWaiting: true },
     }),
   ],
-  build: { target: 'es2020', sourcemap: false },
+  // (F25) the drawn icons stay files of their own (precached above), never inlined into the script
+  build: { target: 'es2020', sourcemap: false, assetsInlineLimit: (file) => (file.endsWith('.webp') ? false : undefined) },
 });

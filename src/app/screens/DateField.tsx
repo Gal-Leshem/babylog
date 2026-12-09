@@ -1,4 +1,5 @@
 import { dateLabel } from '../labels';
+import { Emo } from '../Emo';
 
 interface Props {
   /** 'YYYY-MM-DD' */
@@ -22,7 +23,9 @@ export function DateField({ value, max, min, onChange, testId, placeholder }: Pr
     <div class="datefield">
       <div class="datebtn" aria-hidden="true">
         <span data-testid={`${testId}-label`}>{value ? dateLabel(value) : (placeholder ?? '')}</span>
-        <span>📅</span>
+        <span class="emo">
+          <Emo s="📅" />
+        </span>
       </div>
       <input
         type="date"

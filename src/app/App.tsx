@@ -16,6 +16,7 @@ import { isNight } from './theme';
 import { type Nav, followTheme, takeNav } from './statusbar';
 import { BOTTLE_TOAST_MS, DOUBLE_DONE_MS, EARLIER_MIN, TOAST_ML } from './actions';
 import { type Toast, TOAST_DONE_MS, count, engine, hideToast, holdToast, isToastGone, releaseToast, updateToast, useEngine, useNow, usePrefs, useToast } from './state';
+import { Emo } from './Emo';
 
 type Tab = 'home' | 'history' | 'summary' | 'settings';
 const TABS: [Tab, string, string][] = [
@@ -201,7 +202,10 @@ function ToastView() {
         // (owner) e.g. a feed while the baby is marked asleep: the offer to mark the wake-up, set apart from the confirmation
         <div class="tact" data-testid="toast-asleep">
           <span>
-            <span class="emo">🌙</span> <span data-testid="toast-asleep-text">{t.action.note}</span>
+            <span class="emo">
+              <Emo s="🌙" />
+            </span>{' '}
+            <span data-testid="toast-asleep-text">{t.action.note}</span>
           </span>
           <button
             type="button"
@@ -213,7 +217,10 @@ function ToastView() {
               t.action?.run();
             }}
           >
-            <span class="emo">☀️</span> {t.action.label}
+            <span class="emo">
+              <Emo s="☀️" v="wake" />
+            </span>{' '}
+            {t.action.label}
           </button>
         </div>
       )}
@@ -221,7 +228,10 @@ function ToastView() {
         // (owner, F1) the other parent logged exactly the same a few minutes before: delete this one, theirs stays
         <div class="tact" data-testid="toast-double">
           <span>
-            <span class="emo">👥</span> <span data-testid="toast-double-text">{t.double.text}</span>
+            <span class="emo">
+              <Emo s="👥" />
+            </span>{' '}
+            <span data-testid="toast-double-text">{t.double.text}</span>
           </span>
           <span class="tbtns">
             <button
@@ -392,7 +402,9 @@ export function App() {
       <nav class="tabs" aria-label="ניווט">
         {TABS.map(([id, icon, label]) => (
           <button type="button" key={id} class={tab === id ? 'on' : ''} data-testid={`tab-${id}`} aria-current={tab === id ? 'page' : undefined} onClick={() => (count(`tab.${id}`), setNav((v) => ({ tab: id, n: v.tab === id ? v.n + 1 : v.n })))}>
-            <span class="ti">{icon}</span>
+            <span class="ti">
+              <Emo s={icon} />
+            </span>
             <span>{label}</span>
           </button>
         ))}

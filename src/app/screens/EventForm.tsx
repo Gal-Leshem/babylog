@@ -5,12 +5,13 @@ import { type BabyEvent, type EventCore, coreOf, previousOf } from '../../shared
 import { deleteEvent, deleteWake } from '../actions';
 import { VITAMIN_D_ID } from '../../shared/medicines';
 import { TUMMY_MINUTES, activityDetail, minutesText, parseActivity, tummyOf } from '../../shared/activity';
-import { KINDS, KIND_ICON, KIND_LABEL, type Kind, bottleAmountText, bottleKindOf, dayName, errorText, eventLabel, fromKind, kindOf, kindOfBottle, nowLocal, timeOf } from '../labels';
+import { KINDS, KIND_ICON, KIND_LABEL, type Kind, kindVariant, bottleAmountText, bottleKindOf, dayName, errorText, eventLabel, fromKind, kindOf, kindOfBottle, nowLocal, timeOf } from '../labels';
 import { BOTTLE_MAX_ML, BOTTLE_STEP_ML, bottleDetail, bottleKindsOn, defaultMl, feedingOf, measures, parseBottle } from '../../shared/bottle';
 import { amountStepper, measureChoice } from './Amount';
 import { count, engine, showToast, useEngine } from '../state';
 import { DateField } from './DateField';
 import { babyWords } from '../words';
+import { Emo } from '../Emo';
 
 const uid = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`);
 // (owner) no "today" / "yesterday" buttons: another day is chosen in the date field; these are the quick ones
@@ -248,13 +249,13 @@ export function EventForm({ mode, event, focus, wake, onClose }: Props) {
         <div class="chips" role="radiogroup" aria-label="סוג">
           {KINDS.filter((k) => k !== 'vitamin_d' && (offered(k) || k === sel)).map((k) => (
             <button type="button" key={k} class={`chip ${k === sel ? 'on' : ''}`} data-testid={`kind-${k}`} onClick={() => setSel(k)}>
-              <span class="emo">{KIND_ICON[k]}</span> {KIND_LABEL[k]}
+              <span class="emo"><Emo s={KIND_ICON[k]} v={kindVariant(k)} /></span> {KIND_LABEL[k]}
             </button>
           ))}
           {/* every medicine is its own choice (no warnings here: this is something that already happened) */}
           {medChoices.map((m) => (
             <button type="button" key={m.id} class={`chip ${sel === `med:${m.id}` ? 'on' : ''}`} data-testid={m.id === VITAMIN_D_ID ? 'kind-vitamin_d' : `kind-med-${m.id}`} onClick={() => setSel(`med:${m.id}`)}>
-              <span class="emo">{m.icon}</span> <bdi>{m.name}</bdi>
+              <span class="emo"><Emo s={m.icon} /></span> <bdi>{m.name}</bdi>
             </button>
           ))}
         </div>
