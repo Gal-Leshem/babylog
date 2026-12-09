@@ -11,10 +11,11 @@ data in the owner's private Google Sheet, server = Google Apps Script web app, h
 
 ## Status snapshot
 - Live: site on GitHub Pages (`version.json` shows the served commit), production + test Apps Script servers deployed by the pipeline.
-- Tests: about 333 unit (Vitest) and 181 browser (Playwright, 4 workers in parallel, each with its own mock server); CI runs the
-  browser suite twice (normal and against a slow mock server). The CI live test (real Google test server, real sheet) first waits
-  until the server answers from this commit's build, then reports `LIVE TEST PASSED`. A push to `dev` is green in about 4 minutes,
-  `main` (with production) in about 4 more.
+- Tests: about 552 unit (Vitest) and 354 browser (Playwright, 4 workers in parallel, each with its own mock server); CI runs the
+  browser suite at two speeds (normal and against a slow mock server), each split over two machines, all four at once, and job
+  `test` checks that the parts ran every test of the full list (`scripts/e2e-parts.mjs`). The CI live test (real Google test
+  server, real sheet) first waits until the server answers from this commit's build, then reports `LIVE TEST PASSED`. Times:
+  see `CHANGELOG.md` 9 Dec "a faster pipeline" (before: `dev` about 10 minutes, a ship about 21).
 - `dev` and `main` are identical except while a change is on its way: push to `dev`, wait for both `dev` reports, then `main`.
 - The app is complete and used daily on two iPhones; every change comes from the owner's feedback. History: `CHANGELOG.md`.
 - Third working session (details in `CHANGELOG.md`): the sync refactor (`REFACTOR_PLAN.md`, done: one `sync` round trip, settings

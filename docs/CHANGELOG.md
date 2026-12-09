@@ -1421,3 +1421,34 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   (`gotAll` in `words.ts`) and "כל הכבוד!" (option C of four mockups, with B's words), for one medicine too (was "ניתן היום" /
   "2 מתוך 2" / "הכל ניתן"; the button keeps the time). A course that ended today keeps its "מתן תרופה הסתיים". Tests of
   the old texts in `meds-home`, `home` and `medicines` specs now check the new ones and the star (failed without it).
+
+## 9 December 2026: a faster pipeline, the same tests (owner: "faster, without weakening the tests or their scope")
+- Measured first (the `ci-status` reports, 7 to 9 Dec): a `dev` run took about 10 minutes, a ship about 21. In the `test` job
+  the two browser runs took 8 of the 10 minutes, one after the other (normal about 200 s, slow mock about 265 s, both growing
+  with every feature: 140 / 200 s on 7 Dec); setup about 40 s (the apt step of Playwright from 10 s to once 226 s); the
+  server job (live test about 80 s) runs beside it and was never the critical path. Locally: 354 browser tests, 663 s of test
+  time (1030 s against the slow mock) over 4 workers.
+- Every browser test was read, one by one (three read-only agents, each finding checked here): almost every fixed wait proves
+  that something does NOT happen, or waits for real poll or server time, and stays; no two tests check the same thing with
+  the same steps; the few small savings found (under a second each, or a fake clock that changes what is measured) were not
+  worth the risk. So the gain comes from running in parallel, not from touching tests.
+- The pipeline: `checks` (typecheck, unit, both builds, privacy) and `e2e` (four machines at once: normal and slow, each split
+  in two with Playwright's `--shard`, each machine still 4 tests at a time, so each test sees the same load as before) run
+  side by side with `server`. `test` waits for them, puts all their logs into the one `test` report (`ship.sh` and
+  `read-ci.sh` unchanged; the parts' setup lines are quiet on success) and passes only if `scripts/e2e-parts.mjs` finds that
+  the parts together ran every test of the full list (`playwright test --list`) exactly once and all passed, at both speeds:
+  a part that found no tests (`--pass-with-no-tests`), a lost part or a changed split cannot pass with tests not run. A
+  failure in one part no longer stops the others: the report shows every failure at once. Locally, run exactly as in CI:
+  e2e-1 107 s, e2e-2 76 s, e2e-slow-1 146 s, e2e-slow-2 113 s; 354 of 354 at both speeds. Unit tests for the check (a missing,
+  failed, flaky or twice-run test, a part without results, parts that disagree on the list; failed when the "did not run"
+  check was removed) and for the pipeline's shape (`tests/e2e-parts.test.ts`).
+- Two tests computed "today" when their file loaded, with the page on the real clock (`e2e/scroll.spec.ts`,
+  `e2e/summary-settings.spec.ts`): a run that crossed midnight failed. Shown by shifting the time in the test process, the mock
+  server and the page: started at 23:59:57 the old scroll file failed 5 tests, at 23:59:59 the old summary file failed 1
+  (the merge window); the new ones pass at 23:59:45 to 23:59:59 and at 00:01, 00:20, 00:58, 01:20 and 13:00. They now pin the
+  page's day (`pinPageDay`) or read the server's last two days; every check is as before. (A harness that shifts node's `Date`
+  must leave Playwright's own library on the real clock: its clock API converts page times with it, and the page moved by the
+  shift.)
+- Not changed, for the owner to decide: `main` runs the same tests again for a commit that already passed them on `dev`
+  (about 4 more minutes per ship now; that second run failed on a racy test four times since 26 Nov: 26 Nov twice, 5 and 7 Dec, each
+  then fixed). Skipping it would make a ship faster but drop that second run.
