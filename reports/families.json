@@ -1,10 +1,10 @@
 {
   "job": "families",
   "status": "success",
-  "sha": "30a2d5d",
+  "sha": "0065e8f",
   "ref": "main",
-  "at": "2026-12-09T10:34:35.750Z",
-  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/48280858717",
+  "at": "2026-12-09T11:02:06.301Z",
+  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/48285718958",
   "logs": {
     "deploy-families": [
       "+ npx tsx scripts/deploy-families.ts",
@@ -20,7 +20,7 @@
       "family-r6swjd5e server deployed (unchanged since 9aa9ec3)",
       "FAMILY r6swjd5e: unchanged, answers from build 9aa9ec3",
       "all 1 family servers deployed",
-      "took 6s"
+      "took 7s"
     ],
     "install": [
       "+ npm ci",
@@ -42,7 +42,7 @@
       "  npm audit fix --force",
       "",
       "Run `npm audit` for details.",
-      "took 7s"
+      "took 8s"
     ]
   }
 }
