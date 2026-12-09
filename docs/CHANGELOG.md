@@ -1417,10 +1417,13 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   lines were not straight. Each row is a grid with its cells centred, and the line was drawn above each cell: a taller cell
   put its neighbours' lines lower. The line is now the row's own (`.sum tbody tr` border). `e2e/summary-settings.spec.ts`
   checks that every row's line is at one height (failed without it).
-- **(owner, 9 Dec)** The medicines tile on Home, once every dose due today is given: the drawn star, "קיבל הכל" / "קיבלה הכל"
+- **(owner, 9 Dec)** The medicines tile on Home, once every dose due today is given: "קיבל הכל" / "קיבלה הכל" with the drawn star after it (owner: at the end of the words, not before)
   (`gotAll` in `words.ts`) and "כל הכבוד!" (option C of four mockups, with B's words), for one medicine too (was "ניתן היום" /
   "2 מתוך 2" / "הכל ניתן"; the button keeps the time). A course that ended today keeps its "מתן תרופה הסתיים". Tests of
   the old texts in `meds-home`, `home` and `medicines` specs now check the new ones and the star (failed without it).
+- **(owner asked, 9 Dec)** Competitor scan again (Israel, US, Europe and trends): three researchers, key facts re-checked
+  (Tip Up, the MoH iron guide, two parents and one baby in the code); findings and candidates in `docs/BACKLOG.md`
+  "Competitor scan, 9 Dec 2026". Nothing built; waiting for the owner's choices.
 
 ## 9 December 2026: a faster pipeline, the same tests (owner: "faster, without weakening the tests or their scope")
 - Measured first (the `ci-status` reports, 7 to 9 Dec): a `dev` run took about 10 minutes, a ship about 21. In the `test` job

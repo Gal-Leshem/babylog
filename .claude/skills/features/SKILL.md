@@ -71,7 +71,7 @@ is reviewed against every skill that owns the file.
   made "90 ml", a bottle nobody gave).
 
 ## Owner decisions in force (newest first; history in `docs/CHANGELOG.md`, F15-F18 rounds in `docs/BACKLOG.md`)
-- Medicines tile (owner, 9 Dec): every dose due today given -> the drawn star, "קיבל הכל" / "קיבלה הכל" (`gotAll`) and
+- Medicines tile (owner, 9 Dec): every dose due today given -> "קיבל הכל" / "קיבלה הכל" (`gotAll`) with the drawn star at its end, and
   "כל הכבוד!", for one medicine or several.
 - Own icons (F25, owner, 8 and 9 Dec; `docs/design/icons/`): 52 drawn in colour in one locked style, each inspired by its iOS
   emoji; the right side = the left mirrored; formula = the bottle with a scoop; the app icon is the sleepy moon with a swaddled

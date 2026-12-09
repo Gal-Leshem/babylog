@@ -634,6 +634,25 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   "ללא מדידה", and a line under it says a default amount is set in Settings ("האכלה"). The sex hint and its error say
   "ער או ערה" (not "ישן או ישנה"). Build only after the owner approves the corrected screens.
 
+### Competitor scan, 9 Dec 2026 (owner asked; three `feature-researcher` agents, key facts re-checked the same day)
+Research only; nothing decided or built. Sources mostly store pages and aggregator blogs (thin; no Reddit or Hebrew-forum text read).
+- Israel: no established Hebrew tracker found: Lia (iPhone, Apr 2026, under 1,000 downloads) and Trackeron (paid
+  $5.99 a month, declares tracking and ads). Huckleberry's help centre says English only (2021 page). The MoH's own app "Tip Up"
+  (gov.il/he/service/tip-up, checked 9 Dec) books טיפת חלב visits and shows the vaccination record and growth: do not duplicate.
+- Iron: the MoH recommends iron for every baby from 4 months to 18 months (7.5 mg a day, 15 mg from 6 months; the 2021 guide
+  on pediatrics.org.il, no newer change found 9 Dec). The app has no iron preset (any medicine can be added by hand); vitamin D
+  is the only default course. A candidate like vitamin D's "משרד הבריאות ממליץ" (owner to decide; verify the text first).
+- What paid apps sell: sleep prediction (Huckleberry SweetSpot, Napper), AI chat and AI logging by voice/photo (Huckleberry
+  Berry, Feb 2026; Bubii, Robin and other newcomers), widgets / Watch / Live Activities (Baby Daybook and most), caregiver
+  roles (Baby Connect, Daybook, Piyo Log), several children, exports and printable reports, hardware data (Nanit, Owlet, Hatch).
+- Complaints across them: paywalls on basics, partner sync lag, data lost on a phone change. BabyLog's free two-phone sync,
+  double-entry guard, own-usual insights (no norms) and Hebrew (with Siri) answer these; checked in the code: two parents only
+  (`parents: [string, string]`), one baby, no export screen; a family's sheet is in the owner's Drive (F28), so "your data is
+  yours" holds for the owner only.
+- Candidates proposed to the owner (9 Dec): iron course; a caregiver handoff text (last 24 h, next feed, medicine due; reuses
+  the visit report's copy); a text/CSV export of the family's own log; a "usual nap gap" extension of F12 (still no norms); a
+  third caregiver (grandparent / babysitter) later. Not recommended: AI chat, cry analysis, hardware, community, growth (F10).
+
 ### Not possible or not wanted
 - F10 growth (weight, length, head against WHO tables) **(owner, 9 Dec 2026)**: removed from the backlog.
 - Home-screen / lock-screen widgets, Live Activities, Apple Watch app, haptic feedback, local scheduled reminders: not available to
