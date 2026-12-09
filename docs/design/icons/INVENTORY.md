@@ -59,9 +59,8 @@ All `todo`, drawn (owner, 8 Dec). Each medicine choice must be told apart from t
 ## The app icon (home-screen icon, owner 8 Dec: yes)
 Today a pale crescent moon with two dots on navy (`public/icon-*.png`, `apple-touch-icon.png`). The owner picks a
 concept; the image chat draws it (STYLE-PROMPT section 7); we make 180, 192, 512 and the maskable 512 from it
-(`npx tsx scripts/make-icons.ts`). Status: drawn (owner, 9 Dec: concept a, the sleepy moon cradling a swaddled baby, after two
-refinements); source `docs/design/icons/appicon/appicon-1024.png`; not shipped yet. Owner, 9 Dec, after the home-screen
-preview: not good enough (the cap breaks the crescent's line): being redrawn.
+(`npx tsx scripts/make-icons.ts`). Status: drawn (owner, 9 Dec: concept a, the sleepy moon cradling a swaddled baby, without the nightcap, after four
+rounds); source `docs/design/icons/appicon/appicon-1024.png`; public/ icons made; not shipped yet.
 
 ## Not drawn (typographic signs that follow the text's font and colour)
 ✓ (given / done), ✕, ✎, ↗ ↘ (trends), ← (Install), ● (tummy dots), ‹ (chevrons).

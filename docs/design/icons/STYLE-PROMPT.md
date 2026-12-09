@@ -183,8 +183,9 @@ The app is in Hebrew; the Hebrew label is what the parent reads next to the icon
    the owner chooses, after the choice).
 3. `pee` 💧 — פיפי (a wet diaper). A plump happy water drop, blue.
 4. `poop` 💩 — קקי. A soft rounded brown swirl with a sweet face; funny, never gross.
-5. `sleep` 🌙 — שינה / ישן. A crescent moon with a sleepy face (closed eyes), maybe a tiny star or "z"-free nightcap; lilac
-   and indigo. Never a bed.
+5. `sleep` 🌙 — שינה / ישן. A clean crescent moon with a sleepy face (closed eyes), both horns visible and tapered, maybe a
+   tiny star; lilac and indigo; NO nightcap (owner, 9 Dec: a cap breaks the crescent's line; the moon matches the app
+   icon's moon). Never a bed.
 6. `wake` 🌅 — התעורר / ער כבר (the app shows ☀️ today; start from the sunrise 🌅). A smiling sun rising over a soft horizon line: the morning, gold to peach. Must look clearly
    different from vitamin_d.
 7. `bottle` 🍼 — בקבוק חלב שאוב (expressed breast milk). A cute baby bottle with milk, pink cap and teat, a face on the bottle
