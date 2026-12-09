@@ -14,8 +14,8 @@ data in the owner's private Google Sheet, server = Google Apps Script web app, h
 - Tests: about 552 unit (Vitest) and 354 browser (Playwright, 4 workers in parallel, each with its own mock server); CI runs the
   browser suite at two speeds (normal and against a slow mock server), each split over two machines, all four at once, and job
   `test` checks that the parts ran every test of the full list (`scripts/e2e-parts.mjs`). The CI live test (real Google test
-  server, real sheet) first waits until the server answers from this commit's build, then reports `LIVE TEST PASSED`. Times:
-  see `CHANGELOG.md` 9 Dec "a faster pipeline" (before: `dev` about 10 minutes, a ship about 21).
+  server, real sheet) first waits until the server answers from this commit's build, then reports `LIVE TEST PASSED`. A push
+  to `dev` is green in about 4 minutes, a whole ship (`dev`, then `main`, site, production, families) in about 8 (was 10 and 21).
 - `dev` and `main` are identical except while a change is on its way: push to `dev`, wait for both `dev` reports, then `main`.
 - The app is complete and used daily on two iPhones; every change comes from the owner's feedback. History: `CHANGELOG.md`.
 - Third working session (details in `CHANGELOG.md`): the sync refactor (`REFACTOR_PLAN.md`, done: one `sync` round trip, settings
@@ -83,7 +83,8 @@ together). The owner confirmed on the phones (8 Dec): the press shows and Reduce
 
 **Faster pipeline** (owner, 9 Dec: "faster, without weakening the tests"): every browser test read; none cut; the suite runs in
 four parts at once with a check that every test ran at both speeds (`CHANGELOG.md` 9 Dec); two tests made safe across
-midnight. Next: the owner decides whether `main` keeps re-running the tests that already passed on `dev` (kept for now).
+midnight; `ship.sh` reads the bigger report whole. Live in `5ca3381` (LIVE TEST PASSED; servers unchanged since 9aa9ec3):
+a `dev` run 4 minutes (was 10), a ship 8 (was 21). Next: the owner decides whether `main` keeps re-running the tests that already passed on `dev` (kept for now).
 
 Next up: nothing in progress. **F21 tummy time** is live (30 Nov): off until the owner turns it on in Settings > "פעילות"
 (shared by both phones; goal and icon there); decisions and what is not in this version in `docs/BACKLOG.md` F21; F21b
@@ -148,7 +149,7 @@ app on the second parent's phone, the second `rotateKey` with the code reinstall
 - Each Apps Script project has script properties `API_KEY` (shared secret) and `REV` (data revision). `ci-status` branch: `reports/*.json`
   (sanitized pipeline results) and `envs/{test,prod}.json` (script ids). `gh-pages` branch is generated: never edit it.
 - Sandbox limits: the GitHub Actions/Pages API paths are blocked (use `scripts/read-ci.sh` and the live site); foreground commands stop at 5 minutes,
-  so wait for CI with short polling loops (CI takes about 8 minutes: tests, slow e2e, deploys); the environment's network policy must allow Google
+  so wait for CI with short polling loops (a ship takes about 8 minutes: `dev` about 4, then `main`); the environment's network policy must allow Google
   and GitHub Pages hosts (the owner enabled it).
   If a session's proxy still refuses the Pages host (`ship.sh`'s curl prints "CONNECT tunnel failed, response 403"), the
   `pages` report's "site is live and serves <sha>" and `version.json` on `origin/gh-pages` confirm the live version instead.
