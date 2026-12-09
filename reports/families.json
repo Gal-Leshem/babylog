@@ -1,10 +1,10 @@
 {
   "job": "families",
   "status": "success",
-  "sha": "5ca3381",
+  "sha": "9e6d99d",
   "ref": "main",
-  "at": "2026-12-09T13:03:45.626Z",
-  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/48307422929",
+  "at": "2026-12-09T22:52:57.881Z",
+  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/48423562190",
   "logs": {
     "deploy-families": [
       "+ npx tsx scripts/deploy-families.ts",
@@ -42,7 +42,7 @@
       "  npm audit fix --force",
       "",
       "Run `npm audit` for details.",
-      "took 7s"
+      "took 5s"
     ]
   }
 }
