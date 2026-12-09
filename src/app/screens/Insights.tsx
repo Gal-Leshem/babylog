@@ -743,7 +743,7 @@ export function Insights() {
                       data-testid="q-how"
                       onClick={() => openHow(q.id)}
                     >
-                      <span class="emo">ℹ️</span> {q.about ? 'מה זה ואיך זה מחושב?' : 'איך זה מחושב?'}
+                      <span class="emo"><Emo s="ℹ️" /></span> {q.about ? 'מה זה ואיך זה מחושב?' : 'איך זה מחושב?'}
                     </button>
                   </div>
                 )}
@@ -756,7 +756,7 @@ export function Insights() {
                 {ready && q.fits !== false ? answer(q, a, now, insightWords(settings.babyName, settings.babySex), feeding) : waiting(q, a)}
                 {q.about && (
                   <button type="button" class="qabout" data-testid={`q-${q.id}-about`} onClick={() => openHow(q.id)}>
-                    <span class="emo">ℹ️</span> מה זה אומר?
+                    <span class="emo"><Emo s="ℹ️" /></span> מה זה אומר?
                   </button>
                 )}
               </div>

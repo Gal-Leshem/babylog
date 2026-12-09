@@ -13,7 +13,7 @@ nursing_left the long-hair one without a bun (sheet 1, cell 1); pee, poop, sleep
 vitamin_d from sheet 3 (vitamin D: the round sun WITHOUT a "D", owner); medicine, tummy, note from sheet 2.
 nursing_right: the mirror of nursing_left (owner, 9 Dec: "a mirror image is great"; the app flips the picture, no own file).
 Build (owner, 9 Dec): all together, once batches 2 and 3 are drawn, with the app icon (the phones re-add the app once).
-The master sheet for every later batch: `docs/design/icons/master.png`.
+The master sheet for every later batch: `docs/design/icons/master.png` (all 55 drawn icons, batches 1 to 4 and the families for later).
 | id | today | meaning (Hebrew in the app) | where | status |
 |---|---|---|---|---|
 | nursing_left | 🤱 | הנקה שמאל (owner, 8 Dec: its own icon; likely the mirror of the right one) | Home, History, Summary, toast | drawn |
@@ -73,6 +73,13 @@ Today a pale crescent moon with two dots on navy (`public/icon-*.png`, `apple-to
 concept; the image chat draws it (STYLE-PROMPT section 7); we make 180, 192, 512 and the maskable 512 from it
 (`npx tsx scripts/make-icons.ts`). Status: drawn (owner, 9 Dec: concept a, the sleepy moon cradling a swaddled baby, without the nightcap, after four
 rounds); source `docs/design/icons/appicon/appicon-1024.png`; public/ icons made; not shipped yet.
+
+## Ready for later (drawn 9 Dec, not in the app; `docs/design/icons/later/`, sheet in `later/sheets/`)
+Gender-neutral families (owner, 9 Dec: for when the app is offered more widely), siblings of `family` 👤 and `parents` 👥
+with the same baby, pose and size, so one can replace the other: `family_mm`, `family_ww`, `family_nn` (two dads, two moms,
+two parents of no stated gender, with the baby), `parents_mm`, `parents_ww`, `parents_nn`. In the master sheet marked
+"(later)". `scripts/icons-build.ts` builds only the `batch*` folders: moving one into the app is a new feature (a choice in
+Settings), with its id added to `EMOJI_ICON` or chosen by that setting.
 
 ## Not drawn (typographic signs that follow the text's font and colour)
 ✓ (given / done), ✕, ✎, ↗ ↘ (trends), ← (Install), ● (tummy dots), ‹ (chevrons).
