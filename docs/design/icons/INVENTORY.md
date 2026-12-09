@@ -65,7 +65,8 @@ A medicine's icon, cheerful (☀️ is `vitamin_d`): `teddy` 🧸 (also the Home
 active), `strawberry` 🍓, `orange` 🍊, `blueberries` 🫐, `lemon` 🍋, `blossom` 🌸, `daisy` 🌼, `star` ⭐, `rainbow` 🌈,
 `chick` 🐣, `unicorn` 🦄, `balloon` 🎈, `clover` 🍀.
 A medicine's icon, standard (💊 is `medicine`): `lotion` 🧴, `spoon` 🥄, `bandage` 🩹, `thermometer` 🌡️.
-All `todo`, drawn (owner, 8 Dec). Each medicine choice must be told apart from the others at a glance.
+All drawn 9 Dec (`docs/design/icons/batch4/`, sheets in `batch4/sheets/`; sheet 3 had the white haze again, removed),
+shown on Home, the medicines window, the icon picker and the tummy settings. Each medicine choice is told apart at a glance.
 
 ## The app icon (home-screen icon, owner 8 Dec: yes)
 Today a pale crescent moon with two dots on navy (`public/icon-*.png`, `apple-touch-icon.png`). The owner picks a
