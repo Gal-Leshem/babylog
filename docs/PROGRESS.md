@@ -109,6 +109,15 @@ Waiting for the owner (ask when it fits, do not build before):
 
 Moving a family's sheet to its own Drive: not now (owner, 27 Nov); in the backlog as F28 (owner, 8 Dec): offer it to new
 families, needs a spec first (`docs/BACKLOG.md` F28).
+**F28 direction A (owner, 9 Dec: ownership transfer of the sheet; first an experiment on the test server, then a proposal
+and a spec).** Tooling on `dev` (`3ab7c19`): the test deploy prints "sheet access: owned by the deploying account=..., access:
+owner 1, writer 1, pending owner=..." (counts only; `scripts/google-api.ts`), "[redeploy test]" in a commit message forces a
+test deploy, and the live test now FAILS (was a silent pending) when a web app that existed before shows a sign-in page.
+Steps (the owner's hands, a second personal Google account): 1 share "BabyLog TEST" as editor and transfer ownership; 2 the
+other account accepts; then a docs push (same deployment) and a "[redeploy test]" push; 3 what the new owner sees (code,
+script properties: values never sent); 4 whose account writes (version history); 5 the new owner removes the owner, a push
+(expected to fail), shares again, a push; 6 transfer back. No ship while the test server is away. Results go into
+`docs/BACKLOG.md` F28. State: baseline run on `3ab7c19`; waiting for the owner's step 1.
 
 Waiting for something from the owner's daily use:
 2. **The next sync log** (Settings > מתקדם > "יומן סנכרון" > "העתקה"): log 6 (3 Dec, `REFACTOR_PLAN.md` section 8) was
