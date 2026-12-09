@@ -1,10 +1,10 @@
 {
   "job": "server",
   "status": "failure",
-  "sha": "f04914b",
+  "sha": "9e6d99d",
   "ref": "dev",
-  "at": "2026-12-09T22:08:16.679Z",
-  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/48415921510",
+  "at": "2026-12-09T22:13:29.680Z",
+  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/48417120742",
   "logs": {
     "deploy-test": [
       "+ npx tsx scripts/deploy-server.ts test",
@@ -18,7 +18,7 @@
       "deployment version=HEAD entryPoints=[WEB_APP(access=ANYONE_ANONYMOUS, executeAs=USER_DEPLOYING)]",
       "deployment version=222 entryPoints=[WEB_APP(access=ANYONE_ANONYMOUS, executeAs=USER_DEPLOYING)]",
       "test server deployed (unchanged since 9aa9ec3)",
-      "took 4s"
+      "took 3s"
     ],
     "install": [
       "+ npm ci",
@@ -26,7 +26,7 @@
       "npm warn deprecated glob@11.1.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting [email]",
       "npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting [email]",
       "",
-      "added 657 packages, and audited 658 packages in 5s",
+      "added 657 packages, and audited 658 packages in 6s",
       "",
       "210 packages are looking for funding",
       "  run `npm fund` for details",
@@ -40,16 +40,15 @@
       "  npm audit fix --force",
       "",
       "Run `npm audit` for details.",
-      "took 5s"
+      "took 6s"
     ],
     "live-test": [
       "+ npx tsx scripts/live-test.ts",
-      "RETRY  ping (attempt 1 failed: TimeoutError)",
       "PASS  ping ok",
       "RETRY  ping (attempt 1 failed: TimeoutError)",
-      "RETRY  ping (attempt 2 failed: TimeoutError)",
-      "FAIL  the server still answers from another build after 3 minutes (9aa9ec3)",
-      "took 288s"
+      "RETRY  ping (attempt 1 failed: TimeoutError)",
+      "FAIL  no three answers in a row from 9aa9ec3 within 3 minutes (the last answer is from 9aa9ec3; 2 request(s) got no answer in 90 s)",
+      "took 194s"
     ]
   }
 }
