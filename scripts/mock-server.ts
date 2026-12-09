@@ -38,6 +38,8 @@ export function startMockServer(port = 8787, key = 'test-key', adminKey = 'admin
   let refuse: string[] = [];
   /** (owner's log, 9 Dec) the next N `sync` requests are never answered, like the requests stuck for 10 to 20 s on the phone */
   let stall = 0;
+  /** the same for the next N `sync` requests that carry entries only (a tap's test: the regular check must not take it) */
+  let stallOps = 0;
   // A write that is still on its way (MOCK_DELAY) when a test resets the server must not land in the next test's fresh store.
   let generation = 0;
   const server = createServer((req, res) => {
@@ -53,6 +55,7 @@ export function startMockServer(port = 8787, key = 'test-key', adminKey = 'admin
       if (q.has('opsDelay')) opsDelayMs = Number(q.get('opsDelay'));
       if (q.has('old')) old = q.get('old') === '1';
       if (q.has('stall')) stall = Number(q.get('stall'));
+      if (q.has('stallOps')) stallOps = Number(q.get('stallOps'));
       if (q.has('refuse')) refuse = (q.get('refuse') ?? '').split(',').filter(Boolean);
       if (q.has('family')) family = q.get('family') === '1';
       // (owner, 6 Dec) the owner's real server sends its sheet link, and owner-only buttons go by it: `__control?sheet=1`
@@ -71,6 +74,7 @@ export function startMockServer(port = 8787, key = 'test-key', adminKey = 'admin
         old = false;
         refuse = [];
         stall = 0;
+        stallOps = 0;
         family = false;
         delayMs = baseDelay;
         opsDelayMs = null;
@@ -106,8 +110,10 @@ export function startMockServer(port = 8787, key = 'test-key', adminKey = 'admin
       } catch {
         /* handled below */
       }
-      if (stall > 0 && (parsed as { action?: string } | null)?.action === 'sync') {
-        stall--;
+      const isSync = (parsed as { action?: string } | null)?.action === 'sync';
+      if (isSync && (stall > 0 || (stallOps > 0 && carriesEntries(parsed)))) {
+        if (stall > 0) stall--;
+        else stallOps--;
         kinds.push('stalled'); // held with no answer until the phone gives up on it (or the server closes)
         return;
       }

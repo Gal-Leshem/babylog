@@ -71,6 +71,8 @@ is reviewed against every skill that owns the file.
   made "90 ml", a bottle nobody gave).
 
 ## Owner decisions in force (newest first; history in `docs/CHANGELOG.md`, F15-F18 rounds in `docs/BACKLOG.md`)
+- Sync pill (owner, 9 Dec, sync log 7): "השרת לא עונה, מנסה שוב" when a request got no answer in time, "אין חיבור" only when the
+  network refused at once (`noAnswer`; the widest words of the pill now, tested in `e2e/home.spec.ts`); engine side in `performance`.
 - Medicines tile (owner, 9 Dec): every dose due today given -> "קיבל הכל" / "קיבלה הכל" (`gotAll`) with the drawn star at its end, and
   "כל הכבוד!", for one medicine or several.
 - Own icons (F25, owner, 8 and 9 Dec; `docs/design/icons/`): 52 drawn in colour in one locked style, each inspired by its iOS
@@ -153,4 +155,4 @@ or timing also `MOCK_DELAY=250` and the three heights. Screenshots of the change
 - F27 onboarding: live, the owner tries it with the next family.
 - F21b: keeping the tummy time sources current (a monthly check of links and quotes; research first, `docs/BACKLOG.md`).
 
-Last reviewed: 9 December 2026 (the pipeline in parts and two midnight-safe tests, traps.md tests section; before it F25 own icons).
+Last reviewed: 9 December 2026 (the pill's "השרת לא עונה"; before it: the pipeline in parts and two midnight-safe tests, traps.md tests section; before it F25 own icons).

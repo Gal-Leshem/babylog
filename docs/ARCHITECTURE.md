@@ -72,7 +72,7 @@ One round trip (`sync`, API 0.4.0; plan and reasons in `REFACTOR_PLAN.md`):
   list) is sent once more inside the same exchange (`callWithSecond` in `src/app/api.ts`, `SECOND_AFTER_MS`); the first
   answer wins and the other is cancelled; both end at the first one's limit (10 s, or 20 s with entries or the list). Safe
   because the server writes an operation id once, under the lock. A request the network refuses at once fails at once, with
-  no second one. Both are counted as requests (usage). The sync log adds "נשלחה בקשה שנייה · השנייה / הראשונה / אף אחת לא
+  no second one; none goes out while the app is hidden. Both are counted as requests (usage). The sync log adds "נשלחה בקשה שנייה · השנייה / הראשונה / אף אחת לא
   ענתה"; when both have no answer the pill says "השרת לא עונה, מנסה שוב" (`noAnswer`), "אין חיבור" only for a refusal.
 - While the app is open and visible: a check every 5 s for two minutes after it was opened, returned to or used to log
   something, then every 15 s; with nobody touching the screen, every 30 s after 10 minutes and every minute after 30 (owner:

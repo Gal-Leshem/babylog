@@ -38,7 +38,8 @@ this skill means the `sync` / `list` paths. `src/app/screens/SyncLog.tsx` with f
 - An exchange older than 30 s is dead (iOS freezes requests while asleep); its late answer is ignored by a sequence token.
 - (owner, 9 Dec) A `sync` with no answer after 4 s (6 s with entries or the full list) goes out ONCE more inside the same
   exchange (`callWithSecond`, `SECOND_AFTER_MS`); first answer wins, both end at the first one's limit; a refusal at once
-  gets no second; both count as requests. Only `exchange` uses it (legacy, `list`, `ask` unchanged).
+  gets no second; none while the app is hidden (`canSend`); both count as requests; still one exchange, with at most
+  two requests in flight. Only `exchange` uses it (legacy, `list`, `ask` unchanged).
 - Nothing is sent while the app is hidden, except the operations handed to `navigator.sendBeacon` on leaving.
 - A new app version never reloads the page while it is on screen (it aborted the return's check: about 2 s an opening).
 - Server: all script properties read with ONE call per request (`P()`); taking the lock drops that snapshot, so `REV` and the
@@ -107,6 +108,8 @@ if an app is left open for over 30 minutes, checks a minute apart and a full lis
 - (log 7, corrected) A timeout between successes with the server at 0.0 is NOT provably the phone's network: "רשת וגוגל" also
   holds Google's side before our code runs (log 6 said "the phone" too surely) -> say "not our code", and point to the
   script's Executions page (kept about a week; the deploy credential cannot read it) to tell which.
+- (reviewer, log 7) A mock stall of "the next sync" can be taken by the 5 s regular check instead of the tap under test -> stall
+  the request the test is about (`__control?stallOps=N`: only syncs with entries; `stall=N`: any sync).
 - (log 7) A timeout showed "אין חיבור" to an owner with a working network -> the pill tells a timeout from a refusal.
 - Unit tests of the second request run on real timers with short limits (`callWithSecond(..., timeoutMs, secondAfterMs)`,
   `EngineOptions.secondAfterMs`); the engine's injected `setTimer` is not used for it, so tests that count `timers` are unchanged.
@@ -121,6 +124,8 @@ if an app is left open for over 30 minutes, checks a minute apart and a full lis
   call; the log shows the rest as "לא מדוד".
 - A check gives up after 10 s, a request with entries after 20 s -> a mock delay of 10 s or more makes checks end "no connection".
 - `page.clock.runFor` in one big jump fired a real request's own time limit -> advance in 1 s steps with a short real wait.
+- (9 Dec) A 15 s `runFor` passes no real time: a request started inside it got no answer, went out a second time at 4 s and
+  one full list counted as two -> step the page clock under 4 s (`SECOND_AFTER_MS.check`) with the real answer in between.
 - Pausing the page clock before a reload left the sync mark unrendered in the test -> stop the server answering instead.
 - The touch check's 0.4 s delay equals the coalescing window -> it also checks that no exchange started since the touch.
 - A no-change check is not stored (they come every few seconds) -> its time is stored on leaving, or "עודכן לאחרונה" lies.
@@ -148,6 +153,4 @@ Engine tests in `tests/engine.test.ts`; the built bundle in the fake Google runt
 count calls, not only results; browser tests count requests per tap / per open (`/__calls` on the mock). After shipping, the
 `TIMING` table in the `main` server report.
 
-Last reviewed: 9 December 2026 (log 7: the second request, `noAnswer`). Before: 8 December 2026 (#19: `slowCheck` for the sync pill). Before: 7 December 2026 (F17 `visitEdit`: off the sync, under the lock, a few reads of the small tab; step 2:
-`ensureRange` returns whether the days came; F17's questions kept out of the
-settings copy and the sync; log 6 is still the newest).
+Last reviewed: 9 December 2026 (log 7: the second request, `noAnswer`; log 7 is the newest). Before: 8 December 2026 (#19: `slowCheck`).

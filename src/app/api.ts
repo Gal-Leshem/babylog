@@ -66,7 +66,8 @@ export const timedOut = (e: unknown): boolean => e instanceof Error && /abort/i.
  * a second time when the first has had no answer after `secondAfterMs`: whichever answers first is taken and the other is
  * cancelled. One second request at most; both end at the first one's time limit. Safe because every operation has an id (the
  * server writes it once). A first request that fails at once (no network) fails as before, with no second one.
- * `onSecond` is told when the second request goes out.
+ * `onSecond` is told when the second request goes out. No second request while the app is hidden (`canSend`): nothing is sent
+ * then except by the beacon on leaving (the first one, with entries, is keepalive and finishes by itself).
  */
 export async function callWithSecond(
   ep: Endpoint,
@@ -77,6 +78,7 @@ export async function callWithSecond(
   keepalive: boolean,
   meta: { bytes?: number },
   onSecond: () => void,
+  canSend: () => boolean = () => typeof document === 'undefined' || document.visibilityState !== 'hidden',
 ): Promise<{ res: ApiResponse; second: 'none' | 'first' | 'second' }> {
   const cancels = [new AbortController(), new AbortController()];
   const metas: { bytes?: number }[] = [{}, {}];
@@ -107,7 +109,7 @@ export async function callWithSecond(
         (e) => fail(e),
       );
     const timer = setTimeout(() => {
-      if (done) return;
+      if (done || !canSend()) return;
       sent = 2;
       onSecond();
       void start(1, Math.max(1, timeoutMs - secondAfterMs));

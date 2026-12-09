@@ -81,11 +81,14 @@ test('coming back after a while: one check and not also the whole list; the 5-mi
   await page.clock.runFor(10_000);
   await expect.poll(async () => (await actionsSeen(request)).length).toBeGreaterThan(0);
   expect((await actionsSeen(request)).filter((a) => a.includes('+list'))).toEqual([]);
-  for (let i = 0; i < 24; i++) {
-    // the app stays open: time passes one check at a time, and the (real) server answers in between (a bigger jump would
-    // let a request's own time limit run out while it is still on its way)
-    await page.clock.runFor(15_000);
-    await page.waitForTimeout(700);
+  // the app stays open for 6 minutes: time passes in steps shorter than the 4 s after which a request goes out a second time
+  // (9 Dec), and the (real) server answers in between: a 15 s jump passes no real time, so a check or the list started inside
+  // it got no answer, went out twice and the one list counted as two (a bigger jump also lets a request's own limit run out)
+  test.setTimeout(120_000);
+  const settle = Number(process.env.MOCK_DELAY ?? 0) > 0 ? 450 : 150;
+  for (let i = 0; i < 103; i++) {
+    await page.clock.runFor(3_500);
+    await page.waitForTimeout(settle);
   }
   await expect.poll(async () => (await actionsSeen(request)).filter((a) => a === 'sync+list').length).toBe(1);
 });
@@ -158,7 +161,7 @@ test('an entry not yet delivered is handed to the browser when the app is left, 
 // a request with no answer after a few seconds goes out a second time (6 s for one with entries), and the first answer is taken.
 test('a stuck tap: a second request delivers the entry within seconds, written once; the sync log says so', async ({ page, request }) => {
   await install(page);
-  await control(request, 'stall=1'); // the next sync request never gets an answer
+  await control(request, 'stallOps=1'); // the next request with entries never gets an answer (a regular check is not held)
   const t0 = Date.now();
   await page.getByTestId('btn-poop').click();
   await expect.poll(async () => (await serverEvents(request)).length, { timeout: 12_000 }).toBe(1);

@@ -1474,9 +1474,12 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   cannot tell the phone's network from Google's side before our code: `REFACTOR_PLAN.md` section 8, log 7). Now a `sync`
   with no answer after 4 s (6 s with entries or the full list) goes out once more in the same exchange and the first answer
   wins (`callWithSecond`, `src/app/api.ts`); the sync log says "נשלחה בקשה שנייה" and which one answered; a request with no
-  answer in time shows "השרת לא עונה, מנסה שוב", "אין חיבור" only a refusal (`noAnswer`). The mock server holds the next N
-  syncs unanswered (`__control?stall=N`). Tests: `tests/api.test.ts` (6: rescued, in time, refused at once, both stuck end at
+  answer in time shows "השרת לא עונה, מנסה שוב", "אין חיבור" only a refusal (`noAnswer`). None goes out while the app is hidden
+  (reviewer). The mock server holds the next N syncs unanswered (`__control?stall=N`; `stallOps=N` only those with entries). Tests: `tests/api.test.ts` (6: rescued, in time, refused at once, both stuck end at
   the first limit, the first wins late, the second refused), `tests/engine.test.ts` (a stuck tap delivered once though the
   first arrives late, counted twice; the words' state), `tests/synclog.test.ts`, two browser tests in `e2e/autosync.spec.ts`
   (a stuck tap delivered in about 6 s; both stuck say "השרת לא עונה"), the pill's widest words updated; each failed with the
-  second request or the words switched off. App only: the servers are unchanged; family apps get it with this version.
+  second request or the words switched off. The browser test of the return and the 5-minute list jumped the page clock 15 s at
+  a time: a jump passes no real time, so the list started inside one went out twice and counted as two; it now steps 3.5 s
+  (under the 4 s) with the server's real answer in between. App only: the servers are unchanged; family apps get it with
+  this version.

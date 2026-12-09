@@ -27,10 +27,10 @@ function net(plan: Array<{ after: number; then: 'answer' | 'refuse' } | 'hang'>)
   return { calls, fetchImpl };
 }
 
-const run = (fetchImpl: typeof fetch, timeoutMs = 400, secondAfterMs = 60) => {
+const run = (fetchImpl: typeof fetch, timeoutMs = 400, secondAfterMs = 60, visible = true) => {
   let seconds = 0;
   const meta: { bytes?: number } = {};
-  const p = callWithSecond(ep, { action: 'sync' } as never, fetchImpl, timeoutMs, secondAfterMs, false, meta, () => seconds++);
+  const p = callWithSecond(ep, { action: 'sync' } as never, fetchImpl, timeoutMs, secondAfterMs, false, meta, () => seconds++, () => visible);
   return { p, seconds: () => seconds, meta };
 };
 
@@ -85,5 +85,14 @@ describe('a second request when the first has no answer', () => {
   it('the second refused while the first is still on its way: the first answer is still taken', async () => {
     const { fetchImpl } = net([{ after: 120, then: 'answer' }, { after: 5, then: 'refuse' }]);
     expect(await run(fetchImpl).p).toMatchObject({ second: 'first' });
+  });
+
+  it('no second request while the app is hidden (only the beacon sends then); the first runs to its limit', async () => {
+    const { calls, fetchImpl } = net(['hang', { after: 10, then: 'answer' }]);
+    const r = run(fetchImpl, 200, 60, false);
+    const e = await r.p.catch((x: unknown) => x);
+    expect(timedOut(e)).toBe(true);
+    expect(calls).toHaveLength(1);
+    expect(r.seconds()).toBe(0);
   });
 });
