@@ -78,7 +78,8 @@ looks at it on the phones. **F27 onboarding for a new family** (owner, 8 Dec, `d
 together). The owner confirmed on the phones (8 Dec): the press shows and Reduce Motion turns it off. The features skill was condensed on 7 Dec (area traps in `.claude/skills/features/traps.md`).
 
 **Competitor scan (9 Dec, research only)**: `docs/BACKLOG.md` "Competitor scan, 9 Dec 2026"; candidates sent to the owner
-(iron course from 4 months, caregiver handoff text, export, usual nap gap, a third caregiver); nothing built before the owner picks.
+(iron: declined by the owner; open: caregiver handoff text, the family's data in its own Drive (F28), usual nap gap (F12), a third
+caregiver); questions answered 9 Dec, nothing built before the owner picks.
 
 Next up: nothing in progress. **F21 tummy time** is live (30 Nov): off until the owner turns it on in Settings > "פעילות"
 (shared by both phones; goal and icon there); decisions and what is not in this version in `docs/BACKLOG.md` F21; F21b
