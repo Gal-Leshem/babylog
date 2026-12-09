@@ -35,6 +35,7 @@ test('one medicine other than vitamin D: its own icon and name, one tap logs it 
   // (owner, 9 Dec) everything due today given: a star, "קיבל הכל" / "קיבלה הכל" and "כל הכבוד!" (was "ניתן היום")
   await expect(page.getByTestId('tile-vitamin')).toContainText(/קיבלה? הכל/);
   await expect(page.getByTestId('tile-vitamin')).toContainText('כל הכבוד!');
+  await expect(page.getByTestId('tile-meds-value')).toHaveText(/הכל\s*⭐$/); // (owner, 9 Dec) the star at the end of the words
   await expect(page.getByTestId('tile-meds-value').locator('.icw')).toHaveAttribute('data-icon', 'star');
   await expect.poll(() => doses(request)).toEqual(['m1']);
   await expect(page.getByTestId('recent-row').first()).toContainText('🍓');

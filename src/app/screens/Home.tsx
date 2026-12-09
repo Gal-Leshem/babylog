@@ -338,14 +338,16 @@ export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onOpenTummy,
           <div class={`tile ${tile.warn ? 'warn' : ''}`} data-testid="tile-vitamin">
             <div class="tl">{tile.title}</div>
             <div class="tv" data-testid="tile-meds-value">
+              {tile.value}
+              {/* (owner, 9 Dec) the star at the end of the words */}
               {tile.star && (
                 <>
+                  {' '}
                   <span class="emo">
                     <Emo s="⭐" />
-                  </span>{' '}
+                  </span>
                 </>
               )}
-              {tile.value}
             </div>
             <div class="ts">{tile.sub}</div>
           </div>
