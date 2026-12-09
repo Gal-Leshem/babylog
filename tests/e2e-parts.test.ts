@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -71,6 +72,18 @@ describe('the browser test parts add up to the whole suite', () => {
     const parts = whole();
     parts['e2e-2']!.list = ALL.slice(0, 2);
     expect(checkParts(dir(parts)).problems).toContain("e2e-2: its full list differs from the other parts' (2 against 3)");
+  });
+  it('run as the pipeline runs it, it fails on a problem or a failed job and passes only when all is well', () => {
+    const run = (d: string, ...jobs: string[]) => spawnSync('node', ['scripts/e2e-parts.mjs', d, ...jobs], { encoding: 'utf8' });
+    const good = run(dir(whole()), 'success', 'success');
+    expect(good.status).toBe(0);
+    expect(good.stdout).toContain('every browser test ran and passed, at both speeds');
+    const failedJob = run(dir(whole()), 'success', 'failure');
+    expect(failedJob.status).toBe(1);
+    expect(failedJob.stdout).toContain('PROBLEM job e2e: failure');
+    const empty = run(mkdtempSync(join(tmpdir(), 'parts-')), 'success', 'success');
+    expect(empty.status).toBe(1);
+    expect(empty.stdout).toContain('PROBLEM e2e: no part reported');
   });
   it('a test inside a describe block is told apart by the block (the same line, run at several phone heights)', () => {
     expect(testsOf(report([ALL[0]!], 'phone height 560')).map((t: { id: string }) => t.id)).toEqual(['a.spec.ts:1:1 phone height 560 › one []']);

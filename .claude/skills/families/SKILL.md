@@ -119,4 +119,4 @@ After shipping: `scripts/ship.sh` prints one line per family ("answers from this
 ## Open
 - First family live (November 2026): the owner is in touch with them and passes on their notes (owner, 9 Dec): not followed by the sessions; its in-app feedback still reaches the owner's phone through the admin code.
 
-Last reviewed: 8 December 2026 (F27 onboarding: the install screen for a new family and the joining phone).
+Last reviewed: 9 December 2026 (the pipeline's tests in parts: the `families` job unchanged, still after `prod` in its own group; before it F27 onboarding).

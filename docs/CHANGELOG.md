@@ -1444,7 +1444,11 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   failure in one part no longer stops the others: the report shows every failure at once. Locally, run exactly as in CI:
   e2e-1 107 s, e2e-2 76 s, e2e-slow-1 146 s, e2e-slow-2 113 s; 354 of 354 at both speeds. Unit tests for the check (a missing,
   failed, flaky or twice-run test, a part without results, parts that disagree on the list; failed when the "did not run"
-  check was removed) and for the pipeline's shape (`tests/e2e-parts.test.ts`).
+  check was removed) and for the pipeline's shape (`tests/e2e-parts.test.ts`). The `change-reviewer` agent found that the
+  check ran only when its own path matched one spelling of the script's address, so it could have skipped and passed: it
+  now compares resolved paths, and a test runs it as the pipeline does (failed with the check switched off). The parts' raw
+  logs travel between jobs as artifacts kept one day (the same text as the public Actions log; the sanitized report is
+  still the only thing on `ci-status`).
 - Two tests computed "today" when their file loaded, with the page on the real clock (`e2e/scroll.spec.ts`,
   `e2e/summary-settings.spec.ts`): a run that crossed midnight failed. Shown by shifting the time in the test process, the mock
   server and the page: started at 23:59:57 the old scroll file failed 5 tests, at 23:59:59 the old summary file failed 1

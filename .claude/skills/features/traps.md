@@ -127,3 +127,14 @@ Read the section of the area you are about to touch (the general traps stay in `
   bottle at all (the test waited forever) -> set the whole feeding object, as `e2e/bottles.spec.ts` does.
 - (9 Dec) Summary's rows are grids with centred cells: a line drawn per cell went crooked beside a two-line cell -> a row's
   line belongs to the row (`tr` border), checked by the lines' heights in `e2e/summary-settings.spec.ts`.
+- (9 Dec, pipeline) `e2e/scroll.spec.ts` and `e2e/summary-settings.spec.ts` computed `today` when the file loaded, with the
+  page on the real clock: a run that crossed midnight failed (the CLAUDE.md rule existed; the file-level form slipped past) ->
+  no `todayLocal()` at file level in a spec: pin the page's day in the test, or read the server's last days (`serverEvents`).
+  To prove such a fix: shift node's `Date` (a `--require` preload in `NODE_OPTIONS`: test process and mock server) and set the
+  page's clock to the same time in a temporary `zz-` copy, then start just before midnight (23:59:45 to 23:59:59) and after
+  it; the preload must leave `playwright-core` on the real clock (its clock API converts page times with it: the page moved
+  by the whole shift and every pinned test failed).
+- (9 Dec, pipeline) CI runs the browser suite in four parts (normal and slow, `--shard` 1/2 and 2/2), and job `test` fails
+  unless `scripts/e2e-parts.mjs` finds every test of `playwright test --list` ran once and passed at both speeds: a new spec
+  needs nothing. The parts' raw `.ci-logs` travel as artifacts (unsanitized, like the public Actions log itself; kept 1 day):
+  never a longer retention, never the denylist or a secret in them.

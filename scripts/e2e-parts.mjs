@@ -6,7 +6,8 @@
 // <dir> holds, per part `<leg>` (e2e-1, e2e-slow-2, ...), `<leg>.list.json` (`playwright test --list --reporter=json`, the whole
 // suite) and `<leg>.results.json` (the json reporter of that shard's run). The two results are the jobs' outcomes ("success").
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 /** Every test in a Playwright json report: its id (file, line, titles and project) and its outcome. */
 export function testsOf(report) {
@@ -66,7 +67,8 @@ export function checkParts(dir) {
   return { problems, lines };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// run as a script (a module import, as in the unit tests, runs nothing); compared as paths, so no spelling of the path can skip the check
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [dir = '.ci-logs', ...jobs] = process.argv.slice(2);
   const { problems, lines } = checkParts(dir);
   for (const l of lines) console.log(l);
