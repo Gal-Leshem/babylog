@@ -1,10 +1,12 @@
-# BabyLog icon skill (for the image chat), v3, 8 Dec 2026
+# BabyLog icon skill (for the image chat), v5, 9 Dec 2026
 
 > Paste everything below the line into the image chat as its standing instructions (a Project / custom instructions /
 > skill). This file is the source: when the style changes, change it here first, then copy it again.
 > v2: the icons are in colour (owner, 8 Dec). v3: cute, colourful, childish, made to create empathy (owner, 8 Dec); a
 > sketch for each app-icon concept. v4 (9 Dec): the iOS emoji the app shows today are the inspiration for each
-icon, redrawn in our style (a layout sketch of ours was removed: the owner did not like it). Section 5 is filled in after Round 0 (the owner's choice of style).
+icon, redrawn in our style (a layout sketch of ours was removed: the owner did not like it).
+> v5 (9 Dec): the style is locked after Round 0: A's outline with C's richer colours (owner); clean edges; nursing in two
+> variants in batch 1.
 
 ---
 
@@ -53,8 +55,11 @@ what the owner approves is what the parents see. So: cute, but **readable at a g
    of its own colour; no large areas of pure white or near-black; no hair-thin parts.
 6. Smallest detail: nothing thinner than 1/24 of the cell (about 43 px at 1024). A detail that would vanish at 24 x 24 px
    is left out or made bigger. Eyes are solid dots, not detailed eyes.
-7. 2 to 5 colours per icon (plus the outline shade and the blush). Same lighting from the top left everywhere.
+7. Rich in colour: 3 to 6 colours per icon (plus the outline shade, the highlight and the blush), as in the locked style.
+   Same lighting from the top left everywhere.
 8. Each final icon file: 1024 x 1024 px.
+9. Clean edges: the icon's body fully opaque (glass and milk drawn as opaque light tints, not see-through); outside the
+   icon fully transparent: no halo, no stray specks or dots of colour anywhere in the cell.
 
 ## 4. Colour: one main colour per activity (the app's palette)
 The icon's main colour is a richer, happier shade of its activity's family, so it pops on its own circle and the screen
@@ -74,9 +79,16 @@ circle: it needs contrast against it.
 The choices (fruits, flowers, animals) keep their natural cheerful colours; they only have to read on a yellow or teal
 circle.
 
-## 5. The style (LOCKED after Round 0)
-<!-- Filled in after the owner's choice: A, B or C below, with its exact outline, shading and face. -->
-Until locked: follow Round 0. After it: always match the approved master sheet (`docs/design/icons/master.png`, branch
+## 5. The style: LOCKED (owner, 9 Dec): "A with the colours of C"
+The rendering of Round 0's **A (Sticker)** with the colouring of **C (Storybook flat)**:
+- From A: every shape has a soft rounded outline in a deeper shade of its own colour (about 1.5 grid units, 64 px at
+  1024; never black); flat fills; one soft glossy highlight on the main shape (top left); the kawaii face: dot or closed-arc
+  eyes, a small smile, pink blush.
+- From C: more colours and more of them in each icon: soft, pastel-bright, harmonious hues (hair, clothes, blanket, cap,
+  star each its own colour), with a few slightly darker inner shapes for depth (a fold, a shadow side), never muddy.
+- References (repository, these are style references, not icons to reuse): `docs/design/icons/reference/round0-a-sticker.png`
+  for the outline, highlight, face and proportions; `docs/design/icons/reference/round0-c-storybook.png` for the colours.
+Once batch 1 is approved, its sheet becomes the master sheet and replaces both references. After that, always match the approved master sheet (`docs/design/icons/master.png`, branch
 `dev` of the repository) in colour, outline, shading, face, size and level of detail. When a new icon and the master sheet
 disagree, the master sheet wins.
 
@@ -153,7 +165,7 @@ design/icons/inbox/<YYYY-MM-DD>-<batch>/        e.g. design/icons/inbox/2026-12-
 
 ## 10. Self-check before showing a sheet (write "בדקתי" or what failed)
 - Cute, warm and childish, in the locked style; the same face style as the master sheet.
-- Transparent (or magenta) background; nothing behind the icon; inside the 84% area.
+- Transparent (or magenta) background; nothing behind the icon; inside the 84% area; no halo, no stray specks (rule 9).
 - The family's main colour from section 4; contrast against its own circle and against the dark night circle.
 - Same size, weight and level of detail as the rest; the silhouette says what it is at 24 x 24.
 - Distinct from every other icon in the set (the medicine choices are told apart at a glance).
@@ -164,8 +176,11 @@ The app is in Hebrew; the Hebrew label is what the parent reads next to the icon
 
 **Batch 1: the activities (the icons a parent taps dozens of times a day)**
 1. `nursing_left` 🤱 — הנקה שמאל. A parent cuddling a swaddled baby at the breast, tender and modest, both content. The baby is
-   on the viewer's LEFT.
-2. `nursing_right` 🤱 — הנקה ימין. The mirror image of nursing_left: the baby on the viewer's RIGHT.
+   on the viewer's LEFT. This is the most-tapped icon and is shown as small as 20 px: in batch 1 draw it twice, side by
+   side, labelled **a** (as in Round 0) and **b** (simplified: a close-up of the two heads and the cuddle, cut at the
+   shoulders; short smooth hair without a bun; bigger faces; fewer folds and no full blanket). The owner chooses one.
+2. `nursing_right` 🤱 — הנקה ימין. The mirror image of nursing_left: the baby on the viewer's RIGHT (draw it for the variant
+   the owner chooses, after the choice).
 3. `pee` 💧 — פיפי (a wet diaper). A plump happy water drop, blue.
 4. `poop` 💩 — קקי. A soft rounded brown swirl with a sweet face; funny, never gross.
 5. `sleep` 🌙 — שינה / ישן. A crescent moon with a sleepy face (closed eyes), maybe a tiny star or "z"-free nightcap; lilac
