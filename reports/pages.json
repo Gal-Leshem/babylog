@@ -1,10 +1,10 @@
 {
   "job": "pages",
   "status": "success",
-  "sha": "5ca3381",
+  "sha": "9e6d99d",
   "ref": "main",
-  "at": "2026-12-09T13:04:03.316Z",
-  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/48307422929",
+  "at": "2026-12-09T22:49:51.407Z",
+  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/48423562190",
   "logs": {
     "build-app": [
       "transforming...",
@@ -75,24 +75,24 @@
       "dist/assets/rubik-latin-600-normal-7iWW07_k.woff2    19.06 kB",
       "dist/assets/rubik-latin-700-normal-D-tMm-eS.woff2    19.11 kB",
       "dist/assets/index-CJ_cHDE6.css                       65.06 kB │ gzip: 12.34 kB",
-      "dist/assets/index-BYqoFZFa.js                       296.76 kB │ gzip: 92.76 kB",
+      "dist/assets/index-CNuIbP47.js                       298.24 kB │ gzip: 93.32 kB",
       "",
-      "✓ built in 223ms",
+      "✓ built in 183ms",
       "",
       "PWA v2.0.0",
       "mode      generateSW",
-      "precache  70 entries (676.84 KiB)",
+      "precache  70 entries (678.29 KiB)",
       "files generated",
       "  dist/sw.js",
       "  dist/workbox-9c191d2f.js",
       "shortcut templates written (32)",
-      "took 4s"
+      "took 3s"
     ],
     "enable-pages": [
       "+ bash -c gh api -X POST \"repos/$GITHUB_REPOSITORY/pages\" -f \"source[branch]=gh-pages\" -f \"source[path]=/\" --silent && echo \"pages enabled\" || echo \"could not enable pages automatically\"",
       "gh: Resource not accessible by integration (HTTP 403)",
       "could not enable pages automatically",
-      "took 1s"
+      "took 0s"
     ],
     "install": [
       "+ npm ci",
@@ -100,7 +100,7 @@
       "npm warn deprecated glob@11.1.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting [email]",
       "npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting [email]",
       "",
-      "added 657 packages, and audited 658 packages in 7s",
+      "added 657 packages, and audited 658 packages in 6s",
       "",
       "210 packages are looking for funding",
       "  run `npm fund` for details",
@@ -114,7 +114,7 @@
       "  npm audit fix --force",
       "",
       "Run `npm audit` for details.",
-      "took 8s"
+      "took 6s"
     ],
     "privacy": [
       "+ npm run privacy",
@@ -127,17 +127,16 @@
     ],
     "publish": [
       "+ bash scripts/publish-pages.sh",
-      "published 5ca3381 to gh-pages",
-      "took 2s"
+      "published 9e6d99d to gh-pages",
+      "took 3s"
     ],
     "verify": [
       "+ node scripts/verify-pages.mjs",
-      "attempt 1: serves 92ca15d, waiting for 5ca3381",
-      "attempt 2: serves 92ca15d, waiting for 5ca3381",
-      "attempt 3: serves 92ca15d, waiting for 5ca3381",
-      "attempt 4: serves 92ca15d, waiting for 5ca3381",
-      "site is live and serves 5ca3381",
-      "took 40s"
+      "attempt 1: serves 5ca3381, waiting for 9e6d99d",
+      "attempt 2: serves 5ca3381, waiting for 9e6d99d",
+      "attempt 3: serves 5ca3381, waiting for 9e6d99d",
+      "site is live and serves 9e6d99d",
+      "took 30s"
     ]
   }
 }
