@@ -1487,3 +1487,7 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   a time: a jump passes no real time, so the list started inside one went out twice and counted as two; it now steps 3.5 s
   (under the 4 s) with the server's real answer in between. App only: the servers are unchanged; family apps get it with
   this version.
+- The first `dev` run of it (`5f353cc`) failed on `e2e/icons.spec.ts` (F25), not on this change: CI ran at 00:01 and the test's
+  diaper "5 minutes ago" fell on yesterday, so History (which opens on today) drew 4 icons, at both speeds. Reproduced
+  locally with the page set just after midnight ("history", 4); the test now pins the page's day (`pinPageDay`, the entry
+  at 11:55 of that day), the rule in `CLAUDE.md` it had missed. Passed 4 of 4 and 12 of 12 (`MOCK_DELAY=250`, 3 times each).

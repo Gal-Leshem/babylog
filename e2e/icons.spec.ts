@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { api, install, nowLocal, openSettings, resetServer, seed } from './helpers';
+import { api, install, nowLocal, openSettings, pinPageDay, resetServer, seed } from './helpers';
 
 // F25 (owner, 9 Dec): BabyLog's own icons in place of the emoji. The emoji stays as hidden text (copy, tests); the drawn
 // picture is what a parent sees. Variants: the wake-up's sun, the formula bottle, nursing on the right (the left mirrored).
@@ -73,7 +73,9 @@ test('every screen draws its icons from files that load, and the medicines keep 
       ],
     },
   });
-  await seed(request, [{ type: 'diaper', detail: 'wet', start: nowLocal(-5), source: 'siri' }]);
+  // (CI at 00:01, 9 Dec) "5 minutes ago" was yesterday and History, which opens on today, drew 4 icons: the page's day is pinned
+  const d = await pinPageDay(page);
+  await seed(request, [{ type: 'diaper', detail: 'wet', start: `${d} 11:55`, source: 'siri' }]);
   await install(page);
   await allLoaded(page);
   const ids = new Set((await icons(page)).map((i) => i.id));
