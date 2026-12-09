@@ -152,7 +152,7 @@ test('vitamin D: status tile; a second tap the same day asks first, cancel logs 
   await expect(page.getByTestId('tile-vitamin')).toContainText('עדיין לא');
   await page.getByTestId('btn-vitamin_d').click();
   await expect(page.getByTestId('confirm-dose')).toHaveCount(0); // the first one needs no confirmation
-  await expect(page.getByTestId('tile-vitamin')).toContainText('ניתן היום');
+  await expect(page.getByTestId('tile-vitamin')).toContainText(/קיבלה? הכל/); // (owner, 9 Dec) was "ניתן היום"
   await expect(page.getByTestId('btn-vitamin_d')).toBeEnabled({ timeout: 3000 });
   await page.getByTestId('btn-vitamin_d').click();
   await expect(page.getByTestId('confirm-warnings')).toContainText('כבר ניתן היום ב-');

@@ -32,7 +32,10 @@ test('one medicine other than vitamin D: its own icon and name, one tap logs it 
   await expect(page.getByTestId('tile-vitamin')).toContainText('עדיין לא');
   await btn.click();
   await expect(page.getByTestId('toast-text')).toContainText('ברזל');
-  await expect(page.getByTestId('tile-vitamin')).toContainText('ניתן היום');
+  // (owner, 9 Dec) everything due today given: a star, "קיבל הכל" / "קיבלה הכל" and "כל הכבוד!" (was "ניתן היום")
+  await expect(page.getByTestId('tile-vitamin')).toContainText(/קיבלה? הכל/);
+  await expect(page.getByTestId('tile-vitamin')).toContainText('כל הכבוד!');
+  await expect(page.getByTestId('tile-meds-value').locator('.icw')).toHaveAttribute('data-icon', 'star');
   await expect.poll(() => doses(request)).toEqual(['m1']);
   await expect(page.getByTestId('recent-row').first()).toContainText('🍓');
   await expect(page.getByTestId('recent-row').first()).toContainText('ברזל');
@@ -68,7 +71,9 @@ test('several medicines: their icons on "תרופות"; the window marks several
   await row(page, 'm1').click();
   await page.getByTestId('meds-done').click();
   await expect(page.getByTestId('meds-window')).toBeHidden();
-  await expect(page.getByTestId('tile-vitamin')).toContainText('הכל ניתן');
+  // (owner, 9 Dec) was "הכל ניתן": the star and "קיבל הכל" / "קיבלה הכל"
+  await expect(page.getByTestId('tile-vitamin')).toContainText(/קיבלה? הכל/);
+  await expect(page.getByTestId('tile-meds-value').locator('.icw')).toHaveAttribute('data-icon', 'star');
   await expect(page.getByTestId('tile-vitamin')).not.toHaveClass(/warn/);
   await expect.poll(async () => (await doses(request)).sort()).toEqual(['m1', 'vitamin_d']);
 });

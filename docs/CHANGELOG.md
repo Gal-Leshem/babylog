@@ -1417,3 +1417,7 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   lines were not straight. Each row is a grid with its cells centred, and the line was drawn above each cell: a taller cell
   put its neighbours' lines lower. The line is now the row's own (`.sum tbody tr` border). `e2e/summary-settings.spec.ts`
   checks that every row's line is at one height (failed without it).
+- **(owner, 9 Dec)** The medicines tile on Home, once every dose due today is given: the drawn star, "קיבל הכל" / "קיבלה הכל"
+  (`gotAll` in `words.ts`) and "כל הכבוד!" (option C of four mockups, with B's words), for one medicine too (was "ניתן היום" /
+  "2 מתוך 2" / "הכל ניתן"; the button keeps the time). A course that ended today keeps its "מתן תרופה הסתיים". Tests of
+  the old texts in `meds-home`, `home` and `medicines` specs now check the new ones and the star (failed without it).

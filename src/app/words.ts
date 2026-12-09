@@ -29,6 +29,8 @@ export interface BabyWords {
   awake: string;
   /** (owner, F24) the medicines tile before a dose: "עדיין לא קיבל" / "עדיין לא קיבלה" */
   notYetGot: string;
+  /** (owner, 9 Dec) the medicines tile once everything due today is given: "קיבל הכל" / "קיבלה הכל" (with a star) */
+  gotAll: string;
 }
 
 const BOY: BabyWords = {
@@ -48,6 +50,7 @@ const BOY: BabyWords = {
   his: 'שלו',
   awake: 'ער',
   notYetGot: 'עדיין לא קיבל',
+  gotAll: 'קיבל הכל',
 };
 
 const GIRL: BabyWords = {
@@ -67,6 +70,7 @@ const GIRL: BabyWords = {
   his: 'שלה',
   awake: 'ערה',
   notYetGot: 'עדיין לא קיבלה',
+  gotAll: 'קיבלה הכל',
 };
 
 export const babyWords = (sex: BabySex | undefined): BabyWords => (sex === 'girl' ? GIRL : BOY);

@@ -63,21 +63,29 @@ function medsTile(meds: readonly Medicine[], events: readonly BabyEvent[], now: 
   const st = meds.map((m) => ({ m, t: medicineToday(m, events, now) }));
   if (meds.length === 1) {
     const { m, t } = st[0]!;
+    // (owner, 9 Dec) every dose due today given: a star, "קיבל הכל" / "קיבלה הכל" and "כל הכבוד!" (the button keeps the time)
+    const perDay = dosesPerDay(m);
+    if (perDay !== null && t.count >= perDay) return { title: m.name, value: w.gotAll, sub: 'כל הכבוד!', warn: false, star: true };
     return {
       title: m.name,
       // "ניתן היום" once a day; "1 מתוך 2" several a day; (owner, F24) none yet: "עדיין לא קיבל" / "קיבלה", not a bare "עדיין לא"
       value: todayText(m, t.count) === 'עדיין לא' ? w.notYetGot : todayText(m, t.count),
       sub: t.nextAt !== null ? `הבאה מ-${clock(t.nextAt)}` : t.count > 0 && t.last ? timeOf(t.last.start) : '',
       warn: t.missing,
+      star: false,
     };
   }
   const missing = st.filter((x) => x.t.missing);
   const next = st.map((x) => x.t.nextAt).filter((x): x is number => x !== null).sort((a, b) => a - b)[0];
+  const courseEnded = st.some((x) => x.t.course?.done) ? 'מתן תרופה הסתיים' : '';
+  // (owner, 9 Dec) everything due today given (and nothing waiting for a later dose): the star, as for one medicine
+  if (!missing.length && next === undefined && allDoneToday(meds, events, now)) return { title: 'תרופות', value: w.gotAll, sub: courseEnded || 'כל הכבוד!', warn: false, star: true };
   return {
     title: 'תרופות',
     value: missing.length ? `חסר: ${missing[0]!.m.name}` : next !== undefined ? `הבאה מ-${clock(next)}` : 'הכל ניתן',
-    sub: missing.length > 1 ? `ועוד ${missing.length - 1}` : st.some((x) => x.t.course?.done) ? 'מתן תרופה הסתיים' : '',
+    sub: missing.length > 1 ? `ועוד ${missing.length - 1}` : courseEnded,
     warn: missing.length > 0,
+    star: false,
   };
 }
 
@@ -329,7 +337,16 @@ export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onOpenTummy,
         {tile && (
           <div class={`tile ${tile.warn ? 'warn' : ''}`} data-testid="tile-vitamin">
             <div class="tl">{tile.title}</div>
-            <div class="tv">{tile.value}</div>
+            <div class="tv" data-testid="tile-meds-value">
+              {tile.star && (
+                <>
+                  <span class="emo">
+                    <Emo s="⭐" />
+                  </span>{' '}
+                </>
+              )}
+              {tile.value}
+            </div>
             <div class="ts">{tile.sub}</div>
           </div>
         )}
