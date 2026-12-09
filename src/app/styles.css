@@ -980,7 +980,8 @@ html:not([data-look='old']) .sum :is(th, td) { border-bottom: none; padding: 9px
 html:not([data-look='old']) .sum thead th { padding: 2px 4px; font-size: 12px; text-align: center; }
 html:not([data-look='old']) .sum td { text-align: center; font-size: 16px; }
 html:not([data-look='old']) .sum tbody { background: var(--card); border-radius: 20px; box-shadow: var(--soft-shadow); padding: 4px 14px 6px; margin: 8px 0 10px; }
-html:not([data-look='old']) .sum tbody tr:not(.shead) + tr :is(th, td) { border-top: 1px solid var(--row-line); }
+/* (owner, 9 Dec) one line across the whole row: per cell, a taller cell (two lines) put its neighbours' lines lower */
+html:not([data-look='old']) .sum tbody tr:not(.shead) + tr { border-top: 1px solid var(--row-line); }
 html:not([data-look='old']) .sum tr.shead { display: block; }
 html:not([data-look='old']) .sum tr.shead th { display: flex; align-items: center; gap: 8px; padding: 8px 0 4px; font-size: 14px; font-weight: 700; color: var(--k); }
 html:not([data-look='old']) .sum .sc { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: var(--c); font-size: 15px; }

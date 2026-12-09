@@ -1409,3 +1409,11 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
 - **(owner, 9 Dec)** The sleep tile's sun or moon (its only title) looked too small once drawn: about 25 px (was 16;
   `.tl .emo` 20 px in the soft look); the status row keeps its height (the feed tile sets it, measured at 852 and 560).
   `e2e/icons.spec.ts` checks the size and that the tile is no taller than the feed tile (failed without it).
+- **(owner, 9 Dec, bug)** Home's bottle button showed the expressed-milk bottle when the family uses formula alone: the button
+  shows the bottle of the kind it logs (expressed alone: the bottle; formula alone: the formula bottle; both: the bottle, and the
+  window that opens offers each with its own icon; without nursing each kind's button its own). `e2e/icons.spec.ts` checks the
+  five combinations (failed without it).
+- **(owner, 9 Dec, bug)** Summary's day table: beside a cell of two lines (tummy time "פעם אחת" over "15 דק׳") the row's
+  lines were not straight. Each row is a grid with its cells centred, and the line was drawn above each cell: a taller cell
+  put its neighbours' lines lower. The line is now the row's own (`.sum tbody tr` border). `e2e/summary-settings.spec.ts`
+  checks that every row's line is at one height (failed without it).

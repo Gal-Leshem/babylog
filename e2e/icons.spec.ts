@@ -100,3 +100,32 @@ test('at night the red tint covers the drawn icons as it covered the emoji', asy
   expect(filter).toContain('sepia');
   await expect(page.getByTestId('btn-wet').locator('img.ic')).toBeVisible();
 });
+
+// (owner, 9 Dec, a bug) formula alone showed the expressed-milk bottle on Home: the bottle button shows the kind it logs;
+// both kinds show the plain bottle and the window that opens offers each kind with its own icon
+test('the bottle button shows the bottle of the kind it logs', async ({ browser, request }) => {
+  test.setTimeout(90_000); // five phones set up in turn
+  const cases: [Record<string, boolean>, Record<string, string>][] = [
+    [{ breast: true, expressed: true, formula: false }, { 'btn-bottle': 'bottle' }],
+    [{ breast: true, expressed: false, formula: true }, { 'btn-bottle': 'formula' }],
+    [{ breast: false, expressed: false, formula: true }, { 'btn-bottle_formula': 'formula' }],
+    [{ breast: false, expressed: true, formula: true }, { 'btn-bottle_expressed': 'bottle', 'btn-bottle_formula': 'formula' }],
+    [{ breast: true, expressed: true, formula: true }, { 'btn-bottle': 'bottle' }],
+  ];
+  for (const [feeding, want] of cases) {
+    await resetServer(request);
+    await api(request, { action: 'settings', set: { feeding: { ...feeding, expressedMl: 60, formulaMl: 90 } } });
+    const ctx = await browser.newContext();
+    const page = await ctx.newPage();
+    const icon = (testId: string) => page.getByTestId(testId).locator('.icw').first().getAttribute('data-icon', { timeout: 5000 });
+    await install(page);
+    for (const [testId, id] of Object.entries(want)) expect(await icon(testId), `${JSON.stringify(feeding)} ${testId}`).toBe(id);
+    if (feeding.breast && feeding.expressed && feeding.formula) {
+      // both kinds with nursing: the window offers each kind with its own icon
+      await page.getByTestId('btn-bottle').click();
+      expect(await icon('bottle-kind-expressed')).toBe('bottle');
+      expect(await icon('bottle-kind-formula')).toBe('formula');
+    }
+    await ctx.close();
+  }
+});

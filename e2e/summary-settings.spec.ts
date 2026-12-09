@@ -384,3 +384,23 @@ test('settings: a list of categories, each with what is set, each opening its ow
   await page.getByTestId('log-back').click();
   await expect(page.getByTestId('sect-advanced')).toBeVisible();
 });
+
+// (owner, 9 Dec, a bug) a two-line cell ("פעם אחת" over "15 דק׳") made its row taller and the line above its neighbours
+// lower: a row's line is one line across the row
+test('summary: every row line is straight, also beside a cell of two lines', async ({ page, request }) => {
+  const day = await pinPageDay(page);
+  await api(request, { action: 'settings', set: { tummy: { on: true, goal: 3 } } });
+  await seed(request, [{ type: 'activity', detail: 'tummy:15', start: `${addDaysLocal(day, -1)} 10:00` }, { type: 'vitamin_d', start: `${addDaysLocal(day, -1)} 08:00` }]);
+  await install(page);
+  await page.getByTestId('tab-summary').click();
+  await expect(page.getByTestId('sum-tummy').locator('td').nth(1)).toContainText('15');
+  const lines = await page.evaluate(() =>
+    [...document.querySelectorAll('.sum tbody tr')].map((tr) =>
+      [tr, ...tr.querySelectorAll('th, td')]
+        .filter((e) => parseFloat(getComputedStyle(e).borderTopWidth) > 0)
+        .map((e) => Math.round(e.getBoundingClientRect().top)),
+    ),
+  );
+  expect(lines.some((l) => l.length > 0)).toBe(true);
+  for (const l of lines) expect(new Set(l).size, JSON.stringify(lines)).toBeLessThanOrEqual(1);
+});

@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'preact/hooks';
 import { tummyDay, tummyOf } from '../../shared/activity';
-import { bottleKindsOn, feedingOf } from '../../shared/bottle';
+import { type BottleKind, bottleKindsOn, feedingOf } from '../../shared/bottle';
 import { byTimeDesc, clock, elapsedHM, eventTime, forgottenWake, lastBottle, lastFeed, nextSide, openSleep, sleepState, wokeBy } from '../../shared/domain';
 import { GENERIC_ICON, type Medicine, VITAMIN_D_ID, allDoneToday, doneToday, doseWarnings, dosesPerDay, medicineToday, todayText } from '../../shared/medicines';
 import { localDate, parseLocal } from '../../shared/tz';
@@ -260,11 +260,12 @@ export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onOpenTummy,
   };
 
   // (owner, F18) the feed row: nursing left and right, and a bottle button for the bottle kinds the family uses
-  const bottleButton = (testId: string, label: string, onClick: () => void) => (
+  // (owner, 9 Dec) the icon of the kind it logs: formula alone shows the formula bottle; both kinds (the window chooses) the plain one
+  const bottleButton = (testId: string, label: string, onClick: () => void, kind?: BottleKind) => (
     <button key={testId} type="button" class={`big t-bottle ${flash === testId ? 'flash' : ''}`} data-testid={`btn-${testId}`} disabled={locked || held === testId} onClick={onClick}>
       <span class="inner">
         <span class="ico">
-          <Emo s="🍼" />
+          <Emo s="🍼" v={kind === 'formula' ? 'formula' : undefined} />
         </span>
         <span class="lbl">{label}</span>
       </span>
@@ -276,12 +277,12 @@ export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onOpenTummy,
         ...(bottleKinds.length === 0
           ? []
           : bottleKinds.length === 1
-            ? [bottleButton('bottle', 'בקבוק', () => press('bottle', () => logBottle(bottleKinds[0]!)))]
+            ? [bottleButton('bottle', 'בקבוק', () => press('bottle', () => logBottle(bottleKinds[0]!)), bottleKinds[0])]
             : [bottleButton('bottle', 'בקבוק', onOpenBottle)]),
         kindButton('feed_left'),
         kindButton('feed_right'),
       ]
-    : bottleKinds.map((k) => bottleButton(`bottle_${k}`, KIND_LABEL[kindOfBottle(k)], () => press(`bottle_${k}`, () => logBottle(k))));
+    : bottleKinds.map((k) => bottleButton(`bottle_${k}`, KIND_LABEL[kindOfBottle(k)], () => press(`bottle_${k}`, () => logBottle(k)), k));
 
   const asleep = sleep.state === 'asleep';
   const openStart = asleep ? openSleep(events)?.start : undefined;

@@ -123,3 +123,7 @@ Read the section of the area you are about to touch (the general traps stay in `
 - (F25) Icon mockups before a build: replace the emoji text nodes with the drawn PNGs as `data:` URLs in a temporary spec
   (never on the live DOM of a committed test: Preact keeps its text nodes); cut a sheet by shapes (each opaque shape to the cell
   its centre falls in), never by a fixed grid (it cut off the bottles' teats), and look at every icon whole on white and on the night colour before sending.
+- (9 Dec) A test that set `feeding` without `expressedMl` / `formulaMl` was refused by the server, and the phone showed no
+  bottle at all (the test waited forever) -> set the whole feeding object, as `e2e/bottles.spec.ts` does.
+- (9 Dec) Summary's rows are grids with centred cells: a line drawn per cell went crooked beside a two-line cell -> a row's
+  line belongs to the row (`tr` border), checked by the lines' heights in `e2e/summary-settings.spec.ts`.
