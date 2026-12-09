@@ -44,6 +44,14 @@ test('Home draws its own icons: every kind, the formula bottle, the right side m
   const rows = page.getByTestId('recent-row');
   await expect(rows.filter({ hasText: 'בקבוק תמ״ל' }).locator('.icw')).toHaveAttribute('data-icon', 'formula');
   await expect(rows.filter({ hasText: 'התעורר' }).locator('.icw')).toHaveAttribute('data-icon', 'wake');
+  // (owner, 9 Dec) the sleep tile's icon is its title: big enough to read (about 25 px), and the tile no taller than the feed tile
+  const tile = await page.evaluate(() => ({
+    icon: document.querySelector('[data-testid="tile-sleep-icon"] .icw')!.getBoundingClientRect().height,
+    sleep: document.querySelector('[data-testid="tile-sleep"]')!.getBoundingClientRect().height,
+    feed: document.querySelector('[data-testid="tile-feed"]')!.getBoundingClientRect().height,
+  }));
+  expect(tile.icon).toBeGreaterThanOrEqual(22);
+  expect(tile.sleep).toBeLessThanOrEqual(tile.feed);
   // the sleep button turns into the wake-up's sun
   await page.getByTestId('btn-sleep').click();
   await expect(page.getByTestId('btn-sleep').locator('.icw')).toHaveAttribute('data-icon', 'wake');

@@ -1406,3 +1406,6 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   home-screen icon only when the app is added again (iOS keeps its copy): the owner's choice.
 - Found on the way: the image chat's prompt named the repository with its account; the privacy test caught it before `dev`,
   and the prompt now names it without the account (the earlier text stays in the session branch's pushed history).
+- **(owner, 9 Dec)** The sleep tile's sun or moon (its only title) looked too small once drawn: about 25 px (was 16;
+  `.tl .emo` 20 px in the soft look); the status row keeps its height (the feed tile sets it, measured at 852 and 560).
+  `e2e/icons.spec.ts` checks the size and that the tile is no taller than the feed tile (failed without it).

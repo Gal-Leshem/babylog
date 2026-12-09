@@ -813,6 +813,8 @@ html:not([data-look='old']) .tile .ts:empty { display: none; }
 html:not([data-look='old']) .tile + .tile { border-inline-start: 1px solid var(--hair); }
 html:not([data-look='old']) .tile.warn { border-color: var(--hair); }
 html:not([data-look='old']) .tl { font-size: 12px; font-weight: 500; }
+/* (owner, 9 Dec) the sleep tile's sun or moon is its only title: drawn about 25 px (was 16), the row's height unchanged */
+html:not([data-look='old']) .tl .emo { font-size: 20px; }
 html:not([data-look='old']) .tv { font-size: 15px; font-weight: 600; margin-top: 2px; }
 
 /* the big buttons: a tint, no outline, the icon in a circle (a longer pill for two or more) always above the label */
