@@ -8,20 +8,24 @@ Stored data holds no icons except the parents' choices (a medicine's icon, tummy
 the emoji itself: a drawn icon is looked up by that emoji, so the data, the server and an older phone do not change.
 
 ## Batch 1: the activities (Home buttons, History, Summary, the toast)
+Drawn 9 Dec, the owner's picks in `docs/design/icons/batch1/` (512 px, transparent, cleaned of stray specks):
+nursing_left the long-hair one without a bun (sheet 1, cell 1); pee, poop, sleep, bottle, formula from sheet 1; wake and
+vitamin_d from sheet 3 (vitamin D: the round sun WITHOUT a "D", owner); medicine, tummy, note from sheet 2.
+nursing_right: the mirror of nursing_left (proposed, the owner to confirm).
 | id | today | meaning (Hebrew in the app) | where | status |
 |---|---|---|---|---|
-| nursing_left | 🤱 | הנקה שמאל (owner, 8 Dec: its own icon; likely the mirror of the right one) | Home, History, Summary, toast | todo |
-| nursing_right | 🤱 | הנקה ימין | Home, History, Summary, toast | todo |
-| pee | 💧 | פיפי; also the diapers section | Home, History, Summary, Insights, Week | todo |
-| poop | 💩 | קקי ("פיפי + קקי" = pee and poop side by side in a pill) | Home, History, Summary | todo |
-| sleep | 🌙 | שינה / ישן כבר; also the sleep section, "בלילה", the display settings | everywhere | todo |
-| wake | ☀️ | התעורר / ער כבר; "ביום" in Insights | Home, status card, toast, Insights | todo |
-| bottle | 🍼 | בקבוק חלב שאוב; also the feeding section | Home, History, Summary, Settings | todo |
-| formula | 🍼 | בקבוק תמ״ל (owner, 8 Dec: the bottle with one small difference, not a different icon) | Home, History, Summary | todo |
-| vitamin_d | ☀️ | ויטמין D (a medicine's default icon) | Home, History, medicines | todo |
-| medicine | 💊 | תרופה (generic) | Home, History, Settings | todo |
-| tummy | 🦭 | זמן בטן (the seal: lies on its tummy and lifts its head) | Home, History, Settings | todo |
-| note | 📝 | רישום (a type this version does not know) | History | todo |
+| nursing_left | 🤱 | הנקה שמאל (owner, 8 Dec: its own icon; likely the mirror of the right one) | Home, History, Summary, toast | drawn |
+| nursing_right | 🤱 | הנקה ימין | Home, History, Summary, toast | drawn |
+| pee | 💧 | פיפי; also the diapers section | Home, History, Summary, Insights, Week | drawn |
+| poop | 💩 | קקי ("פיפי + קקי" = pee and poop side by side in a pill) | Home, History, Summary | drawn |
+| sleep | 🌙 | שינה / ישן כבר; also the sleep section, "בלילה", the display settings | everywhere | drawn |
+| wake | ☀️ | התעורר / ער כבר; "ביום" in Insights | Home, status card, toast, Insights | drawn |
+| bottle | 🍼 | בקבוק חלב שאוב; also the feeding section | Home, History, Summary, Settings | drawn |
+| formula | 🍼 | בקבוק תמ״ל (owner, 8 Dec: the bottle with one small difference, not a different icon) | Home, History, Summary | drawn |
+| vitamin_d | ☀️ | ויטמין D (a medicine's default icon) | Home, History, medicines | drawn |
+| medicine | 💊 | תרופה (generic) | Home, History, Settings | drawn |
+| tummy | 🦭 | זמן בטן (the seal: lies on its tummy and lifts its head) | Home, History, Settings | drawn |
+| note | 📝 | רישום (a type this version does not know) | History | drawn |
 
 ## Batch 2: navigation, Settings, Insights sections
 | id | today | meaning | where | status |
