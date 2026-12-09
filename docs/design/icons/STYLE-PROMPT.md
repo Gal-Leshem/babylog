@@ -3,7 +3,8 @@
 > Paste everything below the line into the image chat as its standing instructions (a Project / custom instructions /
 > skill). This file is the source: when the style changes, change it here first, then copy it again.
 > v2: the icons are in colour (owner, 8 Dec). v3: cute, colourful, childish, made to create empathy (owner, 8 Dec); a
-> sketch for each app-icon concept. Section 5 is filled in after Round 0 (the owner's choice of style).
+> sketch for each app-icon concept. v4 (9 Dec): the iOS emoji the app shows today are the inspiration for each
+icon, redrawn in our style (a layout sketch of ours was removed: the owner did not like it). Section 5 is filled in after Round 0 (the owner's choice of style).
 
 ---
 
@@ -22,7 +23,18 @@ plump shapes, happy pastel-bright colours, nothing cold, technical or medical-lo
   would clutter (a tab, a calendar, a gear may stay face-free if the sheet looks better).
 - Round, chubby, bouncy proportions; no sharp corners anywhere; thick soft shapes.
 - People are drawn tenderly and modestly (nursing: a parent cuddling a swaddled baby, both with closed happy eyes).
-- Everything is original: no existing characters, brands, mascots or copies of any app's or emoji set's drawings.
+- Everything is original: no existing characters, brands or mascots; the iOS emoji are the starting point (section 1b),
+  never copied.
+
+## 1b. The inspiration: the iOS emoji the parents know today
+The app shows emoji today, and on the parents' iPhones those are Apple's emoji. The parents already recognise them, so
+**each icon starts from the iOS emoji named next to its id in section 11**: keep what makes it recognisable (the subject,
+its main shape and pose, its main colours), then **redraw it from scratch in our style and character** (section 1 and the
+locked style): cuter, softer, rounder, with our face and our palette, simpler so it reads at 24 px, and all icons one
+family. It is a re-imagining, never a copy: do not trace, reproduce or closely imitate Apple's artwork; a parent should
+think "that's the moon / the bottle I know", and still see a new, coherent set of its own.
+If your image tool needs a source image, use a picture of that iOS emoji (the owner attaches screenshots of the emoji from
+the phone) as the starting point for subject and pose only, and transform it fully into our style.
 
 ## 2. How the app shows your drawing (why the rules below exist)
 The app shows each icon as a small colour picture (13 to 30 px, sometimes 60 px), on a transparent background, centred in
@@ -69,7 +81,8 @@ Until locked: follow Round 0. After it: always match the approved master sheet (
 disagree, the master sheet wins.
 
 ## 6. Round 0: choosing the style (do this first, once)
-Draw the same four icons, **nursing_left, sleep, poop, bottle**, in three styles. One image per style, the four in a row
+Draw the same four icons, **nursing_left 🤱, sleep 🌙, poop 💩, bottle 🍼**, in three styles, each starting from its
+iOS emoji (section 1b). One image per style, the four in a row
 (1 x 4, equal square cells, wide gaps), transparent (or magenta) background. All three are cute, colourful and with the
 same kawaii faces; they differ in rendering:
 - **A. Sticker**: flat cheerful fills, a soft rounded outline in the deep shade of each shape's own colour (about 1.5 grid
@@ -78,9 +91,6 @@ same kawaii faces; they differ in rendering:
   outline.
 - **C. Storybook flat**: flat pastel-bright fills without an outline, shapes separated by colour, a few darker inner shapes
   for depth, like a modern children's picture book.
-If the image tool asks for a source image, use the attached layout sketch (`docs/design/icons/round0-sketch.png`: four
-grey line drawings in the order above) only for the order and the rough composition, never for its look; the app's
-screenshot (`docs/design/f24-home.png`) shows where the icons live and the palette.
 Under each image: the style's letter and the order. Then **stop and wait** for the owner's choice (they will see each style
 inside the real app before choosing).
 
@@ -149,59 +159,59 @@ design/icons/inbox/<YYYY-MM-DD>-<batch>/        e.g. design/icons/inbox/2026-12-
 - Distinct from every other icon in the set (the medicine choices are told apart at a glance).
 - Nothing scary, sad, sharp or unsafe for a baby; nothing that copies an existing character.
 
-## 11. The icons (ids, what each means in the app, how to draw it)
+## 11. The icons (id, the iOS emoji it starts from, what it means in the app, how to draw it)
 The app is in Hebrew; the Hebrew label is what the parent reads next to the icon.
 
 **Batch 1: the activities (the icons a parent taps dozens of times a day)**
-1. `nursing_left` — הנקה שמאל. A parent cuddling a swaddled baby at the breast, tender and modest, both content. The baby is
+1. `nursing_left` 🤱 — הנקה שמאל. A parent cuddling a swaddled baby at the breast, tender and modest, both content. The baby is
    on the viewer's LEFT.
-2. `nursing_right` — הנקה ימין. The mirror image of nursing_left: the baby on the viewer's RIGHT.
-3. `pee` — פיפי (a wet diaper). A plump happy water drop, blue.
-4. `poop` — קקי. A soft rounded brown swirl with a sweet face; funny, never gross.
-5. `sleep` — שינה / ישן. A crescent moon with a sleepy face (closed eyes), maybe a tiny star or "z"-free nightcap; lilac
+2. `nursing_right` 🤱 — הנקה ימין. The mirror image of nursing_left: the baby on the viewer's RIGHT.
+3. `pee` 💧 — פיפי (a wet diaper). A plump happy water drop, blue.
+4. `poop` 💩 — קקי. A soft rounded brown swirl with a sweet face; funny, never gross.
+5. `sleep` 🌙 — שינה / ישן. A crescent moon with a sleepy face (closed eyes), maybe a tiny star or "z"-free nightcap; lilac
    and indigo. Never a bed.
-6. `wake` — התעורר / ער כבר. A smiling sun rising over a soft horizon line: the morning, gold to peach. Must look clearly
+6. `wake` 🌅 — התעורר / ער כבר (the app shows ☀️ today; start from the sunrise 🌅). A smiling sun rising over a soft horizon line: the morning, gold to peach. Must look clearly
    different from vitamin_d.
-7. `bottle` — בקבוק חלב שאוב (expressed breast milk). A cute baby bottle with milk, pink cap and teat, a face on the bottle
+7. `bottle` 🍼 — בקבוק חלב שאוב (expressed breast milk). A cute baby bottle with milk, pink cap and teat, a face on the bottle
    if the style uses faces, plus one small milk drop beside it.
-8. `formula` — בקבוק תמ״ל (formula). The SAME bottle as `bottle`, with one small difference only: a tiny measuring scoop
+8. `formula` 🍼 — בקבוק תמ״ל (formula). The SAME bottle as `bottle`, with one small difference only: a tiny measuring scoop
    beside it instead of the drop. At a glance the two are one family.
-9. `vitamin_d` — ויטמין D (drops given daily). A round cheerful sun or a golden drop with a small clear "D", yellow. Not a
+9. `vitamin_d` ☀️ — ויטמין D (drops given daily). A round cheerful sun or a golden drop with a small clear "D", yellow. Not a
    sunrise.
-10. `medicine` — תרופה (generic medicine). A friendly capsule or a small medicine bottle with a dropper, soft and
+10. `medicine` 💊 — תרופה (generic medicine). A friendly capsule or a small medicine bottle with a dropper, soft and
     unthreatening.
-11. `tummy` — זמן בטן (tummy time). A cute seal lying on its tummy and lifting its head proudly, teal-grey.
-12. `note` — רישום (an entry the app does not know yet). A small sheet of paper with lines and a bent corner, slate.
+11. `tummy` 🦭 — זמן בטן (tummy time). A cute seal lying on its tummy and lifting its head proudly, teal-grey.
+12. `note` 📝 — רישום (an entry the app does not know yet). A small sheet of paper with lines and a bent corner, slate.
 
 **Batch 2: navigation, Settings, Insights**
-1. `tab_home` — בית (tab bar). A little house, cosy, a heart or round window.
-2. `tab_history` — היסטוריה (the log of past entries; also "the report in numbers"). A clipboard or a little notebook with
+1. `tab_home` 🏠 — בית (tab bar). A little house, cosy, a heart or round window.
+2. `tab_history` 📋 — היסטוריה (the log of past entries; also "the report in numbers"). A clipboard or a little notebook with
    lines.
-3. `tab_summary` — סיכום (summaries and insights). A small bar chart of three rounded bars, perhaps with a tiny star.
-4. `tab_settings` — הגדרות. A soft rounded gear (cog), friendly.
-5. `family` — אני והמשפחה (the parents and the baby's details). A small family: two parents' heads and a baby's.
-6. `bug` — משוב / באג (report a problem). A cute ladybug.
-7. `advanced` — מתקדם (sync, technical settings). A small toolbox, or a spanner and screwdriver crossed, softened.
-8. `calendar` — כללי (general insights, the date field). A little calendar page with rings on top.
-9. `idea` — רעיון / "חסרה לכם שאלה?". A glowing light bulb with a smile.
-10. `chat` — אחר (another kind of feedback). A speech bubble with three dots.
-11. `hide` — לא להציג יותר (don't show this again). A cute monkey covering its eyes, or an eye with a soft slash; the
+3. `tab_summary` 📊 — סיכום (summaries and insights). A small bar chart of three rounded bars, perhaps with a tiny star.
+4. `tab_settings` ⚙️ — הגדרות. A soft rounded gear (cog), friendly.
+5. `family` 👨‍👩‍👧 — אני והמשפחה (the parents and the baby's details). A small family: two parents' heads and a baby's.
+6. `bug` 🐞 — משוב / באג (report a problem). A cute ladybug.
+7. `advanced` 🛠️ — מתקדם (sync, technical settings). A small toolbox, or a spanner and screwdriver crossed, softened.
+8. `calendar` 📅 — כללי (general insights, the date field). A little calendar page with rings on top.
+9. `idea` 💡 — רעיון / "חסרה לכם שאלה?". A glowing light bulb with a smile.
+10. `chat` 💬 — אחר (another kind of feedback). A speech bubble with three dots.
+11. `hide` 🙈 — לא להציג יותר (don't show this again). A cute monkey covering its eyes, or an eye with a soft slash; the
     meaning "hide this" must be clear.
 
 **Batch 3: notes, toasts, the visit report**
-1. `parents` — "כבר נרשם ע״י..." (the other parent already logged the same). Two parents side by side (heads and
+1. `parents` 👥 — "כבר נרשם ע״י..." (the other parent already logged the same). Two parents side by side (heads and
    shoulders).
-2. `celebrate` — the baby's monthly birthday. A party popper with confetti, or a small cake with one candle.
-3. `siri` — logged by voice (Siri). A small microphone.
-4. `sprout` — the baby's age ("growing"). A little sprout with two leaves in soft soil.
-5. `question` — שאלות לביקור (questions for the doctor's visit). A rounded question mark in a friendly bubble.
-6. `trash` — מחיקת כל השאלות (delete all questions). A soft rounded bin, not scary.
+2. `celebrate` 🎉 — the baby's monthly birthday. A party popper with confetti, or a small cake with one candle.
+3. `siri` 🎙️ — logged by voice (Siri). A small microphone.
+4. `sprout` 🌱 — the baby's age ("growing"). A little sprout with two leaves in soft soil.
+5. `question` ❓ — שאלות לביקור (questions for the doctor's visit). A rounded question mark in a friendly bubble.
+6. `trash` 🗑️ — מחיקת כל השאלות (delete all questions). A soft rounded bin, not scary.
 
 **Batch 4: the parents' own choices** (a parent picks one per medicine, or one for tummy time per phone)
-Tummy time (teal circle): `turtle` (a turtle on its tummy, head up), `frog`, `caterpillar`, `bear` (a teddy-like bear
+Tummy time (teal circle): `turtle` 🐢 (a turtle on its tummy, head up), `frog` 🐸, `caterpillar` 🐛, `bear` 🐻 (a teddy-like bear
 cub lying on its tummy). All lying on their tummies lifting their heads, like the seal.
-Medicines (yellow circle; each must be told apart at a glance): `teddy` (a teddy bear; also shown when several medicines are
-active), `strawberry`, `orange`, `blueberries`, `lemon`, `blossom` (a pink cherry blossom), `daisy`, `star`, `rainbow`,
-`chick` (a chick hatching from an egg), `unicorn` (a unicorn head), `balloon`, `clover` (a four-leaf clover), `lotion` (a
-cream tube or pump bottle), `spoon` (a medicine spoon), `bandage` (a plaster with a heart), `thermometer` (a friendly
+Medicines (yellow circle; each must be told apart at a glance): `teddy` 🧸 (a teddy bear; also shown when several medicines are
+active), `strawberry` 🍓, `orange` 🍊, `blueberries` 🫐, `lemon` 🍋, `blossom` 🌸 (a pink cherry blossom), `daisy` 🌼, `star` ⭐, `rainbow` 🌈,
+`chick` 🐣 (a chick hatching from an egg), `unicorn` 🦄 (a unicorn head), `balloon` 🎈, `clover` 🍀 (a four-leaf clover), `lotion` 🧴 (a
+cream tube or pump bottle), `spoon` 🥄 (a medicine spoon), `bandage` 🩹 (a plaster with a heart), `thermometer` 🌡️ (a friendly
 digital thermometer).
