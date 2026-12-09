@@ -1,10 +1,10 @@
 {
   "job": "pages",
   "status": "success",
-  "sha": "0065e8f",
+  "sha": "92ca15d",
   "ref": "main",
-  "at": "2026-12-09T11:02:11.207Z",
-  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/48285718958",
+  "at": "2026-12-09T12:18:51.408Z",
+  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/48298610905",
   "logs": {
     "build-app": [
       "transforming...",
@@ -75,9 +75,9 @@
       "dist/assets/rubik-latin-600-normal-7iWW07_k.woff2    19.06 kB",
       "dist/assets/rubik-latin-700-normal-D-tMm-eS.woff2    19.11 kB",
       "dist/assets/index-CJ_cHDE6.css                       65.06 kB │ gzip: 12.34 kB",
-      "dist/assets/index-Cdsplq8K.js                       296.76 kB │ gzip: 92.76 kB",
+      "dist/assets/index-Cnr-GIVs.js                       296.76 kB │ gzip: 92.76 kB",
       "",
-      "✓ built in 222ms",
+      "✓ built in 177ms",
       "",
       "PWA v2.0.0",
       "mode      generateSW",
@@ -100,7 +100,7 @@
       "npm warn deprecated glob@11.1.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting [email]",
       "npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting [email]",
       "",
-      "added 657 packages, and audited 658 packages in 9s",
+      "added 657 packages, and audited 658 packages in 8s",
       "",
       "210 packages are looking for funding",
       "  run `npm fund` for details",
@@ -114,7 +114,7 @@
       "  npm audit fix --force",
       "",
       "Run `npm audit` for details.",
-      "took 9s"
+      "took 8s"
     ],
     "privacy": [
       "+ npm run privacy",
@@ -127,15 +127,15 @@
     ],
     "publish": [
       "+ bash scripts/publish-pages.sh",
-      "published 0065e8f to gh-pages",
+      "published 92ca15d to gh-pages",
       "took 2s"
     ],
     "verify": [
       "+ node scripts/verify-pages.mjs",
-      "attempt 1: serves 30a2d5d, waiting for 0065e8f",
-      "attempt 2: serves 30a2d5d, waiting for 0065e8f",
-      "attempt 3: serves 30a2d5d, waiting for 0065e8f",
-      "site is live and serves 0065e8f",
+      "attempt 1: serves 0065e8f, waiting for 92ca15d",
+      "attempt 2: serves 0065e8f, waiting for 92ca15d",
+      "attempt 3: serves 0065e8f, waiting for 92ca15d",
+      "site is live and serves 92ca15d",
       "took 30s"
     ]
   }
