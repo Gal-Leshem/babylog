@@ -29,30 +29,35 @@ The master sheet for every later batch: `docs/design/icons/master.png`.
 | tummy | 🦭 | זמן בטן (the seal: lies on its tummy and lifts its head) | Home, History, Settings | drawn |
 | note | 📝 | רישום (a type this version does not know) | History | drawn |
 
+## Batches 2 and 3 (drawn 9 Dec, shown in the app; `docs/design/icons/batch23/`, sheets in `batch23/sheets/`)
+The sheets came with a semi-transparent white haze around the icons (alpha up to ~150, the icons ~250): cut after remapping
+alpha 200..245 -> 0..255. Future (owner, 9 Dec, not now): gender-neutral parents in `family` and `parents` (and nursing)
+if the app is offered more widely.
+
 ## Batch 2: navigation, Settings, Insights sections
 | id | today | meaning | where | status |
 |---|---|---|---|---|
-| tab_home | 🏠 | בית | tab bar | todo |
-| tab_history | 📋 | היסטוריה; also "הדו״ח במספרים" | tab bar, visit report | todo |
-| tab_summary | 📊 | סיכום | tab bar | todo |
-| tab_settings | ⚙️ | הגדרות | tab bar | todo |
-| family | 👤 | אני והמשפחה | Settings | todo |
-| bug | 🐞 | משוב / באג | Settings, Feedback | todo |
-| advanced | 🛠️ | מתקדם | Settings | todo |
-| calendar | 📅 | כללי (Insights section); the date field | Insights, forms | todo |
-| idea | 💡 | רעיון; "חסרה לכם שאלה?" | Feedback, Insights | todo |
-| chat | 💬 | אחר (feedback kind) | Feedback | todo |
-| hide | 🙈 | לא להציג יותר | Insights | todo |
+| tab_home | 🏠 | בית | tab bar | drawn |
+| tab_history | 📋 | היסטוריה; also "הדו״ח במספרים" | tab bar, visit report | drawn |
+| tab_summary | 📊 | סיכום | tab bar | drawn |
+| tab_settings | ⚙️ | הגדרות | tab bar | drawn |
+| family | 👤 | אני והמשפחה | Settings | drawn |
+| bug | 🐞 | משוב / באג | Settings, Feedback | drawn |
+| advanced | 🛠️ | מתקדם | Settings | drawn |
+| calendar | 📅 | כללי (Insights section); the date field | Insights, forms | drawn |
+| idea | 💡 | רעיון; "חסרה לכם שאלה?" | Feedback, Insights | drawn |
+| chat | 💬 | אחר (feedback kind) | Feedback | drawn |
+| hide | 🙈 | לא להציג יותר | Insights | drawn |
 
 ## Batch 3: notes, toasts, the visit report
 | id | today | meaning | where | status |
 |---|---|---|---|---|
-| parents | 👥 | כבר נרשם ע״י (the other parent) | toast | todo |
-| celebrate | 🎉 | the baby's month birthday | Home | todo |
-| siri | 🎙 | logged by Siri | Home list, History | todo |
-| sprout | 🌱 | the baby's age | Summary | todo |
-| question | ❓ | שאלות לביקור | visit report | todo |
-| trash | 🗑️ | מחיקת כל השאלות | visit report | todo |
+| parents | 👥 | כבר נרשם ע״י (the other parent) | toast | drawn |
+| celebrate | 🎉 | the baby's month birthday | Home | drawn |
+| siri | 🎙 | logged by Siri | Home list, History | drawn |
+| sprout | 🌱 | the baby's age | Summary | drawn |
+| question | ❓ | שאלות לביקור | visit report | drawn |
+| trash | 🗑️ | מחיקת כל השאלות | visit report | drawn |
 
 ## Batch 4: the parents' choices (looked up by the stored emoji)
 Tummy time, per phone: 🦭 is `tummy` above; `turtle` 🐢, `frog` 🐸, `caterpillar` 🐛, `bear` 🐻.
