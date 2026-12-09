@@ -202,6 +202,34 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   family shares one key, so access cannot be taken back from one phone without `rotateKey` and reinstalling every phone.
   Proposed shape to research: stage 1 a third (or fourth) person with full access; stage 2 limited, revocable access (a
   key per device on the server: a security change). Siri for the new person not in stage 1.
+  **Research (9 Dec 2026, four `feature-researcher` agents; key facts re-checked in the code and one store page the same day;
+  nothing decided or built):**
+  - Code (checked): a person is a plain name everywhere: the event row's `user` (any 1-20 characters, `core.ts` event
+    validation), `woke:<name>`, the double guard (`e.user === me`), "me" on the phone. Only the settings hold exactly two:
+    `parseSettings` requires `parents.length === 2`, `readSettings` / `writeSettings` rows `parent1` / `parent2`,
+    `Install.tsx` and `Settings.tsx` (two inputs, "me" chips), `usageDays` labels "הורה 1/2", `sign.sh` (a regex for two names).
+    No insight, question or visit report splits by person; no colour tied to a parent. `parseSettings` drops unknown keys, so
+    an additive field (`others?: string[]`, rows `parent3` / `parent4`) keeps older phones and the older server working; the
+    UI to add people must stay hidden until the server's settings carry the field (pages goes live before prod). Size about
+    12 files, 150-220 lines plus tests. Names must be unique across everyone (the double guard and usage labels compare names).
+  - Security (checked): one shared `API_KEY` for every phone (`makeCheckKey`, `handle()` in `core.ts`); the server trusts the
+    `user` the phone sends; the owner's server returns `sheetUrl` to every valid key (only family servers strip it). So a
+    full-access grandparent gets exactly what a parent gets, and a lost phone means `rotateKey` and every phone again.
+  - Stage 2 design (proposed): a single-use invite (long random, link or QR, valid hours) exchanged once for the phone's own
+    token; tokens in one script property read in the existing `getProperties()` snapshot, the master key compared first (the
+    owner's path costs nothing extra); revoke works on the next request; a guest role enforced on the server (log and see a
+    window; no settings, visit questions, feedback, Siri, others' edits; `sync`'s ops filtered; `user` set from the token;
+    `sheetUrl` stripped). Rejected: HMAC tokens (no gain at ten guests), a second shared guest key (cannot revoke one person),
+    a sheet tab for tokens (0.2-0.8 s a read). Open for later: expiry, how far back a guest sees, editing own entries, what
+    a revoked phone does with its queue (today it only shows the "auth" status).
+  - Other apps (vendor pages, 9 Dec): invites by link / QR / e-mail, roles from one (Huckleberry: a shared login) to five
+    (Baby Connect); Tinytend's "Caregiver Mode for grandparents and nannies: six big buttons, today only, settings locked"
+    (App Store, checked); Cradlewise sets an access duration in the invite; revocation and the fate of a removed person's
+    entries are almost never documented; caregivers never pay. Reddit / review complaints not reached (thin evidence).
+  - Needs (thin evidence): grandmothers are the main informal childcare in Israel (PMC 2025); one person gives a day's
+    medicines and checks before dosing (childcare licensing guidance); grandparents drift from safe-sleep advice (studies;
+    the app gives no advice). Android is about two thirds of Israel's mobile web traffic (StatCounter, all ages); the app has
+    no Android code or test (checked), so a grandparent's Android phone must be tried before it is promised.
 - **F16 Questions instead of insight cards (owner: liked)**: every insight is a question with a short answer, grouped by topic
   (feeding, sleep, diapers, general, visit); each parent picks the questions that interest them ("בחירת שאלות", "לא להציג
   יותר"), and a "הציעו שאלה" link sends a suggestion through the feedback. Mockups shown (owner liked the design).
