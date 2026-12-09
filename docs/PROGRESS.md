@@ -79,8 +79,9 @@ looks at it on the phones. **F27 onboarding for a new family** (owner, 8 Dec, `d
 together). The owner confirmed on the phones (8 Dec): the press shows and Reduce Motion turns it off. The features skill was condensed on 7 Dec (area traps in `.claude/skills/features/traps.md`).
 
 **Competitor scan (9 Dec, research only)**: `docs/BACKLOG.md` "Competitor scan, 9 Dec 2026"; candidates sent to the owner
-(iron: declined by the owner; open: caregiver handoff text, the family's data in its own Drive (F28), usual nap gap (F12), a third
-caregiver); questions answered 9 Dec, nothing built before the owner picks.
+answered by the owner 9 Dec: iron and the handoff text declined; **next, each in its own new conversation: F29 another
+caregiver** (deep research and a spec together with the owner) and **F28 way A** (spike, then spec; `docs/BACKLOG.md` F28);
+F12's forecast card B waits until card A shows at 3 months.
 
 **Faster pipeline** (owner, 9 Dec: "faster, without weakening the tests"): every browser test read; none cut; the suite runs in
 four parts at once with a check that every test ran at both speeds (`CHANGELOG.md` 9 Dec); two tests made safe across

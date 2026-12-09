@@ -1469,3 +1469,6 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   skipping it would save only about 2 minutes now (the live test on `main`, about 2 minutes, still runs and production waits
   for it), and that second run failed on a racy test 4 times in 55 `main` runs since 26 Nov (26 Nov twice, 5 and 7 Dec; each
   time the same commit had passed on `dev`; all test races, each then fixed). Not built: a third shard (about 40 s a run).
+- **(owner, 9 Dec)** Answers to the scan: no iron preset (each family adds it when its clinic recommends); no handoff text;
+  F28 goes way A (ownership transfer) now, way B only with a real app (F13); new F29, another caregiver (a grandparent first,
+  revocable access for a babysitter later), researched and specified in a new conversation.

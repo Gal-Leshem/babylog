@@ -183,6 +183,20 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   `drive.file`: directions B and C in `docs/MULTI_FAMILY_PLAN.md`), whether the owner keeps any access, what moves for an
   existing family, the install steps, the quota (whose Google account runs the server), and what happens if the family
   revokes access. Ties in with F27 (onboarding) and the consent at install.
+  **Owner, 9 Dec 2026: way A now** (hand the family's sheet's ownership to the family; the app and the phones work as today;
+  the family can open, export, delete or leave; the server still runs in the owner's account, so the owner keeps edit access,
+  and the privacy page says so). Way B (Google sign-in with `drive.file`, a server outside Apps Script, the owner out) only
+  as the base of a move from the web app to a real app (F13). Next, in its own conversation: a spike on the test server
+  (ownership transfer between two free Google accounts; does the bound script keep running and keep receiving the
+  pipeline's deploys after it), then a spec with the install step and moving the existing family.
+- **F29 Another caregiver (owner, 9 Dec 2026: wanted; deep research and a spec together, in a new conversation)**: mostly a
+  trusted relative (a grandparent) who logs like a parent; the owner also liked letting a family give temporary access (a
+  babysitter) that can be taken back. Known from the code (9 Dec): the app holds exactly two parents (`parents: [string,
+  string]` in `src/shared/types.ts`, rows `parent1` / `parent2` in the server's settings, Settings, Install, usage
+  "הורה 1/2"); the double-entry guard already works against anyone who is not me (`src/app/double.ts`); every phone of a
+  family shares one key, so access cannot be taken back from one phone without `rotateKey` and reinstalling every phone.
+  Proposed shape to research: stage 1 a third (or fourth) person with full access; stage 2 limited, revocable access (a
+  key per device on the server: a security change). Siri for the new person not in stage 1.
 - **F16 Questions instead of insight cards (owner: liked)**: every insight is a question with a short answer, grouped by topic
   (feeding, sleep, diapers, general, visit); each parent picks the questions that interest them ("בחירת שאלות", "לא להציג
   יותר"), and a "הציעו שאלה" link sends a suggestion through the feedback. Mockups shown (owner liked the design).
@@ -649,9 +663,10 @@ Research only; nothing decided or built. Sources mostly store pages and aggregat
   double-entry guard, own-usual insights (no norms) and Hebrew (with Siri) answer these; checked in the code: two parents only
   (`parents: [string, string]`), one baby, no export screen; a family's sheet is in the owner's Drive (F28), so "your data is
   yours" holds for the owner only.
-- Candidates proposed to the owner (9 Dec): iron course (declined); a caregiver handoff text (last 24 h, next feed, medicine due; reuses
-  the visit report's copy); a text/CSV export of the family's own log; a "usual nap gap" extension of F12 (still no norms); a
-  third caregiver (grandparent / babysitter) later. Not recommended: AI chat, cry analysis, hardware, community, growth (F10).
+- Candidates proposed to the owner (9 Dec), with the owner's answers the same day: iron course (declined); a caregiver handoff
+  text (declined: little value with both parents on the app; do not propose again); the family's data in its own Drive (F28,
+  way A); a forecast "when will the baby likely tire?" on F12's numbers (explained; it is F12's card B, not built, decide after
+  card A shows); another caregiver (F29, research in a new conversation). Not recommended: AI chat, cry analysis, hardware, community, growth (F10).
 
 ### Not possible or not wanted
 - F10 growth (weight, length, head against WHO tables) **(owner, 9 Dec 2026)**: removed from the backlog.
