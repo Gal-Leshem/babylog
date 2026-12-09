@@ -107,7 +107,8 @@ if an app is left open for over 30 minutes, checks a minute apart and a full lis
   failed return "מהפתיחה עד שהנתונים הוצגו" counts from the first attempt.
 - (log 7, corrected) A timeout between successes with the server at 0.0 is NOT provably the phone's network: "רשת וגוגל" also
   holds Google's side before our code runs (log 6 said "the phone" too surely) -> say "not our code", and point to the
-  script's Executions page (kept about a week; the deploy credential cannot read it) to tell which.
+  script's Executions page (kept about a week; the deploy credential cannot read it) to tell which. The same night the CI live test
+  got no answer to three pings for 90 s each (no phone): Google's side does hang requests at times.
 - (reviewer, log 7) A mock stall of "the next sync" can be taken by the 5 s regular check instead of the tap under test -> stall
   the request the test is about (`__control?stallOps=N`: only syncs with entries; `stall=N`: any sync).
 - (log 7) A timeout showed "אין חיבור" to an owner with a working network -> the pill tells a timeout from a refusal.

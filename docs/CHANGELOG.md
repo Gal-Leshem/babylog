@@ -1491,3 +1491,8 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   diaper "5 minutes ago" fell on yesterday, so History (which opens on today) drew 4 icons, at both speeds. Reproduced
   locally with the page set just after midnight ("history", 4); the test now pins the page's day (`pinPageDay`, the entry
   at 11:55 of that day), the rule in `CLAUDE.md` it had missed. Passed 4 of 4 and 12 of 12 (`MOCK_DELAY=250`, 3 times each).
+- The second `dev` run (`f04914b`) failed in the test server's live test, not in the change: the server was unchanged
+  (since 9aa9ec3) and answered from that build, but Google left three pings with no answer for 90 s each (22:03 to 22:08
+  UTC, from GitHub's machines), so three answers in a row did not come within 3 minutes. Its message said "still answers
+  from another build (9aa9ec3)" though 9aa9ec3 was the expected build: it now says whose the last answer was and how many
+  requests got no answer (`scripts/live-test.ts`). The same kind of hang as the owner's log 7, here with no phone involved.

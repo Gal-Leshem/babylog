@@ -32,6 +32,10 @@ data in the owner's private Google Sheet, server = Google Apps Script web app, h
 
 ## Where we are (open items with the owner; one list for every area, 29 November 2026)
 Everything built is live; the three parallel sessions are closed and their knowledge is in the skills (`CLAUDE.md`).
+**Sync log 7 (9 Dec, owner):** a second request when the first is stuck (4 s / 6 s), "נשלחה בקשה שנייה" in the sync log,
+"השרת לא עונה, מנסה שוב" for no answer (`REFACTOR_PLAN.md` section 8, log 7). Shipping from `dev` (see the newest
+`CHANGELOG.md` entries for the commit that went live). Next: the owner's next sync log shows whether the second request
+answers while the first is stuck; the owner may look at the production script's Executions page for 22:42 on 9 Dec.
 `dev` may be ahead of `main` by guides and docs only; they reach `main` with the next app change (owner: docs alone are not
 shipped). Last ship: F24 soft look by day, Home and the shared pieces (5 Dec, `1db6f75` with a fix to a racy F1 test; LIVE TEST
 PASSED, pages deployed; the servers unchanged since `5a0dd37`); F22 bottle without a measured

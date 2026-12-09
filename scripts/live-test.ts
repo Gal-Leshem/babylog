@@ -23,6 +23,9 @@ const ATTEMPTS = 3;
  * production server was not deployed). A request that times out or loses its connection is sent again; that is safe because
  * every write carries an id and is recorded only once.
  */
+/** requests Google left with no answer for TIMEOUT_MS (9 Dec: they made the build check below run out of time) */
+let unanswered = 0;
+
 async function call(body: Record<string, unknown>, k = key): Promise<{ status: number; raw: string; json?: R }> {
   let res: Response | undefined;
   let started = Date.now();
@@ -38,6 +41,7 @@ async function call(body: Record<string, unknown>, k = key): Promise<{ status: n
       });
       break;
     } catch (e) {
+      if (e instanceof Error && e.name === 'TimeoutError') unanswered++;
       if (attempt >= ATTEMPTS) throw e;
       console.log(`RETRY  ${String(body.action)} (attempt ${attempt} failed: ${e instanceof Error ? e.name : 'error'})`);
       await new Promise((r) => setTimeout(r, 5_000));
@@ -115,7 +119,9 @@ if (expected && first.json.build !== undefined) {
     inARow = p?.build === expected ? inARow + 1 : 0;
     if (inARow < 3) {
       if (Date.now() - t0 > 180_000) {
-        console.log(`FAIL  the server still answers from another build after 3 minutes (${String(p?.build)})`);
+        // (9 Dec) it said "another build (9aa9ec3)" when 9aa9ec3 WAS this build and the time went on unanswered requests
+        const why = p?.build === expected ? `the last answer is from ${expected}; ${unanswered} request(s) got no answer in ${TIMEOUT_MS / 1000} s` : `the last answer is from ${String(p?.build)}`;
+        console.log(`FAIL  no three answers in a row from ${expected} within 3 minutes (${why})`);
         process.exit(1);
       }
       if (inARow === 0) await new Promise((r) => setTimeout(r, 3_000));

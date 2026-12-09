@@ -406,6 +406,9 @@ opening); 4 timeouts within 80 s (22:42 to 22:43), where the owner saw "אין �
   line for it, and "השרת לא עונה, מנסה שוב" for a request with no answer (details in `ARCHITECTURE.md`, "Sync engine"). The
   next log will show "נשלחה בקשה שנייה" on rescued requests: if the second answers in about 1.5 s while the first is stuck,
   the hang belongs to one request (a connection), not to Google as a whole; if both hang, it is wider.
+- **The same night from GitHub's machines (no phone):** the test server's live test (`f04914b`, 22:03 to 22:08 UTC) had
+  three pings with no answer for 90 s each, between answers that came. So Google's side does leave a request unanswered at
+  times (also `9aa9ec3`'s live test, 7 Dec: 4 checks with no answer); the phone's network is not needed to explain log 7.
 
 ### Proposal: the script cache for the per-request read (examined 26 November 2026, at the owner's request; not built)
 Raised by the families session; the owner asked for an orderly proposal (gain, speed, risks) before anything is built.
