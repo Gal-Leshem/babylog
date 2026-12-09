@@ -1421,3 +1421,6 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   (`gotAll` in `words.ts`) and "כל הכבוד!" (option C of four mockups, with B's words), for one medicine too (was "ניתן היום" /
   "2 מתוך 2" / "הכל ניתן"; the button keeps the time). A course that ended today keeps its "מתן תרופה הסתיים". Tests of
   the old texts in `meds-home`, `home` and `medicines` specs now check the new ones and the star (failed without it).
+- **(owner asked, 9 Dec)** Competitor scan again (Israel, US, Europe and trends): three researchers, key facts re-checked
+  (Tip Up, the MoH iron guide, two parents and one baby in the code); findings and candidates in `docs/BACKLOG.md`
+  "Competitor scan, 9 Dec 2026". Nothing built; waiting for the owner's choices.
