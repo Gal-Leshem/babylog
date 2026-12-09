@@ -140,9 +140,13 @@ Google permission (`spreadsheets.currentonly`: only its own sheet), so nothing c
 shortcut files created locally on the owner's Mac. The test server accepts a key derived in CI.
 
 ## Pipeline (`.github/workflows/pipeline.yml`)
-Three things run side by side: `test` (typecheck, unit, builds, privacy check, browser suite twice), `server` (deploy the test
-server with clasp, live test against real Google: not production, so it does not wait for the tests) and, on `main`, `pages`
-(after `test`). On `main`, `prod` deploys the production server only after BOTH `test` and `server` passed. Every logged step
+Side by side: `checks` (typecheck, unit, builds, privacy check), `e2e` (the browser suite at both speeds, normal and against the
+slow mock, each split in two shards: four machines at once, each still running 4 tests at a time) and `server` (deploy the test
+server with clasp, live test against real Google: not production, so it does not wait for the tests). `test` waits for `checks`
+and every `e2e` part, puts all their logs in the one `test` report that `ship.sh` waits for, and passes only if
+`scripts/e2e-parts.mjs` finds that the parts together ran every test of the full list (`playwright test --list`), each once,
+all passed, at both speeds (so a part that found no tests, or a changed split, cannot pass with tests not run). On `main`,
+`pages` runs after `test`. On `main`, `prod` deploys the production server only after BOTH `test` and `server` passed. Every logged step
 ends with "took Ns" in its report. The server job runs one at a time across branches (`concurrency: test-server`): `dev` and
 `main` share the one test server, and two live tests at once fail each other. The Playwright browser download is cached per
 Playwright version. Reports (sanitized) go to the `ci-status` branch because the build sandbox
@@ -315,7 +319,7 @@ Hebrew sleep shortcuts are picked by the baby's sex in the settings. Shortcuts m
   (`gas-fake.ts`), the sync engine, shortcut files (executed by a small interpreter), the Mac signing script, the privacy guard.
 - `e2e/` (Playwright, ~129): real browser at phone size against `scripts/mock-server.ts`; includes raw touch drags (`Input.dispatchTouchEvent`),
   two phones syncing with no manual trigger, the number and kind of requests per tap / per open (`/__calls` on the mock), an old server, offline behavior, night mode, layout at several heights. CI runs the suite twice, the second time
-  against a slow server (`MOCK_DELAY`), which finds timing bugs.
+  against a slow server (`MOCK_DELAY`), which finds timing bugs; in CI each run is split over two machines (`--shard`).
   Tests run in parallel (4 workers, `fullyParallel`); each worker has its own mock server (port 8787 + `TEST_PARALLEL_INDEX`,
   `MOCK` in `e2e/helpers.ts`; the config starts them with `MOCK_SERVERS`), and every test resets its own server in
   `beforeEach`, so tests never see each other. `E2E_WORKERS=1` runs them one by one. Wait for a condition, not a fixed time,

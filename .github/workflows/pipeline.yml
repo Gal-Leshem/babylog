@@ -18,10 +18,9 @@ env:
   FORCE_COLOR: '0'
 
 jobs:
-  test:
+  # The quick checks: types, unit tests, both builds and the privacy check (which reads the whole git history).
+  checks:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write # publishes the sanitized report to the ci-status branch
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -47,6 +46,35 @@ jobs:
         env:
           PRIVACY_DENYLIST: ${{ secrets.PRIVACY_DENYLIST }}
         run: bash scripts/run-logged.sh privacy npm run privacy
+      - name: Keep the logs for the test report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: logs-checks
+          path: .ci-logs/
+          include-hidden-files: true
+          retention-days: 1
+
+  # The whole browser suite at both speeds (normal, and against a slow mock server, which finds timing problems), each speed
+  # split into shards, all four at the same time on their own machines (each machine still runs 4 tests at a time, as before).
+  # Job "test" checks that the parts together ran every test of the full list, at both speeds.
+  e2e:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false # every part runs to the end and reports
+      matrix:
+        speed: [normal, slow]
+        shard: [1, 2]
+    env:
+      LEG: ${{ matrix.speed == 'slow' && 'e2e-slow' || 'e2e' }}-${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: bash scripts/run-logged.sh "$LEG-install" npm ci
+      - run: bash scripts/run-logged.sh "$LEG-build-app" npm run build
       # The browser download is cached per Playwright version; the system libraries are installed every time (apt).
       - name: Playwright version
         run: echo "PW_VERSION=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_ENV"
@@ -56,14 +84,45 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ env.PW_VERSION }}
       - if: steps.pw-cache.outputs.cache-hit != 'true'
-        run: bash scripts/run-logged.sh playwright-install npx playwright install --with-deps chromium
+        run: bash scripts/run-logged.sh "$LEG-playwright-install" npx playwright install --with-deps chromium
       - if: steps.pw-cache.outputs.cache-hit == 'true'
-        run: bash scripts/run-logged.sh playwright-install npx playwright install-deps chromium
-      - run: bash scripts/run-logged.sh e2e npm run e2e
-      - name: End-to-end tests again with a slow server (finds timing problems)
+        run: bash scripts/run-logged.sh "$LEG-playwright-install" npx playwright install-deps chromium
+      - name: The full list of browser tests (for the check in job "test")
+        run: npx playwright test --list --reporter=json > ".ci-logs/$LEG.list.json"
+      - name: End-to-end tests, this part
         env:
-          MOCK_DELAY: '250'
-        run: bash scripts/run-logged.sh e2e-slow npm run e2e
+          MOCK_DELAY: ${{ matrix.speed == 'slow' && '250' || '0' }}
+        run: E2E_RESULTS=".ci-logs/$LEG.results.json" bash scripts/run-logged.sh "$LEG" npm run e2e -- --shard=${{ matrix.shard }}/2
+      - name: Keep the logs for the test report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: logs-${{ env.LEG }}
+          path: .ci-logs/
+          include-hidden-files: true
+          retention-days: 1
+
+  # One report for all of the above (the one ship.sh waits for): the logs of every part, and success only if the checks passed
+  # and every browser test ran and passed at both speeds.
+  test:
+    needs: [checks, e2e]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # publishes the sanitized report to the ci-status branch
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Git identity
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: logs-*
+          path: .ci-logs
+          merge-multiple: true
+      - name: Every part passed, and every browser test ran at both speeds
+        run: bash scripts/run-logged.sh parts node scripts/e2e-parts.mjs .ci-logs "${{ needs.checks.result }}" "${{ needs.e2e.result }}"
       - name: Report
         if: always()
         env:

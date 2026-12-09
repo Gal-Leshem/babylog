@@ -14,7 +14,8 @@ export default defineConfig({
   expect: { timeout: 7_000 },
   workers,
   fullyParallel: true,
-  reporter: [['list']],
+  // E2E_RESULTS (the pipeline's parts): also a json report there, which scripts/e2e-parts.mjs checks against the full list
+  reporter: process.env.E2E_RESULTS ? [['list'], ['json', { outputFile: process.env.E2E_RESULTS }]] : [['list']],
   use: {
     baseURL: 'http://127.0.0.1:4173/',
     // A small modern phone screen (portrait) with touch, Israeli locale and time zone.
