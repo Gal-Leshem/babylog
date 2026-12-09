@@ -1496,3 +1496,6 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   UTC, from GitHub's machines), so three answers in a row did not come within 3 minutes. Its message said "still answers
   from another build (9aa9ec3)" though 9aa9ec3 was the expected build: it now says whose the last answer was and how many
   requests got no answer (`scripts/live-test.ts`). The same kind of hang as the owner's log 7, here with no phone involved.
+- Live in `9e6d99d` after a rerun of the failed `dev` server job **(owner approved the rerun, 9 Dec)**: that run's live test
+  passed with two more requests unanswered for 90 s on the way; `main` test, server and prod green, LIVE TEST PASSED, the site
+  serves 9e6d99d, prod and the family server unchanged since 9aa9ec3 (the change is the app alone).
