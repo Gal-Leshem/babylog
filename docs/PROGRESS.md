@@ -11,10 +11,11 @@ data in the owner's private Google Sheet, server = Google Apps Script web app, h
 
 ## Status snapshot
 - Live: site on GitHub Pages (`version.json` shows the served commit), production + test Apps Script servers deployed by the pipeline.
-- Tests: about 333 unit (Vitest) and 181 browser (Playwright, 4 workers in parallel, each with its own mock server); CI runs the
-  browser suite twice (normal and against a slow mock server). The CI live test (real Google test server, real sheet) first waits
-  until the server answers from this commit's build, then reports `LIVE TEST PASSED`. A push to `dev` is green in about 4 minutes,
-  `main` (with production) in about 4 more.
+- Tests: about 552 unit (Vitest) and 354 browser (Playwright, 4 workers in parallel, each with its own mock server); CI runs the
+  browser suite at two speeds (normal and against a slow mock server), each split over two machines, all four at once, and job
+  `test` checks that the parts ran every test of the full list (`scripts/e2e-parts.mjs`). The CI live test (real Google test
+  server, real sheet) first waits until the server answers from this commit's build, then reports `LIVE TEST PASSED`. A push
+  to `dev` is green in about 4 minutes, a whole ship (`dev`, then `main`, site, production, families) in about 8 (was 10 and 21).
 - `dev` and `main` are identical except while a change is on its way: push to `dev`, wait for both `dev` reports, then `main`.
 - The app is complete and used daily on two iPhones; every change comes from the owner's feedback. History: `CHANGELOG.md`.
 - Third working session (details in `CHANGELOG.md`): the sync refactor (`REFACTOR_PLAN.md`, done: one `sync` round trip, settings
@@ -73,13 +74,19 @@ left open), the screen starts 8 px under the status bar (was 22), Home's four bu
 (LIVE TEST PASSED, servers unchanged). The owner confirmed it on the phone (9 Dec): 8 px under the status bar stays. Done.
 Next: the owner
 looks at it on the phones. **F27 onboarding for a new family** (owner, 8 Dec, `docs/BACKLOG.md` F27): built (a welcome, one first-run screen, the joining phone only says who it is; "פרטיות ותנאים" on the first screen as a window with a purple "סגירה"), live in `c7e24e0` (8 Dec; LIVE TEST PASSED, pages deployed, prod and the family server unchanged since 9aa9ec3); next: the owner sees it with the next family (the existing phones never see it). Then F25 own icon set.
-**F25 own icons**: live 9 Dec in `69a72d6` (LIVE TEST PASSED; prod and the family server unchanged since `9aa9ec3`): 52 icons drawn by the owner with an image model (style locked, `docs/design/icons/STYLE-PROMPT.md`; inventory and missing list `INVENTORY.md`; master sheet `master.png`) replace the emoji on every screen through `Emo`, and the new app icon (the sleepy moon with a swaddled baby). The phones show the new home-screen icon only after the app is added again (iOS keeps its copy; add the new one first, connect with the setup code, then delete the old; per-phone settings start over): the owner's choice, no rush. Ready for later, not in the app: gender-neutral families (`docs/design/icons/later/`). Next: a new emoji in a feature goes on the missing list; the owner has it drawn with STYLE-PROMPT and the master sheet, then `scripts/icons-build.ts`. Done. After it (owner, 9 Dec): the sleep tile's icon bigger (`daba4fe`); bugs: Home's bottle button shows the kind it logs (formula alone: formula) and Summary's row lines are straight beside a two-line cell (`30a2d5d`); the medicines tile's star with "קיבל/ה הכל" / "כל הכבוד!" (`0065e8f`); all live, LIVE TEST PASSED.
+**F25 own icons**: live 9 Dec in `69a72d6` (LIVE TEST PASSED; prod and the family server unchanged since `9aa9ec3`): 52 icons drawn by the owner with an image model (style locked, `docs/design/icons/STYLE-PROMPT.md`; inventory and missing list `INVENTORY.md`; master sheet `master.png`) replace the emoji on every screen through `Emo`, and the new app icon (the sleepy moon with a swaddled baby). The phones show the new home-screen icon only after the app is added again (iOS keeps its copy; add the new one first, connect with the setup code, then delete the old; per-phone settings start over): the owner's choice, no rush. Ready for later, not in the app: gender-neutral families (`docs/design/icons/later/`). Next: a new emoji in a feature goes on the missing list; the owner has it drawn with STYLE-PROMPT and the master sheet, then `scripts/icons-build.ts`. Done. After it (owner, 9 Dec): the sleep tile's icon bigger (`daba4fe`); bugs: Home's bottle button shows the kind it logs (formula alone: formula) and Summary's row lines are straight beside a two-line cell (`30a2d5d`); the medicines tile's star with "קיבל/ה הכל" / "כל הכבוד!" (`0065e8f`), the star moved to the end of the words (`92ca15d`); all live, LIVE TEST PASSED.
 **F26 light motion** (6 Dec, another conversation): live with F24 stage 2 (`8dceac9`, the owner approved shipping them
 together). The owner confirmed on the phones (8 Dec): the press shows and Reduce Motion turns it off. The features skill was condensed on 7 Dec (area traps in `.claude/skills/features/traps.md`).
 
 **Competitor scan (9 Dec, research only)**: `docs/BACKLOG.md` "Competitor scan, 9 Dec 2026"; candidates sent to the owner
 (iron: declined by the owner; open: caregiver handoff text, the family's data in its own Drive (F28), usual nap gap (F12), a third
 caregiver); questions answered 9 Dec, nothing built before the owner picks.
+
+**Faster pipeline** (owner, 9 Dec: "faster, without weakening the tests"): every browser test read; none cut; the suite runs in
+four parts at once with a check that every test ran at both speeds (`CHANGELOG.md` 9 Dec); two tests made safe across
+midnight; `ship.sh` reads the bigger report whole. Live in `5ca3381` (LIVE TEST PASSED; servers unchanged since 9aa9ec3):
+a `dev` run 4 minutes (was 10), a ship 8 (was 21). Owner (9 Dec): `main` keeps running the tests again (skipping
+it would save only about 2 minutes; that second run caught 4 racy tests since 26 Nov). Done.
 
 Next up: nothing in progress. **F21 tummy time** is live (30 Nov): off until the owner turns it on in Settings > "פעילות"
 (shared by both phones; goal and icon there); decisions and what is not in this version in `docs/BACKLOG.md` F21; F21b
@@ -144,7 +151,7 @@ app on the second parent's phone, the second `rotateKey` with the code reinstall
 - Each Apps Script project has script properties `API_KEY` (shared secret) and `REV` (data revision). `ci-status` branch: `reports/*.json`
   (sanitized pipeline results) and `envs/{test,prod}.json` (script ids). `gh-pages` branch is generated: never edit it.
 - Sandbox limits: the GitHub Actions/Pages API paths are blocked (use `scripts/read-ci.sh` and the live site); foreground commands stop at 5 minutes,
-  so wait for CI with short polling loops (CI takes about 8 minutes: tests, slow e2e, deploys); the environment's network policy must allow Google
+  so wait for CI with short polling loops (a ship takes about 8 minutes: `dev` about 4, then `main`); the environment's network policy must allow Google
   and GitHub Pages hosts (the owner enabled it).
   If a session's proxy still refuses the Pages host (`ship.sh`'s curl prints "CONNECT tunnel failed, response 403"), the
   `pages` report's "site is live and serves <sha>" and `version.json` on `origin/gh-pages` confirm the live version instead.

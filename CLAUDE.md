@@ -89,3 +89,6 @@ background -> live site serves the commit, "LIVE TEST PASSED", "prod server depl
   not speed: hold one in-flight answer (`route.fetch()`, `fulfill` later) to force it, rather than loading the CPU.
 - `ship.sh` printed an empty "site:" line: the session's network did not allow the site's host (an environment made for other
   hosts) -> the ship is confirmed by the commit's own `pages` report on `ci-status` (status success, its sha) and the live test line.
+- The pipeline took about 10 minutes, 8 of them the browser suite twice in a row; every test was read and none could be cut
+  without weakening it -> the suite runs in four parts at once (normal and slow, two shards each) and `test` passes only if
+  `scripts/e2e-parts.mjs` finds every test ran and passed at both speeds; a failure names its part (`e2e-slow-2`).

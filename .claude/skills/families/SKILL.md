@@ -24,7 +24,7 @@ Adding a family, the owner's steps: `docs/INSTALL.he.md` ("משפחה נוספת
 - `scripts/deploy-skip.ts`
 - `scripts/mock-server.ts`
 - `.github/workflows/pipeline.yml`
-- `scripts/ship.sh`
+- `scripts/ship.sh`, `scripts/ship-lib.sh`
 - `e2e/families.spec.ts`
 - `docs/MULTI_FAMILY_PLAN.md`
 - `docs/INSTALL.he.md`
@@ -112,6 +112,11 @@ Removing: drop the id from `families.json` (no more deploys), the owner deletes 
 - The labels the owner gives families on the phone may be real names, and they head the copied texts ("== label ==") -> never
   copy a pasted feedback or usage text's labels into the repository; write "a family".
 
+- (9 Dec) `ship.sh` waited forever for `dev` reports that were there: under `pipefail`, `git show | grep -q` killed `git show`
+  with SIGPIPE once the `test` report (the logs of every browser part, about 100 KB) outgrew a pipe's buffer -> reports are
+  read whole (`scripts/ship-lib.sh`, `tests/ship-lib.test.ts` with a 400 KB report); in a `pipefail` script never pipe into a
+  reader that stops early (`grep -q`, `head`) where the exit code counts.
+
 ## Verify
 `tests/families.test.ts`, `tests/quota.test.ts`, the built `--family` bundle in `tests/gas.test.ts`, `e2e/families.spec.ts`.
 After shipping: `scripts/ship.sh` prints one line per family ("answers from this build" or "waiting for the owner's setup").
@@ -119,4 +124,4 @@ After shipping: `scripts/ship.sh` prints one line per family ("answers from this
 ## Open
 - First family live (November 2026): the owner is in touch with them and passes on their notes (owner, 9 Dec): not followed by the sessions; its in-app feedback still reaches the owner's phone through the admin code.
 
-Last reviewed: 8 December 2026 (F27 onboarding: the install screen for a new family and the joining phone).
+Last reviewed: 9 December 2026 (the pipeline's tests in parts: the `families` job unchanged, still after `prod` in its own group; before it F27 onboarding).

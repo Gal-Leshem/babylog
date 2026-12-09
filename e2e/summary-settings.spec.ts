@@ -1,6 +1,6 @@
 import { DEFAULT_VITAMIN_D } from '../src/shared/medicines';
 import { expect, test } from '@playwright/test';
-import { api, install, nowLocal, pinPageDay, resetServer, seed, todayLocal, addDaysLocal, openSettings } from './helpers';
+import { api, install, nowLocal, pinPageDay, resetServer, seed, addDaysLocal, openSettings, serverEvents } from './helpers';
 import { ageText } from '../src/app/labels';
 
 test.beforeEach(async ({ request }) => {
@@ -11,8 +11,8 @@ test.beforeEach(async ({ request }) => {
 const NOON = new Date('2026-11-14T10:00:00Z'); // 12:00 in Israel
 const FIXED_TODAY = '2026-11-14';
 const FIXED_YESTERDAY = '2026-11-13';
-const today = todayLocal();
-const yesterday = addDaysLocal(today, -1);
+// (9 Dec) no "today" computed when the file loads: a run just after midnight had the page on another day than the seeds, and
+// "01:00 today" in the future. Tests that seed by day pin the page's day (pinPageDay); the rest read the server's last days.
 
 test('daily summary compares today with yesterday', async ({ page, request }) => {
   await seed(request, [
@@ -62,7 +62,8 @@ test('summary splits a sleep that crosses midnight between the two days', async 
 });
 
 test('summary can look at an earlier day', async ({ page, request }) => {
-  await seed(request, [{ type: 'diaper', detail: 'wet', start: `${yesterday} 12:00` }]);
+  const day = await pinPageDay(page);
+  await seed(request, [{ type: 'diaper', detail: 'wet', start: `${addDaysLocal(day, -1)} 12:00` }]);
   await install(page);
   await page.getByTestId('tab-summary').click();
   await page.getByTestId('day-prev').click();
@@ -101,9 +102,10 @@ test('settings: invalid values are refused', async ({ page }) => {
 });
 
 test('settings: a merge window change affects how feedings are counted', async ({ page, request }) => {
+  const day = await pinPageDay(page);
   await seed(request, [
-    { type: 'feed', detail: 'left', start: `${today} 01:00` },
-    { type: 'feed', detail: 'right', start: `${today} 01:30` },
+    { type: 'feed', detail: 'left', start: `${day} 01:00` },
+    { type: 'feed', detail: 'right', start: `${day} 01:30` },
   ]);
   await install(page);
   await page.getByTestId('tab-summary').click();
@@ -122,7 +124,7 @@ test('settings: "who am I" can be changed and is used for new entries', async ({
   await page.getByTestId('me-option').nth(1).click();
   await page.getByTestId('tab-home').click();
   await page.getByTestId('btn-wet').click();
-  await expect.poll(async () => (await api(request, { action: 'list', from: today, to: today })).events.map((e: { user: string }) => e.user)).toEqual(['Parent Two']);
+  await expect.poll(async () => (await serverEvents(request)).map((e) => e.user)).toEqual(['Parent Two']);
 });
 
 test('settings: renaming the parent keeps "who am I" pointing at the same person', async ({ page, request }) => {
@@ -133,7 +135,7 @@ test('settings: renaming the parent keeps "who am I" pointing at the same person
   await expect(page.getByTestId('settings-msg')).toHaveText('נשמר');
   await page.getByTestId('tab-home').click();
   await page.getByTestId('btn-wet').click();
-  await expect.poll(async () => (await api(request, { action: 'list', from: today, to: today })).events.map((e: { user: string }) => e.user)).toEqual(['Renamed']);
+  await expect.poll(async () => (await serverEvents(request)).map((e) => e.user)).toEqual(['Renamed']);
 });
 
 test('settings: the connection can be removed, after a confirmation tap', async ({ page }) => {

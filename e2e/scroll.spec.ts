@@ -1,14 +1,17 @@
 import { type Page, expect, test } from '@playwright/test';
 import type { BabyEvent } from '../src/shared/types';
-import { install, openSettings, resetServer, seed, todayLocal } from './helpers';
+import { install, openSettings, pinPageDay, resetServer, seed } from './helpers';
 
 test.beforeEach(async ({ request }) => {
   await resetServer(request);
 });
 
-const today = todayLocal();
-const events = (n: number): Partial<BabyEvent>[] =>
-  Array.from({ length: n }, (_, i) => ({ id: `s${i}`, type: 'diaper' as const, detail: 'wet', start: `${today} 00:${String(i).padStart(2, '0')}` }));
+// (9 Dec) the rows sit at 00:00-00:39: on the page's pinned day (yesterday, at noon), never in the future, whatever the hour of
+// the run (a day computed when the file loads, with the page on the real clock, put them ahead of "now" just after midnight)
+const events = async (page: Page, n: number): Promise<Partial<BabyEvent>[]> => {
+  const day = await pinPageDay(page);
+  return Array.from({ length: n }, (_, i) => ({ id: `s${i}`, type: 'diaper' as const, detail: 'wet', start: `${day} 00:${String(i).padStart(2, '0')}` }));
+};
 
 /** A finger drag: raw touch events through the browser's own input pipeline (the same path as a real touch). */
 async function drag(page: Page, x: number, y: number, dy: number): Promise<void> {
@@ -48,7 +51,7 @@ for (const height of [852, 700, 560]) {
     test.use({ viewport: { width: 393, height } });
 
     test('home is a fixed screen: dragging anywhere on it moves nothing', async ({ page, request }) => {
-      await seed(request, events(3));
+      await seed(request, await events(page, 3));
       await install(page);
       const before = await state(page);
       expect(before.docScrolls).toBe(false);
@@ -79,7 +82,7 @@ for (const height of [852, 700, 560]) {
     });
 
     test('home: the recent list holds the last 10 events and scrolls by touch', async ({ page, request }) => {
-      await seed(request, events(14));
+      await seed(request, await events(page, 14));
       await install(page);
       await expect(page.getByTestId('recent-row')).toHaveCount(10);
       const s0 = await state(page);
@@ -144,7 +147,7 @@ test('settings: a category scrolled the moment it opens keeps that scroll', asyn
 });
 
 test('history: a long list scrolls to its last row', async ({ page, request }) => {
-  await seed(request, events(40));
+  await seed(request, await events(page, 40));
   await install(page);
   await page.getByTestId('tab-history').click();
   await expect(page.getByTestId('history-row')).toHaveCount(40);
@@ -157,7 +160,7 @@ test('history: a long list scrolls to its last row', async ({ page, request }) =
 });
 
 test('history: a drag that starts on a row scrolls, like in settings', async ({ page, request }) => {
-  await seed(request, events(40));
+  await seed(request, await events(page, 40));
   await install(page);
   await page.getByTestId('tab-history').click();
   await expect(page.getByTestId('history-row')).toHaveCount(40);

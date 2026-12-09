@@ -1424,3 +1424,48 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
 - **(owner asked, 9 Dec)** Competitor scan again (Israel, US, Europe and trends): three researchers, key facts re-checked
   (Tip Up, the MoH iron guide, two parents and one baby in the code); findings and candidates in `docs/BACKLOG.md`
   "Competitor scan, 9 Dec 2026". Nothing built; waiting for the owner's choices.
+
+## 9 December 2026: a faster pipeline, the same tests (owner: "faster, without weakening the tests or their scope")
+- Measured first (the `ci-status` reports, 7 to 9 Dec): a `dev` run took about 10 minutes, a ship about 21. In the `test` job
+  the two browser runs took 8 of the 10 minutes, one after the other (normal about 200 s, slow mock about 265 s, both growing
+  with every feature: 140 / 200 s on 7 Dec); setup about 40 s (the apt step of Playwright from 10 s to once 226 s); the
+  server job (live test about 80 s) runs beside it and was never the critical path. Locally: 354 browser tests, 663 s of test
+  time (1030 s against the slow mock) over 4 workers.
+- Every browser test was read, one by one (three read-only agents, each finding checked here): almost every fixed wait proves
+  that something does NOT happen, or waits for real poll or server time, and stays; no two tests check the same thing with
+  the same steps; the few small savings found (under a second each, or a fake clock that changes what is measured) were not
+  worth the risk. So the gain comes from running in parallel, not from touching tests.
+- The pipeline: `checks` (typecheck, unit, both builds, privacy) and `e2e` (four machines at once: normal and slow, each split
+  in two with Playwright's `--shard`, each machine still 4 tests at a time, so each test sees the same load as before) run
+  side by side with `server`. `test` waits for them, puts all their logs into the one `test` report (`ship.sh` and
+  `read-ci.sh` unchanged; the parts' setup lines are quiet on success) and passes only if `scripts/e2e-parts.mjs` finds that
+  the parts together ran every test of the full list (`playwright test --list`) exactly once and all passed, at both speeds:
+  a part that found no tests (`--pass-with-no-tests`), a lost part or a changed split cannot pass with tests not run. A
+  failure in one part no longer stops the others: the report shows every failure at once. Locally, run exactly as in CI:
+  e2e-1 107 s, e2e-2 76 s, e2e-slow-1 146 s, e2e-slow-2 113 s; 354 of 354 at both speeds. Unit tests for the check (a missing,
+  failed, flaky or twice-run test, a part without results, parts that disagree on the list; failed when the "did not run"
+  check was removed) and for the pipeline's shape (`tests/e2e-parts.test.ts`). The `change-reviewer` agent found that the
+  check ran only when its own path matched one spelling of the script's address, so it could have skipped and passed: it
+  now compares resolved paths, and a test runs it as the pipeline does (failed with the check switched off). The parts' raw
+  logs travel between jobs as artifacts kept one day (the same text as the public Actions log; the sanitized report is
+  still the only thing on `ci-status`).
+- Two tests computed "today" when their file loaded, with the page on the real clock (`e2e/scroll.spec.ts`,
+  `e2e/summary-settings.spec.ts`): a run that crossed midnight failed. Shown by shifting the time in the test process, the mock
+  server and the page: started at 23:59:57 the old scroll file failed 5 tests, at 23:59:59 the old summary file failed 1
+  (the merge window); the new ones pass at 23:59:45 to 23:59:59 and at 00:01, 00:20, 00:58, 01:20 and 13:00. They now pin the
+  page's day (`pinPageDay`) or read the server's last two days; every check is as before. (A harness that shifts node's `Date`
+  must leave Playwright's own library on the real clock: its clock API converts page times with it, and the page moved by the
+  shift.)
+- The first `dev` run of it (`a899f40`): `test` report 3 min 27 s after the push (was about 10 min); 354 of 354 at both speeds;
+  the parts 115, 83, 153 and 121 s, their setup about 25 s each. Then `ship.sh` waited for ever for those `dev` reports, which
+  were there: it read them with `git show | grep -q` under `pipefail`, and the `test` report (now about 100 KB, the logs of
+  every part) outgrew a pipe's buffer, so `grep -q` stopping early killed `git show` (SIGPIPE) and the report read as
+  missing. Stopped before `main`; the reading moved to `scripts/ship-lib.sh` (each report read whole), with
+  `tests/ship-lib.test.ts` (a 400 KB report, the right branch's report of a commit, none for another commit; both failed
+  with the old pipe).
+- Live in `5ca3381`: `dev` green 3 min 53 s after the push, the whole ship (`dev`, `main`, site, production, families) 8 min 5 s
+  (was about 21); LIVE TEST PASSED, prod and the family server unchanged since 9aa9ec3.
+- `main` keeps running the tests again for a commit that already passed them on `dev` **(owner, 9 Dec, as recommended)**:
+  skipping it would save only about 2 minutes now (the live test on `main`, about 2 minutes, still runs and production waits
+  for it), and that second run failed on a racy test 4 times in 55 `main` runs since 26 Nov (26 Nov twice, 5 and 7 Dec; each
+  time the same commit had passed on `dev`; all test races, each then fixed). Not built: a third shard (about 40 s a run).

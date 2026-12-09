@@ -153,4 +153,4 @@ or timing also `MOCK_DELAY=250` and the three heights. Screenshots of the change
 - F27 onboarding: live, the owner tries it with the next family.
 - F21b: keeping the tummy time sources current (a monthly check of links and quotes; research first, `docs/BACKLOG.md`).
 
-Last reviewed: 9 December 2026 (F25 own icons live; before it F27 onboarding).
+Last reviewed: 9 December 2026 (the pipeline in parts and two midnight-safe tests, traps.md tests section; before it F25 own icons).

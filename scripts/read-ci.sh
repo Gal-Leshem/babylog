@@ -12,7 +12,8 @@ d = json.load(sys.stdin)
 print(d['job'], d['status'], d['sha'], d['at'])
 quiet = ('install','build-app','build-server','typecheck','playwright-install')
 for k, v in d['logs'].items():
-    if d['status'] == 'success' and k in quiet and not os.environ.get('VERBOSE'): continue
+    # the browser test parts' own setup steps are named e2e-1-install, e2e-slow-2-build-app, ...
+    if d['status'] == 'success' and (k in quiet or k.endswith(tuple('-' + q for q in quiet))) and not os.environ.get('VERBOSE'): continue
     print('--', k); print('\n'.join(v[-16:]))
 " || echo "(no report yet)"
 done
