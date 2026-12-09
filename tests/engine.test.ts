@@ -1442,3 +1442,78 @@ describe('the sync log', () => {
     expect(e.syncLog()).toHaveLength(60);
   });
 });
+
+// (owner, 9 Dec 2026) a sync log showed four requests stuck for 10 to 20 s while those around them answered in 1.5 s ("אין חיבור"
+// with a working network): a request with no answer after a few seconds goes out a second time and the first answer is taken.
+describe('a second request when the first is stuck', () => {
+  /** The first `sync` waits until `release()`, then reaches the server like a late request; the rest answer at once. */
+  function stuckFirst() {
+    let release!: () => void;
+    const held = new Promise<void>((r) => (release = r));
+    let syncCount = 0;
+    const f = (async (url: string, init: { body: string; signal?: AbortSignal }) => {
+      const body = JSON.parse(init.body);
+      if (body.action === 'sync' && ++syncCount === 1) {
+        await held; // the phone has given up on it meanwhile; the server still gets it, late
+        seen.push(body);
+        handle(body, deps());
+        throw new DOMException('The operation was aborted.', 'AbortError');
+      }
+      return fetchImpl(url as never, init as never);
+    }) as unknown as typeof fetch;
+    return { f, release };
+  }
+
+  it('a stuck tap: the second request delivers the entry, the late first one writes nothing twice; the log says which answered', async () => {
+    const { f, release } = stuckFirst();
+    let requests = 0;
+    let writes = 0;
+    const e = new Engine({
+      storage,
+      fetchImpl: f,
+      now: () => clock,
+      newId: () => `op${++n}`,
+      setTimer: (fn, ms) => timers.push({ fn, ms }),
+      clearTimer: () => undefined,
+      secondAfterMs: { check: 30, write: 30 },
+      onRequest: (w) => (requests++, (writes += w)),
+    });
+    e.configure({ url: 'http://127.0.0.1/x', key: KEY, me: 'P1' });
+    e.dispatch(feed('a'));
+    await expect.poll(() => e.getState().pending, { timeout: 2_000 }).toBe(0);
+    expect(server.all().map((x) => x.id)).toEqual(['a']);
+    expect(e.getState().status).toBe('idle');
+    expect(e.syncLog().at(-1)).toMatchObject({ why: 'tap', result: 'ok', ops: 1, second: 'second' });
+    expect([requests, writes]).toEqual([2, 2]); // both counted against the shared quota
+    release();
+    await idle();
+    expect(server.all().map((x) => x.id)).toEqual(['a']); // the first one arrived late: the same id, written once
+  });
+
+  it('a check that answers in time sends one request and logs no second', async () => {
+    const e = new Engine({ storage, fetchImpl, now: () => clock, newId: () => `op${++n}`, setTimer: (fn, ms) => timers.push({ fn, ms }), clearTimer: () => undefined, secondAfterMs: { check: 200, write: 200 } });
+    e.configure({ url: 'http://127.0.0.1/x', key: KEY, me: 'P1' });
+    await e.pollOnce();
+    await new Promise((r) => setTimeout(r, 250));
+    expect(syncs()).toHaveLength(1);
+    expect(e.syncLog().at(-1)!.second).toBeUndefined();
+  });
+
+  it('the sync mark can tell a request with no answer in time from a network that refused at once', async () => {
+    let mode: 'timeout' | 'refuse' = 'timeout';
+    const failing = (async () => {
+      throw mode === 'timeout' ? new DOMException('The operation was aborted.', 'AbortError') : new TypeError('Load failed');
+    }) as unknown as typeof fetch;
+    const e = new Engine({ storage, fetchImpl: failing, now: () => clock, newId: () => `op${++n}`, setTimer: (fn, ms) => timers.push({ fn, ms }), clearTimer: () => undefined });
+    e.configure({ url: 'http://127.0.0.1/x', key: KEY, me: 'P1' });
+    await e.pollOnce();
+    expect(e.getState()).toMatchObject({ status: 'offline', noAnswer: true });
+    expect(e.syncLog().at(-1)!.result).toBe('timeout');
+    let emitted = 0;
+    e.subscribe(() => emitted++);
+    mode = 'refuse';
+    await e.pollOnce();
+    expect(e.getState()).toMatchObject({ status: 'offline', noAnswer: false }); // still offline, but now refused: the words change
+    expect(emitted).toBeGreaterThan(0);
+  });
+});

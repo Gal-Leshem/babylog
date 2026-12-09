@@ -27,6 +27,11 @@ No names or private details here (public repository).
   a check runs), sending and no connection as today. The height gained goes to Home's buttons: the medicines / activity row
   grows so the four rows of buttons are the same height. (owner, same day) The pill may lie over Summary's tab switcher; where
   its words would cover text, that text is lowered by the minimum needed, no more (built 8 Dec).
+- Stuck requests and "אין חיבור" with a working network **(owner, 9 Dec 2026; sync log 7: four requests stuck 10 to 20 s
+  between answers of 1.5 s)**: (1) a `sync` with no answer after 4 s (check, opening, return) or 6 s (with entries, or the
+  full list) goes out a second time, the first answer wins, at most one more, both end at the first one's limit; (2) the sync
+  log says "נשלחה בקשה שנייה" and which one answered; (3) the pill says "השרת לא עונה, מנסה שוב" for a request with no answer in
+  time and "אין חיבור" only when the network refused at once (built 9 Dec).
 Add items here as the owner reports them (date, what was seen, screenshot/recording studied). Move done items to `CHANGELOG.md`.
 - In progress **(owner, November 2026)**: (a) done: "undo edit". (b) done: "earlier" buttons in the toast. (c) done: the sleep improvements (forgotten wake-up, length, since when, overlap). (d) done: the wording ("שעת ההתעוררות לפני שעת ההירדמות").
 - Slow sync and performance **(owner report)**: diagnosis and a phased plan in `docs/REFACTOR_PLAN.md` (owner: the full plan).

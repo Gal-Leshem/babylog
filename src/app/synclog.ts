@@ -38,6 +38,8 @@ export function logLines(e: SyncLogEntry): string[] {
     const what = e.list ? `${e.delta ? 'שינויים בלבד' : 'נתונים חדשים'}${e.events !== undefined ? `: ${e.events} אירועים` : ''}${e.kb !== undefined ? `, ${e.kb}KB` : ''}` : 'בלי שינוי';
     lines.push(`${e.serverMs !== null ? `שרת ${s(e.serverMs)} · רשת וגוגל ${s(Math.max(0, e.totalMs - e.serverMs))} · ` : ''}${what}${e.ops ? ` · ${e.ops} נשלחו` : ''}`);
   }
+  // (owner, 9 Dec) the first request had no answer in time and the same one went out again
+  if (e.second) lines.push(`נשלחה בקשה שנייה · ${e.second === 'second' ? 'השנייה ענתה' : e.second === 'first' ? 'הראשונה ענתה' : 'אף אחת לא ענתה'}`);
   if (e.t) {
     const timed = Object.entries(e.t).filter(([k]) => !k.endsWith('#'));
     // parts that would read "0.0" are left out (owner's log 3 had "פתיחת גיליון 0.0 ש׳" on every line)

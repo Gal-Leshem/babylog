@@ -1468,4 +1468,15 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
 - `main` keeps running the tests again for a commit that already passed them on `dev` **(owner, 9 Dec, as recommended)**:
   skipping it would save only about 2 minutes now (the live test on `main`, about 2 minutes, still runs and production waits
   for it), and that second run failed on a racy test 4 times in 55 `main` runs since 26 Nov (26 Nov twice, 5 and 7 Dec; each
-  time the same commit had passed on `dev`; all test races, each then fixed). Not built: a third shard (about 40 s a run).
+  time the same commit had passed on `dev`; all test races, each then fixed). Not built: a third shard (about 40 s a run).- A second request when the first is stuck, and "השרת לא עונה" **(owner, 9 Dec)**: the owner's sync log 7 showed four
+  requests stuck 10 to 20 s within 80 s (a tap, a check, two openings) while every request around them answered in 1.4 to
+  1.8 s with our code at 0.0 to 0.1 s, and the app said "אין חיבור" with a working network (no deploy at the time; the log
+  cannot tell the phone's network from Google's side before our code: `REFACTOR_PLAN.md` section 8, log 7). Now a `sync`
+  with no answer after 4 s (6 s with entries or the full list) goes out once more in the same exchange and the first answer
+  wins (`callWithSecond`, `src/app/api.ts`); the sync log says "נשלחה בקשה שנייה" and which one answered; a request with no
+  answer in time shows "השרת לא עונה, מנסה שוב", "אין חיבור" only a refusal (`noAnswer`). The mock server holds the next N
+  syncs unanswered (`__control?stall=N`). Tests: `tests/api.test.ts` (6: rescued, in time, refused at once, both stuck end at
+  the first limit, the first wins late, the second refused), `tests/engine.test.ts` (a stuck tap delivered once though the
+  first arrives late, counted twice; the words' state), `tests/synclog.test.ts`, two browser tests in `e2e/autosync.spec.ts`
+  (a stuck tap delivered in about 6 s; both stuck say "השרת לא עונה"), the pill's widest words updated; each failed with the
+  second request or the words switched off. App only: the servers are unchanged; family apps get it with this version.

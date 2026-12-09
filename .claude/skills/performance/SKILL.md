@@ -36,6 +36,9 @@ this skill means the `sync` / `list` paths. `src/app/screens/SyncLog.tsx` with f
   exception: the regular timer check when the exchange it waited for has just succeeded.
 - Every operation has a client id, so a retry or a beacon is always safe; a first attempt travels with `fresh: true`.
 - An exchange older than 30 s is dead (iOS freezes requests while asleep); its late answer is ignored by a sequence token.
+- (owner, 9 Dec) A `sync` with no answer after 4 s (6 s with entries or the full list) goes out ONCE more inside the same
+  exchange (`callWithSecond`, `SECOND_AFTER_MS`); first answer wins, both end at the first one's limit; a refusal at once
+  gets no second; both count as requests. Only `exchange` uses it (legacy, `list`, `ask` unchanged).
 - Nothing is sent while the app is hidden, except the operations handed to `navigator.sendBeacon` on leaving.
 - A new app version never reloads the page while it is on screen (it aborted the return's check: about 2 s an opening).
 - Server: all script properties read with ONE call per request (`P()`); taking the lock drops that snapshot, so `REV` and the
@@ -50,6 +53,8 @@ this skill means the `sync` / `list` paths. `src/app/screens/SyncLog.tsx` with f
   call); after a foreign write with changes only, the same; with the full list 1.0 to 1.4 s (server 0.3 to 0.7).
 - The owner's phone (log 3, 26 Nov): checks 1.0 to 1.8 s (server 0.0 to 0.1): the phone's network floor is about 1.1 s; the first
   request after the phone was idle 0.5 to 1.5 s slower; openings with news 2.3 to 2.5 s (log 2), without news 1.3 to 2.8 s.
+- Log 7 (9 Dec): checks 1.1 to 2.0 s (server 0.0 to 0.1), openings 1.9 to 2.1 s, the full list 3.1 s (510 events, 129.6 KB,
+  server 0.7); 4 requests stuck within 80 s between answers of 1.5 s (the reason for the second request).
 - A tap: phone log 4: 2.2 to 2.6 s total, server 1.1 to 1.5 s, "לשונית ושורות" 0.7 to 0.8 of it (log 3: 2.4 to 5.9 s, untimed parts);
   CI after the fix: server 0.8 to 1.3 s, `sheet` (Events tab lookup + row count, where the spreadsheet loads) 0.24 to 0.83 s.
 - Daily quota shared by every server (one Google account): 50,000 properties calls; 3 Dec (log 6): owner about 1,374, first
@@ -79,7 +84,9 @@ this skill means the `sync` / `list` paths. `src/app/screens/SyncLog.tsx` with f
 - Full list (owner, 27 Nov): every 5 minutes, 15 after 10 minutes untouched, 30 after 30 (`fullRefreshDelay`); a touch after
   such a slowdown, when one is due by the usual 5 minutes, makes the touch's check a full list; never in normal use (no
   "מתעדכן…" for it). Keep it with the checks' pace if either changes.
-- Options kept for later, only if the owner asks: a second request when the first is slow; a read copy outside Google.
+- Options kept for later, only if the owner asks: a read copy outside Google. (The second request was built, 9 Dec.)
+- Pill words (owner, 9 Dec): "השרת לא עונה, מנסה שוב" when the last failure was a timeout (`noAnswer`), "אין חיבור" only when the
+  network refused at once; both keep status 'offline' (the toasts' "ממתין לסנכרון" goes by it).
 - No fingerprint check before the full list (owner, 28 Nov): it would save only a few MB a day of mobile data, no speed and no
   server time, and a fingerprint kept by the write path would stop being a real safety net. Look again only if data use is a problem.
 - Docs-only changes go to `dev` without `ship.sh`: every push to `main` is a new app version that the phones reload into.
@@ -91,12 +98,18 @@ against the log yourself before writing a new dated section 8 entry (what it sho
 then the owner's decisions).
 Log 4 (27 Nov) showed the timing complete; log 5 (28 Nov) showed the slowed full list working (one in 15 minutes untouched,
 none on a touch when not due) and found the nested-timing bug. Log 6 (3 Dec) confirmed the tap's parts add up. The next log should show,
-if an app is left open for over 30 minutes, checks a minute apart and a full list every 30.
+if an app is left open for over 30 minutes, checks a minute apart and a full list every 30; and on a stuck request
+"נשלחה בקשה שנייה" with which one answered (log 7's question: one stuck connection, or Google as a whole).
 
 ## Learned (add one line per new trap: what happened -> the rule)
 - A log row's time is when the exchange ENDED (two returns 3 s apart looked overlapping) -> subtract its total to place it; after a
   failed return "מהפתיחה עד שהנתונים הוצגו" counts from the first attempt.
-- A timeout between successes with the server at 0.0 (log 6, three in 3.5 h) is the phone's network, not the code.
+- (log 7, corrected) A timeout between successes with the server at 0.0 is NOT provably the phone's network: "רשת וגוגל" also
+  holds Google's side before our code runs (log 6 said "the phone" too surely) -> say "not our code", and point to the
+  script's Executions page (kept about a week; the deploy credential cannot read it) to tell which.
+- (log 7) A timeout showed "אין חיבור" to an owner with a working network -> the pill tells a timeout from a refusal.
+- Unit tests of the second request run on real timers with short limits (`callWithSecond(..., timeoutMs, secondAfterMs)`,
+  `EngineOptions.secondAfterMs`); the engine's injected `setTimer` is not used for it, so tests that count `timers` are unchanged.
 - "לשונית ושורות" read more than the whole server time: a timed call (counting the rows) contained another of the same kind
   (finding the tab) -> nested timings count once (`makeTimer` in `src/server/timing.ts`); a part above "שרת" is a measuring bug.
 - A request made from a render (`doseCount` in `withOlderDoses`) deleted its key and re-rendered on a refusal: 450 requests in
@@ -135,6 +148,6 @@ Engine tests in `tests/engine.test.ts`; the built bundle in the fake Google runt
 count calls, not only results; browser tests count requests per tap / per open (`/__calls` on the mock). After shipping, the
 `TIMING` table in the `main` server report.
 
-Last reviewed: 8 December 2026 (#19: `slowCheck` for the sync pill). Before: 7 December 2026 (F17 `visitEdit`: off the sync, under the lock, a few reads of the small tab; step 2:
+Last reviewed: 9 December 2026 (log 7: the second request, `noAnswer`). Before: 8 December 2026 (#19: `slowCheck` for the sync pill). Before: 7 December 2026 (F17 `visitEdit`: off the sync, under the lock, a few reads of the small tab; step 2:
 `ensureRange` returns whether the days came; F17's questions kept out of the
 settings copy and the sync; log 6 is still the newest).

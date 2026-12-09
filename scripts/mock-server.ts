@@ -36,6 +36,8 @@ export function startMockServer(port = 8787, key = 'test-key', adminKey = 'admin
   let old = false;
   /** actions answered unknown_action, as by a server a version behind (`__control?refuse=doseCount`; empty to stop) */
   let refuse: string[] = [];
+  /** (owner's log, 9 Dec) the next N `sync` requests are never answered, like the requests stuck for 10 to 20 s on the phone */
+  let stall = 0;
   // A write that is still on its way (MOCK_DELAY) when a test resets the server must not land in the next test's fresh store.
   let generation = 0;
   const server = createServer((req, res) => {
@@ -50,6 +52,7 @@ export function startMockServer(port = 8787, key = 'test-key', adminKey = 'admin
       // after 10 s, so with 12 s on every request a check that slipped in before the tap ended as "no connection")
       if (q.has('opsDelay')) opsDelayMs = Number(q.get('opsDelay'));
       if (q.has('old')) old = q.get('old') === '1';
+      if (q.has('stall')) stall = Number(q.get('stall'));
       if (q.has('refuse')) refuse = (q.get('refuse') ?? '').split(',').filter(Boolean);
       if (q.has('family')) family = q.get('family') === '1';
       // (owner, 6 Dec) the owner's real server sends its sheet link, and owner-only buttons go by it: `__control?sheet=1`
@@ -67,6 +70,7 @@ export function startMockServer(port = 8787, key = 'test-key', adminKey = 'admin
         offline = false;
         old = false;
         refuse = [];
+        stall = 0;
         family = false;
         delayMs = baseDelay;
         opsDelayMs = null;
@@ -101,6 +105,11 @@ export function startMockServer(port = 8787, key = 'test-key', adminKey = 'admin
         parsed = JSON.parse(body);
       } catch {
         /* handled below */
+      }
+      if (stall > 0 && (parsed as { action?: string } | null)?.action === 'sync') {
+        stall--;
+        kinds.push('stalled'); // held with no answer until the phone gives up on it (or the server closes)
+        return;
       }
       setTimeout(() => {
         if (gen !== generation) return void req.socket.destroy(); // sent before a reset: belongs to the previous test

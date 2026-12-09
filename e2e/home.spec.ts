@@ -513,7 +513,7 @@ for (const [width, height] of [[393, 852], [393, 700], [393, 560], [360, 560]] a
   });
 }
 
-// (reviewer, #19) the widest words the pill can say (a server error lasting over 2 minutes, with entries waiting): written into
+// (reviewer, #19) the widest words the pill can say (no answer from the server for over 2 minutes, with entries waiting): written into
 // the pill directly, since reaching them takes that long; they stay on one line inside the pill and over no text of Home
 test('the widest words of the sync pill stay inside it, on one line, over no text (360 x 560)', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 560 });
@@ -525,7 +525,7 @@ test('the widest words of the sync pill stay inside it, on one line, over no tex
     m.style.transition = 'none';
     m.style.transform = 'translateX(-50%)';
     const s = m.querySelector('span') ?? m.appendChild(document.createElement('span'));
-    s.textContent = 'שגיאת שרת, מנסה שוב · 12 ממתינים לסנכרון · עודכן 23:59';
+    s.textContent = 'השרת לא עונה, מנסה שוב · 12 ממתינים לסנכרון · עודכן 23:59'; // (9 Dec) longer than "שגיאת שרת, מנסה שוב"
     const p = m.getBoundingClientRect();
     const t = s.getBoundingClientRect();
     return { inside: t.left >= p.left && t.right <= p.right && p.left >= 0 && p.right <= 360, whole: s.scrollWidth <= s.clientWidth, lines: s.getClientRects().length };

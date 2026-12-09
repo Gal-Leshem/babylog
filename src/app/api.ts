@@ -14,9 +14,22 @@ export type FetchLike = typeof fetch;
  * `keepalive`: the request should be finished by the browser even if the app is closed or the phone locked right after
  * (used for requests that carry the parents' entries).
  */
-export async function callApi(ep: Endpoint, req: ApiRequest, fetchImpl: FetchLike = fetch, timeoutMs = 20_000, keepalive = false, meta?: { bytes?: number }): Promise<ApiResponse> {
+export async function callApi(
+  ep: Endpoint,
+  req: ApiRequest,
+  fetchImpl: FetchLike = fetch,
+  timeoutMs = 20_000,
+  keepalive = false,
+  meta?: { bytes?: number },
+  cancel?: AbortSignal,
+): Promise<ApiResponse> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  const stop = () => ctrl.abort();
+  if (cancel) {
+    if (cancel.aborted) stop();
+    else cancel.addEventListener('abort', stop, { once: true });
+  }
   try {
     // text/plain keeps this a "simple" request, which Apps Script answers without a CORS preflight.
     const res = await fetchImpl(ep.url, {
@@ -41,7 +54,66 @@ export async function callApi(ep: Endpoint, req: ApiRequest, fetchImpl: FetchLik
     throw new NetworkError(e instanceof Error ? e.message : String(e));
   } finally {
     clearTimeout(timer);
+    cancel?.removeEventListener('abort', stop);
   }
+}
+
+/** A request given up on because the time ran out (as opposed to one the network refused at once). */
+export const timedOut = (e: unknown): boolean => e instanceof Error && /abort/i.test(e.message);
+
+/**
+ * (owner, 9 Dec 2026, after a sync log with four requests stuck for 10 to 20 s between answers of 1.5 s) The same request sent
+ * a second time when the first has had no answer after `secondAfterMs`: whichever answers first is taken and the other is
+ * cancelled. One second request at most; both end at the first one's time limit. Safe because every operation has an id (the
+ * server writes it once). A first request that fails at once (no network) fails as before, with no second one.
+ * `onSecond` is told when the second request goes out.
+ */
+export async function callWithSecond(
+  ep: Endpoint,
+  req: ApiRequest,
+  fetchImpl: FetchLike,
+  timeoutMs: number,
+  secondAfterMs: number,
+  keepalive: boolean,
+  meta: { bytes?: number },
+  onSecond: () => void,
+): Promise<{ res: ApiResponse; second: 'none' | 'first' | 'second' }> {
+  const cancels = [new AbortController(), new AbortController()];
+  const metas: { bytes?: number }[] = [{}, {}];
+  let sent = 1;
+  return new Promise((resolve, reject) => {
+    let done = false;
+    let failed = 0;
+    let firstError: unknown = null;
+    const fail = (e: unknown) => {
+      failed++;
+      if (firstError === null || (timedOut(e) && !timedOut(firstError))) firstError = e; // a hang says more than a refusal
+      if (failed < sent || done) return;
+      done = true;
+      clearTimeout(timer);
+      reject(firstError);
+    };
+    const win = (i: number, res: ApiResponse) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      cancels[1 - i]!.abort();
+      if (metas[i]!.bytes !== undefined) meta.bytes = metas[i]!.bytes;
+      resolve({ res, second: sent === 1 ? 'none' : i === 0 ? 'first' : 'second' });
+    };
+    const start = (i: number, limitMs: number) =>
+      callApi(ep, req, fetchImpl, limitMs, keepalive, metas[i], cancels[i]!.signal).then(
+        (res) => win(i, res),
+        (e) => fail(e),
+      );
+    const timer = setTimeout(() => {
+      if (done) return;
+      sent = 2;
+      onSecond();
+      void start(1, Math.max(1, timeoutMs - secondAfterMs));
+    }, secondAfterMs);
+    void start(0, timeoutMs);
+  });
 }
 
 /**

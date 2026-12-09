@@ -5,7 +5,7 @@ import { withVitaminD } from '../shared/medicines';
 import type { ApiRequest, ApiResponse } from '../shared/protocol';
 import { addDays, dayStart, localDate } from '../shared/tz';
 import { type BabyEvent, DEFAULT_SETTINGS, type Settings } from '../shared/types';
-import { type Endpoint, type FetchLike, NetworkError, callApi, sendAway } from './api';
+import { type Endpoint, type FetchLike, NetworkError, callApi, callWithSecond, sendAway, timedOut } from './api';
 import type { Config } from './config';
 import { FAMILIES_KEY } from './families';
 import type { KV } from './storage';
@@ -68,6 +68,8 @@ export interface SyncLogEntry {
   events?: number;
   kb?: number;
   ops?: number;
+  /** (owner, 9 Dec) a second request went out because the first had no answer yet: which one answered ('none': neither) */
+  second?: 'first' | 'second' | 'none';
 }
 
 export interface EngineState {
@@ -79,6 +81,8 @@ export interface EngineState {
   settings: Settings;
   pending: number;
   status: SyncStatus;
+  /** (owner, 9 Dec) with status 'offline': the last request had no answer in time (the network did not refuse it at once). */
+  noAnswer: boolean;
   lastSync: number | null;
   lastError: string | null;
   sheetUrl: string;
@@ -113,6 +117,8 @@ export interface EngineOptions {
    * much of the shared daily quota each family uses (owner). Must cost nothing: it only adds to counts in memory.
    */
   onRequest?: (writes: number) => void;
+  /** When a second request goes out if the first has had no answer (tests make these short); default SECOND_AFTER_MS. */
+  secondAfterMs?: { check: number; write: number };
 }
 
 const STATE_KEY = 'bl.state.v1';
@@ -164,6 +170,12 @@ const SYNC_STALE_MS = 30_000;
 const COALESCE_MS = 400;
 /** Operations per request (the server refuses more). */
 const MAX_OPS = 25;
+/**
+ * (owner, 9 Dec 2026) A request with no answer after this long is sent a second time, and the first answer wins. A check (a few
+ * hundred bytes, the server 0.0 to 0.1 s) answered within 1.0 to 2.8 s in every log; a request with entries or the full list
+ * takes the server up to about 3 s itself.
+ */
+export const SECOND_AFTER_MS = { check: 4_000, write: 6_000 };
 export const HISTORY_DAYS = 14;
 
 const defaultId = () =>
@@ -233,6 +245,11 @@ export class Engine {
   private readonly onRequest: (writes: number) => void;
   private retryTimer: unknown = null;
   private retryStep = 0;
+  private readonly secondAfterMs: { check: number; write: number };
+  /** the last failure was a request with no answer in time (see `EngineState.noAnswer`) */
+  private noAnswer = false;
+  /** the running exchange sent a second request */
+  private secondSent = false;
 
   constructor(opts: EngineOptions) {
     this.storage = opts.storage;
@@ -243,6 +260,7 @@ export class Engine {
     this.clearTimer = opts.clearTimer ?? ((t) => clearTimeout(t as ReturnType<typeof setTimeout>));
     this.beacon = opts.beacon ?? sendAway;
     this.onRequest = opts.onRequest ?? (() => undefined);
+    this.secondAfterMs = opts.secondAfterMs ?? SECOND_AFTER_MS;
     this.random = opts.random ?? Math.random;
     this.stopwatch = opts.stopwatch ?? (() => (typeof performance !== 'undefined' ? performance.now() : Date.now()));
     const savedLog = this.storage.get<SyncLogEntry[]>(LOG_KEY);
@@ -314,6 +332,7 @@ export class Engine {
       settings: view.settings,
       pending: this.p.queue.length,
       status: this.status,
+      noAnswer: this.noAnswer,
       lastSync: this.p.lastSync,
       lastError: this.lastError,
       sheetUrl: this.p.sheetUrl,
@@ -322,6 +341,18 @@ export class Engine {
       slowCheck: this.slowCheck,
       arrived: this.arrived,
     };
+  }
+
+  /** No answer: refused at once ("אין חיבור") or none in time ("השרת לא עונה"). */
+  private setOffline(e: unknown): void {
+    const none = timedOut(e);
+    if (this.status === 'offline' && this.noAnswer !== none) {
+      this.noAnswer = none;
+      this.emit(false);
+    } else {
+      this.noAnswer = none;
+      this.setStatus('offline');
+    }
   }
 
   private setStatus(s: SyncStatus): void {
@@ -481,10 +512,10 @@ export class Engine {
       got = this.legacy ? await this.legacyExchange(ep, mode, seq) : await this.exchange(ep, mode, seq, why);
     } catch (e) {
       if (!(e instanceof NetworkError)) throw e;
-      this.note({ at: this.now(), why, result: /abort/i.test(e.message) ? 'timeout' : 'offline', totalMs: Math.round(this.stopwatch() - t0), serverMs: null });
+      this.note({ at: this.now(), why, result: timedOut(e) ? 'timeout' : 'offline', totalMs: Math.round(this.stopwatch() - t0), serverMs: null, ...(this.secondSent ? { second: 'none' as const } : {}) });
       if (seq === this.syncSeq) {
         this.inFlight.clear();
-        this.setStatus('offline');
+        this.setOffline(e);
         if (this.p.queue.length) this.scheduleRetry();
       }
     } finally {
@@ -523,7 +554,21 @@ export class Engine {
     // a request that carries entries is marked keepalive: the browser should finish it even if the phone is locked right after
     const meta: { bytes?: number } = {};
     this.onRequest(ops.length);
-    const res = await callApi(ep, { action: 'sync', ...range, ...rev, ...(ops.length ? { ops } : {}), debug: true }, this.fetchImpl, batch.length || mode === 'full' ? 20_000 : 10_000, batch.length > 0, meta);
+    const heavy = batch.length > 0 || mode === 'full';
+    this.secondSent = false;
+    const { res, second } = await callWithSecond(
+      ep,
+      { action: 'sync', ...range, ...rev, ...(ops.length ? { ops } : {}), debug: true },
+      this.fetchImpl,
+      heavy ? 20_000 : 10_000,
+      heavy ? this.secondAfterMs.write : this.secondAfterMs.check,
+      batch.length > 0,
+      meta,
+      () => {
+        this.secondSent = true;
+        this.onRequest(ops.length); // counted like the first (usage counts against the shared quota)
+      },
+    );
     if (seq !== this.syncSeq) return false; // declared dead meanwhile: a newer sync owns the state (anything sent is sent again; ids make that safe)
     if (!res.ok) {
       if (res.error === 'unknown_action') {
@@ -531,7 +576,7 @@ export class Engine {
         this.inFlight.clear();
         return this.legacyExchange(ep, mode, seq);
       }
-      this.note({ at: this.now(), why, result: res.error === 'unauthorized' ? 'auth' : 'error', totalMs: Math.round(this.stopwatch() - t0), serverMs: null });
+      this.note({ at: this.now(), why, result: res.error === 'unauthorized' ? 'auth' : 'error', totalMs: Math.round(this.stopwatch() - t0), serverMs: null, ...(second !== 'none' ? { second } : {}) });
       if (res.error === 'unauthorized') this.setStatus('auth');
       else {
         this.setStatus('error');
@@ -553,6 +598,7 @@ export class Engine {
       ...(res.changes ? { delta: true, events: res.changes.length } : res.events ? { events: res.events.length } : {}),
       ...(meta.bytes !== undefined ? { kb: Math.round(meta.bytes / 102.4) / 10 } : {}),
       ops: batch.length,
+      ...(second !== 'none' ? { second } : {}),
     });
     this.timing = { totalMs: Math.round(this.stopwatch() - t0), serverMs: typeof res.ms === 'number' ? res.ms : null, ops: batch.length, list: !res.unchanged };
 
@@ -763,7 +809,7 @@ export class Engine {
       return 'ok';
     } catch (e) {
       if (!(e instanceof NetworkError)) throw e;
-      this.setStatus('offline');
+      this.setOffline(e);
       return 'failed';
     }
   }

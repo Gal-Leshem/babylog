@@ -67,6 +67,13 @@ One round trip (`sync`, API 0.4.0; plan and reasons in `REFACTOR_PLAN.md`):
   answer is as fresh, and the next check is seconds away); taps made meanwhile travel together in the next request. An exchange older than 30 s is declared dead (iOS can freeze
   requests while a phone sleeps) and its late answer is ignored (sequence token); what it carried is sent again, which is safe
   because every operation has an id. The answer's events replace the phone's guesses (server time stamps).
+- A second request (owner, 9 Dec 2026, after a sync log with four requests stuck 10 to 20 s between answers of 1.5 s): a `sync`
+  with no answer after 4 s (a check, an opening, a return; they answer in 1.0 to 2.8 s) or 6 s (with entries, or the full
+  list) is sent once more inside the same exchange (`callWithSecond` in `src/app/api.ts`, `SECOND_AFTER_MS`); the first
+  answer wins and the other is cancelled; both end at the first one's limit (10 s, or 20 s with entries or the list). Safe
+  because the server writes an operation id once, under the lock. A request the network refuses at once fails at once, with
+  no second one. Both are counted as requests (usage). The sync log adds "נשלחה בקשה שנייה · השנייה / הראשונה / אף אחת לא
+  ענתה"; when both have no answer the pill says "השרת לא עונה, מנסה שוב" (`noAnswer`), "אין חיבור" only for a refusal.
 - While the app is open and visible: a check every 5 s for two minutes after it was opened, returned to or used to log
   something, then every 15 s; with nobody touching the screen, every 30 s after 10 minutes and every minute after 30 (owner:
   the servers share one daily quota; `pollDelay`, `nextCheckIn`). A touch (`pointerdown`, `Engine.touched`) brings back the

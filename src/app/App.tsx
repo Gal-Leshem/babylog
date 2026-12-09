@@ -106,7 +106,8 @@ function SyncMark() {
   let text = '';
   if (trouble) {
     const old = st.lastSync !== null && Date.now() - st.lastSync > STALE_MS ? ` · עודכן ${hhmm(st.lastSync)}` : '';
-    text = `${st.status === 'offline' ? 'אין חיבור' : 'שגיאת שרת, מנסה שוב'}${waiting}${old}`;
+    // (owner, 9 Dec) "אין חיבור" only when the network refused at once; a request with no answer in time is the server's silence
+    text = `${st.status === 'offline' ? (st.noAnswer ? 'השרת לא עונה, מנסה שוב' : 'אין חיבור') : 'שגיאת שרת, מנסה שוב'}${waiting}${old}`;
   } else if (sending) text = slow ? `מסנכרן${waiting}` : '';
   else if (lazy) text = st.slowCheck ? 'מתעדכן…' : `עדכני לשעה ${hhmm(st.lastSync!)}`;
   else text = st.lastSync !== null && Date.now() - st.lastSync > UPDATING_OLD_MS ? `מתעדכן… · עודכן לאחרונה ${hhmm(st.lastSync)}` : 'מתעדכן…';

@@ -387,6 +387,26 @@ events, 0.3 to 0.8 KB); 3 timeouts ("פג הזמן", 10 s), where logs 3 to 5 ha
   a day, so about 20 to 25 families at 75%: the low end of the earlier 20 to 35.
 - **Nothing to change.** Script cache stage 1 stays "not now" (threshold about 20% a day).
 
+### Log 7, 9 December 2026 (one phone, 12:28 to 22:43, 60 exchanges): requests stuck with a working network
+Contents: 6 openings, 2 returns, 1 tap, 50 checks, 1 full list; one "אין חיבור" (13:54, refused in 0.2 s right after an
+opening); 4 timeouts within 80 s (22:42 to 22:43), where the owner saw "אין חיבור" and said the network was fine.
+- **The 80 s (row times are ends; start = end - total):** a tap at 22:42:06 had no answer in 20 s; the check right after
+  (22:42:26, 4.5 s, server 2.8, "כתיבה 1.5") delivered its 3 operations; the next check (22:42:31) had none in 10 s; two
+  checks of 1.7 and 1.5 s; the owner left and opened the app twice (22:42:49 and 22:43:14): each opening's request had no
+  answer in 10 s; in between checks of 1.4 to 1.8 s; the return at 22:43:34 answered in 1.5 s ("22.0 ש׳" since the opening:
+  counted from the first, failed attempt).
+- **Not deploys:** the last Pages version 15:04 local; the evening's only deploy (22:36) went to the test server.
+- **Where:** "רשת וגוגל" holds the phone's network AND Google's side before our code runs, so the log cannot tell which; our code
+  ran 0.0 to 0.1 s in every answer around them. Log 6's "the phone's network" was stated too surely. The owner can look at the
+  production script's Executions page (kept about a week) for runs at 22:42:06, 22:42:31, 22:42:49 and 22:43:14: none means
+  the request never reached the script. The deploy credential (clasp) cannot read executions from here.
+- **The app's words were wrong:** a timeout set the same status as a refusal, so the pill said "אין חיבור" for a request that
+  went out and got no answer.
+- **Decisions (owner, 9 Dec):** a second request when the first is slow (4 s for a check, 6 s with entries or the list), a log
+  line for it, and "השרת לא עונה, מנסה שוב" for a request with no answer (details in `ARCHITECTURE.md`, "Sync engine"). The
+  next log will show "נשלחה בקשה שנייה" on rescued requests: if the second answers in about 1.5 s while the first is stuck,
+  the hang belongs to one request (a connection), not to Google as a whole; if both hang, it is wider.
+
 ### Proposal: the script cache for the per-request read (examined 26 November 2026, at the owner's request; not built)
 Raised by the families session; the owner asked for an orderly proposal (gain, speed, risks) before anything is built.
 - **Facts (Google's pages, read 26 November 2026):** `CacheService.getScriptCache()` is common to all users of one script (so

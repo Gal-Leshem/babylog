@@ -154,6 +154,35 @@ test('an entry not yet delivered is handed to the browser when the app is left, 
   await expect(page.getByTestId('recent-row')).toHaveCount(1);
 });
 
+// (owner, 9 Dec 2026) a sync log with four requests stuck for 10 to 20 s, the app saying "אין חיבור" with a working network:
+// a request with no answer after a few seconds goes out a second time (6 s for one with entries), and the first answer is taken.
+test('a stuck tap: a second request delivers the entry within seconds, written once; the sync log says so', async ({ page, request }) => {
+  await install(page);
+  await control(request, 'stall=1'); // the next sync request never gets an answer
+  const t0 = Date.now();
+  await page.getByTestId('btn-poop').click();
+  await expect.poll(async () => (await serverEvents(request)).length, { timeout: 12_000 }).toBe(1);
+  expect(Date.now() - t0, 'delivered by the second request, long before the first one gives up at 20 s').toBeLessThan(12_000);
+  await expect(page.getByTestId('banner-sync')).toBeHidden({ timeout: 5_000 });
+  expect(await actionsSeen(request)).toContain('stalled');
+  await openSettings(page, 'advanced');
+  await page.getByTestId('open-sync-log').click();
+  const tap = page.getByTestId('log-entry').filter({ hasText: 'רישום' }).first();
+  await expect(tap).toContainText('נשלחה בקשה שנייה · השנייה ענתה');
+  await expect(tap).toContainText('1 נשלחו');
+  expect(await serverEvents(request)).toHaveLength(1);
+});
+
+test('no answer at all (both requests stuck) says "השרת לא עונה", not "אין חיבור"; the next answer clears it', async ({ page, request }) => {
+  await install(page);
+  await control(request, 'stall=2'); // a check and its second request
+  // the next check within the pace (5 s), its second at 4 s, both given up at 10 s
+  await expect(page.getByTestId('banner-sync')).toContainText('השרת לא עונה, מנסה שוב', { timeout: 20_000 });
+  await expect(page.getByTestId('banner-sync')).not.toContainText('אין חיבור');
+  await expect(page.getByTestId('banner-sync')).toBeHidden({ timeout: 10_000 });
+  expect((await actionsSeen(request)).filter((a) => a === 'stalled')).toHaveLength(2);
+});
+
 test('settings show how long the last sync took', async ({ page }) => {
   await install(page);
   await openSettings(page, 'advanced');

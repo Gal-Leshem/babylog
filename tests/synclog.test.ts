@@ -27,4 +27,14 @@ describe('sync log lines', () => {
     const check = logLines({ ...tap, why: 'poll', totalMs: 1200, serverMs: 30, t: { props: 25, 'props#': 1, open: 3, 'open#': 1 }, ops: 0 });
     expect(check).toHaveLength(2); // no "בשרת:" line of zeros
   });
+
+  // (owner, 9 Dec) a request with no answer after a few seconds goes out a second time: the log says so and which one answered
+  it('say when a second request went out and which one answered', () => {
+    const check = { ...tap, why: 'poll' as const, totalMs: 5600, serverMs: 30, t: undefined, ops: 0 };
+    expect(logLines({ ...check, second: 'second' })).toEqual([expect.stringContaining('בדיקה · 5.6 ש׳'), 'שרת 0.0 ש׳ · רשת וגוגל 5.6 ש׳ · בלי שינוי', 'נשלחה בקשה שנייה · השנייה ענתה']);
+    expect(logLines({ ...check, second: 'first' }).at(-1)).toBe('נשלחה בקשה שנייה · הראשונה ענתה');
+    const failed = logLines({ ...check, result: 'timeout', totalMs: 10_000, serverMs: null, second: 'none' });
+    expect(failed).toEqual([expect.stringContaining('10.0 ש׳ · פג הזמן'), 'נשלחה בקשה שנייה · אף אחת לא ענתה']);
+    expect(logLines(check)).toHaveLength(2); // no second request, no line
+  });
 });
