@@ -247,6 +247,17 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   deleting only its own entries up to 3 hours after; Summary (insights, "ביקור רופא") hidden; Settings only the phone's own
   preferences (night, motion), no family settings, medicines editing, feedback or "בני המשפחה"; no Siri. Its entries stay in
   the log under its name after access ends; the double guard works against it. Next: mockups (day, night, 560), then the spec.
+  **Owner, 10 Dec 2026 (mockups approved; caregivers get their own codes):** a permanent caregiver gets its own single-use
+  invite CODE (not the family code), entered in the app opened from the icon like today's setup code (a link would open in
+  Safari, whose storage is apart from the home-screen app's); the phone exchanges it once for its own key, so "הסרה"
+  disconnects only that caregiver, at once, and the server stamps its entries with its name. An unused invite stops working
+  after 24 hours. Only parents manage caregivers (invite, rename, remove); caregivers may invite and revoke babysitters.
+  A caregiver can do everything a parent can, family settings included, except managing people. Siri for caregivers: wanted
+  once F11 is tried and ready (later). So the per-person key mechanism comes in stage 1 (a security change: a review before
+  shipping), and stage 2 adds the babysitter's limits. The owner (founder) is not a role in the app: a parent in the own
+  family, and on other families' servers only the admin code (numbers and feedback, never a family's data), as today.
+  Several devices: the owner does not care which device was used (beyond usage numbers); the list is by PERSON (see the
+  answer of 10 Dec below).
 - **F16 Questions instead of insight cards (owner: liked)**: every insight is a question with a short answer, grouped by topic
   (feeding, sleep, diapers, general, visit); each parent picks the questions that interest them ("בחירת שאלות", "לא להציג
   יותר"), and a "הציעו שאלה" link sends a suggestion through the feedback. Mockups shown (owner liked the design).
