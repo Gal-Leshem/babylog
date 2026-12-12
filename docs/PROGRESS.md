@@ -103,7 +103,8 @@ caregivers one row per person ("2 מכשירים מחוברים"; "קוד למכ
 "קוד חדש" / "ביטול הקוד"), babysitters below with "ביטול גישה" and "הזמנת בייביסיטר"; windows for adding (name, "יצירת קוד"),
 the code (copy, works once, 24 hours) and removal; on a caregiver's phone no managing of caregivers. Owner (12 Dec): ONE code per person (not per device); the babysitter's screens
 mocked up and sent with a permissions summary (`docs/BACKLOG.md` F29, 12 Dec). Second round (12 Dec): wording rewritten on both
-mockup sets, babysitter edits up to 6 hours and may send feedback; third round (12 Dec): the owner's wording tightened, caregivers read-only on family settings; waiting for the owner, then the spec.
+mockup sets, babysitter edits up to 6 hours and may send feedback; third round (12 Dec): the owner's wording tightened, caregivers read-only on family settings; approved by the owner (12 Dec).
+**Final spec: `docs/F29_SPEC.md`** (12 Dec). Next: the owner's go for stage 1 and two small wordings marked "To approve" in it; then build stage 1.
 
 Next up: nothing else in progress. **F21 tummy time** is live (30 Nov): off until the owner turns it on in Settings > "פעילות"
 (shared by both phones; goal and icon there); decisions and what is not in this version in `docs/BACKLOG.md` F21; F21b

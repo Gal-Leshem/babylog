@@ -293,7 +293,7 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   **Owner, 12 Dec 2026 (second round):** the Hebrew of the screens rewritten (natural, "נפתח בדפדפן", not Safari) and checked on
   both mockup sets; the owner refines the wording before any build. A babysitter edits or deletes its own entries up to **6
   hours** after (was 3). A babysitter may send feedback (Settings shows "משוב" to it, send-only); the item is marked as from a
-  babysitter ("דנה (בייביסיטר)"). A caregiver's code: valid 24 hours only; another device later needs "קוד למכשיר נוסף". The
+  babysitter ("<name> (בייביסיטר)"). A caregiver's code: valid 24 hours only; another device later needs "קוד למכשיר נוסף". The
   sheet's link is for parents only (no `sheetUrl` to caregivers or babysitters: later the parents control the sheet, its place
   and ownership). Renaming a person who already logged (parent or caregiver): the history shows the new name (today a parent's
   rename leaves old rows under the old name: checked, nothing in `gas.ts` / `core.ts` renames rows); how (a display mapping or
@@ -301,10 +301,11 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   **Owner, 12 Dec 2026 (third round, wording):** "בני המשפחה" opens with three lines (parents join with the family code from
   the first install; permanent caregivers with a personal code valid 24 hours; a babysitter gets temporary, limited access
   for 24 hours); the code and link windows say that "שיתוף" sends a ready message with the code or link and short
-  instructions (no "send it to סבא / דנה" wording); the babysitter's welcome: "ההורים של נועם הזמינו אותך לתעד את השגרה
+  instructions (no "send it to <the person>" wording); the babysitter's welcome: "ההורים של <baby> הזמינו אותך לתעד את השגרה
   שלו..." (his / hers from `words.ts`). **Caregivers do NOT change family settings** (the baby's details, the parents'
   names and the like: read-only for them); proposed with it, waiting for the owner: a caregiver's Settings list has no
   "האכלה", "פעילות" or "תרופות" (it still logs doses from Home).
+  **Owner, 12 Dec 2026: approved** (the wording and the caregiver's shorter Settings list). The final spec: `docs/F29_SPEC.md`.
 - **F16 Questions instead of insight cards (owner: liked)**: every insight is a question with a short answer, grouped by topic
   (feeding, sleep, diapers, general, visit); each parent picks the questions that interest them ("בחירת שאלות", "לא להציג
   יותר"), and a "הציעו שאלה" link sends a suggestion through the feedback. Mockups shown (owner liked the design).
