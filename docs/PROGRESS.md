@@ -102,7 +102,8 @@ Mockup rebuilt and sent (12 Dec, nothing built): Settings > "אני והמשפח
 caregivers one row per person ("2 מכשירים מחוברים"; "קוד למכשיר נוסף", "שינוי שם", "הסרה"; a pending one "ממתין לחיבור" with
 "קוד חדש" / "ביטול הקוד"), babysitters below with "ביטול גישה" and "הזמנת בייביסיטר"; windows for adding (name, "יצירת קוד"),
 the code (copy, works once, 24 hours) and removal; on a caregiver's phone no managing of caregivers. Owner (12 Dec): ONE code per person (not per device); the babysitter's screens
-mocked up and sent with a permissions summary (`docs/BACKLOG.md` F29, 12 Dec). Waiting for the owner.
+mocked up and sent with a permissions summary (`docs/BACKLOG.md` F29, 12 Dec). Second round (12 Dec): wording rewritten on both
+mockup sets, babysitter edits up to 6 hours and may send feedback; waiting for the owner to refine the wording, then the spec.
 
 Next up: nothing else in progress. **F21 tummy time** is live (30 Nov): off until the owner turns it on in Settings > "פעילות"
 (shared by both phones; goal and icon there); decisions and what is not in this version in `docs/BACKLOG.md` F21; F21b

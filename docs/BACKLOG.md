@@ -290,6 +290,14 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   devices are connected, so an unexpected one is seen. Next: the owner looks at the babysitter's screens (mockup sent 12 Dec:
   welcome, Home, History 48 hours with ✎ on its own entries up to 3 hours, Settings "הגישה שלי" and night/motion only,
   "הגישה הסתיימה") and the permissions summary sent in the conversation; then the final spec.
+  **Owner, 12 Dec 2026 (second round):** the Hebrew of the screens rewritten (natural, "נפתח בדפדפן", not Safari) and checked on
+  both mockup sets; the owner refines the wording before any build. A babysitter edits or deletes its own entries up to **6
+  hours** after (was 3). A babysitter may send feedback (Settings shows "משוב" to it, send-only); the item is marked as from a
+  babysitter ("דנה (בייביסיטר)"). A caregiver's code: valid 24 hours only; another device later needs "קוד למכשיר נוסף". The
+  sheet's link is for parents only (no `sheetUrl` to caregivers or babysitters: later the parents control the sheet, its place
+  and ownership). Renaming a person who already logged (parent or caregiver): the history shows the new name (today a parent's
+  rename leaves old rows under the old name: checked, nothing in `gas.ts` / `core.ts` renames rows); how (a display mapping or
+  rewriting rows) goes into the spec. The babysitter's welcome screen: yes. Its Home: the same as a parent's.
 - **F16 Questions instead of insight cards (owner: liked)**: every insight is a question with a short answer, grouped by topic
   (feeding, sleep, diapers, general, visit); each parent picks the questions that interest them ("בחירת שאלות", "לא להציג
   יותר"), and a "הציעו שאלה" link sends a suggestion through the feedback. Mockups shown (owner liked the design).
