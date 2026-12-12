@@ -1499,3 +1499,11 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
 - Live in `9e6d99d` after a rerun of the failed `dev` server job **(owner approved the rerun, 9 Dec)**: that run's live test
   passed with two more requests unanswered for 90 s on the way; `main` test, server and prod green, LIVE TEST PASSED, the site
   serves 9e6d99d, prod and the family server unchanged since 9aa9ec3 (the change is the app alone).
+
+## 12 December 2026: the work moves to another Claude account (owner)
+- The development moves to another Claude account and a new cloud environment (`PROGRESS.md` "Environment and secrets").
+  The one commit left unpushed in the old account (F29: caregivers get their own codes) was applied from a patch and pushed;
+  the owner's answer of 10 Dec (the caregivers list is by person) added to `BACKLOG.md` F29; the F29 branch merged into `dev`
+  **(owner)**. The `dev` server job had failed three times on 9 Dec (22:50 to 23:16) on test-server timeouts; the next push
+  passed (LIVE TEST PASSED): a passing hang on Google's side, the same evening as the owner's sync log 7.
+- `BACKLOG.md` opens with a summary by readiness and a proposed order **(owner)**; F14 marked live (one server per family).

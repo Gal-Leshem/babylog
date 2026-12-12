@@ -5,6 +5,26 @@ Two tracks run side by side: **fixes** (bugs and small annoyances the owner repo
 dev, green CI, main, live version check. Sizes: S = one session, M = one or two sessions, L = several.
 No names or private details here (public repository).
 
+## Summary (12 Dec 2026; the details are in the entries below, which decide)
+By how ready each item is. The owner sets the order; the proposed order is below the table.
+
+| Ready | Item | Where it stands | Size |
+|---|---|---|---|
+| In progress, waits for the owner | F29 another caregiver | Research and decisions done (9 and 10 Dec). Next: rebuild the "אני והמשפחה" mockup (list by person), the owner approves, the final spec, then stage 1 (a key per person and caregivers; a security change, reviewed before shipping), stage 2 the babysitter. | L |
+| In progress, waits for the owner | F28 the family owns its sheet (way A) | Tooling on `dev`; the experiment's steps need the owner's second Google account (`PROGRESS.md`). No ship while the test server is away. | M |
+| Live, waits for daily use | Sync log 7 (a second request when the first is stuck) | The owner's next sync log shows whether it helps. | - |
+| Live, waits for time or use | F12 awake time; F17 "ביקור רופא"; F22 bottle without amount; F27 onboarding; F25 icons; F16 / F8 which questions get used | F12 shows from 3 months once stable (card B only after card A proves itself); F17 after the visits; F27 with the next family; F25's new home-screen icon after the app is added again. | - |
+| Needs research or a decision | Consent at install | On hold for the owner's legal research; best settled before more families and before F29 adds more people. | S |
+| Needs research or a decision | F21b keeping sources current | A monthly check of every quoted source; proposal written. | S |
+| Needs research or a decision | F11 Siri | Signed, the test on the phones on hold; F29 wants Siri for caregivers later. | - |
+| Needs research or a decision | Script cache stage 1 | Not now; again when a family is added or a day goes above about 20% of the quota. | S |
+| Needs research or a decision | F13 a real app (push, widgets) | Very low priority; deep research before any proposal. | L |
+| Needs research or a decision | Deletes on one phone (about 1 in 10 entries) | The owner checks whether they are mistaken taps; not urgent. | - |
+| Upkeep | Old session branches (about 20) | Delete only with the owner's yes. | - |
+
+Proposed order: F29; F28 alongside at the owner's pace; consent at install before more families; F21b when there is room.
+Declined (do not propose again): F2, F3, F5, F10, F23, an iron preset, a caregiver handoff text, AI chat, an in-app calendar, ads.
+
 ## Track 1: fixes and quality of life
 - Feedback list of 27 Nov 2026 **(owner)**: #4 (a wake-up marked by the other parent showed who marked falling asleep) fixed,
   the "התעורר" row in the recent list names who marked it (History unchanged); #5 every question listed in "בחירת שאלות" for
@@ -156,7 +176,7 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   links the sources; off by default and shown by itself only after 3 months AND once enough stable data was logged since
   then. Built as card A only (`awake` in "תובנות"): the stability gate in the card stands in for the temporary data check
   (nothing shows until the numbers are stable); card B (an estimate) not built.
-- F14 Other families **(owner, November 2026: friends asked; a first step toward a product)**: full plan in
+- F14 Other families **(live: one server per family, the first family since late November; the `families` skill and `families.json`. The text below is the original plan)**: full plan in
   `docs/MULTI_FAMILY_PLAN.md` (inventory of single-family assumptions, three directions, recommended direction B: one shared
   server with a sheet per family, data in the family's Drive or with the owner; stages; decisions for the owner). Waiting for the
   owner's decisions (section 8 of the plan) before anything is built.

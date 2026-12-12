@@ -94,8 +94,10 @@ a `dev` run 4 minutes (was 10), a ship 8 (was 21). Owner (9 Dec): `main` keeps r
 it would save only about 2 minutes; that second run caught 4 racy tests since 26 Nov). Done.
 
 **F29 another caregiver** (owner, 9 Dec: deep research, then a spec together; nothing built before the owner decides):
-research done 9 Dec on branch `claude/additional-caregiver-research-3egnrr` (`docs/BACKLOG.md` F29 "Research"); proposal
-with the owner's decisions sent the same day. Next: the owner's answers, then mockups of the screens, then the spec.
+research and the owner's decisions of 9 and 10 Dec in `docs/BACKLOG.md` F29 (merged into `dev` 12 Dec): caregivers get
+their own single-use codes and keys; the caregivers list is by person. Next: rebuild the "אני והמשפחה" mockup (list by
+person; the earlier mockups are lost) for the owner's approval, then the final spec, then stage 1 (a key per person and
+caregivers; a security change: a review before shipping).
 
 Next up: nothing else in progress. **F21 tummy time** is live (30 Nov): off until the owner turns it on in Settings > "פעילות"
 (shared by both phones; goal and icon there); decisions and what is not in this version in `docs/BACKLOG.md` F21; F21b
