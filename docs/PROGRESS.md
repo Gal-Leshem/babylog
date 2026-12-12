@@ -93,7 +93,11 @@ midnight; `ship.sh` reads the bigger report whole. Live in `5ca3381` (LIVE TEST 
 a `dev` run 4 minutes (was 10), a ship 8 (was 21). Owner (9 Dec): `main` keeps running the tests again (skipping
 it would save only about 2 minutes; that second run caught 4 racy tests since 26 Nov). Done.
 
-Next up: nothing in progress. **F21 tummy time** is live (30 Nov): off until the owner turns it on in Settings > "פעילות"
+**F29 another caregiver** (owner, 9 Dec: deep research, then a spec together; nothing built before the owner decides):
+research done 9 Dec on branch `claude/additional-caregiver-research-3egnrr` (`docs/BACKLOG.md` F29 "Research"); proposal
+with the owner's decisions sent the same day. Next: the owner's answers, then mockups of the screens, then the spec.
+
+Next up: nothing else in progress. **F21 tummy time** is live (30 Nov): off until the owner turns it on in Settings > "פעילות"
 (shared by both phones; goal and icon there); decisions and what is not in this version in `docs/BACKLOG.md` F21; F21b
 (keeping the sources current) waits for research. **F20 nursing length** is live too ("כמה זמן נמשכת כל הנקה?", `9b233e4`).
 **F1 double-entry guard** is live (4 Dec, `a75d5fb`; the owner's decisions in `docs/BACKLOG.md` F1). F2 and F3 dropped,

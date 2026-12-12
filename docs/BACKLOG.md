@@ -202,6 +202,68 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   family shares one key, so access cannot be taken back from one phone without `rotateKey` and reinstalling every phone.
   Proposed shape to research: stage 1 a third (or fourth) person with full access; stage 2 limited, revocable access (a
   key per device on the server: a security change). Siri for the new person not in stage 1.
+  **Research (9 Dec 2026, four `feature-researcher` agents; key facts re-checked in the code and one store page the same day;
+  nothing decided or built):**
+  - Code (checked): a person is a plain name everywhere: the event row's `user` (any 1-20 characters, `core.ts` event
+    validation), `woke:<name>`, the double guard (`e.user === me`), "me" on the phone. Only the settings hold exactly two:
+    `parseSettings` requires `parents.length === 2`, `readSettings` / `writeSettings` rows `parent1` / `parent2`,
+    `Install.tsx` and `Settings.tsx` (two inputs, "me" chips), `usageDays` labels "הורה 1/2", `sign.sh` (a regex for two names).
+    No insight, question or visit report splits by person; no colour tied to a parent. `parseSettings` drops unknown keys, so
+    an additive field (`others?: string[]`, rows `parent3` / `parent4`) keeps older phones and the older server working; the
+    UI to add people must stay hidden until the server's settings carry the field (pages goes live before prod). Size about
+    12 files, 150-220 lines plus tests. Names must be unique across everyone (the double guard and usage labels compare names).
+  - Security (checked): one shared `API_KEY` for every phone (`makeCheckKey`, `handle()` in `core.ts`); the server trusts the
+    `user` the phone sends; the owner's server returns `sheetUrl` to every valid key (only family servers strip it). So a
+    full-access grandparent gets exactly what a parent gets, and a lost phone means `rotateKey` and every phone again.
+  - Stage 2 design (proposed): a single-use invite (long random, link or QR, valid hours) exchanged once for the phone's own
+    token; tokens in one script property read in the existing `getProperties()` snapshot, the master key compared first (the
+    owner's path costs nothing extra); revoke works on the next request; a guest role enforced on the server (log and see a
+    window; no settings, visit questions, feedback, Siri, others' edits; `sync`'s ops filtered; `user` set from the token;
+    `sheetUrl` stripped). Rejected: HMAC tokens (no gain at ten guests), a second shared guest key (cannot revoke one person),
+    a sheet tab for tokens (0.2-0.8 s a read). Open for later: expiry, how far back a guest sees, editing own entries, what
+    a revoked phone does with its queue (today it only shows the "auth" status).
+  - Other apps (vendor pages, 9 Dec): invites by link / QR / e-mail, roles from one (Huckleberry: a shared login) to five
+    (Baby Connect); Tinytend's "Caregiver Mode for grandparents and nannies: six big buttons, today only, settings locked"
+    (App Store, checked); Cradlewise sets an access duration in the invite; revocation and the fate of a removed person's
+    entries are almost never documented; caregivers never pay. Reddit / review complaints not reached (thin evidence).
+  - Needs (thin evidence): grandmothers are the main informal childcare in Israel (PMC 2025); one person gives a day's
+    medicines and checks before dosing (childcare licensing guidance); grandparents drift from safe-sleep advice (studies;
+    the app gives no advice). Android is about two thirds of Israel's mobile web traffic (StatCounter, all ages); the app has
+    no Android code or test (checked), so a grandparent's Android phone must be tried before it is promised.
+  **Owner, 9 Dec 2026 (decisions):** both stages are built one after the other in this conversation. Stage 1: permanent
+  caregivers named like the parents, "מטפל/ת 1" and "מטפל/ת 2" by default (up to two), with full access, the same family
+  code; temporary ones get a similar default name. Both iPhones (no Android work). No new dedicated screens (no "caregiver
+  mode"): the existing screens, with parts hidden for the temporary role. A lost phone in stage 1 means `rotateKey` and
+  every phone again, as today: fine. Stage 2 (temporary, limited): access lasts 24 hours; sees 48 hours back; may edit or
+  delete only what it logged itself, up to 3 hours after; never what the parents or caregivers logged. Entries waiting on a
+  phone whose access ended: an edge case to the owner (default proposed: refused, the phone says access ended). The rest
+  of the temporary role's permissions: to be specified next.
+  **Owner, 9 Dec 2026 (the temporary role, approved):** a waiting entry refused once access ended: yes (the phone says
+  access ended). The babysitter opens a link in Safari, no install and no code. Invite: Settings > "בני המשפחה" >
+  "הזמנת בייביסיטר"; the person creating the link (a parent or a permanent caregiver) gives the name then (default
+  "בייביסיטר 1" / "בייביסיטר 2"), and every entry is logged under that name; up to two at once; the link works once; access
+  ends 24 hours after the link was CREATED (opened or not); no extend button (a new link); the page shows whether it was
+  opened, the time left and "ביטול גישה" (at once). Screens: Home as a parent; History the last 48 hours, editing or
+  deleting only its own entries up to 3 hours after; Summary (insights, "ביקור רופא") hidden; Settings only the phone's own
+  preferences (night, motion), no family settings, medicines editing, feedback or "בני המשפחה"; no Siri. Its entries stay in
+  the log under its name after access ends; the double guard works against it. Next: mockups (day, night, 560), then the spec.
+  **Owner, 10 Dec 2026 (mockups approved; caregivers get their own codes):** a permanent caregiver gets its own single-use
+  invite CODE (not the family code), entered in the app opened from the icon like today's setup code (a link would open in
+  Safari, whose storage is apart from the home-screen app's); the phone exchanges it once for its own key, so "הסרה"
+  disconnects only that caregiver, at once, and the server stamps its entries with its name. An unused invite stops working
+  after 24 hours. Only parents manage caregivers (invite, rename, remove); caregivers may invite and revoke babysitters.
+  A caregiver can do everything a parent can, family settings included, except managing people. Siri for caregivers: wanted
+  once F11 is tried and ready (later). So the per-person key mechanism comes in stage 1 (a security change: a review before
+  shipping), and stage 2 adds the babysitter's limits. The owner (founder) is not a role in the app: a parent in the own
+  family, and on other families' servers only the admin code (numbers and feedback, never a family's data), as today.
+  Several devices: the owner does not care which device was used (beyond usage numbers); the list is by PERSON (see the
+  answer of 10 Dec below).
+  **Owner, 10 Dec 2026 (the caregivers list is by person):** several devices for one person are fine. "אני והמשפחה" lists
+  caregivers one row per PERSON ("סבתא · מחוברת ב-2 מכשירים"). "קוד למכשיר נוסף" gives that person a new single-use code for
+  one more device; "הסרה" disconnects every device of that person. Parents keep entering the family code on as many devices as
+  they like, as today. Open with the owner: approve the updated "אני והמשפחה" mockup (the list by person); then the final spec
+  here and building stage 1 (a key per person, caregivers). The earlier mockups stayed in a session that is gone: rebuild them
+  from this entry (day, night, 560).
 - **F16 Questions instead of insight cards (owner: liked)**: every insight is a question with a short answer, grouped by topic
   (feeding, sleep, diapers, general, visit); each parent picks the questions that interest them ("בחירת שאלות", "לא להציג
   יותר"), and a "הציעו שאלה" link sends a suggestion through the feedback. Mockups shown (owner liked the design).
