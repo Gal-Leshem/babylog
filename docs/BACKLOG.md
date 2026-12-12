@@ -298,6 +298,13 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   and ownership). Renaming a person who already logged (parent or caregiver): the history shows the new name (today a parent's
   rename leaves old rows under the old name: checked, nothing in `gas.ts` / `core.ts` renames rows); how (a display mapping or
   rewriting rows) goes into the spec. The babysitter's welcome screen: yes. Its Home: the same as a parent's.
+  **Owner, 12 Dec 2026 (third round, wording):** "בני המשפחה" opens with three lines (parents join with the family code from
+  the first install; permanent caregivers with a personal code valid 24 hours; a babysitter gets temporary, limited access
+  for 24 hours); the code and link windows say that "שיתוף" sends a ready message with the code or link and short
+  instructions (no "send it to סבא / דנה" wording); the babysitter's welcome: "ההורים של נועם הזמינו אותך לתעד את השגרה
+  שלו..." (his / hers from `words.ts`). **Caregivers do NOT change family settings** (the baby's details, the parents'
+  names and the like: read-only for them); proposed with it, waiting for the owner: a caregiver's Settings list has no
+  "האכלה", "פעילות" or "תרופות" (it still logs doses from Home).
 - **F16 Questions instead of insight cards (owner: liked)**: every insight is a question with a short answer, grouped by topic
   (feeding, sleep, diapers, general, visit); each parent picks the questions that interest them ("בחירת שאלות", "לא להציג
   יותר"), and a "הציעו שאלה" link sends a suggestion through the feedback. Mockups shown (owner liked the design).
