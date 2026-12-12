@@ -258,6 +258,12 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   family, and on other families' servers only the admin code (numbers and feedback, never a family's data), as today.
   Several devices: the owner does not care which device was used (beyond usage numbers); the list is by PERSON (see the
   answer of 10 Dec below).
+  **Owner, 10 Dec 2026 (the caregivers list is by person):** several devices for one person are fine. "אני והמשפחה" lists
+  caregivers one row per PERSON ("סבתא · מחוברת ב-2 מכשירים"). "קוד למכשיר נוסף" gives that person a new single-use code for
+  one more device; "הסרה" disconnects every device of that person. Parents keep entering the family code on as many devices as
+  they like, as today. Open with the owner: approve the updated "אני והמשפחה" mockup (the list by person); then the final spec
+  here and building stage 1 (a key per person, caregivers). The earlier mockups stayed in a session that is gone: rebuild them
+  from this entry (day, night, 560).
 - **F16 Questions instead of insight cards (owner: liked)**: every insight is a question with a short answer, grouped by topic
   (feeding, sleep, diapers, general, visit); each parent picks the questions that interest them ("בחירת שאלות", "לא להציג
   יותר"), and a "הציעו שאלה" link sends a suggestion through the feedback. Mockups shown (owner liked the design).
