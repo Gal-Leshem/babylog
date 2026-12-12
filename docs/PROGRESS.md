@@ -169,6 +169,8 @@ app on the second parent's phone, the second `rotateKey` with the code reinstall
   and GitHub Pages hosts (the owner enabled it).
   If a session's proxy still refuses the Pages host (`ship.sh`'s curl prints "CONNECT tunnel failed, response 403"), the
   `pages` report's "site is live and serves <sha>" and `version.json` on `origin/gh-pages` confirm the live version instead.
+- From December 2026 the work runs from another Claude account, in a new cloud environment named `babylog`; earlier
+  sessions and branches not named in "Where we are" can be ignored.
 - Force-push is blocked by the environment and was not approved. A local-only branch from an earlier session (`dev-reauthored`) is gone with that sandbox; ignore it.
 
 ## Owner-only actions (status)
