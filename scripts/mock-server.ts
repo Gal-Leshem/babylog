@@ -1,3 +1,4 @@
+import { createHash, randomBytes } from 'node:crypto';
 import { createServer } from 'node:http';
 import { type Deps, handle } from '../src/server/core';
 import { MemoryStore } from '../src/server/memory-store';
@@ -24,6 +25,8 @@ export function startMockServer(port = 8787, key = 'test-key', adminKey = 'admin
       return family;
     },
     checkAdmin: (k) => family && k === adminKey,
+    // (F29) the caregivers' keys, as on the real server (SHA-256 hashes, random secrets)
+    crypto: { hash: (s) => createHash('sha256').update(s, 'utf8').digest('hex'), newSecret: () => randomBytes(32).toString('hex') },
   };
   const calls: unknown[] = [];
   /** What each request was, for tests: the action; a `sync` also says how many operations it carried and whether the list came back. */

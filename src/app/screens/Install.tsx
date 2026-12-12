@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import { NetworkError, callApi } from '../api';
-import { decodeSetupCode, isEditorTestUrl, isServerUrl } from '../config';
+import { decodeCarerCode, decodeSetupCode, isEditorTestUrl, isServerUrl } from '../config';
 import type { Settings } from '../../shared/types';
 import { engine } from '../state';
 import { privacyText } from './Privacy';
@@ -44,8 +44,25 @@ export function Install() {
   const [birth, setBirth] = useState('');
   const [feeding, setFeeding] = useState<Feeding>(DEFAULT_FEEDING);
 
+  /** (F29) a permanent caregiver's personal code: the server gives this device its own key and the caregiver's name */
+  const joinAsCarer = async (c: { url: string; secret: string }) => {
+    setBusy(true);
+    try {
+      const res = await callApi({ url: c.url, key: '' }, { action: 'join', secret: c.secret });
+      if (!res.ok) return setError(res.error === 'invite_invalid' ? 'הקוד כבר לא בתוקף: קוד אישי עובד 24 שעות מרגע שנוצר. בקשו מההורים קוד חדש.' : 'השרת סירב');
+      engine.configure({ url: c.url, key: res.token!, me: res.name!, role: 'carer' }, res.settings!);
+      void engine.refresh();
+    } catch (e) {
+      setError(e instanceof NetworkError ? 'אין תגובה מהשרת. בדקו את החיבור לאינטרנט ושהקוד הועתק במלואו.' : 'שגיאה לא צפויה');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const connect = async () => {
     setError('');
+    const carer = decodeCarerCode(code);
+    if (carer) return joinAsCarer(carer);
     const decoded = decodeSetupCode(code);
     if (!decoded) return setError('הקוד לא תקין. העתיקו אותו שוב במלואו, כולל BL1 בהתחלה.');
     let parsed = decoded;

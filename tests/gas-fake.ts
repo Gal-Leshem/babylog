@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import vm from 'node:vm';
 
 type Cell = string | number | boolean | Date;
@@ -144,6 +144,10 @@ export function createGasRuntime(opts: { url?: string | null; whileWaitingForLoc
       getUuid: () => randomUUID(),
       newBlob: (s: string) => ({ getBytes: () => Buffer.from(s, 'utf8') }),
       base64EncodeWebSafe: (b: Buffer) => b.toString('base64url') + '==',
+      // like Google: SHA-256 as an array of SIGNED bytes (-128..127)
+      DigestAlgorithm: { SHA_256: 'SHA_256' },
+      Charset: { UTF_8: 'UTF_8' },
+      computeDigest: (_alg: string, s: string) => [...createHash('sha256').update(s, 'utf8').digest()].map((x) => (x > 127 ? x - 256 : x)),
     },
     ScriptApp: { getService: () => ({ getUrl: () => (opts.url === undefined ? 'https://script.google.com/macros/s/FAKE/exec' : opts.url) }) },
   };

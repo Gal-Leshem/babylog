@@ -1,6 +1,7 @@
 import type { FeedbackItem, UsageTotal, VisitQuestion } from '../shared/protocol';
 import { DEFAULT_SETTINGS, type BabyEvent, type Settings } from '../shared/types';
 import type { Store, UsageStored } from './core';
+import { type People, NO_PEOPLE } from './people';
 import type { UsageDay } from '../shared/usage';
 
 /** One stored usage row (tests and the mock server read them). */
@@ -16,6 +17,8 @@ const copySettings = (s: Settings): Settings => ({
   ...s,
   parents: [...s.parents] as [string, string],
   medicines: (s.medicines ?? []).map((x) => ({ ...x })),
+  ...(s.carers ? { carers: [...s.carers] } : {}),
+  ...(s.renamed ? { renamed: { ...s.renamed } } : {}),
 });
 
 /** In-memory Store used by tests, the mock server and the app's optimistic layer. */
@@ -28,6 +31,7 @@ export class MemoryStore implements Store {
   private feedbackSeq = 0;
   private visit: VisitQuestion[] = [];
   private usage: UsageRow[] = [];
+  private peopleState: People = NO_PEOPLE;
 
   constructor(rows: readonly BabyEvent[] = [], settings: Settings = DEFAULT_SETTINGS, rev = 0) {
     this.rev = rev;
@@ -56,6 +60,13 @@ export class MemoryStore implements Store {
     if (i < 0) return false;
     this.rows[i] = { ...e };
     return true;
+  }
+  /** (F29) the caregivers' keys and codes (hashes only) */
+  people(): People {
+    return JSON.parse(JSON.stringify(this.peopleState)) as People;
+  }
+  setPeople(p: People): void {
+    this.peopleState = JSON.parse(JSON.stringify(p)) as People;
   }
   getSettings(): Settings {
     return copySettings(this.settings);

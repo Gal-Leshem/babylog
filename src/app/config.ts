@@ -1,8 +1,11 @@
+import type { Role } from '../shared/people';
 export interface Config {
   url: string;
   key: string;
-  /** The display name of this device's user (one of the two parent names). */
+  /** The display name of this device's user (one of the two parent names, or a caregiver's name). */
   me: string;
+  /** (F29) a permanent caregiver's device (its own key, its name fixed by the server); missing = a parent's, as before */
+  role?: Role;
 }
 
 export type NightMode = 'auto' | 'always' | 'never';
@@ -88,6 +91,16 @@ function decodeCode(code: string, prefix: string): { url: string; key: string } 
 }
 
 export const encodeAdminCode = (url: string, key: string): string => `BLA.${encodeSetupCode(url, key).slice(4)}`;
+
+/**
+ * (F29) A permanent caregiver's personal code: "BL2." + the same shape, with the code's secret as the key. Entered in the
+ * same field as the family code; the server exchanges it for this device's own key (`join`).
+ */
+export const decodeCarerCode = (code: string): { url: string; secret: string } | null => {
+  const d = decodeCode(code, 'BL2.');
+  return d ? { url: d.url, secret: d.key } : null;
+};
+export const encodeCarerCode = (url: string, secret: string): string => `BL2.${encodeSetupCode(url, secret).slice(4)}`;
 
 export function encodeSetupCode(url: string, key: string): string {
   const bytes = new TextEncoder().encode(JSON.stringify({ u: url, k: key }));

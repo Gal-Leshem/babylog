@@ -90,6 +90,8 @@ test('settings: names, baby name and merge window are saved to the sheet', async
     // (F27) saved by the first-run screen
     babySex: 'boy',
     feeding: { breast: true, expressed: false, formula: false, expressedMl: 60, formulaMl: 90 },
+    // (F29, owner 12 Dec) a renamed parent: the history shows the new name on the old entries
+    renamed: { 'Parent Two': 'Parent B' },
   });
 });
 
@@ -175,10 +177,11 @@ test('settings: seven sections with an icon and a title each, in order', async (
   await page.getByTestId('med-back').click();
   await expect(page.getByTestId('settings-menu')).toBeVisible();
   const cats = ['family', 'feeding', 'activity', 'behaviour', 'advanced'] as const;
-  const heads = ['👤אני והמשפחה', '🍼האכלה', '🦭פעילות', '🌙תצוגה והתנהגות', '🛠️מתקדם'];
+  // (F29) the family category also holds "בני המשפחה"
+  const heads = [['👤אני והמשפחה', '👥בני המשפחה'], ['🍼האכלה'], ['🦭פעילות'], ['🌙תצוגה והתנהגות'], ['🛠️מתקדם']];
   for (const [i, c] of cats.entries()) {
     await openSettings(page, c);
-    await expect(page.locator('.sect-h')).toHaveText([heads[i]!]);
+    await expect(page.locator('.sect-h')).toHaveText(heads[i]!);
   }
   await openSettings(page, 'activity');
   await expect(page.getByTestId('sect-activity').getByTestId('tummy-on')).toHaveAttribute('aria-checked', 'false');

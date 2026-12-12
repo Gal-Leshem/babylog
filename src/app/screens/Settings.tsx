@@ -14,6 +14,8 @@ import { Feedback, copyUsage } from './Feedback';
 import { Privacy } from './Privacy';
 import { SyncLog } from './SyncLog';
 import { Emo } from '../Emo';
+import type { Settings as SettingsData } from '../../shared/types';
+import { People } from './People';
 
 const NIGHT: [NightMode, string][] = [
   ['auto', 'אוטומטי'],
@@ -76,6 +78,8 @@ export function Settings() {
   const st = useEngine();
   const prefs = usePrefs();
   const me = engine.getConfig()?.me ?? '';
+  // (F29, owner 12 Dec) a permanent caregiver does not change family settings: read-only details, no feeding / activity / medicines
+  const carer = engine.getConfig()?.role === 'carer';
   const [baby, setBaby] = useState(st.settings.babyName);
   const [p1, setP1] = useState(st.settings.parents[0]);
   const [p2, setP2] = useState(st.settings.parents[1]);
@@ -190,10 +194,10 @@ export function Settings() {
         <>
           <h2>הגדרות</h2>
           <div class="smenu" data-testid="settings-menu">
-            {catRow('family', '👤', 'אני והמשפחה', [me, st.settings.babyName.trim(), st.settings.babyBirth ? ageText(st.settings.babyBirth, localDate(Date.now())) : ''].filter(Boolean).join(' · '), setCat)}
-            {catRow('feeding', '🍼', 'האכלה', FEEDING.filter(([k]) => feeding[k]).map(([, label]) => label).join(' · '), setCat)}
-            {catRow('activity', tummyIcon, 'פעילות', tummy.on ? `זמן בטן${tummy.goal ? ` · מטרה ${tummy.goal} ביום` : ''}` : 'כבוי', setCat)}
-            {catRow('medicines', '💊', 'תרופות', activeMeds.length ? activeMeds.map((m) => m.name).join(' · ') : 'אין תרופות פעילות', setCat)}
+            {catRow('family', '👤', 'אני והמשפחה', [me, st.settings.babyName.trim(), st.settings.babyBirth ? ageText(st.settings.babyBirth, localDate(Date.now())) : '', carersLine(st.settings.carers)].filter(Boolean).join(' · '), setCat)}
+            {!carer && catRow('feeding', '🍼', 'האכלה', FEEDING.filter(([k]) => feeding[k]).map(([, label]) => label).join(' · '), setCat)}
+            {!carer && catRow('activity', tummyIcon, 'פעילות', tummy.on ? `זמן בטן${tummy.goal ? ` · מטרה ${tummy.goal} ביום` : ''}` : 'כבוי', setCat)}
+            {!carer && catRow('medicines', '💊', 'תרופות', activeMeds.length ? activeMeds.map((m) => m.name).join(' · ') : 'אין תרופות פעילות', setCat)}
             {catRow('behaviour', '🌙', 'תצוגה והתנהגות', `מצב לילה: ${NIGHT.find(([id]) => id === prefs.nightMode)?.[1] ?? ''} · ${TINT.find(([id]) => id === prefs.nightTint)?.[1] ?? ''} · תנועות ${(prefs.motion ?? 'on') === 'on' ? 'פועלות' : 'כבויות'}`, setCat)}
             {catRow('feedback', '🐞', 'משוב', 'באג, רעיון או שאלה', openFeedback)}
             {catRow('advanced', '🛠️', 'מתקדם', 'סנכרון, יומן סנכרון, ניתוק', setCat)}
@@ -205,7 +209,8 @@ export function Settings() {
         </button>
       )}
 
-      {cat === 'family' && section('family', '👤', 'אני והמשפחה', [
+      {cat === 'family' && carer && section('family', '👤', 'אני והמשפחה', carerFamily(st.settings, me))}
+      {cat === 'family' && !carer && section('family', '👤', 'אני והמשפחה', [
         <h3 key="h1">מי אני (במכשיר הזה)</h3>,
         <div class="chips" role="radiogroup" key="me">
           {st.settings.parents.map((p) => (
@@ -260,6 +265,7 @@ export function Settings() {
           {msgAt('details')}
         </div>,
       ])}
+      {cat === 'family' && <People />}
 
       {cat === 'feeding' && section('feeding', '🍼', 'האכלה', [
         <h3 key="h">סוגי האכלה (לשני הטלפונים)</h3>,
@@ -501,6 +507,47 @@ export function Settings() {
 const secs = (ms: number): string => (ms / 1000).toFixed(1);
 
 /** A settings section: a card with its own icon and title (a plain function, not a component defined inside one). */
+/** (F29) the family row's line: how many permanent caregivers there are */
+const carersLine = (carers: readonly string[] | undefined): string => (!carers?.length ? '' : carers.length === 1 ? 'מטפל קבוע אחד' : `${carers.length} מטפלים`);
+
+/** (F29, owner 12 Dec) "אני והמשפחה" on a permanent caregiver's device: its own name, the family's details read-only. */
+function carerFamily(s: SettingsData, me: string): JSX.Element[] {
+  const sex = s.babySex ?? 'boy';
+  return [
+    <h3 key="h1">מי אני (במכשיר הזה)</h3>,
+    <div class="chips" key="me">
+      <span class="chip on" data-testid="me-option">
+        <bdi>{me}</bdi>
+      </span>
+    </div>,
+    <p class="muted pnote" key="n1">
+      המכשיר הזה מחובר בשם <bdi>{me}</bdi>. רק ההורים יכולים לשנות את השם.
+    </p>,
+    <h3 key="h2">פרטים</h3>,
+    <p class="muted pnote" key="n2">
+      את פרטי התינוק ושמות ההורים משנים רק ההורים.
+    </p>,
+    <fieldset class="ro" disabled key="ro" data-testid="family-readonly">
+      <label class="fl">שם התינוק</label>
+      <input data-testid="baby-name" value={s.babyName} readOnly />
+      <div class="chips" role="radiogroup" aria-label="בן או בת">
+        {SEX.map(([id, label]) => (
+          <button type="button" key={id} role="radio" aria-checked={sex === id} class={`chip ${sex === id ? 'on' : ''}`}>
+            {label}
+          </button>
+        ))}
+      </div>
+      <label class="fl">תאריך לידה</label>
+      <DateField testId="baby-birth" value={s.babyBirth ?? ''} max={localDate(Date.now())} placeholder="לא נקבע" onChange={() => undefined} />
+      {s.babyBirth ? <p class="muted">גיל: {ageText(s.babyBirth, localDate(Date.now()))}</p> : null}
+      <label class="fl">הורה 1</label>
+      <input data-testid="parent-1" value={s.parents[0]} readOnly />
+      <label class="fl">הורה 2</label>
+      <input data-testid="parent-2" value={s.parents[1]} readOnly />
+    </fieldset>,
+  ];
+}
+
 function section(id: string, icon: string, title: string, children: (JSX.Element | null | false)[]): JSX.Element {
   return (
     <div class="sect" data-testid={`sect-${id}`}>

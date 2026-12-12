@@ -1,0 +1,230 @@
+import { createHash, randomBytes } from 'node:crypto';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { type Deps, handle } from '../src/server/core';
+import { MemoryStore } from '../src/server/memory-store';
+import type { ApiOk, ApiResponse } from '../src/shared/protocol';
+import { currentName, withRename } from '../src/shared/people';
+import { T } from './helpers';
+
+// (F29 stage 1, owner 12 Dec 2026) permanent caregivers: their own keys, what they may do, renames. Spec: docs/F29_SPEC.md.
+
+const KEY = 'family-key';
+let now = T('2026-12-12 12:00');
+let store: MemoryStore;
+let deps: Deps;
+let n = 0;
+
+beforeEach(() => {
+  now = T('2026-12-12 12:00');
+  store = new MemoryStore();
+  store.setSettings({ ...store.getSettings(), parents: ['אמא', 'אבא'], babyName: 'Baby' });
+  deps = {
+    store,
+    now: () => now,
+    checkKey: (k) => k === KEY,
+    withLock: (fn) => fn(),
+    crypto: { hash: (s) => createHash('sha256').update(s, 'utf8').digest('hex'), newSecret: () => randomBytes(32).toString('hex') },
+  };
+});
+
+const call = (req: Record<string, unknown>, key = KEY): ApiResponse => handle({ key, ...req }, deps);
+const ok = (r: ApiResponse): ApiOk => {
+  if (!r.ok) throw new Error(`expected ok, got ${r.error} ${r.detail ?? ''}`);
+  return r;
+};
+const id = () => `id${++n}`;
+const invite = (name = 'סבתא') => ok(call({ action: 'peopleInvite', name }));
+/** a caregiver's device: invited by a parent, joined with the code; its own key */
+const carer = (name = 'סבתא') => {
+  const inv = invite(name);
+  const j = ok(handle({ action: 'join', secret: inv.code }, deps));
+  return { key: j.token!, id: inv.people!.find((p) => p.name === name)!.id, code: inv.code! };
+};
+const hours = (h: number) => void (now += h * 3_600_000);
+
+describe('joining', () => {
+  it('a code gets a device its own key and the person`s name; the family key is unchanged', () => {
+    const inv = invite();
+    expect(inv.code).toMatch(/^[0-9a-f]{64}$/);
+    expect(inv.settings?.carers).toEqual(['סבתא']);
+    const j = ok(handle({ action: 'join', secret: inv.code }, deps));
+    expect(j).toMatchObject({ name: 'סבתא', role: 'carer' });
+    expect(j.token).toMatch(/^[0-9a-f]{64}$/);
+    expect(j.token).not.toBe(KEY);
+    expect(ok(call({ action: 'ping' }, j.token)).ok).toBe(true);
+    expect(ok(call({ action: 'ping' })).ok).toBe(true); // the parents' key still works
+  });
+
+  it('only hashes are stored, never the code or the key', () => {
+    const c = carer();
+    const raw = JSON.stringify(store.people());
+    expect(raw).not.toContain(c.code);
+    expect(raw).not.toContain(c.key);
+  });
+
+  it('one code serves several devices of the person for 24 hours, then stops', () => {
+    const inv = invite();
+    ok(handle({ action: 'join', secret: inv.code }, deps));
+    hours(23);
+    ok(handle({ action: 'join', secret: inv.code }, deps));
+    expect(ok(call({ action: 'people' })).people![0]!.devices).toBe(2);
+    hours(1.01);
+    expect(handle({ action: 'join', secret: inv.code }, deps)).toMatchObject({ ok: false, error: 'invite_invalid' });
+  });
+
+  it('a wrong code, a cancelled code and a replaced code are refused', () => {
+    expect(handle({ action: 'join', secret: 'nope' }, deps)).toMatchObject({ ok: false, error: 'invite_invalid' });
+    const inv = invite();
+    const pid = inv.people![0]!.id;
+    const fresh = ok(call({ action: 'peopleNewCode', id: pid }));
+    expect(handle({ action: 'join', secret: inv.code }, deps)).toMatchObject({ ok: false, error: 'invite_invalid' });
+    ok(call({ action: 'peopleCancelCode', id: pid }));
+    expect(handle({ action: 'join', secret: fresh.code }, deps)).toMatchObject({ ok: false, error: 'invite_invalid' });
+    expect(ok(call({ action: 'people' })).people![0]!.inviteUntil).toBeUndefined();
+  });
+
+  it('a server without crypto refuses to join but serves the parents as before', () => {
+    delete deps.crypto;
+    expect(handle({ action: 'join', secret: 'x' }, deps)).toMatchObject({ ok: false, error: 'server_error' });
+    expect(ok(call({ action: 'ping' })).ok).toBe(true);
+  });
+});
+
+describe('what a caregiver may do', () => {
+  it('its entries carry its name, whatever the phone sent (log, sync, awake, feedback)', () => {
+    const c = carer();
+    ok(call({ action: 'log', id: id(), type: 'diaper', detail: 'wet', start: '2026-12-12 11:00', user: 'אמא', source: 'app' }, c.key));
+    ok(call({ action: 'sync', from: '2026-12-11', to: '2026-12-12', ops: [{ action: 'log', id: id(), type: 'diaper', detail: 'poop', start: '2026-12-12 11:10', user: 'אבא', source: 'app' }] }, c.key));
+    ok(call({ action: 'asleep', id: 's1', start: '2026-12-12 11:20', user: 'אמא', source: 'app' }));
+    ok(call({ action: 'awake', id: id(), end: '2026-12-12 11:50', user: 'אמא', source: 'app' }, c.key));
+    ok(call({ action: 'feedback', id: id(), kind: 'idea', text: 'x', user: 'אמא' }, c.key));
+    const rows = store.all();
+    expect(rows.filter((e) => e.type === 'diaper').map((e) => e.user)).toEqual(['סבתא', 'סבתא']);
+    expect(rows.find((e) => e.type === 'sleep')!.detail).toBe('woke:סבתא');
+    expect(store.feedbackAll()[0]!.user).toBe('סבתא');
+  });
+
+  it('cannot change family settings, alone or inside a sync, nor people', () => {
+    const c = carer();
+    expect(call({ action: 'settings', set: { babyName: 'X' } }, c.key)).toEqual({ ok: false, error: 'forbidden' });
+    const s = ok(call({ action: 'sync', from: '2026-12-11', to: '2026-12-12', ops: [{ action: 'settings', set: { babyName: 'X' } }] }, c.key));
+    expect(s.results![0]).toMatchObject({ ok: false, error: 'forbidden' });
+    expect(store.getSettings().babyName).toBe('Baby');
+    for (const action of ['peopleInvite', 'peopleNewCode', 'peopleCancelCode', 'peopleRename', 'peopleRemove', 'usageTotals', 'usageDays'])
+      expect(call({ action, id: c.id, name: 'Y' }, c.key)).toEqual({ ok: false, error: 'forbidden' });
+  });
+
+  it('reads the settings and the people list, but never the sheet`s link', () => {
+    store.sheetUrl = () => 'https://example.invalid/sheet';
+    const c = carer();
+    expect(ok(call({ action: 'settings' })).sheetUrl).toBe('https://example.invalid/sheet');
+    const r = ok(call({ action: 'settings' }, c.key));
+    expect(r.settings?.carers).toEqual(['סבתא']);
+    expect(r.sheetUrl).toBeUndefined();
+    expect(ok(call({ action: 'people' }, c.key)).people!.map((p) => p.name)).toEqual(['סבתא']);
+  });
+
+  it('on a family server: feedback send-only, as the family`s own key', () => {
+    deps.familyServer = true;
+    const c = carer();
+    expect(call({ action: 'feedbackList' }, c.key)).toEqual({ ok: false, error: 'send_only' });
+    expect(ok(call({ action: 'feedback', id: id(), kind: 'bug', text: 'x', user: 'a' }, c.key)).sendOnly).toBe(true);
+  });
+
+  it('removing the person cuts off every one of its devices at once; its entries stay', () => {
+    const inv = invite();
+    const a = ok(handle({ action: 'join', secret: inv.code }, deps)).token!;
+    const b = ok(handle({ action: 'join', secret: inv.code }, deps)).token!;
+    ok(call({ action: 'log', id: 'x1', type: 'diaper', detail: 'wet', start: '2026-12-12 11:00', user: 'z', source: 'app' }, a));
+    const r = ok(call({ action: 'peopleRemove', id: inv.people![0]!.id }));
+    expect(r.people).toEqual([]);
+    expect(r.settings?.carers).toEqual([]);
+    expect(call({ action: 'ping' }, a)).toEqual({ ok: false, error: 'unauthorized' });
+    expect(call({ action: 'ping' }, b)).toEqual({ ok: false, error: 'unauthorized' });
+    expect(store.find('x1')!.user).toBe('סבתא');
+  });
+});
+
+describe('people: limits and names', () => {
+  it('at most two caregivers; names unique against the parents, the caregivers and old names', () => {
+    invite('סבתא');
+    expect(call({ action: 'peopleInvite', name: 'אמא' })).toMatchObject({ ok: false, error: 'name_taken' });
+    expect(call({ action: 'peopleInvite', name: 'סבתא' })).toMatchObject({ ok: false, error: 'name_taken' });
+    expect(call({ action: 'peopleInvite', name: ' ' })).toMatchObject({ ok: false, error: 'bad_request' });
+    invite('סבא');
+    expect(call({ action: 'peopleInvite', name: 'דודה' })).toMatchObject({ ok: false, error: 'too_many' });
+  });
+
+  it('a parent cannot take a caregiver`s name', () => {
+    invite('סבתא');
+    expect(call({ action: 'settings', set: { parents: ['סבתא', 'אבא'] } })).toMatchObject({ ok: false, error: 'name_taken' });
+  });
+
+  it('a caregiver renamed: its devices log under the new name, old entries show it (renamed map)', () => {
+    const c = carer('מטפל/ת 1');
+    ok(call({ action: 'log', id: 'old', type: 'diaper', detail: 'wet', start: '2026-12-12 11:00', user: 'z', source: 'app' }, c.key));
+    const r = ok(call({ action: 'peopleRename', id: c.id, name: 'סבתא' }));
+    expect(r.settings?.carers).toEqual(['סבתא']);
+    expect(r.settings?.renamed).toEqual({ 'מטפל/ת 1': 'סבתא' });
+    ok(call({ action: 'log', id: 'new', type: 'diaper', detail: 'wet', start: '2026-12-12 11:30', user: 'z', source: 'app' }, c.key));
+    expect(store.find('new')!.user).toBe('סבתא');
+    expect(currentName(store.find('old')!.user, store.getSettings().renamed)).toBe('סבתא');
+    // the old name cannot go to someone else (their entries would show as hers)
+    expect(call({ action: 'peopleInvite', name: 'מטפל/ת 1' })).toMatchObject({ ok: false, error: 'name_taken' });
+  });
+
+  it('a parent renamed is recorded too (owner, 12 Dec: the history shows the new name)', () => {
+    const r = ok(call({ action: 'settings', set: { parents: ['אמא', 'אבי'] } }));
+    expect(r.settings?.renamed).toEqual({ אבא: 'אבי' });
+    // a swap is not a rename
+    const s = ok(call({ action: 'settings', set: { parents: ['אבי', 'אמא'] } }));
+    expect(s.settings?.renamed).toEqual({ אבא: 'אבי' });
+  });
+
+  it('people changes move the revision (the other phones learn the names)', () => {
+    const before = store.revision();
+    invite();
+    expect(store.revision()).not.toBe(before);
+  });
+});
+
+describe('currentName / withRename', () => {
+  it('follows a chain, and a name taken back stops being an old name', () => {
+    let r = withRename(undefined, 'a', 'b');
+    r = withRename(r, 'b', 'c');
+    expect(r).toEqual({ a: 'c', b: 'c' });
+    expect(currentName('a', r)).toBe('c');
+    r = withRename(r, 'c', 'a');
+    expect(currentName('a', r)).toBe('a');
+    expect(currentName('b', r)).toBe('a');
+    expect(currentName('x', r)).toBe('x');
+  });
+  it('a cycle written by hand cannot hang', () => {
+    expect(currentName('a', { a: 'b', b: 'a' })).toMatch(/^[ab]$/);
+  });
+});
+
+describe('(F29) the phone: caregiver codes and current names', () => {
+  it('a BL2 code carries the server and the secret, and is never read as a family code (or the other way)', async () => {
+    const { decodeCarerCode, decodeSetupCode, encodeCarerCode, encodeSetupCode } = await import('../src/app/config');
+    const url = 'https://script.google.com/macros/s/ABC/exec';
+    const code = encodeCarerCode(url, 's'.repeat(64));
+    expect(code.startsWith('BL2.')).toBe(true);
+    expect(decodeCarerCode(` ${code}\n`)).toEqual({ url, secret: 's'.repeat(64) });
+    expect(decodeSetupCode(code)).toBeNull();
+    expect(decodeCarerCode(encodeSetupCode(url, 'k'.repeat(64)))).toBeNull();
+    expect(decodeCarerCode('BL2.not-base64!')).toBeNull();
+  });
+  it('the screens show every entry under its current name, the "woke:" detail too; nothing renamed: the same array', async () => {
+    const { withCurrentNames } = await import('../src/app/engine');
+    const { WOKE_PREFIX } = await import('../src/shared/domain');
+    const ev = (user: string, detail = '') => ({ id: user + detail, type: 'sleep', detail, start: '2026-12-12 10:00', user, source: 'app' }) as never;
+    const events = [ev('a'), ev('c'), ev('c', `${WOKE_PREFIX}a`)];
+    expect(withCurrentNames(events, undefined)).toBe(events);
+    expect(withCurrentNames(events, {})).toBe(events);
+    const out = withCurrentNames(events, { a: 'b' }) as unknown as { user: string; detail: string }[];
+    expect(out.map((e) => e.user)).toEqual(['b', 'c', 'c']);
+    expect(out[2]?.detail).toBe(`${WOKE_PREFIX}b`);
+    expect(out[1]).toBe(events[1]); // untouched entries keep their identity
+  });
+});

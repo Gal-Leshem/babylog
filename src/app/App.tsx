@@ -17,6 +17,7 @@ import { type Nav, followTheme, takeNav } from './statusbar';
 import { BOTTLE_TOAST_MS, DOUBLE_DONE_MS, EARLIER_MIN, TOAST_ML } from './actions';
 import { type Toast, TOAST_DONE_MS, count, engine, hideToast, holdToast, isToastGone, releaseToast, updateToast, useEngine, useNow, usePrefs, useToast } from './state';
 import { Emo } from './Emo';
+import { babyCalled } from './words';
 
 type Tab = 'home' | 'history' | 'summary' | 'settings';
 const TABS: [Tab, string, string][] = [
@@ -38,6 +39,22 @@ function useTheme(nav: () => Nav): void {
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', night ? '#000000' : '#f7f2ea');
     followTheme(night ? 'night' : 'day', nav); // iPhone home-screen app: the status bar follows only after a reload
   }, [now, prefs.nightMode, prefs.nightTint]);
+}
+
+/** (F29, owner 12 Dec) A caregiver's device after the parents removed it: say so, and offer a new code (the install screen). */
+function Disconnected() {
+  const st = useEngine();
+  return (
+    <main class="install" data-testid="disconnected">
+      <h1>המכשיר נותק</h1>
+      <p>
+        המכשיר נותק מהיומן של <bdi>{babyCalled(st.settings.babyName, st.settings.babySex)}</bdi>. כדי להתחבר שוב, צריך לבקש מההורים קוד חדש.
+      </p>
+      <button type="button" class="primary" data-testid="disconnected-new-code" onClick={() => engine.reset()}>
+        הזנת קוד חדש
+      </button>
+    </main>
+  );
 }
 
 function Banner() {
@@ -388,6 +405,8 @@ export function App() {
   };
 
   if (!st.configured) return <Install />;
+  // (F29) a permanent caregiver removed by the parents: this device's key no longer works
+  if (st.status === 'auth' && engine.getConfig()?.role === 'carer') return <Disconnected />;
 
   return (
     <>

@@ -1,6 +1,7 @@
 import { type Deps, handle } from '../server/core';
 import { MemoryStore } from '../server/memory-store';
-import { eventTime, live } from '../shared/domain';
+import { WOKE_PREFIX, eventTime, live } from '../shared/domain';
+import { currentName } from '../shared/people';
 import { withVitaminD } from '../shared/medicines';
 import type { ApiRequest, ApiResponse } from '../shared/protocol';
 import { addDays, dayStart, localDate } from '../shared/tz';
@@ -183,6 +184,19 @@ const defaultId = () =>
     ? crypto.randomUUID()
     : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 
+/**
+ * (F29, owner 12 Dec) Entries keep the name they were logged under; the screens show the person's current name (the sheet's
+ * rows are not rewritten). Also the name inside a sleep's "woke:" detail.
+ */
+export function withCurrentNames(events: BabyEvent[], renamed: Settings['renamed']): BabyEvent[] {
+  if (!renamed || !Object.keys(renamed).length) return events;
+  return events.map((e) => {
+    const user = currentName(e.user, renamed);
+    const woke = e.type === 'sleep' && e.detail.startsWith(WOKE_PREFIX) ? WOKE_PREFIX + currentName(e.detail.slice(WOKE_PREFIX.length), renamed) : e.detail;
+    return user === e.user && woke === e.detail ? e : { ...e, user, detail: woke };
+  });
+}
+
 function localDeps(store: MemoryStore, now: () => number): Deps {
   return { store, now, checkKey: () => true, withLock: (fn) => fn() };
 }
@@ -322,8 +336,15 @@ export class Engine {
       const store = new MemoryStore(this.p.serverEvents, this.p.settings);
       const deps = localDeps(store, this.now);
       for (const op of this.p.queue) handle({ key: '', ...op.req }, deps);
-      const allEvents = store.all();
-      view = { events: live(allEvents), allEvents, settings: store.getSettings() };
+      const settings = store.getSettings();
+      const allEvents = withCurrentNames(store.all(), settings.renamed);
+      view = { events: live(allEvents), allEvents, settings };
+      // (F29) this device's own name was changed (on another phone, or a caregiver by a parent): follow it
+      const me = this.config && settings.renamed ? currentName(this.config.me, settings.renamed) : null;
+      if (this.config && me && me !== this.config.me) {
+        this.config = { ...this.config, me };
+        this.storage.set(CONFIG_KEY, this.config);
+      }
     }
     return {
       configured: this.config !== null,
@@ -689,7 +710,7 @@ export class Engine {
     const had = new Set(this.p.serverEvents.map((e) => e.id));
     const mine = new Set(this.p.queue.map((o) => ('id' in o.req ? o.req.id : '')));
     const since = this.now() - 24 * 3600_000;
-    const ids = fetched.filter((e) => !had.has(e.id) && !mine.has(e.id) && e.user !== this.config?.me && eventTime(e) >= since).map((e) => e.id);
+    const ids = fetched.filter((e) => !had.has(e.id) && !mine.has(e.id) && currentName(e.user, this.p.settings.renamed) !== this.config?.me && eventTime(e) >= since).map((e) => e.id);
     if (ids.length) this.arrived = { ids: new Set(ids), at: this.now() };
   }
 

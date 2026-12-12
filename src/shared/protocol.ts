@@ -1,7 +1,8 @@
 import type { MedicineChange } from './medicines';
 import type { BabyEvent, EventType, Settings, Source } from './types';
+import type { PersonRow, Role } from './people';
 
-export const API_VERSION = '0.5.0';
+export const API_VERSION = '0.6.0';
 
 export interface EventPatch {
   type?: EventType;
@@ -88,6 +89,17 @@ export type ApiRequest =
   | { action: 'usage'; user: string; install: string; version?: string; days: { date: string; counts: Record<string, number>; states?: Record<string, string> }[] }
   /** `ids`: only these items (the ones the owner has seen); without it, all of them. */
   | { action: 'feedbackClear'; ids?: string[] }
+  /**
+   * (F29, API 0.6.0) Permanent caregivers. `join` needs no key: a caregiver's code (`secret`) gets this device its own key.
+   * `people` lists them (parents and caregivers); the rest only a parent may do (a caregiver gets `forbidden`).
+   */
+  | { action: 'join'; secret: string }
+  | { action: 'people' }
+  | { action: 'peopleInvite'; name: string }
+  | { action: 'peopleNewCode'; id: string }
+  | { action: 'peopleCancelCode'; id: string }
+  | { action: 'peopleRename'; id: string; name: string }
+  | { action: 'peopleRemove'; id: string }
   /** `medicines` saves medicines one by one (by id); a removal is allowed only before any dose was logged. */
   | { action: 'settings'; set?: Partial<Omit<Settings, 'medicines'>> & { medicines?: MedicineChange[] } };
 
@@ -155,6 +167,12 @@ export type ErrorCode =
   | 'send_only'
   /** (owner, F17) the list of questions for the visit is full */
   | 'too_many'
+  /** (F29) this device's person may not do that (a caregiver changing family settings or people) */
+  | 'forbidden'
+  /** (F29) the caregiver's code is unknown or no longer works */
+  | 'invite_invalid'
+  /** (F29) the name is empty, too long, or someone's (now or before) */
+  | 'name_taken'
   | 'server_error';
 
 export interface ApiError {
@@ -195,6 +213,14 @@ export interface ApiOk {
   /** A dose that also changed the settings (it set a course's start day): the other phones are told the settings changed. */
   settingsChanged?: true;
   count?: number;
+  /** (F29) `people*`: the caregivers as the screen shows them */
+  people?: PersonRow[];
+  /** (F29) `peopleInvite` / `peopleNewCode`: the new code's secret (the phone builds the `BL2.` code with its own address) */
+  code?: string;
+  /** (F29) `join`: this device's own key, the name it logs under and its role */
+  token?: string;
+  name?: string;
+  role?: Role;
   /** `usageDays`: one entry per phone and day, oldest first. */
   usageDays?: UsageDayRow[];
   /** `sync`: nothing changed on the server since the revision the phone sent (apart from its own operations). */

@@ -1,0 +1,56 @@
+/**
+ * (owner, F29 stage 1, 12 Dec 2026) People besides the two parents: permanent caregivers ("מטפלים קבועים"). Each joins with a
+ * personal code (`BL2.`) that any of its devices may use for 24 hours after it was made; the server hands each device its own
+ * key, so removing a caregiver cuts off every device of that person at once and the parents' family key stays as it is.
+ * The spec: `docs/F29_SPEC.md`.
+ */
+
+/** Who a device is: a parent (the family key, as before F29) or a permanent caregiver (its own key). */
+export type Role = 'parent' | 'carer';
+
+/** At most this many permanent caregivers. */
+export const CARERS_MAX = 2;
+/** A caregiver's code works for this long after it was made. */
+export const INVITE_HOURS = 24;
+/** A person's devices are capped (the keys live in one script property of about 9 KB). */
+export const DEVICES_MAX = 10;
+/** A name is 1 to this many characters, as the parents' names. */
+export const NAME_MAX = 20;
+/** The default name of a new caregiver (owner, 9 Dec): "מטפל/ת 1", "מטפל/ת 2", ... the first one no one has or had. */
+export const carerDefaultName = (taken: (name: string) => boolean): string => {
+  for (let i = 1; ; i++) if (!taken(`מטפל/ת ${i}`)) return `מטפל/ת ${i}`;
+};
+
+/** One caregiver as the parents' and caregivers' screen shows it (no keys, no secrets). */
+export interface PersonRow {
+  id: string;
+  name: string;
+  role: 'carer';
+  /** how many devices are connected with this person's key */
+  devices: number;
+  /** the code's end ('YYYY-MM-DD HH:mm', local) while an unused-or-usable code exists */
+  inviteUntil?: string;
+}
+
+/**
+ * (owner, 12 Dec) A rename shows the new name in the history too: entries keep the name they were logged with, and
+ * `renamed` (in the settings) maps an old name to the next one. This follows the chain (at most 10 steps, so a cycle cannot hang).
+ */
+export function currentName(name: string, renamed: Readonly<Record<string, string>> | undefined): string {
+  if (!renamed) return name;
+  let n = name;
+  for (let i = 0; i < 10 && Object.prototype.hasOwnProperty.call(renamed, n); i++) n = renamed[n]!;
+  return n;
+}
+
+/**
+ * The map after renaming `from` to `to`: earlier names of `from` now lead straight to `to`, and `to` stops being an old name
+ * (it is somebody's current name again).
+ */
+export function withRename(renamed: Readonly<Record<string, string>> | undefined, from: string, to: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(renamed ?? {})) if (k !== to) out[k] = v === from ? to : v;
+  if (from !== to) out[from] = to;
+  delete out[to];
+  return out;
+}

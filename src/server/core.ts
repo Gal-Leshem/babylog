@@ -1,5 +1,7 @@
 import { byTimeAsc, eventTime, lastBottle, lastFeed, live, nextSide, openSleep, vitaminDOnDate, WOKE_PREFIX, wokeDetail } from '../shared/domain';
 import type { Change, Since } from './journal';
+import { type Actor, type Crypto, type People, actorOf, carersFull, inviteOf, inviteUntil, rowsOf, withDevice, withPerson } from './people';
+import { NAME_MAX, withRename } from '../shared/people';
 import { FEEDBACK_KINDS, FEEDBACK_LOG_MAX, FEEDBACK_TEXT_MAX, type FeedbackItem, type FeedbackKind, VISIT_MAX, VISIT_TEXT_MAX, type VisitQuestion } from '../shared/protocol';
 import { type Medicine, VITAMIN_D_ID, normalizeMedicine, withVitaminD, withVitaminDYear } from '../shared/medicines';
 import { API_VERSION, type ApiOk, type ApiResponse, type EventPatch, type UsageDayRow, type UsageTotal } from '../shared/protocol';
@@ -10,6 +12,7 @@ import { BOTTLE_MAX_ML, BOTTLE_MIN_ML, type Feeding, parseBottle } from '../shar
 import { TUMMY_GOAL_MAX, parseActivity } from '../shared/activity';
 import {
   type BabyEvent,
+  DEFAULT_SETTINGS,
   DIAPER_DETAILS,
   coreOf,
   EVENT_TYPES,
@@ -56,6 +59,9 @@ export interface Store {
   feedbackAdd(item: Omit<FeedbackItem, 'no'>): FeedbackItem;
   /** Removes the items with these ids, or every item when `ids` is missing; the numbering goes on where it was (call under the lock). */
   feedbackClear(ids?: readonly string[]): void;
+  /** (F29) The caregivers' keys and codes (hashes only), read with the request's one properties call; written under the lock. */
+  people(): People;
+  setPeople(p: People): void;
   /** (owner, F17) The questions for the visit, oldest first. */
   visitAll(): VisitQuestion[];
   /** Stores one question (call under the lock). */
@@ -78,6 +84,22 @@ export interface Deps {
   familyServer?: boolean;
   /** A family's server: the owner's admin key, which may only read and clear the feedback (never the log). */
   checkAdmin?(key: string): boolean;
+  /** (F29) hashing and secrets for the caregivers' keys; without it no caregiver can join or be recognised */
+  crypto?: Crypto;
+  /** (F29) set by `handle` for a caregiver's request: its name goes on what it writes, and settings and people are a parent's */
+  actor?: Actor;
+}
+
+/** (F29) What a permanent caregiver may not do: change people, or read the owner's usage numbers. */
+const CARER_FORBIDDEN = new Set(['peopleInvite', 'peopleNewCode', 'peopleCancelCode', 'peopleRename', 'peopleRemove', 'usageTotals', 'usageDays']);
+/** (F29) Actions whose `user` the server sets from a caregiver's key, whatever the phone sent. */
+const STAMPED = new Set(['log', 'asleep', 'awake', 'feedback', 'usage', 'visitAdd']);
+
+/** (F29) The request with the caregiver's name as `user` in itself and in every operation of a `sync`. */
+function stamped(raw: Obj, name: string): Obj {
+  const one = (o: unknown): unknown => (isObj(o) && STAMPED.has(str(o.action)) ? { ...o, user: name } : o);
+  const out = one(raw) as Obj;
+  return Array.isArray(raw.ops) ? { ...out, ops: raw.ops.map(one) } : out;
 }
 
 /** What the owner's admin key may do on a family's server. */
@@ -316,7 +338,7 @@ export interface UsageStored {
  * (owner, F15 option B) The rows without names or phone ids: the parent becomes "הורה 1" / "הורה 2" by the order of the parents in
  * Settings ("הורה" for a name no longer there), the phone a number in order of first appearance. Oldest day first.
  */
-export function usageDays(rows: readonly UsageStored[], parents: readonly string[]): UsageDayRow[] {
+export function usageDays(rows: readonly UsageStored[], parents: readonly string[], carers: readonly string[] = []): UsageDayRow[] {
   const phones = new Map<string, number>();
   return [...rows]
     .sort((a, b) => a.date.localeCompare(b.date))
@@ -325,7 +347,8 @@ export function usageDays(rows: readonly UsageStored[], parents: readonly string
       const i = parents.indexOf(r.user);
       return {
         date: r.date,
-        parent: i >= 0 ? `הורה ${i + 1}` : 'הורה',
+        // (F29) a caregiver: "מטפל/ת 1" / "מטפל/ת 2" (never its name)
+        parent: i >= 0 ? `הורה ${i + 1}` : carers.includes(r.user) ? `מטפל/ת ${carers.indexOf(r.user) + 1}` : 'הורה',
         phone,
         version: r.version,
         counts: { ...r.counts },
@@ -349,6 +372,17 @@ export function handle(raw: unknown, deps: Deps): ApiResponse {
     }
     // the owner's admin key on a family's server: the feedback and nothing else
     if (deps.familyServer && deps.checkAdmin?.(key) && ADMIN_ACTIONS.has(action)) return dispatch(raw, deps);
+    // (F29) a caregiver's code, exchanged once per device for the device's own key (no key needed)
+    if (action === 'join') return join(raw, deps);
+    // (F29) a caregiver's device: looked up only when the key is not the family's, so a parent's request costs nothing more
+    const actor = key && deps.crypto ? actorOf(deps.store.people(), deps.crypto.hash(key)) : null;
+    if (actor) {
+      if (deps.familyServer && FEEDBACK_READ.has(action)) return { ok: false, error: 'send_only' };
+      if (CARER_FORBIDDEN.has(action) || (action === 'settings' && raw.set !== undefined)) return { ok: false, error: 'forbidden' };
+      // the sheet's link is for the parents only (owner, 12 Dec)
+      const out = withoutSheetUrl(dispatch(stamped(raw, actor.name), { ...deps, actor }));
+      return deps.familyServer && action === 'feedback' && out.ok ? { ...out, sendOnly: true } : out;
+    }
     return { ok: false, error: 'unauthorized' };
   } catch (e) {
     if (e instanceof ApiException) return { ok: false, error: e.code, ...(e.detail ? { detail: e.detail } : {}) };
@@ -442,7 +476,7 @@ function dispatch(o: Obj, deps: Deps): ApiResponse {
       if (o.action === 'usageTotals') return { ok: true, usageTotals: store.usageTotals(Array.from({ length: n }, (_, i) => addDays(today, i - n + 1))) };
       // the phones send only whole past days: the days end yesterday, so "14 days" holds 14 days of data
       const dates = Array.from({ length: n }, (_, i) => addDays(today, i - n));
-      return { ok: true, usageDays: usageDays(store.usageRows(dates), store.getSettings().parents) };
+      return { ok: true, usageDays: usageDays(store.usageRows(dates), store.getSettings().parents, store.getSettings().carers) };
     }
     case 'feedbackClear':
       return deps.withLock(() => {
@@ -451,6 +485,16 @@ function dispatch(o: Obj, deps: Deps): ApiResponse {
         store.feedbackClear(ids as string[] | undefined);
         return { ok: true, feedback: store.feedbackAll() };
       });
+
+    // (F29) permanent caregivers: the list for parents and caregivers, the changes for a parent (`handle` refuses a caregiver)
+    case 'people':
+      return { ok: true, people: rowsOf(store.people(), now, stamp) };
+    case 'peopleInvite':
+    case 'peopleNewCode':
+    case 'peopleCancelCode':
+    case 'peopleRename':
+    case 'peopleRemove':
+      return deps.withLock(() => changePeople(o, deps, now));
 
     case 'log':
       return write(deps, () => logEvent(o, deps, now));
@@ -520,6 +564,7 @@ function applyWrite(o: Obj, deps: Deps, now: number): ApiResponse | null {
     case 'restore':
       return setDeleted(str(o.id), o.action === 'delete', deps, now);
     case 'settings':
+      if (o.set !== undefined && deps.actor) fail('forbidden'); // (F29) family settings are the parents'
       return o.set === undefined ? null : saveSettings(o.set, deps, now);
     default:
       return null;
@@ -534,6 +579,17 @@ function saveSettings(set: unknown, deps: Deps, now: number): ApiResponse {
   // (F22) a feeding patch without the measure choices (a phone a version behind) keeps the stored ones
   if (patch.feeding && current.feeding) {
     for (const k of ['expressedMeasure', 'formulaMeasure'] as const) if (patch.feeding[k] === undefined && current.feeding[k] !== undefined) merged.feeding = { ...merged.feeding!, [k]: current.feeding[k] };
+  }
+  if (patch.parents) {
+    // (F29) a parent may not take a caregiver's name; a parent renamed shows the new name in the history too (owner, 12 Dec)
+    if (patch.parents[0] === patch.parents[1] || patch.parents.some((n) => (current.carers ?? []).includes(n))) fail('name_taken');
+    let renamed = current.renamed;
+    current.parents.forEach((old, i) => {
+      const now = patch.parents![i]!;
+      // the default names are placeholders from before the family was set up: no rename to remember
+      if (old !== now && !current.parents.includes(now) && !DEFAULT_SETTINGS.parents.includes(old)) renamed = withRename(renamed, old, now);
+    });
+    if (renamed && Object.keys(renamed).length) merged.renamed = renamed;
   }
   if (merged.babyBirth === '') delete merged.babyBirth; // cleared
   // (owner) vitamin D is for the first year: a new or changed date of birth gives it that course unless the parents chose one
@@ -874,4 +930,81 @@ function setDeleted(id: string, deleted: boolean, deps: Deps, now: number): ApiR
   const next = { ...base, deleted, edited: stamp(now) };
   deps.store.replace(next);
   return { ok: true, event: next };
+}
+
+/** (F29) A name for a caregiver: 1-20 letters, and no one's name now or before (but `self`'s own). */
+function personName(o: Obj, store: Store, self?: string): string {
+  const name = typeof o.name === 'string' ? o.name.trim() : '';
+  if (!name || name.length > NAME_MAX) fail('bad_request', `name must be 1-${NAME_MAX} characters`);
+  const s = settingsOf(store);
+  const taken = [...s.parents, ...(s.carers ?? []), ...Object.keys(s.renamed ?? {})].filter((n) => n !== self);
+  if (taken.includes(name)) fail('name_taken');
+  return name;
+}
+
+/** (F29) A parent adds a caregiver, gives it a new code, withdraws a code, renames or removes it. Under the lock. */
+function changePeople(o: Obj, deps: Deps, now: number): ApiResponse {
+  const { store } = deps;
+  const crypto = deps.crypto ?? fail('server_error', 'no crypto');
+  let people = store.people();
+  const settings = settingsOf(store);
+  let next: Settings | null = null;
+  let code: string | undefined;
+  const person = () => people.people.find((x) => x.id === str(o.id)) ?? fail('not_found');
+  switch (o.action) {
+    case 'peopleInvite': {
+      const name = personName(o, store);
+      if (carersFull(people)) fail('too_many');
+      code = crypto.newSecret();
+      const id = crypto.newSecret().slice(0, 12);
+      people = { v: 1, people: [...people.people, { id, name, role: 'carer', created: now, invite: { h: crypto.hash(code), until: inviteUntil(now) }, devices: [] }] };
+      next = { ...settings, carers: [...(settings.carers ?? []), name] };
+      break;
+    }
+    case 'peopleNewCode': {
+      const id = person().id;
+      code = crypto.newSecret();
+      people = withPerson(people, id, (x) => ({ ...x, invite: { h: crypto.hash(code!), until: inviteUntil(now) } }));
+      break;
+    }
+    case 'peopleCancelCode':
+      people = withPerson(people, person().id, ({ invite: _gone, ...x }) => x);
+      break;
+    case 'peopleRename': {
+      const p = person();
+      const name = personName(o, store, p.name);
+      people = withPerson(people, p.id, (x) => ({ ...x, name }));
+      const renamed = withRename(settings.renamed, p.name, name);
+      next = { ...settings, carers: (settings.carers ?? []).map((n) => (n === p.name ? name : n)), ...(Object.keys(renamed).length ? { renamed } : {}) };
+      break;
+    }
+    case 'peopleRemove': {
+      const p = person();
+      people = withPerson(people, p.id, () => null);
+      next = { ...settings, carers: (settings.carers ?? []).filter((n) => n !== p.name) };
+      break;
+    }
+  }
+  store.setPeople(people);
+  if (next) {
+    store.setSettings(next);
+    store.bump({ events: [], settings: true });
+  }
+  return { ok: true, people: rowsOf(people, now, stamp), ...(code ? { code } : {}), ...(next ? { settings: next } : {}) };
+}
+
+/** (F29) A caregiver's device joins with its person's code: it gets a key of its own (the code keeps working until it ends). */
+function join(o: Obj, deps: Deps): ApiResponse {
+  const crypto = deps.crypto ?? fail('server_error', 'no crypto');
+  const secret = str(o.secret);
+  if (!secret || secret.length > 200) fail('bad_request', 'secret missing');
+  return deps.withLock(() => {
+    const { store } = deps;
+    const now = deps.now();
+    const people = store.people();
+    const p = inviteOf(people, crypto.hash(secret), now) ?? fail('invite_invalid');
+    const token = crypto.newSecret();
+    store.setPeople(withDevice(people, p.id, crypto.hash(token), now));
+    return { ok: true, token, name: p.name, role: p.role, settings: settingsOf(store) };
+  });
 }

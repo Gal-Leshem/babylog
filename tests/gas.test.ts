@@ -179,6 +179,36 @@ describe('built Apps Script bundle against a fake Google runtime', () => {
     expect(rt.sheets.get('Settings')).toContainEqual(['mergeWindowMin', 25]);
   });
 
+  it('(F29) a caregiver: invited, joined with its code, logs under its own key and name; hashes in a script property; settings rows', () => {
+    const { rt, g, post } = boot();
+    g.setup!();
+    const key = rt.props.get('API_KEY')!;
+    post({ key, action: 'settings', set: { babyName: 'Baby', parents: ['A', 'B'] } });
+    const inv = post({ key, action: 'peopleInvite', name: 'Grandma' });
+    expect(inv.ok).toBe(true);
+    const j = post({ action: 'join', secret: inv.code });
+    expect(j).toMatchObject({ ok: true, name: 'Grandma', role: 'carer' });
+    expect(rt.props.get('PEOPLE')).not.toContain(inv.code);
+    expect(rt.props.get('PEOPLE')).not.toContain(j.token);
+    expect(post({ key: j.token, action: 'log', id: 'c1', type: 'diaper', detail: 'wet', start: '2000-01-01 00:00', user: 'A', source: 'app' }).event.user).toBe('Grandma');
+    expect(post({ key: j.token, action: 'settings', set: { babyName: 'X' } })).toMatchObject({ ok: false, error: 'forbidden' });
+    expect(rt.sheets.get('Settings')).toContainEqual(['carer1', 'Grandma']);
+    post({ key, action: 'peopleRename', id: inv.people[0].id, name: 'Nana' });
+    expect(rt.sheets.get('Settings')).toContainEqual(['renamed', JSON.stringify({ Grandma: 'Nana' })]);
+    // the copy in the properties is gone: read back from the sheet
+    rt.props.delete('SETTINGS_JSON');
+    expect(post({ key, action: 'settings' }).settings).toMatchObject({ carers: ['Nana'], renamed: { Grandma: 'Nana' } });
+    // a parent's check still reads the properties once; a caregiver's too (its key is looked up in the same read)
+    rt.calls.props = 0;
+    post({ key, action: 'poll' });
+    expect(rt.calls.props).toBe(1);
+    rt.calls.props = 0;
+    post({ key: j.token, action: 'poll' });
+    expect(rt.calls.props).toBe(1);
+    post({ key, action: 'peopleRemove', id: inv.people[0].id });
+    expect(post({ key: j.token, action: 'poll' })).toMatchObject({ ok: false, error: 'unauthorized' });
+  });
+
   it('keeps medicines in their own readable sheet, one row each, and reads them back', () => {
     const { rt, g, post } = boot();
     g.setup!();

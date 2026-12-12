@@ -11,6 +11,7 @@ import { type Deps, type Store, type UsageStored, handle } from './core';
 import { type Change, type Since, parseJournal, record, since } from './journal';
 import { README_ROWS } from './readme';
 import { makeTimer } from './timing';
+import { type People, parsePeople } from './people';
 
 /** Replaced at build time. Non-empty only in the TEST build. */
 declare const __FIXED_KEY__: string;
@@ -249,6 +250,7 @@ class SheetStore implements Store {
       ...tummyFrom(map),
       parents: [map.parent1 || DEFAULT_SETTINGS.parents[0], map.parent2 || DEFAULT_SETTINGS.parents[1]],
       medicines: this.readMedicines(),
+      ...carersFrom(map),
     };
   }
   private readMedicines(): Medicine[] {
@@ -310,9 +312,22 @@ class SheetStore implements Store {
       // (F22) whether a new bottle of each kind starts with its default amount; empty = never chosen (measured)
       ['measureExpressed', s.feeding?.expressedMeasure ?? ''],
       ['measureFormula', s.feeding?.formulaMeasure ?? ''],
+      // (F29) the permanent caregivers' names and the renames (old -> new, JSON); empty until the parents add someone
+      ['carer1', s.carers?.[0] ?? ''],
+      ['carer2', s.carers?.[1] ?? ''],
+      ['renamed', s.renamed && Object.keys(s.renamed).length ? JSON.stringify(s.renamed) : ''],
     ];
     sh.getRange(1, 1, rows.length, 2).setValues(rows);
     this.writeMedicines(s.medicines);
+  }
+  /** (F29) the caregivers' keys and codes, as hashes: one script property, read with the request's one properties call */
+  people(): People {
+    return parsePeople(P().PEOPLE);
+  }
+  setPeople(p: People): void {
+    const json = JSON.stringify(p);
+    timed('props', () => props().setProperty('PEOPLE', json));
+    P().PEOPLE = json;
   }
   sheetUrl(): string {
     if (FAMILY) return ''; // the sheet lives in the owner's Drive: a family's phone gets no link (core also drops it)
@@ -564,6 +579,7 @@ function deps(): Deps {
     store,
     now: () => Date.now(),
     checkKey,
+    crypto: { hash: sha256, newSecret: newKey },
     ...(FAMILY ? { familyServer: true, checkAdmin: makeCheckKey(P().ADMIN_KEY ?? null, '') } : {}),
     withLock: (fn) => {
       const lock = LockService.getScriptLock();
@@ -634,6 +650,26 @@ export function doGet(): GoogleAppsScript.Content.TextOutput {
 
 const b64url = (s: string) =>
   Utilities.base64EncodeWebSafe(Utilities.newBlob(s).getBytes()).replace(/=+$/, '');
+
+/** (F29) SHA-256 of a text, as hex (the caregivers' keys and codes are kept only as this) */
+function sha256(s: string): string {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8)
+    .map((b) => ((b + 256) % 256).toString(16).padStart(2, '0'))
+    .join('');
+}
+
+/** (F29) the caregivers' names and the renames from the Settings tab */
+function carersFrom(map: Record<string, string>): Pick<Settings, 'carers' | 'renamed'> {
+  const carers = [map.carer1, map.carer2].filter((n): n is string => Boolean(n));
+  let renamed: Record<string, string> | undefined;
+  try {
+    const r = map.renamed ? (JSON.parse(map.renamed) as unknown) : null;
+    if (r && typeof r === 'object' && !Array.isArray(r) && Object.values(r).every((v) => typeof v === 'string')) renamed = r as Record<string, string>;
+  } catch {
+    /* a hand edit that broke it: no renames */
+  }
+  return { ...(carers.length ? { carers } : {}), ...(renamed && Object.keys(renamed).length ? { renamed } : {}) };
+}
 
 function newKey(): string {
   return (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');

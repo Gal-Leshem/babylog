@@ -75,6 +75,13 @@ export interface Settings {
   parents: [string, string];
   /** Medicines besides vitamin D, active and archived (kept in the sheet's "Medicines" tab). */
   medicines: Medicine[];
+  /**
+   * (F29) The permanent caregivers' names, in the order they were added; missing = none. Set only by the server's `people*`
+   * actions (a `settings` save cannot change it); their keys live apart, in the server's script properties.
+   */
+  carers?: string[];
+  /** (F29, owner) old name -> new name, so entries logged under an old name show the current one (`currentName`). */
+  renamed?: Record<string, string>;
 }
 
 export const DEFAULT_SETTINGS: Settings = {

@@ -1085,3 +1085,18 @@ html:not([data-look='old']) .sect .actions:has(> :is(button, a):not(.primary)) >
 html:not([data-look='old']) .sect .actions:has(> :is(button, a):not(.primary)) > :last-child { border-bottom: none; }
 html:not([data-look='old']) .sect .actions > button.danger { color: var(--soft-danger); }
 html:not([data-look='old']) .sect .actions > button.danger::after { content: none; }
+
+/* (F29) "בני המשפחה": one row per caregiver, its buttons, the code window; a caregiver's read-only family details */
+.sect .med.pp { background: var(--field); box-shadow: none; border: none; border-radius: 16px; padding: 12px 14px; }
+.sect .med.pp .mt { font-size: 16px; }
+.pacts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.pacts button { min-height: 44px; padding: 0 14px; background: var(--surface); color: var(--fg); border: none; border-radius: 12px; font-size: 14.5px; font-weight: 500; box-shadow: 0 1px 3px rgba(46, 42, 61, 0.08); }
+.pacts .danger { color: var(--soft-danger); border: none !important; }
+.pnote { margin: 6px 2px 0; line-height: 1.5; }
+.plist { padding-inline-start: 18px; margin-top: 8px; }
+.plist li { margin-bottom: 4px; }
+fieldset.ro { border: none; padding: 0; margin: 0; min-width: 0; opacity: 0.6; }
+.codebox { direction: ltr; text-align: left; font-family: ui-monospace, Menlo, monospace; font-size: 15px; background: var(--field); border-radius: 14px; padding: 14px; margin: 12px 0 6px; word-break: break-all; color: var(--fg); user-select: all; -webkit-user-select: all; }
+.sheet .fl { font-size: 12.5px; margin: 12px 2px 4px; }
+.sheet input.pname { width: 100%; box-sizing: border-box; background: var(--field); border: none; border-radius: 14px; min-height: 48px; font-size: 16px; padding: 0 14px; color: var(--fg); }
+.sheet p.muted { line-height: 1.55; font-size: 14px; }
