@@ -284,6 +284,12 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   they like, as today. Open with the owner: approve the updated "אני והמשפחה" mockup (the list by person); then the final spec
   here and building stage 1 (a key per person, caregivers). The earlier mockups stayed in a session that is gone: rebuild them
   from this entry (day, night, 560).
+  **Owner, 12 Dec 2026 (one code per person):** a caregiver gets ONE invite code per person, not one per device (the
+  rebuilt mockup offered "קוד למכשיר נוסף" per device; replaced). Proposed with it, waiting for the owner: the code works on
+  any number of that person's devices until 24 hours after it was created; after that "קוד חדש"; the row shows how many
+  devices are connected, so an unexpected one is seen. Next: the owner looks at the babysitter's screens (mockup sent 12 Dec:
+  welcome, Home, History 48 hours with ✎ on its own entries up to 3 hours, Settings "הגישה שלי" and night/motion only,
+  "הגישה הסתיימה") and the permissions summary sent in the conversation; then the final spec.
 - **F16 Questions instead of insight cards (owner: liked)**: every insight is a question with a short answer, grouped by topic
   (feeding, sleep, diapers, general, visit); each parent picks the questions that interest them ("בחירת שאלות", "לא להציג
   יותר"), and a "הציעו שאלה" link sends a suggestion through the feedback. Mockups shown (owner liked the design).
