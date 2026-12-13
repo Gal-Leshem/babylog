@@ -56,7 +56,8 @@ experts' design standards (`visual-qa` skill, `standards.md`).
    preconnect experiment and the cut-by-reload wording (13 Dec; `REFACTOR_PLAN.md` section 8). Script cache stage 1: not
    now (look again when a family is added or a day goes above about 20% of the quota).
 6. **F12 awake time** shows by itself from 3 months once stable: hear whether it reads right; card B (a forecast) only
-   after that. **F17 "ביקור רופא"**: the owner looks again after the visits. **F22** bottle without amount: hear in use.
+   after that. **F17 "ביקור רופא"**: a pediatrician visit (13 Dec) was not very relevant to it; the owner
+   refines the tab after the טיפת חלב visit. **F22** bottle without amount: hear in use.
    **F27 onboarding**: seen with the next family. **F25**: the new home-screen icon after the app is added again.
 7. **Feedback list** (Settings > מתקדם > "🐞 משוב"): the owner pastes it when they want; never ask for it.
 8. **Which questions get used** (F8 / F16): the per-question states in the usage days ("העתקת נתוני שימוש").
