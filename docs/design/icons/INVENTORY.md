@@ -89,10 +89,12 @@ A new emoji in the app's code fails `tests/icons.test.ts` until it is drawn (in 
 here; the screen shows it through `Emo` either way, so the drawing replaces it by itself once it is added.
 | id | today | meaning | where | status |
 |---|---|---|---|---|
-| supplements | 💊 (the capsule stands in) | "תוספים ותרופות", the category (owner, 13 Dec: supplements, not illness; a dropper; brief in `STYLE-PROMPT.md` batch 7) | Settings row, Summary and visit report heading, install's vitamin D section (`Emo` variant `supplements`) | todo |
+| supplements | 💊 (the capsule stands in) | "תוספים ותרופות", the category (owner, 13 Dec: supplements, not illness; a dropper; brief in `STYLE-PROMPT.md` batch 7) | Settings row, Summary and visit report heading, install's vitamin D section (`Emo` variant `supplements`) | in app |
 
-When it arrives: put `supplements.png` in `docs/design/icons/batch7/`, run `scripts/icons-build.ts`; the variant picks
-it up by itself (`iconOf`), and `medicine` (the capsule) stays as a parent's choice for one medicine.
+Batch 7, drawn 13 Dec (`docs/design/icons/batch7/`, sheet in `sheets/`): the owner chose **a**, the bottle with a heart
+on its label (`supplements.png`). The other two are kept for later in `batch7/alt/` (not built: `icons-build.ts` reads only
+a batch folder's own PNGs): `supplements_leaf` (b, a leaf on the label and under the drop) and `supplements_dropper` (c, the
+dropper and its drop alone, for the smallest sizes). `medicine` (the capsule) stays a parent's choice for one medicine.
 Batch 6, drawn 9 Dec (`docs/design/icons/batch6/`): 👶 `welcome` (F27's welcome circle), 👋 `hello`
 (the joining parent's greeting), ℹ️ `info` (Insights: "מה זה אומר?", "איך זה מחושב?", the not-medical note; missed by the
 first inventory).

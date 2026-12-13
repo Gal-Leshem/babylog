@@ -1586,3 +1586,6 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   `supplements.webp` exists, then the dropper by itself; the capsule stays a parent's choice for one medicine.
 - Tests: the browser tests of the titles updated (`summary-settings`, `meds-home`, `soft`, `history`), `tests/visit-report.test.ts`,
   `tests/icons.test.ts` (the variant and its fallback).
+- **(owner, 13 Dec)** The dropper drawn (batch 7, sheet of three): **a**, the bottle with a heart, is the category's icon
+  (`supplements.webp`, 512 px source cut and cleaned from the sheet); b (leaf) and c (dropper alone) kept in
+  `docs/design/icons/batch7/alt/`. Seen in Settings and Summary, day and night, at 360 x 560.
