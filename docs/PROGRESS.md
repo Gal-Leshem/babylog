@@ -104,7 +104,12 @@ caregivers one row per person ("2 מכשירים מחוברים"; "קוד למכ
 the code (copy, works once, 24 hours) and removal; on a caregiver's phone no managing of caregivers. Owner (12 Dec): ONE code per person (not per device); the babysitter's screens
 mocked up and sent with a permissions summary (`docs/BACKLOG.md` F29, 12 Dec). Second round (12 Dec): wording rewritten on both
 mockup sets, babysitter edits up to 6 hours and may send feedback; third round (12 Dec): the owner's wording tightened, caregivers read-only on family settings; approved by the owner (12 Dec).
-**Final spec: `docs/F29_SPEC.md`** (12 Dec). Next: the owner's go for stage 1 and two small wordings marked "To approve" in it; then build stage 1.
+**Final spec: `docs/F29_SPEC.md`** (12 Dec, approved with its two wordings). **Stage 1 (permanent caregivers) shipped 13 Dec
+in `ad662a2`** (API 0.6.0, every family server too): "בני המשפחה" card, BL2 personal codes (24 h, every device of the person),
+caregivers log under their own names, family details read-only, removal shows "המכשיר נותק", renames show in old entries;
+privacy page names the caregivers (owner approved); names are the parents' choice except a parent's (owner, 13 Dec).
+Reviewed (change-reviewer and a security review; all findings fixed or answered, `docs/CHANGELOG.md` 13 Dec). Next: the
+owner tries it with a real caregiver; then **stage 2, the babysitter**, per the spec (in a new conversation if this one is long).
 
 Next up: nothing else in progress. **F21 tummy time** is live (30 Nov): off until the owner turns it on in Settings > "פעילות"
 (shared by both phones; goal and icon there); decisions and what is not in this version in `docs/BACKLOG.md` F21; F21b

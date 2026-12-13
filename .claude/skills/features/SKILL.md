@@ -21,6 +21,8 @@ newest sections of `docs/CHANGELOG.md`.
 - `src/server/core.ts` (event validation, settings parsing, `usage`, Siri `status` / `next`, the visit questions),
   `src/server/gas.ts` (the Settings rows, the "שימוש" and "שאלות לביקור" tabs), `src/server/readme.ts`
 - `src/app/screens/Privacy.tsx` (the privacy and terms wording the owner approved)
+- (F29) `src/app/screens/People.tsx`, `src/shared/people.ts`, `src/server/people.ts`, `e2e/people.spec.ts` (caregivers; spec
+  `docs/F29_SPEC.md`; the request path and `join` are also performance's)
 
 Shared: `src/app/screens/SyncLog.tsx` with performance, `src/app/screens/Feedback.tsx` ("משפחות נוספות") with families,
 `src/server/core.ts` / `src/server/gas.ts` with both (request path: performance; admin and family parts: families). A change there
@@ -71,6 +73,11 @@ is reviewed against every skill that owns the file.
   made "90 ml", a bottle nobody gave).
 
 ## Owner decisions in force (newest first; history in `docs/CHANGELOG.md`, F15-F18 rounds in `docs/BACKLOG.md`)
+- F29 (owner, 12-13 Dec; spec `docs/F29_SPEC.md`, stage 1 live): permanent caregivers, at most 2, one personal code per
+  person (24 h, every device of that person); caregivers see Home as parents do, no feeding / activity / medicines settings,
+  family details read-only. Names are the parents' choice: the same name is the same person in old entries; only a parent's
+  name (now or before) is refused, and the two parents differ. Renames show in old entries (`settings.renamed`, entries not
+  rewritten). Stage 2 (babysitter) per the spec, not built.
 - Sync pill (owner, 9 Dec, sync log 7): "השרת לא עונה, מנסה שוב" when a request got no answer in time, "אין חיבור" only when the
   network refused at once (`noAnswer`; the widest words of the pill now, tested in `e2e/home.spec.ts`); engine side in `performance`.
 - Medicines tile (owner, 9 Dec): every dose due today given -> "קיבל הכל" / "קיבלה הכל" (`gotAll`) with the drawn star at its end, and
@@ -138,6 +145,8 @@ is reviewed against every skill that owns the file.
   iOS emoji (the review and the owner caught it) -> after a mechanical conversion, a test that scans for what is left.
 - An old browser test encoded an owner rule later replaced -> find the tests of the old rule and say which decision replaced it.
 - `npx prettier` reformatted whole files -> never run it; edit only the lines you mean.
+- (F29) Stamping `user` did not stop a caregiver naming a parent in `woke:<name>` (security review) -> every field that names
+  a person is checked against the caller on the server, not only `user`.
 - The phone stored question states but did not read them back -> unit-test the round trip of anything stored.
 
 ## Verify
@@ -155,4 +164,4 @@ or timing also `MOCK_DELAY=250` and the three heights. Screenshots of the change
 - F27 onboarding: live, the owner tries it with the next family.
 - F21b: keeping the tummy time sources current (a monthly check of links and quotes; research first, `docs/BACKLOG.md`).
 
-Last reviewed: 9 December 2026 (the pill's "השרת לא עונה"; before it: the pipeline in parts and two midnight-safe tests, traps.md tests section; before it F25 own icons).
+Last reviewed: 13 December 2026 (F29 stage 1, caregivers). Before: 9 December 2026 (the pill's "השרת לא עונה"; before it: the pipeline in parts and two midnight-safe tests, traps.md tests section; before it F25 own icons).
