@@ -3,7 +3,7 @@
  * height of 560, measures it (`qa/measure.ts`), marks each finding on the screenshot and writes a report.
  *   npm run build && npx playwright test --config qa/playwright.config.ts --trace off
  *   QA_VIEWS=summary,visit   only the views whose name starts with one of these
- *   QA_OUT=<dir>             where the report goes (default test-results/visual-qa/report)
+ *   QA_OUT=<dir>             where the report goes (default qa/report, ignored by git; under test-results any other Playwright run would wipe it)
  * Findings the owner already accepted are listed in `qa/accepted.json` and reported apart, not as new.
  */
 import { test, type Page } from '@playwright/test';
@@ -14,7 +14,7 @@ import { api, install, nowLocal, openSettings, resetServer, seed } from '../e2e/
 import { measurePage, type Finding } from './measure';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const OUT = resolve(process.env.QA_OUT ?? resolve(HERE, '../test-results/visual-qa/report'));
+const OUT = resolve(process.env.QA_OUT ?? resolve(HERE, 'report'));
 const only = (process.env.QA_VIEWS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
 type Accepted = { view?: string; kind: string; where: string; why: string };
 const accepted: Accepted[] = JSON.parse(readFileSync(resolve(HERE, 'accepted.json'), 'utf8'));
@@ -41,6 +41,7 @@ const VIEWS: [string, (page: Page) => Promise<unknown>][] = [
 const PASSES = [
   { pass: 'day', night: 'never', height: 852 },
   { pass: 'night', night: 'always', height: 852 },
+  { pass: 'h700', night: 'never', height: 700 },
   { pass: 'h560', night: 'never', height: 560 },
 ] as const;
 
@@ -190,12 +191,12 @@ test('visual QA', async ({ page, request }) => {
   lines.splice(3, 0, 'New findings by kind: ' + ([...kinds].map(([k, n]) => `${k} ${n}`).join(', ') || 'none'), '');
   lines.push('## Design-wide (once per run: a colour, a size or a control used in many places)');
   for (const [k, w] of Object.entries(wide).sort((a, b) => b[1].views.size - a[1].views.size))
-    lines.push(`- **${k}** in ${w.views.size} view(s), e.g. ${[...w.examples].map((e) => `\`${e}\``).join('; ')}`);
+    lines.push(`- **${k}** in ${w.views.size} view(s) (${[...new Set([...w.views].map((v) => v.split('/')[1]))].join(', ')}), e.g. ${[...w.examples].map((e) => `\`${e}\``).join('; ')}`);
   writeFileSync(resolve(OUT, 'report.md'), lines.join('\n'));
   writeFileSync(resolve(OUT, 'report.json'), JSON.stringify(report, null, 1));
 
   // one sheet of every view by day and night, scaled down, to look at as a whole
-  const tiles = Object.entries(report).flatMap(([view, rows]) => rows.filter((r) => r.shot && r.pass !== 'h560').map((r) => ({ label: `${view} · ${r.pass}`, file: resolve(OUT, r.shot) })));
+  const tiles = Object.entries(report).flatMap(([view, rows]) => rows.filter((r) => r.shot && (r.pass === 'day' || r.pass === 'night')).map((r) => ({ label: `${view} · ${r.pass}`, file: resolve(OUT, r.shot) })));
   const html = `<body style="margin:0;background:#555;font:12px system-ui;color:#fff;display:flex;flex-wrap:wrap;gap:8px;padding:8px;width:${6 * 206}px">${tiles
     .map((t) => `<figure style="margin:0;width:198px"><figcaption>${t.label}</figcaption><img style="width:198px" src="data:image/png;base64,${readFileSync(t.file).toString('base64')}"></figure>`)
     .join('')}</body>`;

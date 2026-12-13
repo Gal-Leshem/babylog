@@ -186,13 +186,14 @@ export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onOpenTummy,
       disabled={locked || held === kind}
       onClick={() => press(kind, () => quickLog(kind))}
     >
-      {isNext(kind) && (
-        // (owner) clearer than the frame alone
-        <span class="nexttag" data-testid="next-tag">
-          הנקה הבאה
-        </span>
-      )}
       <span class="inner">
+        {isNext(kind) && (
+          // (owner) clearer than the frame alone; inside .inner so that on short screens it can hang just above the icon
+          // (styles.css, visual QA 13 Dec) without moving it
+          <span class="nexttag" data-testid="next-tag">
+            הנקה הבאה
+          </span>
+        )}
         <span class="ico">
           <Emo s={KIND_ICON[kind]} v={kindVariant(kind)} />
         </span>

@@ -75,6 +75,9 @@ is reviewed against every skill that owns the file.
   made "90 ml", a bottle nobody gave).
 
 ## Owner decisions in force (newest first; history in `docs/CHANGELOG.md`, F15-F18 rounds in `docs/BACKLOG.md`)
+- (owner, 13 Dec) Small heights (700, 560) are left to the visual QA's recommendation; the owner looks at 852. Built: one
+  line for the icons of a Home row (the "הנקה הבאה" tag hangs above the icon inside `.inner`, the medicines button keeps an
+  empty line for tummy time's dots; `e2e/soft.spec.ts`); the event form scrolling at 560 accepted (`qa/accepted.json`).
 - (owner, 13 Dec) Titles and notes OUTSIDE the rounded cards keep their small inset from the cards' edge (2 to 6 px; it suits
   the soft corners): not to be lined up flush. Only lines INSIDE one card share one start line (the Summary fix).
 - Medicines are "תוספים ותרופות" (owner, 13 Dec) in every title (Home, window, Settings, the screen, Summary, History filter,
@@ -165,6 +168,8 @@ is reviewed against every skill that owns the file.
   page (box and text ink via a Range) before changing; a drawing's width inside its circle also changes the gap the eye sees.
 - (13 Dec, CI only) A motion test read a new row's animation after several expects and found its 1 s class gone -> a class
   that lasts a moment is read when it appears (MutationObserver, as `watchMoves` in `e2e/motion.spec.ts`), never later.
+- (13 Dec) Each Home button centres its own contents, so an extra in one (a tag, dots) moves its icon off the row ->
+  an extra stays out of the centred column, or its neighbours keep the same space; checked at 852 / 700 / 560.
 - The phone stored question states but did not read them back -> unit-test the round trip of anything stored.
 
 ## Verify

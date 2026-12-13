@@ -4,5 +4,11 @@
     "kind": "start line",
     "where": "[day-summary] p.muted",
     "why": "(owner, 13 Dec) titles and notes outside the cards keep their small inset; seen in a before/after and kept"
+  },
+  {
+    "view": "event-form",
+    "kind": "window scrolls",
+    "where": "event-form",
+    "why": "(owner left 560 high to the QA's recommendation, 13 Dec) at 560 high only the optional note is below the fold; the save, cancel and delete buttons stay in view and the window scrolls. Fitting it would need smaller buttons"
   }
 ]

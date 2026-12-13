@@ -362,6 +362,33 @@ test('nursing, diaper and sleep buttons are all one size, at every height; medic
   }
 });
 
+// (visual QA, 13 Dec 2026; the owner left the small heights to its recommendation) a tile's own extra (the "הנקה הבאה" tag,
+// tummy time's dots) moved its icon 6 to 10 px off the icons beside it, as each tile centres its own contents
+test('the icons of one button row stand on one line: the next tag and the tummy dots move no icon, at every height', async ({ page, request }) => {
+  await api(request, { action: 'settings', set: { tummy: { on: true, goal: 3 }, feeding: { breast: true, expressed: true, formula: true, expressedMl: 60, formulaMl: 90 },
+    medicines: [{ id: 'vitamin_d', name: 'ויטמין D', icon: '☀️', schedule: 'daily' }, { id: 'm1', name: 'ברזל', icon: '🍓', schedule: 'daily' }] } });
+  await seed(request, [{ type: 'feed', detail: 'left', start: nowLocal(-40), end: nowLocal(-25) }, { type: 'activity', detail: 'tummy:5', start: nowLocal(-60) }]);
+  await install(page);
+  await expect(page.getByTestId('next-tag')).toBeVisible();
+  await expect(page.getByTestId('tummy-dots')).toBeVisible();
+  const box = (sel: string) => page.locator(sel).first().evaluate((e) => { const r = e.getBoundingClientRect(); return { t: r.top, b: r.bottom, m: (r.top + r.bottom) / 2 }; });
+  for (const mode of ['never', 'always'] as const) {
+    await theme(page, mode);
+    for (const [w, h] of [[393, 852], [393, 700], [375, 667], [393, 560], [360, 560]] as const) {
+      await page.setViewportSize({ width: w, height: h });
+      const at = `${mode} ${w}x${h}`;
+      const icons = await Promise.all(['btn-bottle', 'btn-feed_left', 'btn-feed_right'].map((id) => box(`[data-testid=${id}] .ico`)));
+      for (const i of icons) expect.soft(Math.abs(i.m - icons[0]!.m), `${at}: the feed row's icons on one line`).toBeLessThan(1);
+      const [meds, tummy] = [await box('[data-testid=btn-meds-icons]'), await box('[data-testid=open-tummy] .ico')];
+      expect.soft(Math.abs(meds.m - tummy.m), `${at}: the medicines and tummy icons on one line`).toBeLessThan(1);
+      const [tile, tag, ico] = [await box('[data-testid=btn-feed_right]'), await box('[data-testid=next-tag]'), icons[2]!];
+      expect.soft(tag.t >= tile.t && tag.b <= ico.t + 0.5, `${at}: the tag inside its button, above the icon`).toBe(true);
+      const [tt, dots, lbl] = [await box('[data-testid=open-tummy]'), await box('[data-testid=tummy-dots]'), await box('[data-testid=open-tummy] .lbl')];
+      expect.soft(dots.t >= lbl.b - 0.5 && dots.b <= tt.b, `${at}: the dots under the label, inside the button`).toBe(true);
+    }
+  }
+});
+
 // (owner, 7 Dec 2026) "הנקה הבאה" must be easy to see at a glance: the side to nurse next stands out from the other side
 test('the side to nurse next stands out at a glance: a stronger shade, a thick ring, a filled tag, by day and at night', async ({ page, request }) => {
   await seed(request, [{ type: 'feed', detail: 'right', start: nowLocal(-40) }]);

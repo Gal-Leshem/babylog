@@ -1625,3 +1625,18 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   same card in the windows and Settings sections; on Home at 560 high the feed buttons' icons and the medicine and tummy icons
   are not on one row (6 to 6.5 px); the event form at 560 high hides 68 px below the fold; the muted grey is 3.5:1 (4.5
   wanted), some labels are 9 to 10 px, chips 29 px high.
+
+## 13 December 2026: visual QA round 1, Home's icons on one line (owner left small heights to the recommendation)
+- **(owner)** The owner said the small heights (700 / 560) go by the visual QA's recommendation. Built: every row of Home
+  buttons has its icons on one line. The "הנקה הבאה" tag stood in the button's centred column on short screens and pushed
+  that icon 6.5 to 10.5 px below its neighbours; it now sits inside `.inner` and, on short screens, hangs just above the icon
+  (`Home.tsx`, `styles.css`). Tummy time's dots lifted its icon 6 to 8.5 px above the medicines' (at every height, 852
+  included): the medicines button keeps an empty line of the dots' height under its label.
+- The event form at 560 high hides only the optional note below its fold (the buttons stay in view): accepted, no change.
+- Test: `e2e/soft.spec.ts` "the icons of one button row stand on one line" (852, 700, 667, 560 at two widths, day and
+  night; failed by 6 to 10.5 px before). Full suite 370 passed, the Home specs with `MOCK_DELAY=250`.
+- The QA run missed the 852 and 700 cases (its row window was 8 px, and it had no 700 pass): it now compares tiles of one
+  height up to 24 px and runs at 700 too; its report moved to `qa/report/` (another Playwright run wiped `test-results/`),
+  and the design-wide list says which passes each item came from.
+- Items 1 and 4 shown to the owner as before / after sheets (waiting): labels on one line with the paragraphs in a card; a
+  darker day grey and 11 px labels.

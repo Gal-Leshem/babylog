@@ -141,7 +141,11 @@ export function measurePage(): Finding[] {
       const ca = (a.l + a.r) / 2, cb = (b.l + b.r) / 2, ma = (a.t + a.b) / 2, mb = (b.t + b.b) / 2;
       const wa = a.r - a.l, wb = b.r - b.l;
       const column = ka === kb && Math.abs(ca - cb) < 8 && Math.abs(ma - mb) < 160 && !sameLine(a, b); // a list: one card
-      const row = (ka === kb || siblings) && sameLine(a, b) && Math.abs(ma - mb) < 8; // a row: one card, or cards side by side
+      // a row: one card, or cards side by side; tiles of one height side by side (Home's buttons) up to 24 px apart, as their
+      // contents are centred each on its own (a tag or dots in one tile moved its icon 8 to 10 px, past the 8 px window)
+      const kr = ka.getBoundingClientRect(), kq = kb.getBoundingClientRect();
+      const level = siblings && Math.abs(kr.top - kq.top) < 1 && Math.abs(kr.bottom - kq.bottom) < 1;
+      const row = level ? Math.abs(ma - mb) < 24 : (ka === kb || siblings) && sameLine(a, b) && Math.abs(ma - mb) < 8;
       if (column && Math.abs(ca - cb) >= 0.75)
         out.push({ kind: 'icon column', where: `${name(a.el)} | ${name(b.el)}`, detail: `centres ${r2(Math.abs(ca - cb))} px apart across`, box: box(a, b) });
       if (row && Math.abs(ma - mb) >= 0.75)

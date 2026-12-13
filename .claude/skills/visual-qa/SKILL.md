@@ -23,9 +23,9 @@ QA_VIEWS=summary,settings-family npx playwright test --config qa/playwright.conf
 - It is a measuring run, not a test: it never fails on findings and lives outside `e2e/`, so the pipeline never runs it.
   It uses the same mock servers (ports 8787 to 8790): never at the same time as another Playwright run.
 - It seeds a realistic day (feeds, a bottle, diapers, sleeps, a dose, tummy time, a note; every feature switched on), opens
-  each view in `VIEWS` (Home, every window, History, Summary's three tabs, every Settings section, People, Sitter) in three
-  passes: `day` (393 x 852), `night` (night mode always on), `h560` (393 x 560, the small-phone layout).
-- Report in `test-results/visual-qa/report/` (`QA_OUT` moves it): `report.md` (each finding once, numbered per view, with the
+  each view in `VIEWS` (Home, every window, History, Summary's three tabs, every Settings section, People, Sitter) in four
+  passes: `day` (393 x 852), `night` (night mode always on), `h700` (393 x 700) and `h560` (393 x 560, the small phone).
+- Report in `qa/report/` (ignored by git; `QA_OUT` moves it): `report.md` (each finding once, numbered per view, with the
   passes it showed in), `report.json`, `<view>-<pass>.png` with numbered red frames on the findings, and `sheet.png` (every
   view, day and night, side by side) for the eye pass.
 - A long screen is measured whole: the page itself never scrolls (`.main` does), so the run grows the viewport by the
@@ -37,7 +37,8 @@ Alignment is measured against the right edge (RTL: lines START on the right).
   are one finding with a frame on each ink involved. Below 0.75 px is the same line; above 6 px is a deliberate indent. Inside
   a card text and icons are compared together (one start line, the owner's Summary rule); outside cards only like with like.
 - **icon column / icon row / icon size**: icons in one card (or sibling cards of one kind) whose edges, middles or sizes
-  differ by a little (0.75 to 8 px between centres; sizes 1 to 6 px). Only icons in the same layer (screen, window, tabs).
+  differ by a little (0.75 to 8 px between centres; sizes 1 to 6 px; up to 24 px for tiles of one height side by side, like
+  Home's buttons, which each centre their own contents). Only icons in the same layer (screen, window, tabs).
 - **icon middle**: an icon whose middle is 2.5 to 12 px off the middle of the text block beside it (a title and its subtitle
   count as one block); also icon-to-text gaps that differ within one list.
 - **cut off / off screen / overlap**: text clipped by its box (ellipsis or overflow), content outside the viewport, inks
@@ -89,11 +90,17 @@ decision as its `why`), or noise of the measure (fix `qa/measure.ts` so it stops
   send contrast, tiny text and small targets to one design-wide section.
 - (13 Dec) `skills-check` gave `qa/` to features: the guide checker reads only paths under the folders it knows -> a new
   top folder goes into `ROOTS` in `scripts/skills-lib.ts` (tested in `tests/skills.test.ts`).
+- (13 Dec) The report sat under `test-results/`, and the next Playwright run (any spec) wiped it -> it lives in `qa/report/`.
+- (13 Dec) The row check looked only within 8 px, and there was no 700 pass: Home's tummy icon 8.5 px off at 852 and the
+  tagged feed icon 10.5 px off at 700 went unseen -> tiles of one height side by side are compared up to 24 px; four passes.
 - `qa/` runs under the package's ES modules: `import.meta.url`, never `__dirname`.
 
 ## Open
-- First findings (13 Dec), proposed to the owner, waiting for decisions: small headings and field labels 2 px inside the
-  paragraph in the same card (windows and Settings sections); Home at 560 high: the feed and medicine icons not on one row;
-  the event form at 560 high hides 68 px below the fold; the muted grey at 3.5:1 contrast, 9 to 10 px labels, 29 px chips.
+- Round 1 (13 Dec), waiting for the owner on the before / after sheets: (1) labels and small headings 2 px inside the
+  paragraphs of the same card (windows and Settings sections; proposal: all on one line, `margin-inline: 0` for `.sheet .fl`,
+  `.sect h3`, `.sect .fl`, `.pnote`); (4) the day's muted grey `#8c8698` -> `#6e687d` (4.5:1 on every surface), 9 to 10 px
+  labels to 11 px; kept on purpose: night colours (dim by design), the kinds' tones, the 29 px chips (room at 560 high).
+- Done in round 1 (owner left the small heights to the recommendation): Home's icons on one line in every row; the event form
+  at 560 high scrolls (accepted).
 
-Last reviewed: 13 December 2026 (created: the measuring run, its proof against the Summary misalignment, first sweep).
+Last reviewed: 13 December 2026 (round 1: the 700 pass, the row check for tiles; before it: created, proof, first sweep).

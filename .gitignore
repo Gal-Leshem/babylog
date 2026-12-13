@@ -13,3 +13,4 @@ playwright-report/
 .ci-logs/
 .pages-tmp/
 .clasp.json
+qa/report/

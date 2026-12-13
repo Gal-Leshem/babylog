@@ -882,7 +882,11 @@ html[data-theme='night'] .big.sleep.asleep .ico { background: color-mix(in srgb,
   html:not([data-look='old']) .feedrow .big { padding: 3px; }
   html:not([data-look='old']) .feedrow .big .inner { padding-top: 0; }
   html:not([data-look='old']) .feedrow .big .ico { min-width: 28px; height: 28px; font-size: 15px; }
-  html:not([data-look='old']) .big .nexttag { position: static; transform: none; font-size: 9.5px; padding: 1px 6px; margin-bottom: 1px; }
+  html:not([data-look='old']) .big .nexttag { font-size: 9.5px; padding: 1px 6px; }
+  /* (visual QA, 13 Dec) the tag stood in the column and pushed its icon 6 to 10 px below the icons beside it: now it sits
+     just above the icon, out of the column, so the icon and label centre as in the other buttons */
+  html:not([data-look='old']) .feedrow .big .inner { position: relative; }
+  html:not([data-look='old']) .feedrow .big .nexttag { position: absolute; top: auto; bottom: calc(100% + 1px); margin: 0; }
 }
 @container (max-height: 72px) {
   html:not([data-look='old']) .feedrow .big { padding: 2px; font-size: 13px; line-height: 1.1; }
@@ -893,6 +897,12 @@ html[data-theme='night'] .big.sleep.asleep .ico { background: color-mix(in srgb,
 
 /* (owner, F24) tummy time's dots under its label, in its teal */
 html:not([data-look='old']) .big .tdots { font-size: 10px; letter-spacing: 3px; color: var(--k); }
+/* (visual QA, 13 Dec) tummy time's dots (or "N היום") lifted its icon 6 to 9 px above the medicines' icon beside it: the
+   medicines button keeps an empty line of the same height under its label (a flex item, so it gets the same gap), and both
+   centre their icon alike */
+html:not([data-look='old']) .big .tcount { line-height: 1; }
+html:not([data-look='old']) .row1.two:has(.t-tummy .tdots) .t-meds:not(.done)::after { content: ''; flex: none; height: 10px; }
+html:not([data-look='old']) .row1.two:has(.t-tummy .tcount) .t-meds:not(.done)::after { content: ''; flex: none; height: 13px; }
 /* (owner, F24) "הוספה בדיעבד": a white button the width of the screen, the "+" in a lilac circle */
 html:not([data-look='old']) .lrow { display: grid; grid-template-columns: 1fr; background: var(--surface); border-radius: 18px; box-shadow: var(--soft-shadow); }
 html:not([data-look='old']) .lrow .link { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 10px; color: var(--fg); font-size: 15px; font-weight: 600; }
