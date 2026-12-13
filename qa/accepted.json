@@ -1,0 +1,8 @@
+[
+  {
+    "view": "summary-day",
+    "kind": "start line",
+    "where": "[day-summary] p.muted",
+    "why": "(owner, 13 Dec) titles and notes outside the cards keep their small inset; seen in a before/after and kept"
+  }
+]

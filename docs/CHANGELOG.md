@@ -1607,3 +1607,21 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
 - A sweep of every screen after the fix (measured start lines in and around every card): inside the cards no other gap; the
   cards all start on one line. Titles and notes outside the cards start 2 to 6 px inside it, differently per screen; a
   flush version was shown to the owner, who chose **(owner)** to keep the small inset: it suits the rounded cards. No change.
+
+## 13 December 2026: a visual QA skill (owner)
+- **(owner)** The owner asked for a skill that goes over new screens and changes before the owner sees them: misalignment
+  (text against text, icon against icon), anything unclear or unpleasant, with proposals. New skill `.claude/skills/visual-qa/`
+  and a measuring run in `qa/` (`npx playwright test --config qa/playwright.config.ts`, about a minute): it seeds a full day,
+  opens 19 views (Home, every window, History, Summary's tabs, every Settings section, People, Sitter) by day, by night and
+  560 high, measures start lines inside and around every card, icon columns, rows, sizes and middles, cut-off, hidden and
+  overlapping content, and design-wide contrast, tiny text and small targets; writes `report.md` and screenshots with
+  numbered frames on each finding, and one sheet of every view for the eye pass. Outside `e2e/`: the pipeline never runs it.
+- Proven against the owner's own case: with the Summary fix (above) undone it flags the four Summary cards ("two start lines
+  4 px apart"); with it, nothing. The owner's decision on insets outside the cards is in `qa/accepted.json`.
+- `scripts/skills-lib.ts` knows the `qa/` folder (the guides' path check and `skills-check` ownership;
+  `tests/skills.test.ts`, failed without it). `CLAUDE.md`: the skill in the list and in the routine; the features skill
+  runs it before any screenshot reaches the owner.
+- First sweep, proposed to the owner, nothing built: small headings and field labels start 2 px inside the paragraphs of the
+  same card in the windows and Settings sections; on Home at 560 high the feed buttons' icons and the medicine and tummy icons
+  are not on one row (6 to 6.5 px); the event form at 560 high hides 68 px below the fold; the muted grey is 3.5:1 (4.5
+  wanted), some labels are 9 to 10 px, chips 29 px high.

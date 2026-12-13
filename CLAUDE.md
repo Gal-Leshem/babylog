@@ -14,6 +14,8 @@ work to agents, and closes every task with the `close-task` skill.
   - `features`: everything a parent sees: screens, wording, insights, medicines, bottles, sleep, Siri phrases (the fallback owner).
   - `performance`: the sync engine, the server's request path, the quota, sync logs and timings.
   - `families`: other families' servers, the families job, admin key, usage totals.
+  - `visual-qa`: measures every screen (day, night, 560 high) for misalignment, cut-off text, contrast and small targets, then
+    an eye pass and proposals; run it on every visual change and new screen BEFORE the owner sees screenshots.
 - **Agents** (`.claude/agents/`), for work with a clear end that needs no decision from the owner on the way:
   - `perf-analyst`: reads one sync log or TIMING table against the baseline (read-only).
   - `change-reviewer`: reviews a diff against every skill it touches before pushing (read-only).
@@ -39,7 +41,7 @@ work to agents, and closes every task with the `close-task` skill.
 ## The routine for every change (details in the resume prompt of `docs/PROGRESS.md`)
 Small step -> a regression test that fails without the change (break the fix once to prove it; check the broken build still
 compiles) -> `npm test`, `npm run typecheck`, `npm run build && npx playwright test --trace off` (also `MOCK_DELAY=250` for timing,
-heights 852 / 700 / 560 for layout) -> commit -> fetch and merge `origin/dev` -> push to `dev` -> `bash scripts/ship.sh <sha7>` in the
+heights 852 / 700 / 560 for layout; a change a parent sees also runs the `visual-qa` measuring run on its views) -> commit -> fetch and merge `origin/dev` -> push to `dev` -> `bash scripts/ship.sh <sha7>` in the
 background -> live site serves the commit, "LIVE TEST PASSED", "prod server deployed" -> `close-task`.
 
 ## Rules for every task

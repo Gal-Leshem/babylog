@@ -22,7 +22,7 @@ export interface DomainSkill {
   fallback: boolean;
 }
 
-const ROOTS = ['src/', 'scripts/', 'docs/', 'tests/', 'e2e/', 'apps-script/', '.github/', '.claude/', 'public/'];
+const ROOTS = ['src/', 'scripts/', 'docs/', 'tests/', 'e2e/', 'apps-script/', '.github/', '.claude/', 'public/', 'qa/'];
 const TOP = new Set(['CLAUDE.md', 'README.md', 'families.json', 'index.html', 'package.json', 'playwright.config.ts', 'vite.config.ts']);
 
 export function guideFiles(root = '.'): string[] {

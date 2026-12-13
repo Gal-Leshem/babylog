@@ -31,6 +31,7 @@ is reviewed against every skill that owns the file.
 
 ## How a feature is made (owner's rule)
 1. Research, then a proposal; for anything visual, mockups as screenshots of the real app (day, night, 360 x 560).
+   Before any screenshot reaches the owner, the `visual-qa` skill's measuring run and eye pass go over the views it shows.
 2. Wait for the owner's decisions; write them in `docs/BACKLOG.md` marked **(owner)** before building.
 3. Build in small steps, each with a regression test proven to fail without it (see the routine in `CLAUDE.md`).
 4. A fix from daily use goes before any feature (Track 1 in `docs/BACKLOG.md`).

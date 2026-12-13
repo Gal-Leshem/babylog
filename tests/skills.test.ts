@@ -32,6 +32,14 @@ describe('skills-lib', () => {
     expect(pathRefs('`src/server/core.ts:120` and `docs/ARCHITECTURE.md#sync`')).toEqual(['src/server/core.ts', 'docs/ARCHITECTURE.md']);
   });
 
+  it('knows the visual QA folder, so its skill owns it (and a renamed file there is caught)', () => {
+    expect(pathRefs('`qa/` and `qa/measure.ts`')).toEqual(['qa/', 'qa/measure.ts']);
+    const qa = domainSkills(readGuides()).find((s) => s.name === 'visual-qa');
+    expect(qa?.owns).toContain('qa/');
+    const by = skillsFor(['qa/measure.ts'], domainSkills(readGuides()));
+    expect([...by.keys()]).toEqual(['visual-qa']);
+  });
+
   it('reports a path that does not exist', () => {
     const g = [{ path: 'x.md', text: 'uses `src/gone.ts` and `src/here.ts`' }];
     expect(deadRefs(g, (p) => p === 'src/here.ts')).toEqual([{ guide: 'x.md', ref: 'src/gone.ts' }]);
