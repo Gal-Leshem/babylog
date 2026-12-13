@@ -74,6 +74,8 @@ is reviewed against every skill that owns the file.
   made "90 ml", a bottle nobody gave).
 
 ## Owner decisions in force (newest first; history in `docs/CHANGELOG.md`, F15-F18 rounds in `docs/BACKLOG.md`)
+- (owner, 13 Dec) Titles and notes OUTSIDE the rounded cards keep their small inset from the cards' edge (2 to 6 px; it suits
+  the soft corners): not to be lined up flush. Only lines INSIDE one card share one start line (the Summary fix).
 - Medicines are "תוספים ותרופות" (owner, 13 Dec) in every title (Home, window, Settings, the screen, Summary, History filter,
   visit report; with tummy "תוספים, תרופות ופעילויות"): supplements first, never "illness". The category's icon is the
   `supplements` variant of 💊 (a dropper, drawn later; the capsule until then and for a chosen medicine).

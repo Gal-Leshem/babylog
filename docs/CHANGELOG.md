@@ -1604,3 +1604,6 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   easing-in class 1 s, and on a slow runner the expects before the read took longer. The test now records each row's motion
   the moment it gets the class (a MutationObserver); it failed with the old late read under a forced 6 s delay, and with the
   row's motion removed from `motion.css`.
+- A sweep of every screen after the fix (measured start lines in and around every card): inside the cards no other gap; the
+  cards all start on one line. Titles and notes outside the cards start 2 to 6 px inside it, differently per screen; a
+  flush version was shown to the owner, who chose **(owner)** to keep the small inset: it suits the rounded cards. No change.
