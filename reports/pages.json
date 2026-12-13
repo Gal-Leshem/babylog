@@ -1,18 +1,18 @@
 {
   "job": "pages",
   "status": "success",
-  "sha": "dd752b4",
+  "sha": "52461f7",
   "ref": "main",
-  "at": "2026-12-13T11:15:54.951Z",
-  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/49102353460",
+  "at": "2026-12-13T15:29:24.430Z",
+  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/49127526892",
   "logs": {
     "build-app": [
-      "✓ 130 modules transformed.",
+      "✓ 129 modules transformed.",
       "rendering chunks...",
       "computing gzip size...",
       "dist/registerSW.js                                    0.13 kB",
       "dist/manifest.webmanifest                             0.46 kB",
-      "dist/index.html                                       1.77 kB │ gzip:   0.85 kB",
+      "dist/index.html                                       1.77 kB │ gzip:   0.84 kB",
       "dist/assets/tab_history-GUvoGIlc.webp                 3.29 kB",
       "dist/assets/tab_summary-CjdHAlK1.webp                 3.36 kB",
       "dist/assets/balloon-DVoocvL5.webp                     3.41 kB",
@@ -74,14 +74,14 @@
       "dist/assets/rubik-latin-500-normal-1os41rQk.woff2    19.03 kB",
       "dist/assets/rubik-latin-600-normal-7iWW07_k.woff2    19.06 kB",
       "dist/assets/rubik-latin-700-normal-D-tMm-eS.woff2    19.11 kB",
-      "dist/assets/index-BqPXERky.css                       68.02 kB │ gzip:  12.88 kB",
-      "dist/assets/index-JluS3t3H.js                       331.75 kB │ gzip: 102.83 kB",
+      "dist/assets/index-gSen0Ut3.css                       68.12 kB │ gzip:  12.91 kB",
+      "dist/assets/index-CMIuBJKQ.js                       333.05 kB │ gzip: 103.25 kB",
       "",
-      "✓ built in 182ms",
+      "✓ built in 177ms",
       "",
       "PWA v2.0.0",
       "mode      generateSW",
-      "precache  71 entries (718.70 KiB)",
+      "precache  71 entries (720.07 KiB)",
       "files generated",
       "  dist/sw.js",
       "  dist/workbox-9c191d2f.js",
@@ -127,15 +127,15 @@
     ],
     "publish": [
       "+ bash scripts/publish-pages.sh",
-      "published dd752b4 to gh-pages",
+      "published 52461f7 to gh-pages",
       "took 2s"
     ],
     "verify": [
       "+ node scripts/verify-pages.mjs",
-      "attempt 1: serves 78e9d76, waiting for dd752b4",
-      "attempt 2: serves 78e9d76, waiting for dd752b4",
-      "site is live and serves dd752b4",
-      "took 21s"
+      "attempt 1: serves dd752b4, waiting for 52461f7",
+      "attempt 2: serves dd752b4, waiting for 52461f7",
+      "site is live and serves 52461f7",
+      "took 20s"
     ]
   }
 }
