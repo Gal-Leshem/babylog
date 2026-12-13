@@ -1,6 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
-import { EXEMPT_COMMITS, compileDenylist, findLines, isExemptCommit, matches, parseDenylist } from '../scripts/privacy-lib';
+import { EXEMPT_COMMITS, compileDenylist, exemptLines, findLines, isExemptCommit, matches, parseDenylist } from '../scripts/privacy-lib';
 
 const p = (...w: string[]) => compileDenylist(w);
 
@@ -100,6 +101,30 @@ describe('privacy check script', () => {
       expect(why.length).toBeGreaterThan(20);
     }
     expect(isExemptCommit('b366d5ac')).toBe(false);
+  });
+
+  // (owner, 13 Dec 2026) the copyright line of LICENSE may hold the owner's name; the words are read from that line at run
+  // time, so they are never written here.
+  it('exempts only the copyright line of LICENSE: with the exemption off, its words fail there', () => {
+    const lines = readFileSync('LICENSE', 'utf8').split('\n');
+    const n = lines.findIndex((l) => l.startsWith('Copyright (c)')) + 1;
+    const holder = /^Copyright \(c\) \d{4} (.+)\. All rights reserved\.$/.exec(lines[n - 1] ?? '')?.[1] ?? '';
+    const words = holder.split(' ').filter((w) => w.length > 2);
+    expect(words.length).toBeGreaterThan(0);
+    expect(run({ PRIVACY_DENYLIST: words.join('\n') }).code).toBe(0);
+    const off = run({ PRIVACY_DENYLIST: words.join('\n'), PRIVACY_NO_EXEMPT: '1' });
+    expect(off.code).toBe(1);
+    expect(off.out).toContain(`LICENSE:${n}`);
+    expect(words.some((w) => off.out.includes(w))).toBe(false);
+  });
+
+  it('the LICENSE exemption is one copyright line of the root LICENSE, nothing else', () => {
+    const text = ['Title', 'Copyright (c) 2026 Someone. All rights reserved.', 'Someone again', 'Copyright (c) 2026 Other. All rights reserved.'].join('\n');
+    expect([...exemptLines('LICENSE', text)]).toEqual([2]);
+    expect(exemptLines('docs/LICENSE', text).size).toBe(0);
+    expect(exemptLines('README.md', text).size).toBe(0);
+    expect(exemptLines('LICENSE', 'Copyright (c) 2026 Someone, and more').size).toBe(0);
+    expect(findLines(text, compileDenylist(['Someone', 'Other']), exemptLines('LICENSE', text))).toEqual([3, 4]);
   });
 
   it('fails without revealing the word', () => {

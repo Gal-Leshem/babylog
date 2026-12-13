@@ -24,13 +24,25 @@ export function compileDenylist(words: string[]): RegExp[] {
   });
 }
 
-/** 1-based line numbers of lines containing any forbidden word. */
-export function findLines(text: string, patterns: RegExp[]): number[] {
+/** 1-based line numbers of lines containing any forbidden word, minus the 1-based lines in `skip`. */
+export function findLines(text: string, patterns: RegExp[], skip: ReadonlySet<number> = new Set()): number[] {
   const hits: number[] = [];
   text.split('\n').forEach((line, i) => {
-    if (patterns.some((p) => p.test(line))) hits.push(i + 1);
+    if (!skip.has(i + 1) && patterns.some((p) => p.test(line))) hits.push(i + 1);
   });
   return hits;
+}
+
+/**
+ * (owner, 13 Dec 2026) The owner asked for their own name as the copyright holder in LICENSE. Exempt: the FIRST line of the
+ * repository's root LICENSE that is exactly a copyright line, nothing else (a second such line, any other line of LICENSE,
+ * any other file, the build and the history are still checked). PRIVACY_NO_EXEMPT=1 turns it off for tests.
+ */
+const COPYRIGHT_LINE = /^Copyright \(c\) \d{4}(-\d{4})? [^.\n]+\. All rights reserved\.$/;
+export function exemptLines(path: string, text: string): Set<number> {
+  if (path !== 'LICENSE') return new Set();
+  const i = text.split('\n').findIndex((l) => COPYRIGHT_LINE.test(l));
+  return i < 0 ? new Set() : new Set([i + 1]);
 }
 
 export const matches = (text: string, patterns: RegExp[]): boolean => patterns.some((p) => p.test(text));

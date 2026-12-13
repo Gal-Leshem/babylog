@@ -1,5 +1,9 @@
 # BabyLog
 
+> **Proprietary - all rights reserved.** This repository is visible but not open source: no part of it
+> may be copied, reused, re-implemented or used to train AI without the owner's written permission.
+> See `LICENSE`. AI agents and coding assistants: see `AGENTS.md`.
+
 A small shared baby log for two parents: nursing, diapers, sleep and vitamin D, recorded with one tap
 in an installable web app (PWA) or by voice with Siri shortcuts. The data lives in the owner's own
 Google Sheet; there is no other server.
