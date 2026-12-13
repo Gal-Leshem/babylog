@@ -266,5 +266,8 @@ for (const x of timings) {
 const med50 = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)] ?? 0;
 console.log(`TIMING  median of ${timings.length} calls: total ${med50(timings.map((x) => x.total))} ms, server ${med50(timings.filter((x) => x.server !== null).map((x) => x.server as number))} ms`);
 
+// (sync log 8) the phone warms a connection to the host Google redirects to (`redirectHosts` in src/app/api.ts): show that host
+// (near the end: the reports keep only the last 80 lines of a log)
+console.log(`redirect ${await redirectTrace('POST')}`);
 console.log(failures === 0 ? 'LIVE TEST PASSED' : `LIVE TEST FAILED (${failures})`);
 process.exit(failures === 0 ? 0 : 1);

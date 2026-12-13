@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { NetworkError, callWithSecond, timedOut } from '../src/app/api';
+import { NetworkError, callWithSecond, redirectHosts, timedOut, warmConnections } from '../src/app/api';
 
 // (owner, 9 Dec 2026) a sync log showed four requests stuck for 10 to 20 s while every request around them answered in 1.5 s:
 // a request with no answer after a few seconds goes out a second time, and the first answer is taken.
@@ -94,5 +94,41 @@ describe('a second request when the first has no answer', () => {
     expect(timedOut(e)).toBe(true);
     expect(calls).toHaveLength(1);
     expect(r.seconds()).toBe(0);
+  });
+});
+
+// (owner, sync log 8, an experiment) Google answers every request with a redirect to another host: the phone is told to open
+// that connection at an opening or a return, while the first request runs.
+describe('warming the connection to the redirect host', () => {
+  type FakeLink = { rel: string; href: string; crossOrigin: string | null; attrs: Record<string, string>; setAttribute(k: string, v: string): void; remove(): void };
+  /** a stand-in for `document`: the links in <head> */
+  function fakeDoc() {
+    const head: FakeLink[] = [];
+    return {
+      head: { appendChild: (l: FakeLink) => head.push(l) },
+      createElement: (): FakeLink => {
+        const l: FakeLink = { rel: '', href: '', crossOrigin: null, attrs: {}, setAttribute: (k, v) => void (l.attrs[k] = v), remove: () => void head.splice(head.indexOf(l), 1) };
+        return l;
+      },
+      querySelectorAll: () => head.filter((l) => l.attrs['data-warm']),
+      links: head,
+    };
+  }
+
+  it('names Google\'s redirect host for a script address, nothing for any other server', () => {
+    expect(redirectHosts('https://script.google.com/macros/s/abc/exec')).toEqual(['https://script.googleusercontent.com']);
+    expect(redirectHosts('http://127.0.0.1:8787/x')).toEqual([]);
+    expect(redirectHosts('not a url')).toEqual([]);
+  });
+
+  it('adds one anonymous preconnect hint, replaced (not piled up) at every opening or return', () => {
+    const doc = fakeDoc();
+    expect(warmConnections(doc, 'https://script.google.com/macros/s/abc/exec')).toBe(1);
+    warmConnections(doc, 'https://script.google.com/macros/s/abc/exec');
+    expect(doc.links).toHaveLength(1);
+    expect(doc.links[0]).toMatchObject({ rel: 'preconnect', href: 'https://script.googleusercontent.com', crossOrigin: 'anonymous' });
+    const other = fakeDoc();
+    expect(warmConnections(other, 'http://127.0.0.1:8787/x')).toBe(0);
+    expect(other.links).toHaveLength(0);
   });
 });

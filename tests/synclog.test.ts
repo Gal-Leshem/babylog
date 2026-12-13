@@ -14,6 +14,12 @@ const tap: SyncLogEntry = {
 };
 
 describe('sync log lines', () => {
+  it('say that a request was cut by the reload into a new version, not "no connection" (owner, sync log 8)', () => {
+    const cut = logLines({ ...tap, why: 'poll', result: 'reload', totalMs: 700, serverMs: null, t: undefined, ops: 0 });
+    expect(cut).toEqual([`${cut[0]!.split(' · ')[0]} · ${cut[0]!.split(' · ')[1]} · בדיקה · 0.7 ש׳ · נקטעה: גרסה חדשה של האפליקציה נטענה · הסנכרון חזר מיד`]);
+    expect(cut[0]).not.toContain('אין חיבור');
+  });
+
   it('name the Events tab lookup and say how much of the server time was not timed (owner, log 3)', () => {
     const lines = logLines(tap);
     expect(lines[1]).toBe('שרת 4.2 ש׳ · רשת וגוגל 1.7 ש׳ · בלי שינוי · 1 נשלחו');

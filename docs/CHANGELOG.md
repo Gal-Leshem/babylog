@@ -1530,3 +1530,19 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   caregiver's name, read-only family, rename in the history, removal, refused codes, an old server); broken builds proved the
   browser tests (the caregiver Settings and the current names). Full suite at normal speed and with `MOCK_DELAY=250`.
 - Left for stage 2: the babysitter (link, 24 hours, welcome screen, 6-hour edits).
+
+## 13 December 2026: sync log 8, a cut request named for what it is, and a warm connection (owner)
+- Sync log 8 read (`REFACTOR_PLAN.md` section 8): an hour open untouched made checks a minute apart and a full list every 30
+  minutes, as built; one timeout where the second request hung with the first; 3% of the daily quota.
+- **(owner)** A request cut by the page reloading into a new version was logged "אין חיבור". The app now tells the engine just
+  before that reload (`engine.reloading()` in `main.tsx`); the request on its way is logged at once as "נקטעה: גרסה חדשה של
+  האפליקציה נטענה · הסנכרון חזר מיד" (result `reload`), and only that request's failure is not logged again (the reviewer
+  caught a first version whose flag silenced every later failure if the reload never came).
+- **(owner, an experiment)** Every request to Google is answered by a redirect to a second host; at each opening and return
+  the app now adds a `preconnect` hint for it (`warmConnections` in `api.ts`, only for a script.google.com address), so the
+  phone can open that connection while the first request runs. Measured only by comparing openings and returns in the next
+  sync logs; to undo, remove the call in `start()`. The live test prints the redirect's hosts (near its end: reports keep
+  the last 80 lines): "redirect POST: 302 -> script.googleusercontent.com/macros/echo | 200" (`dfa7f0a`), the host warmed.
+  Live in `66ad4b1` (LIVE TEST PASSED, pages report success; servers unchanged since ad662a2).
+- No server or API change. Tests: `tests/engine.test.ts`, `tests/synclog.test.ts`, `tests/api.test.ts`,
+  `e2e/update.spec.ts` (each proven to fail with its fix broken; the browser test reproduces "offline" without the fix).

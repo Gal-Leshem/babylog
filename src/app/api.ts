@@ -134,3 +134,46 @@ export function sendAway(ep: Endpoint, req: ApiRequest): boolean {
     return false;
   }
 }
+
+/**
+ * (owner, sync log 8, an experiment) Every request is a POST to the script's address, answered by a redirect to another
+ * Google host where the answer waits (`redirect: 'follow'`): after a long pause the phone opens that second connection only
+ * once the first answer is back. Hinting it at an opening or a return lets the phone open it while the first request runs.
+ * Only Google's own address has such a host; any other server (the test mock) gets no hint.
+ */
+export function redirectHosts(url: string): string[] {
+  try {
+    return new URL(url).host === 'script.google.com' ? ['https://script.googleusercontent.com'] : [];
+  } catch {
+    return [];
+  }
+}
+
+/** the part of `document` used here (the unit tests pass a small stand-in) */
+interface WarmLink {
+  rel: string;
+  href: string;
+  crossOrigin: string | null;
+  setAttribute(name: string, value: string): void;
+}
+export interface WarmDoc<L extends WarmLink> {
+  head: { appendChild(n: L): unknown };
+  createElement(tag: 'link'): L;
+  querySelectorAll(sel: string): ArrayLike<{ remove(): void }>;
+}
+
+export function warmConnections<L extends WarmLink>(doc: WarmDoc<L>, url: string): number {
+  const hosts = redirectHosts(url);
+  if (!hosts.length) return 0;
+  const old = doc.querySelectorAll('link[data-warm]');
+  for (let i = 0; i < old.length; i++) old[i]!.remove();
+  for (const href of hosts) {
+    const link = doc.createElement('link');
+    link.rel = 'preconnect';
+    link.href = href;
+    link.crossOrigin = 'anonymous'; // the requests carry no cookies: a hint without this opens a connection they cannot use
+    link.setAttribute('data-warm', '1');
+    doc.head.appendChild(link);
+  }
+  return hosts.length;
+}

@@ -6,7 +6,7 @@ import { withVitaminD } from '../shared/medicines';
 import type { ApiRequest, ApiResponse } from '../shared/protocol';
 import { addDays, dayStart, localDate } from '../shared/tz';
 import { type BabyEvent, DEFAULT_SETTINGS, type Settings } from '../shared/types';
-import { type Endpoint, type FetchLike, NetworkError, callApi, callWithSecond, sendAway, timedOut } from './api';
+import { type Endpoint, type FetchLike, NetworkError, callApi, callWithSecond, sendAway, timedOut, warmConnections } from './api';
 import type { Config } from './config';
 import { FAMILIES_KEY } from './families';
 import type { KV } from './storage';
@@ -55,7 +55,8 @@ export interface SyncLogEntry {
   /** when the request finished (epoch ms) */
   at: number;
   why: SyncWhy;
-  result: 'ok' | 'offline' | 'timeout' | 'error' | 'auth';
+  /** 'reload' (owner, sync log 8): cut because the page reloaded into a new version of the app, not the network */
+  result: 'ok' | 'offline' | 'timeout' | 'error' | 'auth' | 'reload';
   /** the request itself, as the phone saw it */
   totalMs: number;
   /** the part spent in the server's own code (null: unknown) */
@@ -268,6 +269,10 @@ export class Engine {
   private noAnswer = false;
   /** the running exchange sent a second request */
   private secondSent = false;
+  /** the exchange in flight (for `reloading`) */
+  private running: { seq: number; why: SyncWhy; t0: number } | null = null;
+  /** the exchange `reloading` already logged as cut by the reload: its failure is not logged again (null: none) */
+  private reloadCut: number | null = null;
 
   constructor(opts: EngineOptions) {
     this.storage = opts.storage;
@@ -547,17 +552,19 @@ export class Engine {
     }
     let got = false;
     const t0 = this.stopwatch();
+    this.running = { seq, why, t0 };
     try {
       got = this.legacy ? await this.legacyExchange(ep, mode, seq) : await this.exchange(ep, mode, seq, why);
     } catch (e) {
       if (!(e instanceof NetworkError)) throw e;
-      this.note({ at: this.now(), why, result: timedOut(e) ? 'timeout' : 'offline', totalMs: Math.round(this.stopwatch() - t0), serverMs: null, ...(this.secondSent ? { second: 'none' as const } : {}) });
+      if (seq !== this.reloadCut) this.note({ at: this.now(), why, result: timedOut(e) ? 'timeout' : 'offline', totalMs: Math.round(this.stopwatch() - t0), serverMs: null, ...(this.secondSent ? { second: 'none' as const } : {}) });
       if (seq === this.syncSeq) {
         this.inFlight.clear();
         this.setOffline(e);
         if (this.p.queue.length) this.scheduleRetry();
       }
     } finally {
+      if (this.running?.seq === seq) this.running = null;
       if (seq === this.syncSeq) {
         this.syncing = false;
         this.inFlight.clear();
@@ -973,6 +980,18 @@ export class Engine {
     await this.sync('rev', true, why);
   }
 
+  /**
+   * (owner, sync log 8) The page is about to reload into a new version of the app. The reload cuts a request in flight,
+   * which the log called "אין חיבור" (a network problem that was not one): it is logged now, before the page goes, as cut
+   * by the new version, and the failure that follows is not logged again.
+   */
+  reloading(): void {
+    const r = this.running;
+    if (!r) return;
+    this.reloadCut = r.seq; // only this exchange: should the reload not happen, later failures are logged as usual
+    this.note({ at: this.now(), why: r.why, result: 'reload', totalMs: Math.round(this.stopwatch() - r.t0), serverMs: null });
+  }
+
   /** The sync log, newest first (owner: Settings > advanced > "יומן סנכרון"). */
   syncLog(): SyncLogEntry[] {
     return [...this.log].reverse();
@@ -999,6 +1018,8 @@ export class Engine {
     const resume = () => {
       if (!visible()) return;
       this.lastActive = this.now();
+      const ep = this.endpoint();
+      if (ep && typeof document !== 'undefined') warmConnections<HTMLLinkElement>(document, ep.url); // (sync log 8) the redirect's host, in parallel
       void this.returned();
     };
     const leaving = () => {

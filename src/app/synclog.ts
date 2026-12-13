@@ -12,7 +12,10 @@ const WHY: Record<SyncWhy, string> = {
   manual: 'סנכרן עכשיו',
   touch: 'נגיעה במסך',
 };
-const RESULT: Record<Exclude<SyncLogEntry['result'], 'ok'>, string> = { offline: 'אין חיבור', timeout: 'פג הזמן', error: 'שגיאת שרת', auth: 'מפתח לא תקין' };
+const RESULT: Record<Exclude<SyncLogEntry['result'], 'ok'>, string> = { offline: 'אין חיבור', timeout: 'פג הזמן', error: 'שגיאת שרת', auth: 'מפתח לא תקין',
+  // (owner, sync log 8) the page reloaded into a new version and cut the request
+  reload: 'נקטעה: גרסה חדשה של האפליקציה נטענה · הסנכרון חזר מיד',
+};
 /** where the server spent its time */
 const PART: Record<string, string> = { open: 'פתיחת גיליון', sheet: 'לשונית ושורות', read: 'קריאה', find: 'חיפוש', write: 'כתיבה', settings: 'הגדרות', props: 'מאפיינים', lock: 'נעילה', unlock: 'שחרור נעילה' };
 /** an entry this slow is marked */

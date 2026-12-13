@@ -24,6 +24,7 @@ if ('serviceWorker' in navigator) {
     if (!hadController) return;
     applyWhenAway(document, () => {
       leaveUsage(); // the counts are kept before the page goes
+      engine.reloading(); // (sync log 8) a request the reload cuts is logged as such, not as "אין חיבור"
       markUpdateReload();
       location.reload();
     });
