@@ -110,7 +110,8 @@ export function dateForms(date: string): string[] {
 /** Does the page still carry the date the app shows for it? (Not: the page was probably edited. Information only.) */
 export const dateOnPage = (date: string, text: string): boolean => {
   const t = normalize(text);
-  return dateForms(date).some((f) => t.includes(normalize(f)));
+  // a whole date only: "5 ינואר 2025" is not inside "15 ינואר 2025"
+  return dateForms(date).some((f) => new RegExp(`(^|[^0-9])${normalize(f).replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}($|[^0-9])`).test(t));
 };
 
 export type PageState = 'ok' | 'blocked' | 'broken' | 'unreachable';

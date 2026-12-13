@@ -5,6 +5,7 @@
  *
  * usage: npx tsx scripts/sources-check.ts [--state <file>]
  *   --state  the last run's blocked pages (read) and this run's (written): a page blocked twice in a row fails the run.
+ *            A run by hand counts as a run: right after a first block it fails at once (that page is still blocked).
  * Exit 1 when a quote is missing, a link is broken, or a page was blocked two runs in a row; warnings (a small change of
  * wording, a new page date, a page blocked once) leave it at 0. The output is short: the report keeps its last 80 lines.
  */
@@ -18,15 +19,19 @@ const arg = (name: string): string | undefined => {
 };
 const stateFile = arg('--state');
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** The whole run ends well inside the workflow's 20 minutes, so the state is always written: a page not reached by then is
+ * "unreachable" (a warning, and a failure when it was also blocked last time). */
+const DEADLINE = Date.now() + 10 * 60_000;
 
 async function fetchPage(url: string): Promise<{ status: number; html: string; error?: string }> {
   let last: { status: number; html: string; error?: string } = { status: 0, html: '' };
   for (const wait of [0, 5000, 20000]) {
+    if (wait && Date.now() + wait + 30000 > DEADLINE) break;
     if (wait) await sleep(wait);
     try {
       const res = await fetch(url, {
         redirect: 'follow',
-        signal: AbortSignal.timeout(40000),
+        signal: AbortSignal.timeout(Math.max(1000, Math.min(30000, DEADLINE - Date.now()))),
         headers: { 'user-agent': 'Mozilla/5.0 (compatible; sources-check)', 'accept-language': 'he,en;q=0.8' },
       });
       last = { status: res.status, html: await res.text() };
@@ -52,7 +57,7 @@ async function main() {
   const lines: string[] = [];
 
   for (const [url, src] of pages) {
-    const { status, html, error } = await fetchPage(url);
+    const { status, html, error } = Date.now() < DEADLINE ? await fetchPage(url) : { status: 0, html: '', error: 'the run ran out of time' };
     const text = pageText(html);
     const state = pageState(status, text);
     states.set(url, state);

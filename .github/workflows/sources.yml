@@ -24,7 +24,7 @@ env:
 jobs:
   sources:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20 # the check stops itself after 10 and still writes its state
     permissions:
       contents: write # publishes the sanitized report to the ci-status branch
     steps:

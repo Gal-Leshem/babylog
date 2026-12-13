@@ -88,6 +88,8 @@ describe('the sources check', () => {
     expect(dateOnPage('24.4.2019', '24 April 2019 News release')).toBe(true);
     expect(dateOnPage('11.2024', 'Last updated: November 2024')).toBe(true);
     expect(dateOnPage('16.7.2025', 'עודכן 3 ינואר 2027')).toBe(false);
+    expect(dateOnPage('5.1.2025', 'עודכן 15 ינואר 2025')).toBe(false);
+    expect(dateOnPage('8.9.2026', 'Last Updated 9/8/20261')).toBe(false);
     expect(dateForms('5.1.2025')).toContain('5 ינואר 2025');
   });
   it('tells a bot wall from a broken link', () => {
