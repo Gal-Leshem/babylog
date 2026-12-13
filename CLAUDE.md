@@ -24,6 +24,10 @@ work to agents, and closes every task with the `close-task` skill.
     proposal with the owner's decisions (read-only; several can run at once).
   Brief an agent with the goal, what is already known, and the files; it answers in a fixed format (Answer, Evidence, Not
   verified, Learned, Files touched). Check its findings before acting on them or keeping them (`close-task` step 5).
+- **Reviews sized to the change** (owner, 13 Dec 2026: save tokens): a security review only for changes to keys, codes,
+  roles and permissions, or what the server accepts from a phone; `change-reviewer` for a change that crosses areas or
+  touches the server or the sync engine; a small change inside one screen (wording, layout, a style) needs no agent:
+  its tests and `visual-qa` are enough.
 - **A separate session** only for a large piece that spans several sessions (for example a whole stage of a plan): it loads the
   skill of its area and follows "Sessions in parallel" in `docs/PROGRESS.md`; its lessons come back through `close-task`.
 - **Every task ends with `close-task`**: the changelog entry, the skills it touched re-read and corrected, the traps it met

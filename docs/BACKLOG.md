@@ -5,12 +5,12 @@ Two tracks run side by side: **fixes** (bugs and small annoyances the owner repo
 dev, green CI, main, live version check. Sizes: S = one session, M = one or two sessions, L = several.
 No names or private details here (public repository).
 
-## Summary (12 Dec 2026; the details are in the entries below, which decide)
+## Summary (12 Dec 2026, updated 13 Dec; the details are in the entries below, which decide)
 By how ready each item is. The owner sets the order; the proposed order is below the table.
 
 | Ready | Item | Where it stands | Size |
 |---|---|---|---|
-| In progress | F29 another caregiver | Spec `docs/F29_SPEC.md`. Stage 1 (permanent caregivers) shipped 13 Dec. Next: stage 2, the babysitter (link, 24 hours, welcome screen). | L |
+| Live, waits for daily use | F29 another caregiver | Both stages live 13 Dec (`docs/F29_SPEC.md`): the owner tries a real caregiver and a babysitter link on the phones. | - |
 | In progress, waits for the owner | F28 the family owns its sheet (way A) | Tooling on `dev`; the experiment's steps need the owner's second Google account (`PROGRESS.md`). No ship while the test server is away. | M |
 | Live, waits for daily use | Sync log 7 (a second request when the first is stuck) | The owner's next sync log shows whether it helps. | - |
 | Live, waits for time or use | F12 awake time; F17 "ביקור רופא"; F22 bottle without amount; F27 onboarding; F25 icons; F16 / F8 which questions get used | F12 shows from 3 months once stable (card B only after card A proves itself); F17 after the visits; F27 with the next family; F25's new home-screen icon after the app is added again. | - |
@@ -22,7 +22,7 @@ By how ready each item is. The owner sets the order; the proposed order is below
 | Needs research or a decision | Deletes on one phone (about 1 in 10 entries) | The owner checks whether they are mistaken taps; not urgent. | - |
 | Upkeep | Old session branches (about 20) | Delete only with the owner's yes. | - |
 
-Proposed order: F29; F28 alongside at the owner's pace; consent at install before more families; F21b when there is room.
+Proposed order (13 Dec): F21b next (research first, its own conversation); F28 at the owner's pace; consent at install before more families.
 Declined (do not propose again): F2, F3, F5, F10, F23, an iron preset, a caregiver handoff text, AI chat, an in-app calendar, ads.
 
 ## Track 1: fixes and quality of life

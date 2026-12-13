@@ -1663,3 +1663,13 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
 - Test: `e2e/standards.spec.ts` (one start line on Summary, Visit and Settings; grey at 4.5:1 day and night; no text under
   11 px on Summary and on Home at four heights): each part failed without its CSS. Full suite 372 passed, unit 621,
   `MOCK_DELAY=250` on the Home, Summary and Visit specs.
+
+## 13 December 2026: lighter sessions (owner: "save tokens")
+- `PROGRESS.md` "Where we are" rewritten short (open items only, about 40 lines instead of 150); the old text kept in
+  `docs/archive/where-we-are-to-2026-12-13.md` for search **(owner)**.
+- A session no longer runs the test suites at the start when both `dev` reports are green for its starting commit; it runs
+  them before its own first push ("How to resume" step 3 and the resume prompt) **(owner)**.
+- Reviews sized to the change: a security review only for keys, codes, roles, permissions or what the server accepts from a
+  phone; `change-reviewer` for cross-area, server or sync changes; none for a small change in one screen (`CLAUDE.md`) **(owner)**.
+- `BACKLOG.md` summary: F29 live, F21b next. Old session branches: this environment refuses ref deletes (HTTP 403); the
+  owner deletes them in GitHub.
