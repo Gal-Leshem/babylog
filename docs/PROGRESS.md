@@ -115,9 +115,8 @@ server answers from this build, the site serves it): link `#j=` on one phone, 24
 "· בייביסיטר" in the Settings family line; the owner approved every wording (spec 6.4). Reviewed (change-reviewer and
 security; all fixed, `docs/CHANGELOG.md` 13 Dec). Next: the owner tries a babysitter link on a real phone. F29 is complete.
 **"תוספים ותרופות"** (owner, 13 Dec) live in `ff525c8` (LIVE TEST PASSED; servers unchanged): every medicines title, the
-same order in Summary, History and the visit report. Waiting for the owner: the dropper icon `supplements` (brief in
-`docs/design/icons/STYLE-PROMPT.md` batch 7); when it arrives, put it in `docs/design/icons/batch7/` and run
-`scripts/icons-build.ts` (the variant picks it up by itself).
+same order in Summary, History and the visit report. The category's dropper icon (batch 7, the compact one with a drop,
+owner's choice) shipped after it.
 
 Next up: nothing else in progress. **F21 tummy time** is live (30 Nov): off until the owner turns it on in Settings > "פעילות"
 (shared by both phones; goal and icon there); decisions and what is not in this version in `docs/BACKLOG.md` F21; F21b

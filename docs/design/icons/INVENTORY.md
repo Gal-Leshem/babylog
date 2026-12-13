@@ -91,10 +91,11 @@ here; the screen shows it through `Emo` either way, so the drawing replaces it b
 |---|---|---|---|---|
 | supplements | 💊 (the capsule stands in) | "תוספים ותרופות", the category (owner, 13 Dec: supplements, not illness; a dropper; brief in `STYLE-PROMPT.md` batch 7) | Settings row, Summary and visit report heading, install's vitamin D section (`Emo` variant `supplements`) | in app |
 
-Batch 7, drawn 13 Dec (`docs/design/icons/batch7/`, sheet in `sheets/`): the owner chose **a**, the bottle with a heart
-on its label (`supplements.png`). The other two are kept for later in `batch7/alt/` (not built: `icons-build.ts` reads only
-a batch folder's own PNGs): `supplements_leaf` (b, a leaf on the label and under the drop) and `supplements_dropper` (c, the
-dropper and its drop alone, for the smallest sizes). `medicine` (the capsule) stays a parent's choice for one medicine.
+Batch 7, drawn 13 Dec (`docs/design/icons/batch7/`, sheets in `sheets/`): sheet 1 (a bottle with a dropper out at an angle)
+was not clear at 24 px; the owner had it redrawn compact (sheet 2: the dropper upright as the bottle's cap) and chose the
+one **with a small drop** beside it (`supplements.png`, 470 px tall in the 512 cell). Kept in `batch7/alt/` (not built:
+`icons-build.ts` reads only a batch folder's own PNGs): `supplements_compact_plain` (no drop), `supplements_diagonal`
+(sheet 1's heart), `supplements_leaf`, `supplements_dropper`. `medicine` (the capsule) stays a parent's choice for one medicine.
 Batch 6, drawn 9 Dec (`docs/design/icons/batch6/`): 👶 `welcome` (F27's welcome circle), 👋 `hello`
 (the joining parent's greeting), ℹ️ `info` (Insights: "מה זה אומר?", "איך זה מחושב?", the not-medical note; missed by the
 first inventory).
