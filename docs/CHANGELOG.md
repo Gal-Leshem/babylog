@@ -1636,7 +1636,7 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
 - Test: `e2e/soft.spec.ts` "the icons of one button row stand on one line" (852, 700, 667, 560 at two widths, day and
   night; failed by 6 to 10.5 px before). Full suite 370 passed, the Home specs with `MOCK_DELAY=250`.
 - The QA run missed the 852 and 700 cases (its row window was 8 px, and it had no 700 pass): it now compares tiles of one
-  height up to 24 px and runs at 700 too; its report moved to `qa/report/` (another Playwright run wiped `test-results/`),
+  height up to 24 px and runs at 700 too; its report moved to qa/report (another Playwright run wiped `test-results/`),
   and the design-wide list says which passes each item came from.
 - Items 1 and 4 shown to the owner as before / after sheets (waiting): labels on one line with the paragraphs in a card; a
   darker day grey and 11 px labels.

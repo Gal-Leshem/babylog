@@ -25,7 +25,7 @@ QA_VIEWS=summary,settings-family npx playwright test --config qa/playwright.conf
 - It seeds a realistic day (feeds, a bottle, diapers, sleeps, a dose, tummy time, a note; every feature switched on), opens
   each view in `VIEWS` (Home, every window, History, Summary's three tabs, every Settings section, People, Sitter) in four
   passes: `day` (393 x 852), `night` (night mode always on), `h700` (393 x 700) and `h560` (393 x 560, the small phone).
-- Report in `qa/report/` (ignored by git; `QA_OUT` moves it): `report.md` (each finding once, numbered per view, with the
+- Report in qa/report (ignored by git; `QA_OUT` moves it): `report.md` (each finding once, numbered per view, with the
   passes it showed in), `report.json`, `<view>-<pass>.png` with numbered red frames on the findings, and `sheet.png` (every
   view, day and night, side by side) for the eye pass.
 - A long screen is measured whole: the page itself never scrolls (`.main` does), so the run grows the viewport by the
@@ -90,7 +90,9 @@ decision as its `why`), or noise of the measure (fix `qa/measure.ts` so it stops
   send contrast, tiny text and small targets to one design-wide section.
 - (13 Dec) `skills-check` gave `qa/` to features: the guide checker reads only paths under the folders it knows -> a new
   top folder goes into `ROOTS` in `scripts/skills-lib.ts` (tested in `tests/skills.test.ts`).
-- (13 Dec) The report sat under `test-results/`, and the next Playwright run (any spec) wiped it -> it lives in `qa/report/`.
+- (13 Dec) The report sat under `test-results/`, and the next Playwright run (any spec) wiped it -> it lives in qa/report.
+- (13 Dec) The ship stopped on `dev`: this guide named the report folder in backticks, and the guide check found no such path
+  in CI (git ignores it; locally it existed, so `npm test` passed) -> a path git ignores is written without backticks.
 - (13 Dec) The row check looked only within 8 px, and there was no 700 pass: Home's tummy icon 8.5 px off at 852 and the
   tagged feed icon 10.5 px off at 700 went unseen -> tiles of one height side by side are compared up to 24 px; four passes.
 - `qa/` runs under the package's ES modules: `import.meta.url`, never `__dirname`.
