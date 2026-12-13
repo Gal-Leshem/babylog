@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { compileDenylist, findLines, isExemptCommit, matches, parseDenylist } from './privacy-lib';
+import { compileDenylist, exemptLines, findLines, isExemptCommit, matches, parseDenylist } from './privacy-lib';
 
 /**
  * Fails (exit 1) if any forbidden word appears in tracked files, file names, the built site,
@@ -26,7 +26,10 @@ function scanFile(path: string, label = path): void {
     return;
   }
   if (buf.includes(0)) return; // binary
-  for (const line of findLines(buf.toString('utf8'), patterns)) problems.push(`${label}:${line}`);
+  const text = buf.toString('utf8');
+  // (owner, 13 Dec 2026) the copyright line of LICENSE may name the owner (privacy-lib.ts); PRIVACY_NO_EXEMPT=1 for tests
+  const skip = process.env.PRIVACY_NO_EXEMPT === '1' ? new Set<number>() : exemptLines(label, text);
+  for (const line of findLines(text, patterns, skip)) problems.push(`${label}:${line}`);
 }
 
 // 1. Working tree (tracked + untracked, minus ignored)
