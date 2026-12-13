@@ -90,6 +90,20 @@ describe('optimistic updates and sending', () => {
     expect(e.getState().status).toBe('idle');
   });
 
+  it('(F29 stage 2) follows how many babysitters have access, from a "nothing new" answer too', async () => {
+    const e = makeEngine();
+    await e.refresh();
+    expect(e.getState().sitters).toBe(0);
+    const sitter = { id: 's1', name: 'דנה', role: 'sitter' as const, created: serverClock, ends: serverClock + 3_600_000, devices: [] };
+    server.setPeople({ v: 1, people: [sitter] }); // a link made on the other phone moves no revision
+    await e.pollOnce();
+    expect(seen.at(-1)?.rev).toBeTruthy(); // the usual check, answered "nothing new"
+    expect(e.getState().sitters).toBe(1);
+    server.setPeople({ v: 1, people: [] });
+    await e.pollOnce();
+    expect(e.getState().sitters).toBe(0);
+  });
+
   it('sends operations in order', async () => {
     const e = makeEngine();
     e.dispatch(feed('a'));

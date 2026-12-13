@@ -373,7 +373,7 @@ export function handle(raw: unknown, deps: Deps): ApiResponse {
     const action = str(raw.action);
     if (deps.checkKey(key)) {
       if (deps.familyServer && FEEDBACK_READ.has(action)) return { ok: false, error: 'send_only' };
-      const r = dispatch(raw, deps);
+      const r = action === 'sync' ? withSitters(dispatch(raw, deps), deps) : dispatch(raw, deps);
       if (!deps.familyServer) return r;
       // a send can be answered before the screen learnt from its list that this phone only sends: the answer says so too
       const out = withoutSheetUrl(r);
@@ -390,7 +390,8 @@ export function handle(raw: unknown, deps: Deps): ApiResponse {
       if (deps.familyServer && FEEDBACK_READ.has(action)) return { ok: false, error: 'send_only' };
       if (CARER_FORBIDDEN.has(action) || (action === 'settings' && raw.set !== undefined)) return { ok: false, error: 'forbidden' };
       // the sheet's link is for the parents only (owner, 12 Dec)
-      const out = withoutSheetUrl(dispatch(stamped(raw, actor.name), { ...deps, actor }));
+      const done = dispatch(stamped(raw, actor.name), { ...deps, actor });
+      const out = withoutSheetUrl(action === 'sync' ? withSitters(done, deps) : done);
       return deps.familyServer && action === 'feedback' && out.ok ? { ...out, sendOnly: true } : out;
     }
     return { ok: false, error: 'unauthorized' };
@@ -398,6 +399,18 @@ export function handle(raw: unknown, deps: Deps): ApiResponse {
     if (e instanceof ApiException) return { ok: false, error: e.code, ...(e.detail ? { detail: e.detail } : {}) };
     return { ok: false, error: 'server_error', detail: e instanceof Error ? e.message : String(e) };
   }
+}
+
+/**
+ * (F29 stage 2, spec 6.1) How many babysitters have access now, on every sync answer of a parent or a caregiver (also the
+ * "nothing new" one): the people property is already in the request's one properties read, so the Settings line
+ * "אני והמשפחה · ... · בייביסיטר" costs no request of its own and follows a link made or revoked on the other phone.
+ */
+function withSitters(r: ApiResponse, deps: Deps): ApiResponse {
+  if (!r.ok) return r;
+  const now = deps.now();
+  const n = deps.store.people().people.filter((x) => x.role === 'sitter' && (x.ends ?? 0) > now).length;
+  return n ? { ...r, sitters: n } : r;
 }
 
 /**

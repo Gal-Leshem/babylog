@@ -199,7 +199,7 @@ export function Settings() {
           <h2>הגדרות</h2>
           <div class="smenu" data-testid="settings-menu">
             {sitter && catRow('family', '👤', 'הגישה שלי', [me, ends ? `עד ${untilText(ends, localDate(Date.now()))}` : ''].filter(Boolean).join(' · '), setCat)}
-            {!sitter && catRow('family', '👤', 'אני והמשפחה', [me, st.settings.babyName.trim(), st.settings.babyBirth ? ageText(st.settings.babyBirth, localDate(Date.now())) : '', carersLine(st.settings.carers)].filter(Boolean).join(' · '), setCat)}
+            {!sitter && catRow('family', '👤', 'אני והמשפחה', [me, st.settings.babyName.trim(), st.settings.babyBirth ? ageText(st.settings.babyBirth, localDate(Date.now())) : '', carersLine(st.settings.carers), st.sitters ? 'בייביסיטר' : ''].filter(Boolean).join(' · '), setCat)}
             {!carer && !sitter && catRow('feeding', '🍼', 'האכלה', FEEDING.filter(([k]) => feeding[k]).map(([, label]) => label).join(' · '), setCat)}
             {!carer && !sitter && catRow('activity', tummyIcon, 'פעילות', tummy.on ? `זמן בטן${tummy.goal ? ` · מטרה ${tummy.goal} ביום` : ''}` : 'כבוי', setCat)}
             {!carer && !sitter && catRow('medicines', '💊', 'תרופות', activeMeds.length ? activeMeds.map((m) => m.name).join(' · ') : 'אין תרופות פעילות', setCat)}

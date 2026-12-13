@@ -27,6 +27,8 @@ interface Persisted {
   queue: Op[];
   lastSync: number | null;
   sheetUrl: string;
+  /** (F29 stage 2) how many babysitters have access now, as the last sync answer said (Settings' family line) */
+  sitters?: number;
   /** The server data revision the stored copy corresponds to (kept across restarts, so opening the app can be one tiny request). */
   rev?: string | null;
 }
@@ -87,6 +89,8 @@ export interface EngineState {
   lastSync: number | null;
   lastError: string | null;
   sheetUrl: string;
+  /** (F29 stage 2) babysitters with access now (0 when none, or on a babysitter's own phone) */
+  sitters: number;
   timing: SyncTiming | null;
   /** The app was just opened or returned to and its first check is still on its way: what is shown may be a moment old. */
   checking: boolean;
@@ -287,6 +291,7 @@ export class Engine {
       queue: Array.isArray(saved?.queue) ? saved!.queue : [],
       lastSync: saved?.lastSync ?? null,
       sheetUrl: saved?.sheetUrl ?? '',
+      sitters: typeof saved?.sitters === 'number' ? saved.sitters : 0,
       rev: typeof saved?.rev === 'string' ? saved.rev : null,
     };
     this.savedLastSync = this.p.lastSync;
@@ -359,6 +364,7 @@ export class Engine {
       lastSync: this.p.lastSync,
       lastError: this.lastError,
       sheetUrl: this.p.sheetUrl,
+      sitters: this.p.sitters ?? 0,
       timing: this.timing,
       checking: this.checking,
       slowCheck: this.slowCheck,
@@ -665,6 +671,9 @@ export class Engine {
       if (res.sheetUrl) this.p.sheetUrl = res.sheetUrl;
     }
     const changed = !res.unchanged || batch.length > 0 || res.rev !== this.p.rev;
+    // (F29 stage 2) carried by every answer, "nothing new" too: a link made or revoked moves no revision
+    const sittersMoved = (res.sitters ?? 0) !== (this.p.sitters ?? 0);
+    this.p.sitters = res.sitters ?? 0;
     if (res.rev !== undefined) this.p.rev = res.rev;
     this.p.lastSync = this.now();
     this.retryStep = failed ? this.retryStep : 0;
@@ -672,7 +681,7 @@ export class Engine {
     if (changed) {
       this.epoch++;
       this.persist(); // a check that found nothing new writes nothing (it runs every few seconds)
-    }
+    } else if (sittersMoved) this.persist();
     this.emit(changed);
     if (failed) this.scheduleRetry();
     return !res.unchanged || batch.length > 0;

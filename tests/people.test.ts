@@ -465,6 +465,22 @@ describe('(F29 stage 2) the babysitter', () => {
     expect(r.people!.some((p) => p.name === 'דנה כהן')).toBe(true);
   });
 
+  it('(spec 6.1) every sync answer of a parent or a caregiver says how many babysitters have access, "nothing new" too', () => {
+    const c = carer();
+    const sync = (key = KEY, extra = {}) => ok(call({ action: 'sync', from: '2026-12-12', to: '2026-12-12', ops: [], ...extra }, key));
+    const rev = sync().rev;
+    expect(sync().sitters).toBeUndefined();
+    const s = sitter();
+    const quiet = sync(KEY, { rev });
+    expect(quiet.unchanged).toBe(true);
+    expect(quiet.sitters).toBe(1);
+    expect(sync(c.key).sitters).toBe(1);
+    expect(sync(s.key).sitters).toBeUndefined(); // not on the babysitter's own phone
+    expect(ok(call({ action: 'ping' })).sitters).toBeUndefined(); // only `sync`
+    ok(call({ action: 'peopleRemove', id: s.id }));
+    expect(sync(KEY, { rev }).sitters).toBeUndefined();
+  });
+
   it('(review) its access ends on the whole minute its phone was told', () => {
     now += 30_000; // the link made at 12:00:30
     const s = sitter();

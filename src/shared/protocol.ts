@@ -202,6 +202,8 @@ export interface ApiOk {
   /** Data revision: changes whenever an event or a setting is written through the API. */
   rev?: string;
   sheetUrl?: string;
+  /** (F29 stage 2) on a parent's or a caregiver's `sync`: how many babysitters have access now (missing = none) */
+  sitters?: number;
   version?: string;
   /** `sync`: one answer per operation sent, in order (shorter when the batch stopped on a server error). */
   results?: ApiResponse[];

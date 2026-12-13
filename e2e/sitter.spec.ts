@@ -37,6 +37,9 @@ test('a babysitter opens the link: welcome, logs under its name, Home and Histor
   await api(request, { action: 'log', id: 'recent', type: 'diaper', detail: 'poop', start: nowLocal(-30 * 60), user: 'Parent One', source: 'app' });
   const link = await inviteSitter(page);
   await expect(page.getByTestId('sitter-line')).toContainText('הקישור עוד לא נפתח');
+  // (spec 6.1) the Settings list says a babysitter has access (from the sync answers: no request of its own)
+  await page.getByTestId('settings-back').click();
+  await expect(page.getByTestId('set-family')).toContainText('Baby · בייביסיטר', { timeout: 15_000 });
 
   const s = await openLink(browser, link);
   await expect(s.getByTestId('sitter-welcome')).toContainText('ברוכים הבאים ליומן של Baby');
@@ -149,6 +152,9 @@ test('revoked: "הגישה הסתיימה" at once, naming an entry that was not
   await page.getByTestId('sitter-revoke').click();
   await page.getByTestId('people-revoke-yes').click();
   await expect(page.getByTestId('sitter-row')).toHaveCount(0);
+  await page.getByTestId('settings-back').click();
+  await expect(page.getByTestId('set-family')).not.toContainText('בייביסיטר', { timeout: 15_000 });
+  await openSettings(page, 'family');
   await s.context().setOffline(false);
   await s.evaluate(() => window.dispatchEvent(new Event('online')));
   await expect(s.getByTestId('sitter-ended')).toBeVisible({ timeout: 20_000 });
