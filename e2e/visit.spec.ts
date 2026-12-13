@@ -250,6 +250,19 @@ test('a week of entries: per day, the nights, vitamin D; a date earlier than the
   await expect(page.getByTestId('visit-basis')).toContainText('יש רישום ב-7 מתוך 7 ימים');
   await expect(page.getByTestId('visit-numbers')).toContainText('הדו״ח במספרים');
   await expect(page.getByTestId('visit-row-feeds')).toContainText('בדרך כלל 6');
+  // (owner, 13 Dec) one start line in every section: the heading's circle and every row's words begin at the same place
+  const starts = await page.locator('.vs').evaluateAll((ss) =>
+    ss.flatMap((s) => {
+      const circle = s.querySelector('h3 .sc')!.getBoundingClientRect().right;
+      return [...s.querySelectorAll('.vrow > span:first-child')].map((el) => {
+        const r = document.createRange();
+        r.selectNodeContents(el);
+        return Math.round(Math.max(...[...r.getClientRects()].filter((x) => x.width > 0).map((x) => x.right)) - circle);
+      });
+    }),
+  );
+  expect(starts.length).toBeGreaterThan(5);
+  for (const d of starts) expect(Math.abs(d)).toBeLessThanOrEqual(1);
   await expect(page.getByTestId('visit-row-gap')).toContainText('בדרך כלל 4:00 שעות');
   await expect(page.getByTestId('visit-row-nightFeeds')).toContainText('בדרך כלל 3'); // 22:00, 02:00, 06:00
   await expect(page.getByTestId('visit-row-wet')).toContainText('בדרך כלל 5');

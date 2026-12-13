@@ -1590,3 +1590,13 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   dropper out at an angle); redrawn compact (the dropper upright as the cap) and the owner chose the one with a small drop
   (`supplements.webp`), after seeing Settings at phone resolution, day and night. Every other drawing kept in
   `docs/design/icons/batch7/alt/`.
+
+## 13 December 2026: one start line in the Summary cards (owner)
+- **(owner)** The owner saw the icons, titles and texts of the Summary and the visit report not start on one line. Measured
+  on the page: in Summary every row's words started 4 px inside the line of its card's heading circle (the cells' padding);
+  the visit report was already on one line. Now the rows start on the circle's line (`styles.css`, `.sum tbody tr:not(.shead)
+  th`). The circles and titles were already aligned (gap 8 px everywhere); the gap the eye sees between a drawing and its title
+  varies by 1 to 2 px because the drawings differ in width inside the same circle (the moon wide, the bottle narrow): left as
+  drawn.
+- Tests: `e2e/soft.spec.ts` (Summary: every row's words on its heading circle's line; failed with 4 px before the fix),
+  `e2e/visit.spec.ts` (the same guard for the visit report).

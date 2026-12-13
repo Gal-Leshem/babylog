@@ -986,6 +986,8 @@ html:not([data-look='old']) .sum tr.shead { display: block; }
 html:not([data-look='old']) .sum tr.shead th { display: flex; align-items: center; gap: 8px; padding: 8px 0 4px; font-size: 14px; font-weight: 700; color: var(--k); }
 html:not([data-look='old']) .sum .sc { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: var(--c); font-size: 15px; }
 html:not([data-look='old']) .sum tbody th { font-size: 15px; }
+/* (owner, 13 Dec) a row's words start on the line of its card's heading circle, as in the visit report (were 4 px in) */
+html:not([data-look='old']) .sum tbody tr:not(.shead) th { padding-inline-start: 0; }
 html:not([data-look='old']) .sum tbody th .emo { display: none; } /* the card's heading carries the icon */
 html:not([data-look='old']) [data-testid='day-summary'] > p.muted { font-size: 12px; line-height: 1.45; padding: 0 6px; }
 

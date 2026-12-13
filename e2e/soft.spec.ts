@@ -202,6 +202,20 @@ test('the summary table is four cards by subject, by day and (owner, 7 Dec) at n
   expect(new Set(a).size).toBe(1);
   expect(new Set(b).size).toBe(1);
   expect(Math.abs(a[0]! - (await col('[data-testid="sum-col-a"]'))[0]!)).toBeLessThan(2);
+  // (owner, 13 Dec) one start line in every card: the heading's circle and every row's words begin at the same place
+  const starts = await page.locator('table.sum tbody').evaluateAll((bs) =>
+    bs.map((b) => {
+      const circle = b.querySelector('.shead .sc')!.getBoundingClientRect().right;
+      return [...b.querySelectorAll('tr:not(.shead) th')].map((th) => {
+        const r = document.createRange();
+        r.selectNodeContents(th);
+        const ink = [...r.getClientRects()].filter((x) => x.width > 0);
+        return Math.round(Math.max(...ink.map((x) => x.right)) - circle);
+      });
+    }),
+  );
+  expect(starts.flat().length).toBeGreaterThan(5);
+  for (const card of starts) for (const d of card) expect(Math.abs(d)).toBeLessThanOrEqual(1);
   const age = await page.getByTestId('summary-age').evaluate((p) => ({ bg: getComputedStyle(p).backgroundColor, circle: getComputedStyle(p.querySelector('.ico')!).backgroundColor }));
   expect(age).toEqual({ bg: 'rgb(255, 255, 255)', circle: 'rgb(217, 240, 220)' });
   // the timeline in a white card; each count card titled in its colour, its bars in its tint

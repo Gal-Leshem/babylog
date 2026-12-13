@@ -158,6 +158,8 @@ is reviewed against every skill that owns the file.
 - (F29 stage 2) A link opened in the tab the app is already in changes only the hash: no reload -> read it on `hashchange`
   too. A one-use link must let the same phone ask again (its own random value) when the answer is lost.
 - (F29 stage 2) A new identity on a phone kept the old queue -> `engine.reset()` before configuring another person.
+- (13 Dec) "Not aligned" was 4 px of cell padding in Summary, while the visit report lined up -> measure start lines on the
+  page (box and text ink via a Range) before changing; a drawing's width inside its circle also changes the gap the eye sees.
 - The phone stored question states but did not read them back -> unit-test the round trip of anything stored.
 
 ## Verify
