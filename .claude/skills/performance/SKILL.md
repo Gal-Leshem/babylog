@@ -123,6 +123,8 @@ if an app is left open for over 30 minutes, checks a minute apart and a full lis
   stuck connection, not a wider hang; count such cases across logs before proposing more.
 - (log 8, reviewer) A flag set just before the reload ("unloading") silenced every later failure note had the reload not
   come -> tie such a mark to the one exchange it describes (`reloadCut` = its seq); test the case where the action never happens.
+- (log 8) A line the live test printed early was missing from the report (the reports keep a log's last 80 lines,
+  `scripts/sanitize.mjs`) -> print what must be read in the report near the end of the live test.
 - (log 8) A browser test that reloads the page itself can cut a request too (slow mock): it saw an "offline" row of its own
   -> compare only the log rows added after the step under test.
 - A new `SyncLogEntry` result: also `SyncLog.tsx` (any result but 'ok' is highlighted; 'reload' is too, not changed: the

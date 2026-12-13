@@ -1541,6 +1541,8 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
 - **(owner, an experiment)** Every request to Google is answered by a redirect to a second host; at each opening and return
   the app now adds a `preconnect` hint for it (`warmConnections` in `api.ts`, only for a script.google.com address), so the
   phone can open that connection while the first request runs. Measured only by comparing openings and returns in the next
-  sync logs; to undo, remove the call in `start()`. The live test prints the redirect's hosts to confirm the target.
+  sync logs; to undo, remove the call in `start()`. The live test prints the redirect's hosts (near its end: reports keep
+  the last 80 lines): "redirect POST: 302 -> script.googleusercontent.com/macros/echo | 200" (`dfa7f0a`), the host warmed.
+  Live in `66ad4b1` (LIVE TEST PASSED, pages report success; servers unchanged since ad662a2).
 - No server or API change. Tests: `tests/engine.test.ts`, `tests/synclog.test.ts`, `tests/api.test.ts`,
   `e2e/update.spec.ts` (each proven to fail with its fix broken; the browser test reproduces "offline" without the fix).
