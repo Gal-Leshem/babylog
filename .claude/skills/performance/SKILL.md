@@ -56,6 +56,8 @@ this skill means the `sync` / `list` paths. `src/app/screens/SyncLog.tsx` with f
   request after the phone was idle 0.5 to 1.5 s slower; openings with news 2.3 to 2.5 s (log 2), without news 1.3 to 2.8 s.
 - Log 7 (9 Dec): checks 1.1 to 2.0 s (server 0.0 to 0.1), openings 1.9 to 2.1 s, the full list 3.1 s (510 events, 129.6 KB,
   server 0.7); 4 requests stuck within 80 s between answers of 1.5 s (the reason for the second request).
+- Log 8 (13 Dec): an hour open untouched made 57 checks + 2 full lists (as designed); full list 2.6 to 3.7 s (468 events,
+  117 KB, server 1.1 to 1.5, mostly the spreadsheet's load); taps 2.2 to 3.6 s; 3% of the quota on 12 Dec.
 - A tap: phone log 4: 2.2 to 2.6 s total, server 1.1 to 1.5 s, "לשונית ושורות" 0.7 to 0.8 of it (log 3: 2.4 to 5.9 s, untimed parts);
   CI after the fix: server 0.8 to 1.3 s, `sheet` (Events tab lookup + row count, where the spreadsheet loads) 0.24 to 0.83 s.
 - Daily quota shared by every server (one Google account): 50,000 properties calls; 3 Dec (log 6): owner about 1,374, first
@@ -111,6 +113,10 @@ if an app is left open for over 30 minutes, checks a minute apart and a full lis
   got no answer to three pings for 90 s each (no phone): Google's side does hang requests at times.
 - (reviewer, log 7) A mock stall of "the next sync" can be taken by the 5 s regular check instead of the tap under test -> stall
   the request the test is about (`__control?stallOps=N`: only syncs with entries; `stall=N`: any sync).
+- (log 8) One timeout had both requests hang together and the next touch answered in 2.2 s -> a second request rescues a
+  stuck connection, not a wider hang; count such cases across logs before proposing more.
+- (log 8) "רישומים שנשלחו לשרת" counts entries on every request that carries them (retries, second requests) -> a day where
+  it is twice the entries is re-sends, not more use.
 - (log 7) A timeout showed "אין חיבור" to an owner with a working network -> the pill tells a timeout from a refusal.
 - Unit tests of the second request run on real timers with short limits (`callWithSecond(..., timeoutMs, secondAfterMs)`,
   `EngineOptions.secondAfterMs`); the engine's injected `setTimer` is not used for it, so tests that count `timers` are unchanged.
@@ -154,4 +160,4 @@ Engine tests in `tests/engine.test.ts`; the built bundle in the fake Google runt
 count calls, not only results; browser tests count requests per tap / per open (`/__calls` on the mock). After shipping, the
 `TIMING` table in the `main` server report.
 
-Last reviewed: 9 December 2026 (log 7: the second request, `noAnswer`; log 7 is the newest). Before: 8 December 2026 (#19: `slowCheck`).
+Last reviewed: 13 December 2026 (log 8: the slow pace seen working; a second request that hung with the first). Before: 9 December 2026 (log 7: the second request, `noAnswer`; log 7 is the newest). Before: 8 December 2026 (#19: `slowCheck`).

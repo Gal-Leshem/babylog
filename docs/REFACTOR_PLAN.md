@@ -410,6 +410,33 @@ opening); 4 timeouts within 80 s (22:42 to 22:43), where the owner saw "אין �
   three pings with no answer for 90 s each, between answers that came. So Google's side does leave a request unanswered at
   times (also `9aa9ec3`'s live test, 7 Dec: 4 checks with no answer); the phone's network is not needed to explain log 7.
 
+### Log 8, 13 December 2026 (both phones; one left open untouched about an hour, 01:31 to 02:28), with 14 days of counts
+Contents, phone A (left open): 57 checks a minute apart, 2 full lists (01:43:03 and 02:13:32, 30 minutes apart, 468 events,
+117.3 KB), then a touch at 02:28:18 that brought a full list. Phone B: 2 openings, 6 returns, 6 taps, about 45 checks, 1
+timeout with a second request.
+- **The slow pace works as built** (first time seen): after 30 minutes untouched a check every 60 s and a full list every
+  30 minutes; the touch after the slowdown, with a full list due, made its check a full list. About 60 requests an hour open.
+- **Log 7's question answered once:** 02:26:29 a check had no answer in 10 s, "נשלחה בקשה שנייה · אף אחת לא ענתה"; checks
+  before (2.1 s) and the touch 6 s later (2.2 s) answered. Both requests hung together: not one stuck connection but something
+  wider (the phone's network or Google's side); a second request cannot rescue such a moment. One case: watch the next logs.
+- **"אין חיבור" at 02:30:46 (0.7 s) between a return and an opening 8 s later:** the Pages deploy of `ad662a2` was 02:29
+  local; the return found the new version, the page reloaded when the app was next hidden and the check in flight was cut
+  (the trap already in the skill). Not the network.
+- **Times:** checks 1.1 to 2.0 s (server 0.0 to 0.1), as log 7; openings and returns 1.1 to 3.9 s (the slow ones the first
+  after a long idle, server 0.0 to 0.1); taps 2.2 to 3.6 s, server 0.8 to 1.9 with "לשונית ושורות" 0.3 to 1.1 (Google loading
+  the spreadsheet); the full list 2.6 to 3.7 s, server 1.1 to 1.5 ("לשונית ושורות" 0.7 to 1.3; log 7 had 0.7 in all). No
+  part is our code's; the spreadsheet's load time varies on Google's side.
+- **Load:** yesterday 1,316 of 50,000 (3%): ours 546 requests + 70 entries, the family 494 + 68. Requests a day for the
+  busiest phone fell from 800 to 1,400 (until 9 Dec) to 400 to 900 (10 to 12 Dec), with the same use: less time on screen,
+  not a code change (9e6d99d adds requests, never removes them). On 10 Dec "רישומים שנשלחו לשרת" was 2 to 2.5 times the
+  entries on both servers (other days 1.4): entries are counted on every request that carries them, so retries and second
+  requests count again (safe by client id); a day of hangs, the day after log 7.
+- **Proposals (none urgent):** (a) a check cut by the update reload is written "אין חיבור" in the log: write it as
+  "הופסק לטעינת גרסה חדשה" (log clarity only). (b) An experiment: `<link rel="preconnect">` to the host Google redirects to
+  (each request is a POST to one host and a GET to another), so a cold opening or return could open the second connection
+  in parallel; measured only by comparing openings in the next logs. (c) Nothing for the quota or the pace.
+- **Owner's decisions:** waiting.
+
 ### Proposal: the script cache for the per-request read (examined 26 November 2026, at the owner's request; not built)
 Raised by the families session; the owner asked for an orderly proposal (gain, speed, risks) before anything is built.
 - **Facts (Google's pages, read 26 November 2026):** `CacheService.getScriptCache()` is common to all users of one script (so
