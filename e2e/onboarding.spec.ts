@@ -30,6 +30,11 @@ test('a new family: empty fields, sex required, bottles without an amount, every
   await page.getByTestId('ob-feeding-formula').click();
   await expect(page.getByTestId('ob-feeding-note')).toContainText('בקבוק נרשם בלי כמות');
   await expect(page.locator('.amtpick')).toHaveCount(0); // no amount here (owner)
+  // (owner, F21b) the vitamin D line names its source, with the link and the page's date
+  const vitd = page.getByTestId('vitd-source');
+  await expect(vitd).toHaveAttribute('href', 'https://me.health.gov.il/parenting/raising-children/early-childhood-care/vitamin-d-for-babies/');
+  await expect(vitd).toContainText('משרד הבריאות');
+  await expect(vitd).toContainText('5.1.2025');
   // nursing can be turned off while a bottle is on, but the last kind cannot
   await page.getByTestId('ob-feeding-breast').click();
   await expect(page.getByTestId('ob-feeding-formula')).toBeDisabled();

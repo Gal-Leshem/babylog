@@ -129,7 +129,7 @@ is reviewed against every skill that owns the file.
   nothing on Home. A question's `gate` blocks "ready" beyond the count and is said instead of it.
 - Tummy time (F21, 30 Nov): type `activity`, detail `tummy:<minutes>`; off until the parents turn it on (shared `tummy:
   {on, goal}`); one tap logs about how long, no timer; the goal as dots, never red; icon per phone (🦭); sources only from
-  authorities with link and date, only ways to encourage, never milestones or norms (`tummy-sources.ts`, F21b).
+  authorities with link and date, only ways to encourage, never milestones or norms (`src/app/sources.ts`; F21b keeps them current).
 - Nursing length (F20, 30 Nov): a side lasts until the other side's press 2 to 20 minutes later (`sideLengths`); a quiet
   change chip; no timer. Merge window (28 Nov): from each press to the next (`feedGroups`). Next feed: the last side of the
   last feeding plus the usual last-side-to-next-start gap by part of the day.
@@ -173,6 +173,11 @@ is reviewed against every skill that owns the file.
 - (13 Dec) Each Home button centres its own contents, so an extra in one (a tag, dots) moves its icon off the row ->
   an extra stays out of the centred column, or its neighbours keep the same space; checked at 852 / 700 / 560.
 - The phone stored question states but did not read them back -> unit-test the round trip of anything stored.
+- (F21b) A quote looked for in the raw HTML was "missing" on WHO's page: the page bolds words inside the sentence -> a page
+  is read as text, inline tags removed without a space; a test that passes with the tag handling broken proves nothing (the
+  first one did: a tag next to a space changes nothing; it needs one closed right before punctuation).
+- (F21b) Quotes lived outside the source files (the awake card's text in `questions.ts`, vitamin D on the install screen)
+  -> every sentence the app takes from a page goes through `src/app/sources.ts`, so the monthly check sees it.
 
 ## Verify
 `npm test`, `npm run typecheck`, `npm run build && npx playwright test --trace off` (one Playwright run at a time), and for layout
@@ -187,6 +192,7 @@ or timing also `MOCK_DELAY=250` and the three heights. Screenshots of the change
 - F25 own icons: live 9 Dec (`69a72d6`). A new emoji goes on the missing list; the owner has it drawn (`STYLE-PROMPT.md`).
   The phones' home-screen icon changes only when the app is added again (iOS keeps its copy): the owner's choice, no rush.
 - F27 onboarding: live, the owner tries it with the next family.
-- F21b: keeping the tummy time sources current (a monthly check of links and quotes; research first, `docs/BACKLOG.md`).
+- F21b: built 13 Dec; the monthly check runs on the 3rd (`.github/workflows/sources.yml`, report `sources` on ci-status). A
+  failed run is a task: read the page, propose the new quote (or dropping it) to the owner, then update it and `CHECKED`.
 
 Last reviewed: 13 December 2026 (F29 stage 2, the babysitter; before it stage 1, caregivers). Before: 9 December 2026 (the pill's "השרת לא עונה"; before it: the pipeline in parts and two midnight-safe tests, traps.md tests section; before it F25 own icons).

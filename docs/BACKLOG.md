@@ -15,7 +15,7 @@ By how ready each item is. The owner sets the order; the proposed order is below
 | Live, waits for daily use | Sync log 7 (a second request when the first is stuck) | The owner's next sync log shows whether it helps. | - |
 | Live, waits for time or use | F12 awake time; F17 "ביקור רופא"; F22 bottle without amount; F27 onboarding; F25 icons; F16 / F8 which questions get used | F12 shows from 3 months once stable (card B only after card A proves itself); F17 after the visits; F27 with the next family; F25's new home-screen icon after the app is added again. | - |
 | Needs research or a decision | Consent at install | On hold for the owner's legal research; best settled before more families and before F29 adds more people. | S |
-| Decided, to build | F21b keeping sources current | Owner said yes to every recommendation (13 Dec); probe from GitHub passed. | S-M |
+| Live, waits for time | F21b keeping sources current | Built 13 Dec; the first monthly run on the 3rd; a failed run is a task. | - |
 | Needs research or a decision | F11 Siri | Signed, the test on the phones on hold; F29 wants Siri for caregivers later. | - |
 | Needs research or a decision | Script cache stage 1 | Not now; again when a family is added or a day goes above about 20% of the quota. | S |
 | Needs research or a decision | F13 a real app (push, widgets) | Very low priority; deep research before any proposal. | L |
@@ -596,9 +596,9 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   `ci-status` report and becomes a task (update the quote and its date, or drop it); the sources live in one file with the
   date each was checked, shown in the app; a unit test that every source has a link, a date and an age band. gov.il refuses
   automated reads (403) -> prefer me.health.gov.il pages, and check gov.il ones by hand.
-  **Research (13 Dec):** every quote and claim taken from a page: `tummy-sources.ts` (15 quotes, 9 pages), the awake card's
+  **Research (13 Dec):** every quote and claim taken from a page: tummy-sources.ts then (15 quotes, 9 pages), the awake card's
   "מה זה אומר?" in `questions.ts` (2 MoH quotes, 2 CPS sentences translated, "יועצות שינה" in Tipat Halav; links only in
-  `sleep-sources.ts`, whose CHECKED is not shown), and Install's vitamin D line (no link). On 13 Dec all 11 links answered 200
+  sleep-sources.ts, whose CHECKED is not shown), and Install's vitamin D line (no link). On 13 Dec all 11 links answered 200
   and every quote was on its page word for word (Hebrew) or in its English original; the pages' dates match. The pages are
   plain HTML (no browser needed). A probe from GitHub's runners (session branch, two runs) read all 11 pages with their
   quotes: me.health.gov.il does not block them. Traps met: a quote can have markup inside it (WHO's `<b>`), so the check

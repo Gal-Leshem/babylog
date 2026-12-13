@@ -3,8 +3,8 @@ import type { MoreAnswers } from '../shared/questions-data';
 import type { UsageQuestion } from '../shared/usage';
 import { type Feeding, bottleKindsOn } from '../shared/bottle';
 import type { BabyWords } from './words';
-import { AWAKE_SOURCES } from './sleep-sources';
-import type { Source } from './tummy-sources';
+import { AWAKE, AWAKE_SOURCES } from './sources';
+import type { Source } from './sources';
 import { AWAKE_DAY_FROM, AWAKE_DAY_TO, AWAKE_FROM_MONTHS, AWAKE_MAX_GAP, AWAKE_MAX_SPREAD, AWAKE_MIN_GAP, AWAKE_MIN_SLEEP, MIN_AWAKE_GAPS, MIN_DAYS } from '../shared/questions-data';
 
 /** Everything the questions are answered from. */
@@ -351,13 +351,13 @@ const MORE: Question[] = [
       },
       {
         title: `למה רק מגיל ${AWAKE_FROM_MONTHS} חודשים`,
-        text: `לפי משרד הבריאות, "עד גיל 3 חודשים לתינוקות עדיין אין שעון ביולוגי ולכן אין מנוע פנימי שאומר להם מתי יום ומתי לילה". לפי איגוד רופאי הילדים בקנדה, בשלב כלשהו אחרי גיל 3 חודשים הרגלי השינה נעשים צפויים יותר, ואפשר לצפות לשנ״צים סדירים יותר (בתרגום שלנו). לכן השאלה מוצגת רק מגיל ${AWAKE_FROM_MONTHS} חודשים, נספרות בה רק שינות מאז, והיא מופיעה לבד רק כשהדפוס יציב.`,
+        text: `לפי משרד הבריאות, "${AWAKE.noClock.text}". לפי איגוד רופאי הילדים בקנדה, ${AWAKE.predictable.text} (בתרגום שלנו). לכן השאלה מוצגת רק מגיל ${AWAKE_FROM_MONTHS} חודשים, נספרות בה רק שינות מאז, והיא מופיעה לבד רק כשהדפוס יציב.`,
       },
       {
         title: 'למה כדאי לדעת',
-        text: `כשיודעים כמה זמן ${w.baby} ${w.awake} בדרך כלל בכל חלק של היום, קל יותר לתכנן יציאה, מקלחת או זמן משחק, וגם ההורה השני יודע למה לצפות. איגוד רופאי הילדים בקנדה כותב שיומן שינה יכול לעזור לזהות את דפוס השינה הקבוע (בתרגום שלנו). המספר הוא רק תיאור: לפי משרד הבריאות, "סימנים כמו עיניים אדומות או שפשוף העיניים, תנועות גוף ולפעמים גם בכי יכולים לסמן שהתינוק או התינוקת עייפים ובשלים לשינה".`,
+        text: `כשיודעים כמה זמן ${w.baby} ${w.awake} בדרך כלל בכל חלק של היום, קל יותר לתכנן יציאה, מקלחת או זמן משחק, וגם ההורה השני יודע למה לצפות. איגוד רופאי הילדים בקנדה כותב ש${AWAKE.diary.text} (בתרגום שלנו). המספר הוא רק תיאור: לפי משרד הבריאות, "${AWAKE.tired.text}".`,
       },
-      { title: 'אם משהו מדאיג', text: 'אם משהו בשינה מדאיג אתכם, פנו לרופא או לטיפת חלב. לפי משרד הבריאות, בטיפת חלב יש יועצות שינה.' },
+      { title: 'אם משהו מדאיג', text: `אם משהו בשינה מדאיג אתכם, פנו לרופא או לטיפת חלב. לפי משרד הבריאות, ${AWAKE.consultants.text}.` },
     ],
     sources: AWAKE_SOURCES,
   },

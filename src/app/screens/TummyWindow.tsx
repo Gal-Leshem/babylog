@@ -5,7 +5,7 @@ import { localDate } from '../../shared/tz';
 import { logTummy } from '../actions';
 import { KIND_ICON, lifeDay } from '../labels';
 import { count, useEngine } from '../state';
-import { AMOUNTS, BANDS, CHECKED, OWN_PACE, type Source, bandAt } from '../tummy-sources';
+import { AMOUNTS, BANDS, CHECKED, OWN_PACE, type Source, bandAt } from '../sources';
 import { Emo } from '../Emo';
 
 /** "3 פעמים · 7 דק׳" (under a minute adds no minutes; a day with none says so) */

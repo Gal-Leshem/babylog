@@ -1673,3 +1673,24 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   phone; `change-reviewer` for cross-area, server or sync changes; none for a small change in one screen (`CLAUDE.md`) **(owner)**.
 - `BACKLOG.md` summary: F29 live, F21b next. Old session branches: this environment refuses ref deletes (HTTP 403); the
   owner deletes them in GitHub.
+
+## 13 December 2026: F21b, keeping the quoted sources current (owner: every recommendation)
+- Research: the app quotes 22 sentences from 12 pages (Ministry of Health, AAP, WHO, CPS): the tummy time window, the awake
+  card's "מה זה אומר?" (its quotes were inside `questions.ts`, outside both source files), and the install screen's vitamin D
+  line (no link until now). On 13 Dec every link answered and every quote was on its page word for word (Hebrew) or in its
+  English original; the pages are plain HTML. A probe from GitHub's runners read all of them (me.health.gov.il does not block
+  them; the earlier 403 note was about gov.il). This session's network first refused the four hosts; the owner allowed them.
+- One sources file `src/app/sources.ts` (tummy-sources.ts and sleep-sources.ts folded in): every source with its link, page
+  date and translation mark; every quote with the ages it is for and, for a translation, the English sentences on the page
+  (`find`); the awake card builds its sentences from `AWAKE` (word for word as before, unit-tested) **(owner)**.
+- The check: `scripts/sources-check.ts` (pure part `scripts/sources-lib.ts`) reads each page as text (inline tags removed
+  without a space: WHO bolds words inside its sentence), normalises niqqud, quote, dash and maqaf forms, spaces and
+  direction marks, and finds each quote: ok, "changed" (a near run of words, a warning that prints the page's words) or
+  missing (a failure); a broken link fails; a blocked page is a warning, and fails when blocked two runs in a row; a page
+  whose date moved is information **(owner)**.
+- `.github/workflows/sources.yml`: monthly (the 3rd, 05:41 UTC) and by hand; never in the push pipeline or a gate; a failed
+  run is the alert; the report is `reports/sources.json` on `ci-status` (`scripts/read-ci.sh sources`), the blocked pages in
+  `reports/sources-state.json` **(owner)**. It runs from `main` only, so it starts once this reaches `main`.
+- What a parent sees: nothing changes by itself when a page changes; a conversation updates the quote with the owner's yes.
+  "המקורות נבדקו:" (the day a person read the pages, now 13.12.2026) also under the awake card's sources; the install screen's
+  vitamin D note links its Ministry page (on the note's start line, 28 px to tap: visual QA) **(owner)**.

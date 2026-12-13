@@ -1,0 +1,50 @@
+name: sources
+
+# (owner, F21b, 13 Dec 2026) Once a month, and by hand: is every quote the app shows still on its page? A separate workflow,
+# never part of the push pipeline and never a gate for a release. A failed run is the alert (GitHub's e-mail); the sanitized
+# report is reports/sources.json on the ci-status branch (by date: this run's sha is only main's head), and the pages
+# blocked this run are kept in reports/sources-state.json, so a page blocked two runs in a row fails the next one.
+# Scheduled runs come from the default branch (main) only.
+on:
+  schedule:
+    - cron: '41 5 3 * *' # the 3rd of each month, 05:41 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sources
+  cancel-in-progress: false
+
+env:
+  NO_COLOR: '1'
+  FORCE_COLOR: '0'
+
+jobs:
+  sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # publishes the sanitized report to the ci-status branch
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Git identity
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - run: npm ci
+      - name: The last run's state, from the ci-status branch
+        run: bash scripts/status-branch.sh init
+      - name: Every quote still on its page
+        run: bash scripts/run-logged.sh sources npx tsx scripts/sources-check.ts --state .ci-status/reports/sources-state.json
+      - name: Report
+        if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+          PRIVACY_DENYLIST: ${{ secrets.PRIVACY_DENYLIST }}
+        run: bash scripts/report.sh sources

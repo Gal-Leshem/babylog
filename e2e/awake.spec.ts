@@ -64,6 +64,8 @@ test('awake time: past 3 months with a stable week it shows by itself: the usual
     'https://caringforkids.cps.ca/handouts/healthy-living/healthy_sleep_for_your_baby_and_child',
   ]);
   await expect(links.nth(1)).toContainText('בתרגום שלנו');
+  // (owner, F21b) the day a person last read the pages, as in the tummy time window
+  await expect(page.getByTestId('q-sources-checked')).toHaveText(/^המקורות נבדקו: \d{1,2}\.\d{1,2}\.\d{4}\.$/);
   await expect(page.getByTestId('q-how-disclaimer')).toContainText('לא ייעוץ רפואי');
 });
 

@@ -15,6 +15,7 @@ import { count, engine, hideToast, setQuestion, showToast, useEngine, useNow, us
 import { Feedback } from './Feedback';
 import { overlay } from '../overlay';
 import { sourceLink } from './TummyWindow';
+import { CHECKED } from '../sources';
 import type { UsageName } from '../../shared/usage';
 import { type BabyWords, insightWords } from '../words';
 import { NURSING_ESTIMATE } from '../visitRows';
@@ -800,6 +801,7 @@ export function Insights() {
                 {howQ.sources.map((x) => (
                   <div key={x.url}>{sourceLink(x, 'q-source')}</div>
                 ))}
+                <p class="muted small" data-testid="q-sources-checked">המקורות נבדקו: {CHECKED}.</p>
               </div>
             )}
             {disclaimer('q-how-disclaimer')}

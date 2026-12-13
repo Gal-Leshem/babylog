@@ -47,9 +47,8 @@ experts' design standards (`visual-qa` skill, `standards.md`).
    into `docs/BACKLOG.md` F28.
 2. **Consent at install** (families): on hold for the owner's legal research (`docs/BACKLOG.md`); more relevant now that
    the privacy page names caregivers.
-3. **Next feature**: F21b (keeping the sources current) is decided (owner, 13 Dec, `docs/BACKLOG.md` F21b) and is next to
-   build: the sources file, the check script, the monthly workflow, the tests; then the vitamin D source and "נבדקו:" in the
-   awake card. The probe workflow lives only on the session branch `claude/stoic-dirac-miz8m8` (not merged).
+3. **Next feature**: the owner picks from `docs/BACKLOG.md` "Summary". F21b is built (13 Dec): its monthly check runs on the
+   3rd (`scripts/read-ci.sh sources`); a failed run is a task: update the quote and CHECKED with the owner's yes, or drop it.
 
 **Waiting for the owner's daily use:**
 4. **F29 on real phones**: a real caregiver joining with a personal code; a babysitter link on a real phone.

@@ -704,6 +704,8 @@ html:not([data-look='old']) .vs { border-color: transparent; }
 .tsrc .tq { margin: 6px 0; font-size: 14px; line-height: 1.45; }
 .tsrc .src { display: block; padding: 2px 0; font-size: 13px; color: var(--accent); }
 .qsrc .src { display: block; padding: 3px 0; font-size: 13px; color: var(--accent); }
+/* (F21b) the vitamin D note's source: on the note's start line, tall enough to tap */
+.install .sect .src { display: block; margin: 2px 2px 0; padding: 6px 0; font-size: 13px; color: var(--accent); }
 .muted.small { font-size: 12px; }
 .sum td .sub { font-size: 13px; font-weight: 500; color: var(--muted); }
 

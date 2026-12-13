@@ -13,6 +13,8 @@ import { localDate } from '../../shared/tz';
 import { DEFAULT_FEEDING, type Feeding } from '../../shared/bottle';
 import { type BabySex, isNewFamily } from '../../shared/types';
 import { Emo } from '../Emo';
+import { MOH_VITAMIN_D, VITAMIN_D } from '../sources';
+import { sourceLink } from './TummyWindow';
 
 /** What to say when the phone does not keep what the app saves (here and in the banner on every screen). */
 export function storageBlocked(): JSX.Element {
@@ -304,9 +306,10 @@ export function Install() {
           <span>ויטמין D</span>
         </div>
         <p class="note">
-          משרד הבריאות ממליץ על ויטמין D לתינוקות בשנה הראשונה, ולכן הוא כבר ביומן במעקב. בהגדרות, תחת ״תרופות״, אפשר לשנות אותו, להפסיק את המעקב
-          אחריו ולהוסיף תוספים ותרופות אחרים.
+          {VITAMIN_D.text}, ולכן הוא כבר ביומן במעקב. בהגדרות, תחת ״תרופות״, אפשר לשנות אותו, להפסיק את המעקב אחריו ולהוסיף תוספים
+          ותרופות אחרים.
         </p>
+        {sourceLink(MOH_VITAMIN_D, 'vitd-source')}
       </div>
 
       <div class="sect t-tummy">
