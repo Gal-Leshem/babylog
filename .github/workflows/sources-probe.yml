@@ -22,18 +22,9 @@ jobs:
               sleep 10
             done
             size=$(wc -c < page.html 2>/dev/null || echo 0)
-            if grep -qF -- "$quote" page.html; then found=yes; else found=no; fi
+            if sed -e 's/<[^>]*>//g' page.html | tr -s ' \n' ' ' | grep -qF -- "$quote"; then found=yes; else found=no; fi
             echo "::notice title=probe::${code} size=${size} quote=${found} ${url} $(head -c 200 err.txt)"
           }
-          M=https://me.health.gov.il/parenting/age-menu
-          check "$M/0-6-weeks/grow-0-6-weeks/" 'להשכיב על הבטן בזמן ערות.'
-          check "$M/6-12-weeks/grow-6-12-weeks/" 'כדאי להשכיב את התינוק או התינוקת על הבטן כשהם ערים ובהשגחה שלך.'
-          check "$M/3-6-months/grow-3-6-months/" 'לעודד התהפכות מהבטן לגב ומהגב לבטן.'
-          check "$M/6-9-months/grow-6-9-months/" 'וכך לעודד זחילה.'
-          check "$M/9-12-months/grow-9-12-months/" 'לעודד אותם להתרומם, לעמוד וללכת (עם תמיכה).'
-          check "$M/12-18-months/grow-12-18-months/" 'כדי לשפר את מיומנות ההליכה.'
-          check "$M/18-24-months/grow-18-24-months/" 'מתקני חצר ואופני איזון.'
-          check https://me.health.gov.il/parenting/raising-children/early-childhood-care/sleep/sleeping-habits/ 'יועצות שינה'
-          check https://www.healthychildren.org/English/ages-stages/baby/sleep/Pages/Back-to-Sleep-Tummy-to-Play.aspx 'Work up to 15 to 30 minutes each day by 7 weeks.'
-          check https://www.who.int/news/item/24-04-2019-to-grow-up-healthy-children-need-to-sit-less-and-play-more 'at least 30 minutes in prone position'
+          # second run (the first lost the 11th result to the 10-notice limit; WHO's quote has <b> inside it)
+          check https://www.who.int/news/item/24-04-2019-to-grow-up-healthy-children-need-to-sit-less-and-play-more 'at least 30 minutes in prone position (tummy time)'
           check https://caringforkids.cps.ca/handouts/healthy-living/healthy_sleep_for_your_baby_and_child 'A sleep diary might help you'
