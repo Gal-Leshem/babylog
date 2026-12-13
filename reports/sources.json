@@ -1,0 +1,15 @@
+{
+  "job": "sources",
+  "status": "success",
+  "sha": "52461f7",
+  "ref": "main",
+  "at": "2026-12-13T15:35:33.433Z",
+  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/49128552505",
+  "logs": {
+    "sources": [
+      "+ npx tsx scripts/sources-check.ts --state .ci-status/reports/sources-state.json",
+      "SOURCES OK: 12 pages, 22 quotes - ok 22, changed 0, missing 0, not checked 0; pages broken 0, blocked 0; page dates moved 0",
+      "took 34s"
+    ]
+  }
+}
