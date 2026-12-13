@@ -67,6 +67,11 @@ experts' design standards (`visual-qa` skill, `standards.md`).
 **On hold by the owner:** **Siri (F11)**: 58 shortcuts signed; the test on the phones is on hold (when resumed: the list in
 the archive above, item 7).
 
+**Repository visibility** (13 Dec): `LICENSE` is now "all rights reserved" with a notice to AI agents (`AGENTS.md`).
+Going private is the owner's decision (repository settings are never changed from a session): it needs GitHub Pro for
+Pages and paid Actions minutes, about 18-31 USD a month at the current pace (`docs/CHANGELOG.md`, 13 Dec); if chosen, offer
+to trim the pipeline first.
+
 **Upkeep:** old session branches: the owner deletes them in GitHub (this environment refuses ref deletes with 403).
 
 ## How to resume (first 10 minutes in a new session)
