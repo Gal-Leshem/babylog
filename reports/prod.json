@@ -1,10 +1,10 @@
 {
   "job": "prod",
   "status": "success",
-  "sha": "52461f7",
+  "sha": "176b1b6",
   "ref": "main",
-  "at": "2026-12-13T15:29:02.166Z",
-  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/49127526892",
+  "at": "2026-12-13T16:27:47.928Z",
+  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/49133617206",
   "logs": {
     "deploy-prod": [
       "+ npx tsx scripts/deploy-server.ts prod",
@@ -19,7 +19,7 @@
       "deployment version=111 entryPoints=[WEB_APP(access=ANYONE_ANONYMOUS, executeAs=USER_DEPLOYING)]",
       "sheet access: owned by the deploying account=yes, it can edit=yes, access: reader 1, owner 1, pending owner=0",
       "prod server deployed (unchanged since 53e5a74)",
-      "took 4s"
+      "took 5s"
     ],
     "install": [
       "+ npm ci",
@@ -27,7 +27,7 @@
       "npm warn deprecated glob@11.1.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting [email]",
       "npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting [email]",
       "",
-      "added 657 packages, and audited 658 packages in 6s",
+      "added 657 packages, and audited 658 packages in 5s",
       "",
       "210 packages are looking for funding",
       "  run `npm fund` for details",
@@ -41,7 +41,7 @@
       "  npm audit fix --force",
       "",
       "Run `npm audit` for details.",
-      "took 6s"
+      "took 5s"
     ]
   }
 }
