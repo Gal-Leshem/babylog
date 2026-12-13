@@ -209,6 +209,25 @@ describe('built Apps Script bundle against a fake Google runtime', () => {
     expect(post({ key: j.token, action: 'poll' })).toMatchObject({ ok: false, error: 'unauthorized' });
   });
 
+  it('(F29 stage 2) a babysitter: a link that works once, its name, one properties read a check, revoked at once', () => {
+    const { rt, g, post } = boot();
+    g.setup!();
+    const key = rt.props.get('API_KEY')!;
+    post({ key, action: 'settings', set: { babyName: 'Baby', parents: ['A', 'B'] } });
+    const inv = post({ key, action: 'peopleInvite', role: 'sitter', name: 'Dana' });
+    const j = post({ action: 'join', secret: inv.code });
+    expect(j).toMatchObject({ ok: true, name: 'Dana', role: 'sitter' });
+    expect(j.ends).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/);
+    expect(post({ action: 'join', secret: inv.code })).toMatchObject({ ok: false, error: 'link_used' });
+    expect(post({ key: j.token, action: 'log', id: 's1', type: 'diaper', detail: 'wet', start: '2000-01-01 00:00', user: 'A', source: 'app' }).event.user).toBe('Dana');
+    expect(post({ key: j.token, action: 'settings' }).sheetUrl).toBeUndefined();
+    rt.calls.props = 0;
+    post({ key: j.token, action: 'poll' });
+    expect(rt.calls.props).toBe(1);
+    post({ key, action: 'peopleRemove', id: inv.people.find((p: { role: string }) => p.role === 'sitter').id });
+    expect(post({ key: j.token, action: 'poll' })).toMatchObject({ ok: false, error: 'access_ended' });
+  });
+
   it('keeps medicines in their own readable sheet, one row each, and reads them back', () => {
     const { rt, g, post } = boot();
     g.setup!();

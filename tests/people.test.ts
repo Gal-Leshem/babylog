@@ -296,3 +296,125 @@ describe('(F29) after the security review', () => {
     expect('n0' in r).toBe(false);
   });
 });
+
+describe('(F29 stage 2) the babysitter', () => {
+  const sitterInvite = (name = 'דנה', key = KEY) => ok(call({ action: 'peopleInvite', role: 'sitter', name }, key));
+  const sitter = (name = 'דנה', key = KEY) => {
+    const inv = sitterInvite(name, key);
+    const j = ok(handle({ action: 'join', secret: inv.code }, deps));
+    return { key: j.token!, id: inv.people!.find((p) => p.name === name && p.role === 'sitter')!.id, code: inv.code!, ends: j.ends };
+  };
+  const logAs = (key: string, extra: Record<string, unknown> = {}) =>
+    call({ action: 'log', id: id(), type: 'diaper', detail: 'wet', start: '2026-12-12 11:50', user: 'אמא', source: 'app', ...extra }, key);
+
+  it('a link works once: the first phone gets 24 hours, another phone is told the link was opened', () => {
+    const inv = sitterInvite();
+    const j = ok(handle({ action: 'join', secret: inv.code }, deps));
+    expect(j).toMatchObject({ name: 'דנה', role: 'sitter', ends: '2026-12-13 12:00' });
+    expect(handle({ action: 'join', secret: inv.code }, deps)).toMatchObject({ ok: false, error: 'link_used' });
+    expect(handle({ action: 'join', secret: 'z'.repeat(64) }, deps)).toMatchObject({ ok: false, error: 'invite_invalid' });
+    const row = ok(call({ action: 'people' })).people!.find((p) => p.role === 'sitter')!;
+    expect(row).toMatchObject({ name: 'דנה', devices: 1, ends: '2026-12-13 12:00' });
+    expect(row.inviteUntil).toBeUndefined(); // opened: no "בתוקף עד" for the link
+  });
+
+  it('access ends 24 hours after the link was made, opened or not; revoking ends it at once', () => {
+    const late = sitterInvite('בייביסיטר 1');
+    hours(24);
+    expect(handle({ action: 'join', secret: late.code }, deps)).toMatchObject({ ok: false, error: 'invite_invalid' });
+    const s = sitter();
+    expect(ok(call({ action: 'ping' }, s.key)).ok).toBe(true);
+    hours(23.99);
+    expect(ok(logAs(s.key)).event?.user).toBe('דנה');
+    hours(0.02);
+    expect(call({ action: 'ping' }, s.key)).toMatchObject({ ok: false, error: 'access_ended' });
+    const t = sitter('שירה');
+    ok(call({ action: 'peopleRemove', id: t.id }));
+    expect(call({ action: 'sync', from: '2026-12-12', to: '2026-12-14', ops: [] }, t.key)).toMatchObject({ ok: false, error: 'access_ended' });
+    expect(ok(call({ action: 'people' })).people!.filter((p) => p.role === 'sitter')).toEqual([]); // ended ones are not listed
+  });
+
+  it('at most two at once; a caregiver may invite and revoke babysitters, not caregivers', () => {
+    const c = carer();
+    const s = sitter('דנה', c.key);
+    sitterInvite('שירה');
+    expect(call({ action: 'peopleInvite', role: 'sitter', name: 'נוי' })).toMatchObject({ ok: false, error: 'too_many' });
+    ok(call({ action: 'peopleRemove', id: s.id }, c.key));
+    sitterInvite('נוי');
+    expect(call({ action: 'peopleInvite', name: 'סבא' }, c.key)).toMatchObject({ ok: false, error: 'forbidden' });
+    expect(call({ action: 'peopleRemove', id: c.id }, c.key)).toMatchObject({ ok: false, error: 'forbidden' });
+    expect(call({ action: 'peopleNewCode', id: c.id }, c.key)).toMatchObject({ ok: false, error: 'forbidden' });
+    expect(call({ action: 'peopleRename', id: c.id, name: 'x' }, c.key)).toMatchObject({ ok: false, error: 'forbidden' });
+    expect(call({ action: 'peopleInvite', role: 'sitter', name: 'אמא' })).toMatchObject({ ok: false, error: 'name_taken' });
+  });
+
+  it('"העתקת הקישור" before it is opened makes a new link with the same end; after, it is refused', () => {
+    const inv = sitterInvite();
+    const sid = inv.people!.find((p) => p.role === 'sitter')!.id;
+    hours(2);
+    const again = ok(call({ action: 'peopleNewCode', id: sid }));
+    expect(handle({ action: 'join', secret: inv.code }, deps)).toMatchObject({ ok: false, error: 'invite_invalid' });
+    expect(ok(handle({ action: 'join', secret: again.code }, deps)).ends).toBe('2026-12-13 12:00');
+    expect(call({ action: 'peopleNewCode', id: sid })).toMatchObject({ ok: false, error: 'link_used' });
+  });
+
+  it('may do only its own work: no settings, people, visit questions, usage numbers or feedback list; no sheet link', () => {
+    const s = sitter();
+    for (const r of [
+      { action: 'settings', set: { babyName: 'X' } },
+      { action: 'people' },
+      { action: 'peopleInvite', role: 'sitter', name: 'x' },
+      { action: 'visitList' },
+      { action: 'visitAdd', id: id(), text: 'q' },
+      { action: 'usageDays' },
+      { action: 'status' },
+      { action: 'listRange', from: '2026-12-01', to: '2026-12-12' },
+    ])
+      expect(call(r, s.key), JSON.stringify(r)).toMatchObject({ ok: false, error: 'forbidden' });
+    expect(call({ action: 'feedbackList' }, s.key)).toMatchObject({ ok: false, error: 'send_only' });
+    const read = ok(call({ action: 'settings' }, s.key));
+    expect(read.settings?.babyName).toBe('Baby');
+    expect(read.sheetUrl).toBeUndefined();
+    const sy = ok(call({ action: 'sync', from: '2026-12-11', to: '2026-12-12', ops: [{ action: 'settings', set: { babyName: 'X' } }] }, s.key));
+    expect(sy.results?.[0]).toMatchObject({ ok: false, error: 'forbidden' });
+  });
+
+  it('its name on what it writes; its feedback is signed as a babysitter`s and send-only', () => {
+    const s = sitter();
+    expect(ok(logAs(s.key)).event?.user).toBe('דנה');
+    const f = ok(call({ action: 'feedback', id: id(), kind: 'bug', text: 'x', user: 'אמא' }, s.key));
+    expect(f.item?.user).toBe('דנה (בייביסיטר)');
+    expect(f.sendOnly).toBe(true);
+  });
+
+  it('sees only the last 48 hours (an open sleep however old)', () => {
+    ok(call({ action: 'log', id: 'old', type: 'diaper', detail: 'wet', start: '2026-12-10 11:00', user: 'אמא', source: 'app' }));
+    ok(call({ action: 'log', id: 'edge', type: 'diaper', detail: 'wet', start: '2026-12-10 12:30', user: 'אמא', source: 'app' }));
+    ok(call({ action: 'asleep', id: 'nap', start: '2026-12-09 20:00', user: 'אמא', source: 'app' }));
+    const s = sitter();
+    const ids = (r: ApiOk) => (r.events ?? r.changes ?? []).map((e) => e.id).sort();
+    expect(ids(ok(call({ action: 'list', from: '2026-12-01', to: '2026-12-12' }, s.key)))).toEqual(['edge', 'nap']);
+    expect(ids(ok(call({ action: 'sync', from: '2026-12-01', to: '2026-12-12', ops: [] }, s.key)))).toEqual(['edge', 'nap']);
+    const rev = ok(call({ action: 'sync', from: '2026-12-01', to: '2026-12-12', ops: [] }, s.key)).rev;
+    ok(call({ action: 'update', id: 'old', patch: { note: 'n' } }));
+    ok(call({ action: 'update', id: 'edge', patch: { note: 'n' } }));
+    expect(ids(ok(call({ action: 'sync', from: '2026-12-01', to: '2026-12-12', rev, delta: true, ops: [] }, s.key)))).toEqual(['edge']);
+  });
+
+  it('edits and deletes only its own entries, up to 6 hours after logging; a refused op does not block the others', () => {
+    const s = sitter();
+    const mine = ok(logAs(s.key)).event!.id;
+    const parents = ok(logAs(KEY, { user: 'אמא' })).event!.id;
+    expect(call({ action: 'update', id: parents, patch: { note: 'x' } }, s.key)).toMatchObject({ ok: false, error: 'forbidden' });
+    expect(call({ action: 'delete', id: parents }, s.key)).toMatchObject({ ok: false, error: 'forbidden' });
+    hours(5.9);
+    const sy = ok(call({ action: 'sync', from: '2026-12-12', to: '2026-12-12', ops: [
+      { action: 'delete', id: parents },
+      { action: 'update', id: mine, patch: { note: 'ok' } },
+    ] }, s.key));
+    expect(sy.results?.map((r) => r.ok)).toEqual([false, true]);
+    hours(0.2);
+    expect(call({ action: 'delete', id: mine }, s.key)).toMatchObject({ ok: false, error: 'forbidden' });
+    expect(ok(call({ action: 'delete', id: mine })).ok).toBe(true); // a parent may
+  });
+});

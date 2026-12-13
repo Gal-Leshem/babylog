@@ -1,7 +1,7 @@
 import { byTimeAsc, eventTime, lastBottle, lastFeed, live, nextSide, openSleep, vitaminDOnDate, WOKE_PREFIX, wokeDetail } from '../shared/domain';
 import type { Change, Since } from './journal';
-import { type Actor, type Crypto, type People, actorOf, carersFull, inviteOf, inviteUntil, rowsOf, withDevice, withPerson } from './people';
-import { NAME_MAX, currentName, withRename } from '../shared/people';
+import { type Actor, type Crypto, type People, actorOf, carersFull, inviteOf, inviteUntil, rowsOf, sitterEnds, sittersFull, usedLinkOf, withDevice, withPerson, withoutOldSitters } from './people';
+import { NAME_MAX, SITTER_EDIT_HOURS, SITTER_HISTORY_HOURS, currentName, sitterSigned, withRename } from '../shared/people';
 import { FEEDBACK_KINDS, FEEDBACK_LOG_MAX, FEEDBACK_TEXT_MAX, type FeedbackItem, type FeedbackKind, VISIT_MAX, VISIT_TEXT_MAX, type VisitQuestion } from '../shared/protocol';
 import { type Medicine, VITAMIN_D_ID, normalizeMedicine, withVitaminD, withVitaminDYear } from '../shared/medicines';
 import { API_VERSION, type ApiOk, type ApiResponse, type EventPatch, type UsageDayRow, type UsageTotal } from '../shared/protocol';
@@ -90,8 +90,13 @@ export interface Deps {
   actor?: Actor;
 }
 
-/** (F29) What a permanent caregiver may not do: change people, or read the owner's usage numbers. */
-const CARER_FORBIDDEN = new Set(['peopleInvite', 'peopleNewCode', 'peopleCancelCode', 'peopleRename', 'peopleRemove', 'usageTotals', 'usageDays', 'feedbackClear']);
+/**
+ * (F29) What a permanent caregiver may not do: rename people or withdraw a caregiver's code, read the owner's usage numbers,
+ * clear feedback. Inviting and removing: babysitters only (checked in `changePeople`, owner 12 Dec).
+ */
+const CARER_FORBIDDEN = new Set(['peopleCancelCode', 'peopleRename', 'usageTotals', 'usageDays', 'feedbackClear']);
+/** (F29 stage 2, spec 3.4) All a babysitter may do; `settings` only to read. Feedback: send only. */
+const SITTER_ALLOWED = new Set(['ping', 'poll', 'list', 'sync', 'log', 'asleep', 'awake', 'update', 'delete', 'restore', 'settings', 'doseCount', 'usage', 'feedback']);
 /** (F29) Actions whose `user` the server sets from a caregiver's key, whatever the phone sent. */
 const STAMPED = new Set(['log', 'asleep', 'awake', 'feedback', 'usage', 'visitAdd']);
 
@@ -99,9 +104,9 @@ const STAMPED = new Set(['log', 'asleep', 'awake', 'feedback', 'usage', 'visitAd
  * (F29) The request with the caregiver's name as `user` in itself and in every operation of a `sync`; a sleep it logs
  * as woken names the caregiver too (`woke:<name>`, security review: no entry may say a parent woke the baby).
  */
-function stamped(raw: Obj, name: string): Obj {
+function stamped(raw: Obj, name: string, feedbackName = name): Obj {
   const woke = (o: Obj): Obj => (typeof o.detail === 'string' && o.detail.startsWith(WOKE_PREFIX) ? { ...o, detail: WOKE_PREFIX + name } : o);
-  const one = (o: unknown): unknown => (isObj(o) && STAMPED.has(str(o.action)) ? woke({ ...o, user: name }) : o);
+  const one = (o: unknown): unknown => (isObj(o) && STAMPED.has(str(o.action)) ? woke({ ...o, user: o.action === 'feedback' ? feedbackName : name }) : o);
   const out = one(raw) as Obj;
   return Array.isArray(raw.ops) ? { ...out, ops: raw.ops.map(one) } : out;
 }
@@ -342,7 +347,7 @@ export interface UsageStored {
  * (owner, F15 option B) The rows without names or phone ids: the parent becomes "הורה 1" / "הורה 2" by the order of the parents in
  * Settings ("הורה" for a name no longer there), the phone a number in order of first appearance. Oldest day first.
  */
-export function usageDays(rows: readonly UsageStored[], parents: readonly string[], carers: readonly string[] = []): UsageDayRow[] {
+export function usageDays(rows: readonly UsageStored[], parents: readonly string[], carers: readonly string[] = [], sitters: readonly string[] = []): UsageDayRow[] {
   const phones = new Map<string, number>();
   return [...rows]
     .sort((a, b) => a.date.localeCompare(b.date))
@@ -352,7 +357,7 @@ export function usageDays(rows: readonly UsageStored[], parents: readonly string
       return {
         date: r.date,
         // (F29) a caregiver: "מטפל/ת 1" / "מטפל/ת 2" (never its name)
-        parent: i >= 0 ? `הורה ${i + 1}` : carers.includes(r.user) ? `מטפל/ת ${carers.indexOf(r.user) + 1}` : 'הורה',
+        parent: i >= 0 ? `הורה ${i + 1}` : carers.includes(r.user) ? `מטפל/ת ${carers.indexOf(r.user) + 1}` : sitters.includes(r.user) ? 'בייביסיטר' : 'הורה',
         phone,
         version: r.version,
         counts: { ...r.counts },
@@ -380,6 +385,7 @@ export function handle(raw: unknown, deps: Deps): ApiResponse {
     if (action === 'join') return join(raw, deps);
     // (F29) a caregiver's device: looked up only when the key is not the family's, so a parent's request costs nothing more
     const actor = key && deps.crypto ? actorOf(deps.store.people(), deps.crypto.hash(key)) : null;
+    if (actor?.role === 'sitter') return asSitter(raw, action, actor, deps);
     if (actor) {
       if (deps.familyServer && FEEDBACK_READ.has(action)) return { ok: false, error: 'send_only' };
       if (CARER_FORBIDDEN.has(action) || (action === 'settings' && raw.set !== undefined)) return { ok: false, error: 'forbidden' };
@@ -392,6 +398,40 @@ export function handle(raw: unknown, deps: Deps): ApiResponse {
     if (e instanceof ApiException) return { ok: false, error: e.code, ...(e.detail ? { detail: e.detail } : {}) };
     return { ok: false, error: 'server_error', detail: e instanceof Error ? e.message : String(e) };
   }
+}
+
+/**
+ * (F29 stage 2, spec 3.4) A babysitter's request: refused once its access ended or was revoked; only the actions it may do;
+ * its name on what it writes (feedback signed "<name> (בייביסיטר)"); entries of the last 48 hours only; no sheet link.
+ */
+function asSitter(raw: Obj, action: string, actor: Actor, deps: Deps): ApiResponse {
+  const now = deps.now();
+  if ((actor.ends ?? 0) <= now) return { ok: false, error: 'access_ended' };
+  if (FEEDBACK_READ.has(action) && action.startsWith('feedback')) return { ok: false, error: 'send_only' };
+  if (!SITTER_ALLOWED.has(action) || (action === 'settings' && raw.set !== undefined)) return { ok: false, error: 'forbidden' };
+  const out = sitterView(withoutSheetUrl(dispatch(stamped(raw, actor.name, sitterSigned(actor.name)), { ...deps, actor })), now);
+  return action === 'feedback' && out.ok ? { ...out, sendOnly: true } : out;
+}
+
+/** (F29 stage 2) The answer without entries older than 48 hours (an open sleep stays: it is now). */
+function sitterView(r: ApiResponse, now: number): ApiResponse {
+  if (!r.ok) return r;
+  const cutoff = now - SITTER_HISTORY_HOURS * 3_600_000;
+  const recent = (e: BabyEvent): boolean => {
+    if (e.type === 'sleep' && e.start && !e.end && !e.deleted) return true;
+    const ts = [e.start, e.end].filter(Boolean).map(parseLocal).filter((t) => !Number.isNaN(t));
+    return (ts.length ? Math.max(...ts) : parseLocal(e.created)) >= cutoff;
+  };
+  return { ...r, ...(r.events ? { events: r.events.filter(recent) } : {}), ...(r.changes ? { changes: r.changes.filter(recent) } : {}) };
+}
+
+/** (F29 stage 2, owner 12 Dec) A babysitter edits or deletes only its own entries, up to 6 hours after they were logged. */
+function sitterMayChange(base: BabyEvent, deps: Deps, now: number): void {
+  const a = deps.actor;
+  if (a?.role !== 'sitter') return;
+  const own = currentName(base.user, settingsOf(deps.store).renamed) === a.name;
+  const at = parseLocal(base.created);
+  if (!own || Number.isNaN(at) || now - at > SITTER_EDIT_HOURS * 3_600_000) fail('forbidden', 'own entries, up to 6 hours');
 }
 
 function dispatch(o: Obj, deps: Deps): ApiResponse {
@@ -480,7 +520,7 @@ function dispatch(o: Obj, deps: Deps): ApiResponse {
       if (o.action === 'usageTotals') return { ok: true, usageTotals: store.usageTotals(Array.from({ length: n }, (_, i) => addDays(today, i - n + 1))) };
       // the phones send only whole past days: the days end yesterday, so "14 days" holds 14 days of data
       const dates = Array.from({ length: n }, (_, i) => addDays(today, i - n));
-      return { ok: true, usageDays: usageDays(store.usageRows(dates), store.getSettings().parents, store.getSettings().carers) };
+      return { ok: true, usageDays: usageDays(store.usageRows(dates), store.getSettings().parents, store.getSettings().carers, store.people().people.filter((x) => x.role === 'sitter').map((x) => x.name)) };
     }
     case 'feedbackClear':
       return deps.withLock(() => {
@@ -858,7 +898,7 @@ function addFeedback(o: Obj, store: Store, now: number): ApiResponse {
   const text = typeof o.text === 'string' ? o.text.trim() : '';
   if (!text) return fail('bad_request', 'text missing');
   if (text.length > FEEDBACK_TEXT_MAX) return fail('bad_request', `text longer than ${FEEDBACK_TEXT_MAX}`);
-  const user = reqString(o, 'user', 20);
+  const user = reqString(o, 'user', 40); // (F29) a babysitter's is "<name> (בייביסיטר)"
   const seen = store.feedbackAll().find((f) => f.id === id);
   if (seen) return { ok: true, duplicate: true, item: seen };
   const version = typeof o.version === 'string' ? o.version.slice(0, 40) : '';
@@ -915,6 +955,7 @@ function update(o: Obj, deps: Deps, now: number): ApiResponse {
   const id = reqString(o, 'id', 64);
   const base = lookUp(store, id);
   if (!base) return fail('not_found');
+  sitterMayChange(base, deps, now);
   // the version before this edit is kept with the event (one step back), so it can be restored later (owner)
   const next = { ...applyPatch(base, parsePatch(o.patch)), edited: stamp(now), prev: JSON.stringify(coreOf(base)) };
   if (next.type === 'sleep' && !next.end) next.detail = ''; // a sleep open again has no wake-up, so nobody woke it
@@ -933,6 +974,7 @@ function setDeleted(id: string, deleted: boolean, deps: Deps, now: number): ApiR
   if (!id) return fail('bad_request', 'id missing');
   const base = lookUp(deps.store, id);
   if (!base) return fail('not_found');
+  sitterMayChange(base, deps, now);
   if (base.deleted === deleted) return { ok: true, noop: true, event: base };
   const next = { ...base, deleted, edited: stamp(now) };
   deps.store.replace(next);
@@ -978,9 +1020,24 @@ function changePeople(o: Obj, deps: Deps, now: number): ApiResponse {
   let next: Settings | null = null;
   let code: string | undefined;
   const person = () => people.people.find((x) => x.id === str(o.id)) ?? fail('not_found');
+  // (owner, 12 Dec) a caregiver may invite and revoke babysitters, nothing else here
+  const parentOnly = () => deps.actor && fail('forbidden');
   switch (o.action) {
     case 'peopleInvite': {
       const name = personName(o, store);
+      if (o.role === 'sitter') {
+        if (sittersFull(people, now)) fail('too_many');
+        code = crypto.newSecret();
+        const id = crypto.newSecret().slice(0, 12);
+        const ends = sitterEnds(now);
+        people = withoutOldSitters({ v: 1, people: [...people.people, { id, name, role: 'sitter', created: now, ends, invite: { h: crypto.hash(code), until: ends }, devices: [] }] }, now);
+        if (settings.renamed && name in settings.renamed) {
+          const { renamed: _old, ...plain } = settings;
+          next = { ...plain, ...withoutOldName(settings.renamed, name) };
+        }
+        break;
+      }
+      parentOnly();
       if (carersFull(people)) fail('too_many');
       code = crypto.newSecret();
       const id = crypto.newSecret().slice(0, 12);
@@ -990,9 +1047,16 @@ function changePeople(o: Obj, deps: Deps, now: number): ApiResponse {
       break;
     }
     case 'peopleNewCode': {
-      const id = person().id;
+      const p = person();
       code = crypto.newSecret();
-      people = withPerson(people, id, (x) => ({ ...x, invite: { h: crypto.hash(code!), until: inviteUntil(now) } }));
+      if (p.role === 'sitter') {
+        // "העתקת הקישור" before it was opened: a new link (the old stops), the same end; once opened, no other phone
+        if (p.devices.length || p.invite?.used || (p.ends ?? 0) <= now) fail('link_used');
+        people = withPerson(people, p.id, (x) => ({ ...x, invite: { h: crypto.hash(code!), until: x.ends! } }));
+        break;
+      }
+      parentOnly();
+      people = withPerson(people, p.id, (x) => ({ ...x, invite: { h: crypto.hash(code!), until: inviteUntil(now) } }));
       break;
     }
     case 'peopleCancelCode':
@@ -1008,6 +1072,12 @@ function changePeople(o: Obj, deps: Deps, now: number): ApiResponse {
     }
     case 'peopleRemove': {
       const p = person();
+      if (p.role === 'sitter') {
+        // "ביטול הגישה": kept as ended (until a week later), so its phone is told the access ended rather than "unknown"
+        people = withPerson(people, p.id, ({ invite: _gone, ...x }) => ({ ...x, ends: Math.min(x.ends ?? now, now) }));
+        break;
+      }
+      parentOnly();
       people = withPerson(people, p.id, () => null);
       next = { ...settings, carers: (settings.carers ?? []).filter((n) => n !== p.name) };
       break;
@@ -1028,14 +1098,20 @@ function join(o: Obj, deps: Deps): ApiResponse {
   if (!secret || secret.length > 200) fail('bad_request', 'secret missing');
   // (security review) anyone can send `join`: a wrong code is refused from the request's own read, without the lock the
   // parents' writes wait for; a right one is checked again under it
-  if (!inviteOf(deps.store.people(), crypto.hash(secret), deps.now())) fail('invite_invalid');
+  const h = crypto.hash(secret);
+  // a babysitter's link opened before (on another phone): said so, not "wrong link"
+  const refuse = (p: People, now: number) => fail(usedLinkOf(p, h, now) ? 'link_used' : 'invite_invalid');
+  if (!inviteOf(deps.store.people(), h, deps.now())) refuse(deps.store.people(), deps.now());
   return deps.withLock(() => {
     const { store } = deps;
     const now = deps.now();
     const people = store.people();
-    const p = inviteOf(people, crypto.hash(secret), now) ?? fail('invite_invalid');
+    const p = inviteOf(people, h, now) ?? refuse(people, now);
     const token = crypto.newSecret();
-    store.setPeople(withDevice(people, p.id, crypto.hash(token), now));
-    return { ok: true, token, name: p.name, role: p.role, settings: settingsOf(store) };
+    let next = withDevice(people, p.id, crypto.hash(token), now);
+    // (stage 2) a babysitter's link works once
+    if (p.role === 'sitter') next = withPerson(next, p.id, (x) => ({ ...x, invite: { ...x.invite!, used: true } }));
+    store.setPeople(next);
+    return { ok: true, token, name: p.name, role: p.role, ...(p.ends !== undefined ? { ends: stamp(p.ends) } : {}), settings: settingsOf(store) };
   });
 }

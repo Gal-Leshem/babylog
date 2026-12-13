@@ -2,7 +2,7 @@ import type { MedicineChange } from './medicines';
 import type { BabyEvent, EventType, Settings, Source } from './types';
 import type { PersonRow, Role } from './people';
 
-export const API_VERSION = '0.6.0';
+export const API_VERSION = '0.7.0';
 
 export interface EventPatch {
   type?: EventType;
@@ -95,7 +95,8 @@ export type ApiRequest =
    */
   | { action: 'join'; secret: string }
   | { action: 'people' }
-  | { action: 'peopleInvite'; name: string }
+  /** (stage 2, API 0.7.0) `role: 'sitter'` invites a babysitter (a parent or a caregiver); without it, a caregiver */
+  | { action: 'peopleInvite'; name: string; role?: 'carer' | 'sitter' }
   | { action: 'peopleNewCode'; id: string }
   | { action: 'peopleCancelCode'; id: string }
   | { action: 'peopleRename'; id: string; name: string }
@@ -171,8 +172,12 @@ export type ErrorCode =
   | 'forbidden'
   /** (F29) the caregiver's code is unknown or no longer works */
   | 'invite_invalid'
-  /** (F29) the name is empty, too long, or someone's (now or before) */
+  /** (F29) the name is a parent's (now or before) */
   | 'name_taken'
+  /** (F29 stage 2) a babysitter's access ended (24 hours) or was revoked */
+  | 'access_ended'
+  /** (F29 stage 2) a babysitter's link was already opened on a phone (it works once) */
+  | 'link_used'
   | 'server_error';
 
 export interface ApiError {
@@ -221,6 +226,8 @@ export interface ApiOk {
   token?: string;
   name?: string;
   role?: Role;
+  /** (stage 2) `join` of a babysitter: when its access ends ('YYYY-MM-DD HH:mm', local) */
+  ends?: string;
   /** `usageDays`: one entry per phone and day, oldest first. */
   usageDays?: UsageDayRow[];
   /** `sync`: nothing changed on the server since the revision the phone sent (apart from its own operations). */

@@ -3,15 +3,20 @@
  * of its devices, all as SHA-256 hashes, never the secrets themselves. Kept in one script property (`PEOPLE`), so it arrives
  * with the properties every request reads anyway. Pure functions only: `core.ts` wires them to the requests.
  */
-import { CARERS_MAX, DEVICES_MAX, INVITE_HOURS, type PersonRow } from '../shared/people';
+import { CARERS_MAX, DEVICES_MAX, INVITE_HOURS, SITTERS_MAX, SITTER_HOURS, type PersonRow } from '../shared/people';
 
 export interface PersonSecret {
   id: string;
   name: string;
-  role: 'carer';
+  role: 'carer' | 'sitter';
   created: number;
-  /** the code: its hash and when it stops working (epoch ms) */
-  invite?: { h: string; until: number };
+  /** (stage 2) a babysitter: when its access ends (epoch ms; set to the moment of "ביטול הגישה" when revoked) */
+  ends?: number;
+  /**
+   * the code: its hash and when it stops working (epoch ms). A babysitter's link works once: after it is opened its hash is
+   * kept as `used`, so a second phone is told "already opened" rather than "wrong link".
+   */
+  invite?: { h: string; until: number; used?: true };
   devices: { h: string; created: number }[];
 }
 
@@ -24,9 +29,11 @@ export const NO_PEOPLE: People = { v: 1, people: [] };
 
 /** A device that is not a parent's: who the server says it is. */
 export interface Actor {
-  role: 'carer';
+  role: 'carer' | 'sitter';
   id: string;
   name: string;
+  /** a babysitter: when its access ends (epoch ms) */
+  ends?: number;
 }
 
 /** The server's hashing and secrets (Apps Script's `Utilities` on the server, node's crypto in tests and the mock). */
@@ -56,7 +63,7 @@ const wellFormed = (x: unknown): x is PersonSecret => {
     !!o &&
     typeof o.id === 'string' &&
     typeof o.name === 'string' &&
-    o.role === 'carer' &&
+    (o.role === 'carer' || (o.role === 'sitter' && typeof o.ends === 'number')) &&
     Array.isArray(o.devices) &&
     o.devices.every((d) => d && typeof d.h === 'string') &&
     (o.invite === undefined || (typeof o.invite.h === 'string' && typeof o.invite.until === 'number'))
@@ -65,28 +72,43 @@ const wellFormed = (x: unknown): x is PersonSecret => {
 
 /** The person whose device has this key hash, if any. */
 export function actorOf(p: People, keyHash: string): Actor | null {
-  for (const x of p.people) if (x.devices.some((d) => d.h === keyHash)) return { role: x.role, id: x.id, name: x.name };
+  for (const x of p.people) if (x.devices.some((d) => d.h === keyHash)) return { role: x.role, id: x.id, name: x.name, ...(x.ends !== undefined ? { ends: x.ends } : {}) };
   return null;
 }
 
-/** The person whose code has this hash and still works. */
+/** The person whose code has this hash and still works (a babysitter's: not opened yet). */
 export function inviteOf(p: People, codeHash: string, now: number): PersonSecret | null {
-  return p.people.find((x) => x.invite && x.invite.h === codeHash && x.invite.until > now) ?? null;
+  return p.people.find((x) => x.invite && x.invite.h === codeHash && x.invite.until > now && !x.invite.used && (x.ends === undefined || x.ends > now)) ?? null;
 }
+
+/** (stage 2) A babysitter's link that was already opened (on some phone), while its access lasts. */
+export const usedLinkOf = (p: People, codeHash: string, now: number): PersonSecret | null =>
+  p.people.find((x) => x.invite?.used && x.invite.h === codeHash && (x.ends ?? 0) > now) ?? null;
+
+/** (stage 2) A babysitter's access: 24 hours from the link's making. */
+export const sitterEnds = (now: number): number => now + SITTER_HOURS * 3_600_000;
+
+/** (stage 2) Babysitters whose access ended more than a week ago are forgotten (the property stays small). */
+export const withoutOldSitters = (p: People, now: number): People => ({ v: 1, people: p.people.filter((x) => x.role !== 'sitter' || (x.ends ?? 0) > now - 7 * 86_400_000) });
 
 export const inviteUntil = (now: number): number => now + INVITE_HOURS * 3_600_000;
 
 export function rowsOf(p: People, now: number, stamp: (ms: number) => string): PersonRow[] {
-  return p.people.map((x) => ({
-    id: x.id,
-    name: x.name,
-    role: x.role,
-    devices: x.devices.length,
-    ...(x.invite && x.invite.until > now ? { inviteUntil: stamp(x.invite.until) } : {}),
-  }));
+  return p.people
+    .filter((x) => x.role === 'carer' || (x.ends ?? 0) > now) // a babysitter whose access ended is not listed
+    .map((x) => ({
+      id: x.id,
+      name: x.name,
+      role: x.role,
+      devices: x.devices.length,
+      ...(x.invite && x.invite.until > now && !x.invite.used ? { inviteUntil: stamp(x.invite.until) } : {}),
+      ...(x.ends !== undefined ? { ends: stamp(x.ends) } : {}),
+    }));
 }
 
 export const carersFull = (p: People): boolean => p.people.filter((x) => x.role === 'carer').length >= CARERS_MAX;
+/** (stage 2) up to two babysitters with access at once */
+export const sittersFull = (p: People, now: number): boolean => p.people.filter((x) => x.role === 'sitter' && (x.ends ?? 0) > now).length >= SITTERS_MAX;
 
 /** A device joins: its key is added (the oldest device goes when the person already has the most allowed). */
 export function withDevice(p: People, id: string, keyHash: string, now: number): People {

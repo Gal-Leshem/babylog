@@ -5,8 +5,23 @@
  * The spec: `docs/F29_SPEC.md`.
  */
 
-/** Who a device is: a parent (the family key, as before F29) or a permanent caregiver (its own key). */
-export type Role = 'parent' | 'carer';
+/** Who a device is: a parent (the family key, as before F29), a permanent caregiver or (stage 2) a babysitter (its own key). */
+export type Role = 'parent' | 'carer' | 'sitter';
+
+/** (F29 stage 2, owner 12 Dec) At most this many babysitters with access at once. */
+export const SITTERS_MAX = 2;
+/** A babysitter's access ends this long after the link was made, opened or not. */
+export const SITTER_HOURS = 24;
+/** A babysitter edits or deletes its own entries up to this long after they were logged (owner, 12 Dec: was 3). */
+export const SITTER_EDIT_HOURS = 6;
+/** A babysitter sees the entries of this many hours back. */
+export const SITTER_HISTORY_HOURS = 48;
+/** The default name of a new babysitter: "בייביסיטר 1", "בייביסיטר 2" (the first one not taken). */
+export const sitterDefaultName = (taken: (name: string) => boolean): string => {
+  for (let i = 1; ; i++) if (!taken(`בייביסיטר ${i}`)) return `בייביסיטר ${i}`;
+};
+/** How a babysitter's feedback is signed (owner, 12 Dec). */
+export const sitterSigned = (name: string): string => `${name} (בייביסיטר)`;
 
 /** At most this many permanent caregivers. */
 export const CARERS_MAX = 2;
@@ -25,11 +40,13 @@ export const carerDefaultName = (taken: (name: string) => boolean): string => {
 export interface PersonRow {
   id: string;
   name: string;
-  role: 'carer';
+  role: 'carer' | 'sitter';
   /** how many devices are connected with this person's key */
   devices: number;
   /** the code's end ('YYYY-MM-DD HH:mm', local) while an unused-or-usable code exists */
   inviteUntil?: string;
+  /** (stage 2) a babysitter: when its access ends ('YYYY-MM-DD HH:mm', local) */
+  ends?: string;
 }
 
 /**
