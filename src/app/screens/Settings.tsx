@@ -202,7 +202,7 @@ export function Settings() {
             {!sitter && catRow('family', '👤', 'אני והמשפחה', [me, st.settings.babyName.trim(), st.settings.babyBirth ? ageText(st.settings.babyBirth, localDate(Date.now())) : '', carersLine(st.settings.carers), st.sitters ? 'בייביסיטר' : ''].filter(Boolean).join(' · '), setCat)}
             {!carer && !sitter && catRow('feeding', '🍼', 'האכלה', FEEDING.filter(([k]) => feeding[k]).map(([, label]) => label).join(' · '), setCat)}
             {!carer && !sitter && catRow('activity', tummyIcon, 'פעילות', tummy.on ? `זמן בטן${tummy.goal ? ` · מטרה ${tummy.goal} ביום` : ''}` : 'כבוי', setCat)}
-            {!carer && !sitter && catRow('medicines', '💊', 'תרופות', activeMeds.length ? activeMeds.map((m) => m.name).join(' · ') : 'אין תרופות פעילות', setCat)}
+            {!carer && !sitter && catRow('medicines', '💊', 'תוספים ותרופות', activeMeds.length ? activeMeds.map((m) => m.name).join(' · ') : 'אין תרופות פעילות', setCat)}
             {catRow('behaviour', '🌙', 'תצוגה והתנהגות', `מצב לילה: ${NIGHT.find(([id]) => id === prefs.nightMode)?.[1] ?? ''} · ${TINT.find(([id]) => id === prefs.nightTint)?.[1] ?? ''} · תנועות ${(prefs.motion ?? 'on') === 'on' ? 'פועלות' : 'כבויות'}`, setCat)}
             {catRow('feedback', '🐞', 'משוב', 'באג, רעיון או שאלה', openFeedback)}
             {!sitter && catRow('advanced', '🛠️', 'מתקדם', 'סנכרון, יומן סנכרון, ניתוק', setCat)}

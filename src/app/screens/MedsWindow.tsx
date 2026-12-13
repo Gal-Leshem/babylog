@@ -74,8 +74,8 @@ export function MedsWindow({ onClose }: { onClose: () => void }) {
 
   return (
     <div class="sheet-backdrop" data-testid="meds-window" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div class="sheet" role="dialog" aria-modal="true" aria-label="תרופות">
-        <h2>תרופות</h2>
+      <div class="sheet" role="dialog" aria-modal="true" aria-label="תוספים ותרופות">
+        <h2>תוספים ותרופות</h2>
         {archived && (
           <div class="tback medback" data-testid="meds-archived">
             <span>

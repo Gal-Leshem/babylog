@@ -79,9 +79,9 @@ function medsTile(meds: readonly Medicine[], events: readonly BabyEvent[], now: 
   const next = st.map((x) => x.t.nextAt).filter((x): x is number => x !== null).sort((a, b) => a - b)[0];
   const courseEnded = st.some((x) => x.t.course?.done) ? 'מתן תרופה הסתיים' : '';
   // (owner, 9 Dec) everything due today given (and nothing waiting for a later dose): the star, as for one medicine
-  if (!missing.length && next === undefined && allDoneToday(meds, events, now)) return { title: 'תרופות', value: w.gotAll, sub: courseEnded || 'כל הכבוד!', warn: false, star: true };
+  if (!missing.length && next === undefined && allDoneToday(meds, events, now)) return { title: 'תוספים ותרופות', value: w.gotAll, sub: courseEnded || 'כל הכבוד!', warn: false, star: true };
   return {
-    title: 'תרופות',
+    title: 'תוספים ותרופות',
     value: missing.length ? `חסר: ${missing[0]!.m.name}` : next !== undefined ? `הבאה מ-${clock(next)}` : 'הכל ניתן',
     sub: missing.length > 1 ? `ועוד ${missing.length - 1}` : courseEnded,
     warn: missing.length > 0,
@@ -256,7 +256,7 @@ export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onOpenTummy,
         )}
         <span class="lbl">
           {done && <span class="tick">✓ </span>}
-          תרופות
+          תוספים ותרופות
         </span>
         {done && (
           <span class="sub" data-testid="btn-meds-sub">

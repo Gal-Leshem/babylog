@@ -281,7 +281,7 @@ export function Medicines({ onBack }: { onBack: () => void }) {
         <span aria-hidden="true">›</span> הגדרות
       </button>
       <div class="medhead">
-        <h2>תרופות</h2>
+        <h2>תוספים ותרופות</h2>
       </div>
       <p class="muted" data-testid="med-disclaimer">
         המינונים והמרווחים לפי הנחיית הרופא או העלון.
