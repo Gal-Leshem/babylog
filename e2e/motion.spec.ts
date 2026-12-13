@@ -48,13 +48,23 @@ test('a tap: the circle pops back, the toast rises, the new row eases in; no fad
   await page.getByTestId('btn-poop').click();
   await expect(page.getByTestId('toast')).toBeVisible();
   await expect(page.getByTestId('recent-row')).toHaveCount(1);
+  // the row's motion is read the moment it gets its class: the class lasts ROW_IN_MS (1 s), and on a slow CI runner the
+  // expects below took longer, so a later read found the class gone ("none", 13 Dec)
+  await page.evaluate(() => {
+    const w = window as unknown as { __rowIn: string[] };
+    w.__rowIn = [];
+    const look = () =>
+      document.querySelectorAll('.rrow.in').forEach((e) => w.__rowIn.push(`${e.textContent}=${getComputedStyle(e).animationName}`));
+    new MutationObserver(look).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+  });
   expect(await tapAndReadPop(page, 'btn-wet')).toBe('m-pop');
   expect(await anim(page, '[data-testid="toast"]')).toBe('m-rise');
   await expect(page.getByTestId('recent-row')).toHaveCount(2);
   // only the row that just came in eases in; the one before it does not move again
-  await expect(page.getByTestId('recent-row').nth(0)).toHaveClass(/\bin\b/);
+  const rowIn = await page.evaluate(() => (window as unknown as { __rowIn: string[] }).__rowIn);
+  expect(rowIn.some((r) => r.includes('פיפי') && r.endsWith('=m-row-in'))).toBe(true);
+  await expect(page.getByTestId('recent-row').nth(0)).toContainText('פיפי');
   await expect(page.getByTestId('recent-row').nth(1)).not.toHaveClass(/\bin\b/);
-  expect(await anim(page, '[data-testid="recent-row"]')).toBe('m-row-in');
   // (owner) no tab fade
   await page.getByTestId('tab-history').click();
   expect(await anim(page, 'main.main')).toBe('none');

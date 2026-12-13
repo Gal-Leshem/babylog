@@ -160,6 +160,8 @@ is reviewed against every skill that owns the file.
 - (F29 stage 2) A new identity on a phone kept the old queue -> `engine.reset()` before configuring another person.
 - (13 Dec) "Not aligned" was 4 px of cell padding in Summary, while the visit report lined up -> measure start lines on the
   page (box and text ink via a Range) before changing; a drawing's width inside its circle also changes the gap the eye sees.
+- (13 Dec, CI only) A motion test read a new row's animation after several expects and found its 1 s class gone -> a class
+  that lasts a moment is read when it appears (MutationObserver, as `watchMoves` in `e2e/motion.spec.ts`), never later.
 - The phone stored question states but did not read them back -> unit-test the round trip of anything stored.
 
 ## Verify

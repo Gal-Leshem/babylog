@@ -1600,3 +1600,7 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   drawn.
 - Tests: `e2e/soft.spec.ts` (Summary: every row's words on its heading circle's line; failed with 4 px before the fix),
   `e2e/visit.spec.ts` (the same guard for the visit report).
+- The first ship stopped on `e2e/motion.spec.ts` "a tap ..." in CI ("m-row-in" expected, "none"): a new row keeps its
+  easing-in class 1 s, and on a slow runner the expects before the read took longer. The test now records each row's motion
+  the moment it gets the class (a MutationObserver); it failed with the old late read under a forced 6 s delay, and with the
+  row's motion removed from `motion.css`.
