@@ -48,7 +48,7 @@ test('several medicines: their icons on "תרופות"; the window marks several
   await setMeds(request, [VIT, { id: 'm1', name: 'ברזל', icon: '🍓', schedule: 'daily', dose: '10', doseUnit: 'טיפות' }]);
   await install(page);
   await expect(page.getByTestId('btn-meds-icons')).toHaveText('☀️🍓');
-  await expect(page.getByTestId('btn-meds')).toContainText('תרופות');
+  await expect(page.getByTestId('btn-meds')).toContainText('תוספים ותרופות');
   await expect(page.getByTestId('tile-vitamin')).toContainText('חסר: ויטמין D');
   await expect(page.getByTestId('tile-vitamin')).toContainText('ועוד 1');
   await expect(page.getByTestId('tile-vitamin')).toHaveClass(/warn/);
@@ -135,7 +135,7 @@ test('several medicines: the button turns quiet only when every medicine with a 
   await expect(btn.locator('.ico')).toHaveText('☀️🍓🧸');
   const fade = await btn.locator('.ico > span').evaluateAll((xs) => xs.map((x) => [getComputedStyle(x).opacity, getComputedStyle(x).filter]));
   expect(fade).toEqual([['0.3', 'grayscale(1)'], ['1', 'none'], ['1', 'none']]); // (owner) vitamin D given today: faded and grey
-  await expect(btn.locator('.lbl')).toHaveText('תרופות');
+  await expect(btn.locator('.lbl')).toHaveText('תוספים ותרופות');
   await btn.click();
   await expect(row(page, 'vitamin_d').getByTestId('meds-done-mark')).toHaveText('✓');
   await expect(row(page, 'm1').getByTestId('meds-done-mark')).toHaveCount(0);
@@ -146,7 +146,7 @@ test('several medicines: the button turns quiet only when every medicine with a 
   await page.evaluate(() => window.dispatchEvent(new Event('online')));
   await expect(btn).toHaveAttribute('data-done', '1');
   await expect(btn.locator('.ico')).toHaveCount(0);
-  await expect(btn.locator('.lbl')).toHaveText('✓ תרופות');
+  await expect(btn.locator('.lbl')).toHaveText('✓ תוספים ותרופות');
   await expect(page.getByTestId('btn-meds-sub')).toHaveText('הכל ניתן היום');
   await btn.click();
   await expect(page.getByTestId('meds-window')).toBeVisible(); // still opens the window

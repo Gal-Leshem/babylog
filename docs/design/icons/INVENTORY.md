@@ -87,6 +87,12 @@ Settings), with its id added to `EMOJI_ICON` or chosen by that setting.
 ## Added by later features (an emoji stands in until the icon is drawn)
 A new emoji in the app's code fails `tests/icons.test.ts` until it is drawn (in `EMOJI_ICON`, `src/app/icons.ts`) or listed
 here; the screen shows it through `Emo` either way, so the drawing replaces it by itself once it is added.
-(none waiting.) Batch 6, drawn 9 Dec (`docs/design/icons/batch6/`): 👶 `welcome` (F27's welcome circle), 👋 `hello`
+| id | today | meaning | where | status |
+|---|---|---|---|---|
+| supplements | 💊 (the capsule stands in) | "תוספים ותרופות", the category (owner, 13 Dec: supplements, not illness; a dropper; brief in `STYLE-PROMPT.md` batch 7) | Settings row, Summary and visit report heading, install's vitamin D section (`Emo` variant `supplements`) | todo |
+
+When it arrives: put `supplements.png` in `docs/design/icons/batch7/`, run `scripts/icons-build.ts`; the variant picks
+it up by itself (`iconOf`), and `medicine` (the capsule) stays as a parent's choice for one medicine.
+Batch 6, drawn 9 Dec (`docs/design/icons/batch6/`): 👶 `welcome` (F27's welcome circle), 👋 `hello`
 (the joining parent's greeting), ℹ️ `info` (Insights: "מה זה אומר?", "איך זה מחושב?", the not-medical note; missed by the
 first inventory).

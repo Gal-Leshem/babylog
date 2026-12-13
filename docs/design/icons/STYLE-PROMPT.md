@@ -231,3 +231,21 @@ active), `strawberry` 🍓, `orange` 🍊, `blueberries` 🫐, `lemon` 🍋, `bl
 `chick` 🐣 (a chick hatching from an egg), `unicorn` 🦄 (a unicorn head), `balloon` 🎈, `clover` 🍀 (a four-leaf clover), `lotion` 🧴 (a
 cream tube or pump bottle), `spoon` 🥄 (a medicine spoon), `bandage` 🩹 (a plaster with a heart), `thermometer` 🌡️ (a friendly
 digital thermometer).
+
+**Batch 7: the supplements category** (owner, 13 Dec 2026)
+1. `supplements` — "תוספים ותרופות", the title of the category (the row in Settings, the group heading in Summary and in
+   the visit report, the install screen's vitamin D section). The parents mostly give supplements that strengthen the
+   baby (vitamin D and iron, given in DROPS), not medicine for an illness: the icon must feel caring and healthy, never
+   medical or sick. There is no iOS dropper emoji: start from the app's capsule 💊 icon for the family look (the same
+   yellow family, outline, face and size, section 4: medicines), and from the shape of a liquid drop.
+   Draw a small round dropper bottle (amber or golden glass, drawn opaque) with a soft rubber dropper bulb on top (coral or
+   pink), a kawaii face on the bottle, and ONE plump golden drop falling from the dropper's tip with a tiny shine. Optional,
+   only if it stays readable at 24 px: a small green leaf or a tiny heart on the label (strength, care), no text, no "D",
+   no cross, no syringe.
+   Must be told apart at a glance from: `pee` (a BLUE drop alone: keep this drop golden and attached to the dropper's
+   story), `vitamin_d` (the round sun), `medicine` (the capsule, which stays as a choice for one medicine), `lotion` (the
+   cream tube) and `spoon`. Main colour: the medicines family, a richer yellow-amber than its yellow circle (#f6e396), deep
+   shade #a07a0a; it must read on that circle by day and on the dark night circle.
+   Draw it on a sheet of three variations labelled a / b / c (a: the bottle with the falling drop; b: the same, the drop
+   held by a tiny leaf; c: a closer crop, just the dropper and the drop, for the smallest sizes), so the owner chooses one.
+   Upload the chosen one as `supplements.png` in `design/icons/inbox/<date>-batch7/` (section 9).

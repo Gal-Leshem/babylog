@@ -13,6 +13,7 @@ import { Insights } from './Insights';
 import { Visit } from './Visit';
 import { Week } from './Week';
 import { Emo } from '../Emo';
+import type { IconVariant } from '../icons';
 
 type Row = [label: string, value: (s: DailySummary) => string];
 
@@ -46,11 +47,11 @@ const SLEEP_ROWS: Row[] = [
 ];
 
 /** (owner, F24 stage 2) the table in cards by subject: a heading row with the subject's icon in its colour (by day only) */
-function groupHead(tone: string, icon: string, title: string) {
+function groupHead(tone: string, icon: string, title: string, v?: IconVariant) {
   return (
     <tr class="shead" data-testid={`sum-group-${tone}`}>
       <th colSpan={3} scope="rowgroup">
-        <span class="sc ico"><Emo s={icon} /></span>
+        <span class="sc ico"><Emo s={icon} v={v} /></span>
         {title}
       </th>
     </tr>
@@ -170,7 +171,7 @@ function DaySummary() {
         </tbody>
         {(meds.length > 0 || withTummy) && (
           <tbody class="t-meds">
-            {groupHead('meds', '💊', meds.length === 0 ? 'פעילות' : withTummy ? 'תרופות ופעילות' : 'תרופות ותוספים')}
+            {groupHead('meds', '💊', meds.length === 0 ? 'פעילות' : withTummy ? 'תוספים, תרופות ופעילויות' : 'תוספים ותרופות', 'supplements')}
           {meds.map((m) => (
             <tr key={m.id} data-testid={`sum-${m.name}`}>
               <th scope="row">

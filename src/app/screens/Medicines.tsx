@@ -316,7 +316,7 @@ export function Medicines({ onBack }: { onBack: () => void }) {
       </ul>
       <div class="actions">
         <button type="button" class="primary" data-testid="med-add" onClick={() => setEditing('new')}>
-          + הוספת תרופה
+          + הוספה
         </button>
       </div>
       {error && (

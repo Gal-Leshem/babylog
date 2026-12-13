@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { EMOJI_ICON, iconKey, iconOf, splitIcons } from '../src/app/icons';
 import { KIND_ICON, kindVariant } from '../src/app/labels';
@@ -30,7 +30,7 @@ describe('own icons (F25)', () => {
     const files = readdirSync('src/app/icons').map((f) => f.replace(/\.webp$/, ''));
     const ids = new Set([...Object.values(EMOJI_ICON), 'wake', 'formula']);
     for (const id of ids) expect(files, id).toContain(id);
-    for (const f of files) expect(ids.has(f), f).toBe(true);
+    for (const f of files) expect(ids.has(f) || f === 'supplements', f).toBe(true); // the category's dropper, once drawn
     for (const e of Object.keys(EMOJI_ICON)) expect(iconOf(e)?.url, e).toBeTruthy();
   });
 
@@ -68,6 +68,12 @@ describe('own icons (F25)', () => {
     expect(iconOf('🤱', kindVariant('feed_right'))).toMatchObject({ id: 'nursing_left', mirror: true });
     expect(iconOf('🤱', kindVariant('feed_left'))).toMatchObject({ id: 'nursing_left', mirror: false });
     expect(iconOf('🌙', 'wake')?.id).toBe('sleep'); // a variant changes only its own emoji
+    // (owner, 13 Dec) the category "תוספים ותרופות" gets the dropper once it is drawn; until then the capsule. A medicine a
+    // parent gave the capsule keeps it either way.
+    const dropper = existsSync('src/app/icons/supplements.webp');
+    expect(iconOf('💊', 'supplements')?.id).toBe(dropper ? 'supplements' : 'medicine');
+    expect(iconOf('💊')?.id).toBe('medicine');
+    expect(iconOf('🍓', 'supplements')?.id).toBe('strawberry');
     expect(iconOf('🦒')).toBeNull();
   });
 

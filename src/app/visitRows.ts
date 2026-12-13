@@ -130,7 +130,7 @@ export function visitSections(r: VisitReport, today: string, opts: { nursing: bo
     { tone: 'wet', icon: '💧', title: 'חיתולים', rows: wet },
     { tone: 'sleep', icon: '🌙', title: 'שינה', rows: sleep },
   ];
-  if (meds.length) out.push({ tone: 'meds', icon: '💊', title: r.medicines.length === 0 ? 'פעילות' : r.tummy ? 'תרופות ופעילות' : 'תרופות ותוספים', rows: meds });
+  if (meds.length) out.push({ tone: 'meds', icon: '💊', title: r.medicines.length === 0 ? 'פעילות' : r.tummy ? 'תוספים, תרופות ופעילויות' : 'תוספים ותרופות', rows: meds });
   return out;
 }
 

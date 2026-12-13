@@ -428,7 +428,7 @@ function VisitNumbers({ from, questions }: { from: string | undefined; questions
       {sections.map((s) => (
         <div class={`vs t-${s.tone}`} key={s.tone} data-testid={`visit-sec-${s.tone}`}>
           <h3>
-            <span class="sc ico"><Emo s={s.icon} /></span>
+            <span class="sc ico"><Emo s={s.icon} v={s.tone === 'meds' ? 'supplements' : undefined} /></span>
             {s.title}
           </h3>
           {s.rows.map((row) => (

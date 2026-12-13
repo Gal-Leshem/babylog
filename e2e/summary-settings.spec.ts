@@ -168,7 +168,7 @@ test('settings: seven sections with an icon and a title each, in order', async (
   // (F18) feeding: the kinds of feeding and the default bottle amounts
   // (owner, F21) activity: tummy time on or off, its goal and this phone's icon (the section's icon)
   await expect(page.locator('.srow .sic')).toHaveText(['👤', '🍼', '🦭', '💊', '🌙', '🐞', '🛠️']);
-  await expect(page.locator('.srow b')).toHaveText(['אני והמשפחה', 'האכלה', 'פעילות', 'תרופות', 'תצוגה והתנהגות', 'משוב', 'מתקדם']);
+  await expect(page.locator('.srow b')).toHaveText(['אני והמשפחה', 'האכלה', 'פעילות', 'תוספים ותרופות', 'תצוגה והתנהגות', 'משוב', 'מתקדם']);
   // (owner, 6 Dec) "תרופות" opens the medicines screen itself, with no page of its own in between
   await page.getByTestId('set-medicines').click();
   await expect(page.getByTestId('medicines')).toBeVisible();
@@ -371,7 +371,7 @@ test('settings: a list of categories, each with what is set, each opening its ow
   await page.getByTestId('tab-settings').click();
   const rows = page.locator('[data-testid="settings-menu"] .srow');
   await expect(rows).toHaveCount(7); // (owner, 7 Dec) "משוב" joined, above "מתקדם"
-  expect(await rows.locator('b').allTextContents()).toEqual(['אני והמשפחה', 'האכלה', 'פעילות', 'תרופות', 'תצוגה והתנהגות', 'משוב', 'מתקדם']);
+  expect(await rows.locator('b').allTextContents()).toEqual(['אני והמשפחה', 'האכלה', 'פעילות', 'תוספים ותרופות', 'תצוגה והתנהגות', 'משוב', 'מתקדם']);
   await expect(page.getByTestId('set-family')).toContainText('Parent One · Baby');
   await expect(page.getByTestId('set-feeding')).toContainText('הנקה');
   await expect(page.getByTestId('set-activity')).toContainText('זמן בטן · מטרה 4 ביום');

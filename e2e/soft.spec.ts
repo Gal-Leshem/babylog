@@ -192,7 +192,7 @@ test('the summary table is four cards by subject, by day and (owner, 7 Dec) at n
       }),
     );
   const day = await groups();
-  expect(day.map((g) => g.title)).toEqual(['🍼האכלה', '💧חיתולים', '🌙שינה', '💊תרופות ופעילות']);
+  expect(day.map((g) => g.title)).toEqual(['🍼האכלה', '💧חיתולים', '🌙שינה', '💊תוספים, תרופות ופעילויות']);
   for (const g of day) expect(g).toMatchObject({ shown: true, bg: 'rgb(255, 255, 255)', r: '20px' });
   expect(await page.getByTestId('sum-group-wet').locator('th').evaluate((t) => getComputedStyle(t).color)).toBe('rgb(47, 127, 196)');
   // the two day columns line up under "היום" and "אתמול" in every card

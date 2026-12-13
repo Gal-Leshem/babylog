@@ -14,6 +14,7 @@ import { Feedback, copyUsage } from './Feedback';
 import { Privacy } from './Privacy';
 import { SyncLog } from './SyncLog';
 import { Emo } from '../Emo';
+import type { IconVariant } from '../icons';
 import type { Settings as SettingsData } from '../../shared/types';
 import { People, untilText } from './People';
 import { hoursLeftText } from './Sitter';
@@ -44,10 +45,10 @@ type Cat = 'family' | 'feeding' | 'activity' | 'medicines' | 'behaviour' | 'feed
 const CAT_TONE: Record<Cat, string> = { family: 'fam', feeding: 'feed', activity: 'tummy', medicines: 'meds', behaviour: 'sleep', feedback: 'fb', advanced: 'other' };
 
 /** One row of the categories list (a plain function, not a component defined inside one). */
-function catRow(id: Cat, icon: string, title: string, sub: string, open: (c: Cat) => void): JSX.Element {
+function catRow(id: Cat, icon: string, title: string, sub: string, open: (c: Cat) => void, v?: IconVariant): JSX.Element {
   return (
     <button type="button" class={`srow t-${CAT_TONE[id]}`} key={id} data-testid={`set-${id}`} onClick={() => open(id)}>
-      <span class="sic emo"><Emo s={icon} /></span>
+      <span class="sic emo"><Emo s={icon} v={v} /></span>
       <span class="stx">
         <b>{title}</b>
         <small>
@@ -202,7 +203,7 @@ export function Settings() {
             {!sitter && catRow('family', '👤', 'אני והמשפחה', [me, st.settings.babyName.trim(), st.settings.babyBirth ? ageText(st.settings.babyBirth, localDate(Date.now())) : '', carersLine(st.settings.carers), st.sitters ? 'בייביסיטר' : ''].filter(Boolean).join(' · '), setCat)}
             {!carer && !sitter && catRow('feeding', '🍼', 'האכלה', FEEDING.filter(([k]) => feeding[k]).map(([, label]) => label).join(' · '), setCat)}
             {!carer && !sitter && catRow('activity', tummyIcon, 'פעילות', tummy.on ? `זמן בטן${tummy.goal ? ` · מטרה ${tummy.goal} ביום` : ''}` : 'כבוי', setCat)}
-            {!carer && !sitter && catRow('medicines', '💊', 'תוספים ותרופות', activeMeds.length ? activeMeds.map((m) => m.name).join(' · ') : 'אין תרופות פעילות', setCat)}
+            {!carer && !sitter && catRow('medicines', '💊', 'תוספים ותרופות', activeMeds.length ? activeMeds.map((m) => m.name).join(' · ') : 'אין תרופות פעילות', setCat, 'supplements')}
             {catRow('behaviour', '🌙', 'תצוגה והתנהגות', `מצב לילה: ${NIGHT.find(([id]) => id === prefs.nightMode)?.[1] ?? ''} · ${TINT.find(([id]) => id === prefs.nightTint)?.[1] ?? ''} · תנועות ${(prefs.motion ?? 'on') === 'on' ? 'פועלות' : 'כבויות'}`, setCat)}
             {catRow('feedback', '🐞', 'משוב', 'באג, רעיון או שאלה', openFeedback)}
             {!sitter && catRow('advanced', '🛠️', 'מתקדם', 'סנכרון, יומן סנכרון, ניתוק', setCat)}

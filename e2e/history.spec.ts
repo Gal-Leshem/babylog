@@ -201,7 +201,7 @@ test('filters are toggles: several kinds together, "הכל" shows everything aga
   await install(page);
   await seedToday(request);
   await openHistory(page);
-  await expect(page.getByTestId('filter-vitamin_d')).toHaveText('תרופות ותוספים');
+  await expect(page.getByTestId('filter-vitamin_d')).toHaveText('תוספים ותרופות');
   await expect(page.getByTestId('filter-all')).toHaveAttribute('aria-pressed', 'true');
   await page.getByTestId('filter-diaper').click();
   await page.getByTestId('filter-feed').click();

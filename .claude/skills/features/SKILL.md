@@ -74,6 +74,9 @@ is reviewed against every skill that owns the file.
   made "90 ml", a bottle nobody gave).
 
 ## Owner decisions in force (newest first; history in `docs/CHANGELOG.md`, F15-F18 rounds in `docs/BACKLOG.md`)
+- Medicines are "תוספים ותרופות" (owner, 13 Dec) in every title (Home, window, Settings, the screen, Summary, History filter,
+  visit report; with tummy "תוספים, תרופות ופעילויות"): supplements first, never "illness". The category's icon is the
+  `supplements` variant of 💊 (a dropper, drawn later; the capsule until then and for a chosen medicine).
 - F29 (owner, 12-13 Dec; spec `docs/F29_SPEC.md`, stage 1 live): permanent caregivers, at most 2, one personal code per
   person (24 h, every device of that person); caregivers see Home as parents do, no feeding / activity / medicines settings,
   family details read-only. Names are the parents' choice: the same name is the same person in old entries; only a parent's

@@ -69,9 +69,11 @@ export const EMOJI_ICON: Readonly<Record<string, string>> = {
 
 /**
  * Where one emoji has two drawings: 'wake' (the sun of waking up, not vitamin D's), 'formula' (the formula bottle) and
- * 'right' (nursing on the right: the left picture mirrored).
+ * 'right' (nursing on the right: the left picture mirrored), and (owner, 13 Dec) 'supplements': the category "תוספים ותרופות"
+ * (a dropper; the capsule stays the icon a parent may choose for one medicine). Until `supplements.webp` is drawn the
+ * category shows the capsule.
  */
-export type IconVariant = 'wake' | 'formula' | 'right';
+export type IconVariant = 'wake' | 'formula' | 'right' | 'supplements';
 
 export const iconKey = (emoji: string): string => emoji.replace(/\uFE0F/g, '');
 
@@ -86,6 +88,7 @@ export function iconOf(emoji: string, v?: IconVariant): { id: string; url: strin
   if (!id) return null;
   if (v === 'wake' && id === 'vitamin_d') id = 'wake';
   if (v === 'formula' && id === 'bottle') id = 'formula';
+  if (v === 'supplements' && id === 'medicine' && iconUrl('supplements')) id = 'supplements';
   const url = iconUrl(id);
   return url ? { id, url, mirror: v === 'right' && id === 'nursing_left' } : null;
 }

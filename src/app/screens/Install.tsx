@@ -300,12 +300,12 @@ export function Install() {
 
       <div class="sect t-meds">
         <div class="sect-h">
-          <span class="emo"><Emo s="💊" /></span>
+          <span class="emo"><Emo s="💊" v="supplements" /></span>
           <span>ויטמין D</span>
         </div>
         <p class="note">
           משרד הבריאות ממליץ על ויטמין D לתינוקות בשנה הראשונה, ולכן הוא כבר ביומן במעקב. בהגדרות, תחת ״תרופות״, אפשר לשנות אותו, להפסיק את המעקב
-          אחריו ולהוסיף תרופות ותוספים אחרים.
+          אחריו ולהוסיף תוספים ותרופות אחרים.
         </p>
       </div>
 

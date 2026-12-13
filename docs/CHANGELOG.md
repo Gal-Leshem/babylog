@@ -1574,3 +1574,15 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
 - Tests: `tests/people.test.ts` (babysitter: 16), `tests/engine.test.ts`, the built bundle in `tests/gas.test.ts`,
   `e2e/sitter.spec.ts` (8); broken builds proved each rule. Full suite at normal speed and with `MOCK_DELAY=250` on the
   babysitter, people, history and settings screens.
+
+## 13 December 2026: "תוספים ותרופות" (owner)
+- **(owner)** The medicines title is "תוספים ותרופות" wherever it is a title: Home's tile and button, the marking window,
+  the Settings row and the medicines screen (the parents mostly give supplements that strengthen, vitamin D and iron, not
+  medicine for an illness). The same order everywhere: Summary's group, History's filter and the visit report say
+  "תוספים ותרופות", with tummy time "תוספים, תרופות ופעילויות" (owner's words); the screen's button is "+ הוספה". Screenshots
+  sent before building (day, night, 360 x 560).
+- **(owner)** A new icon for the category: a dropper with a golden drop (brief in `docs/design/icons/STYLE-PROMPT.md` batch 7,
+  inventory row `supplements`). The category draws 💊 with the variant `supplements` (`iconOf`): the capsule until
+  `supplements.webp` exists, then the dropper by itself; the capsule stays a parent's choice for one medicine.
+- Tests: the browser tests of the titles updated (`summary-settings`, `meds-home`, `soft`, `history`), `tests/visit-report.test.ts`,
+  `tests/icons.test.ts` (the variant and its fallback).
