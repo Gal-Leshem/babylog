@@ -1507,3 +1507,26 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   **(owner)**. The `dev` server job had failed three times on 9 Dec (22:50 to 23:16) on test-server timeouts; the next push
   passed (LIVE TEST PASSED): a passing hang on Google's side, the same evening as the owner's sync log 7.
 - `BACKLOG.md` opens with a summary by readiness and a proposed order **(owner)**; F14 marked live (one server per family).
+
+## 13 December 2026: F29 stage 1, permanent caregivers (owner)
+- **(owner, 12 Dec)** Approved the spec `docs/F29_SPEC.md` after three rounds of mockups and wording. Built stage 1: a parent adds
+  up to two permanent caregivers in Settings > אני והמשפחה > "בני המשפחה"; each gets ONE personal code (`BL2.`) that works on
+  every device of that person for 24 hours (then "קוד למכשיר נוסף"); `join` gives each device its own key. The server keeps
+  only SHA-256 hashes (script property `PEOPLE`, read with the request's one properties call) and stamps the caregiver's name on
+  everything it writes; caregivers may not change family settings (also inside `sync`), manage people, clear feedback or read
+  usage; no sheet link. Removal cuts every device of the person at once ("המכשיר נותק" on its phone). Renames (caregivers and
+  parents) are kept in `settings.renamed`; entries keep their name and every screen shows the current one (no sheet rewrite).
+  The parents' path is unchanged and first: no extra properties call (`tests/gas.test.ts` counts it). API 0.6.0; a server a
+  version behind hides the card. No new icon (👥 exists).
+- Reviews before shipping (change-reviewer, security review), all fixed: a caregiver could log or edit a sleep as woken by a
+  parent (`woke:`) -> the server names the caregiver unless the edit keeps the same waker; `join` took the script lock for any
+  caller -> a wrong code is refused from the request's own read; `feedbackClear` forbidden for caregivers; malformed `PEOPLE`
+  entries skipped; `renamed` capped at 20 (it rides in the cached settings); the phone's own name follows only the server's
+  renames; visit questions show current names. Each fix has a test that failed without it.
+- **(owner, 13 Dec)** Names are the parents' choice: the same name is the same person in old entries; only a parent's name
+  (now or before) is refused for a caregiver, and a parent cannot take another's name. Privacy page wording **(owner)**: the
+  caregivers are named in "מי יכול לראות", "הקוד" and the usage counts ("עודכן: דצמבר 2026").
+- Tests: `tests/people.test.ts` (25), the built bundle in `tests/gas.test.ts`, `e2e/people.spec.ts` (join, entries under the
+  caregiver's name, read-only family, rename in the history, removal, refused codes, an old server); broken builds proved the
+  browser tests (the caregiver Settings and the current names). Full suite at normal speed and with `MOCK_DELAY=250`.
+- Left for stage 2: the babysitter (link, 24 hours, welcome screen, 6-hour edits).

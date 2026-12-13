@@ -26,7 +26,9 @@ screens; the approved Hebrew is in section 6). Built in two stages, in this orde
 | Siri | yes | later (after F11) | no | no |
 | Cut off by | `rotateKey` and every device again (as today) | "הסרה": every device of that person at once | "ביטול הגישה" at once, or 24 hours after the link was created | as today |
 
-Names are unique across everyone (current and former names, see 4.5): the double-entry guard and usage compare names.
+**Names (owner, 13 Dec):** the parents choose freely; the same name is the same person, and old entries under it show as that
+person ("סבתא" stays "סבתא", a babysitter who comes again keeps her name). Only a parent's name, now or before, is the
+parent's alone (and the two parents differ). Built in stage 1 (`personName` in `src/server/core.ts`).
 
 ## 2. Codes and links
 
@@ -61,7 +63,7 @@ answers `access_ended`; a token not found answers `unauthorized` (a removed care
 - `join { secret, install }` (no key): checks the invite (hash, not expired, not used if single), adds a device token, answers
   `{ token, name, role, ends?, settings }`. Under the lock.
 - `people` (parent, carer): the list for the card: name, role, device count, invite expiry, sitter opened / ends.
-- `peopleInvite { role, name }` (carer role: parent only; sitter: parent or carer; at most 2 of each; unique name): answers the
+- `peopleInvite { role, name }` (carer role: parent only; sitter: parent or carer; at most 2 of each; not a parent's name): answers the
   code or link. `peopleNewCode { id }`, `peopleCancelCode { id }`, `peopleRename { id, name }` (parent only),
   `peopleRemove { id }` (carer: parent only; sitter: parent or carer).
 

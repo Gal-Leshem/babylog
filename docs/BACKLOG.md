@@ -10,7 +10,7 @@ By how ready each item is. The owner sets the order; the proposed order is below
 
 | Ready | Item | Where it stands | Size |
 |---|---|---|---|
-| In progress, waits for the owner | F29 another caregiver | Research and decisions done (9 and 10 Dec). Next: rebuild the "אני והמשפחה" mockup (list by person), the owner approves, the final spec, then stage 1 (a key per person and caregivers; a security change, reviewed before shipping), stage 2 the babysitter. | L |
+| In progress | F29 another caregiver | Spec `docs/F29_SPEC.md`. Stage 1 (permanent caregivers) shipped 13 Dec. Next: stage 2, the babysitter (link, 24 hours, welcome screen). | L |
 | In progress, waits for the owner | F28 the family owns its sheet (way A) | Tooling on `dev`; the experiment's steps need the owner's second Google account (`PROGRESS.md`). No ship while the test server is away. | M |
 | Live, waits for daily use | Sync log 7 (a second request when the first is stuck) | The owner's next sync log shows whether it helps. | - |
 | Live, waits for time or use | F12 awake time; F17 "ביקור רופא"; F22 bottle without amount; F27 onboarding; F25 icons; F16 / F8 which questions get used | F12 shows from 3 months once stable (card B only after card A proves itself); F17 after the visits; F27 with the next family; F25's new home-screen icon after the app is added again. | - |
