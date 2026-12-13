@@ -130,6 +130,45 @@ export function measurePage(): Finding[] {
     }
   }
 
+  // 1b. (standards.md, alignment 2 and 3) text outside the cards, beside a card: on the cards' edge (page level: a title, a
+  // back link) or on the text line inside the card (section level: a heading or note of that card), nothing in between
+  const main = roots[0]!;
+  const topCards = cards.filter((c) => ownCard(c) === main && main.contains(c));
+  const mw = main.getBoundingClientRect().width;
+  const innerLine = (c: Element) => {
+    const mineIn = inks.filter((i) => i.kind !== 'box' && i.el !== c && c.contains(i.el) && !centred(i));
+    return mineIn.length ? Math.max(...mineIn.map((i) => i.r)) : null;
+  };
+  const doneOut = new Set<Element>();
+  for (const i of inks) {
+    if (i.kind === 'box' || doneOut.has(i.el) || ownCard(i.el) !== main || !main.contains(i.el) || centred(i)) continue;
+    if (inks.some((o) => o !== i && o.el !== i.el && ownCard(o.el) === main && o.r > i.r + 0.5 && sameLine(o, i))) continue; // not the line's start
+    // the card it belongs to: the one below it (a heading and its subtitle come before their card), else the one above (a note)
+    let best: Element | null = null;
+    for (const below of [true, false]) {
+      let bestGap = 61;
+      for (const c of topCards) {
+        const r = c.getBoundingClientRect();
+        if (r.width < 0.3 * mw || i.r < r.left || i.r > r.right + 8) continue; // the card under the text's start (cards side by side count)
+        const gap = below ? r.top - i.b : i.t - r.bottom;
+        if (gap >= 0 && gap < bestGap) { best = c; bestGap = gap; }
+      }
+      if (best) break;
+    }
+    if (!best) continue;
+    const E = best.getBoundingClientRect().right, I = innerLine(best);
+    if (I === null) continue;
+    const dE = Math.abs(i.r - E), dI = Math.abs(i.r - I);
+    if (dE < 0.75 || dI < 0.75 || i.r < I - 6 || i.r > E + 0.75) continue; // on a line, or deeper in on purpose
+    doneOut.add(i.el);
+    out.push({
+      kind: 'outside line',
+      where: `${name(i.el)} | ${name(best)}`,
+      detail: `«${i.text ?? 'icon'}» starts ${r2(vw - i.r)} px from the screen's edge; the card beside it: edge at ${r2(vw - E)}, its text at ${r2(vw - I)} (a title goes on the edge, a heading or note of the card on its text)`,
+      box: box(i),
+    });
+  }
+
   // 2. icons in a column (one under another) or a row: same centre and same size
   const icons = inks.filter((i) => i.kind === 'icon');
   for (let i = 0; i < icons.length; i++)
@@ -208,6 +247,7 @@ export function measurePage(): Finding[] {
     seenEl.add(t.el);
     const s = getComputedStyle(t.el);
     const size = parseFloat(s.fontSize);
+    if (/^[●•·‹›✓✔︎\s]+$/.test(t.text ?? '')) continue; // decorative glyphs (the tummy dots, a chevron) are not text
     if (size < 11) out.push({ kind: 'tiny text', where: name(t.el), detail: `«${t.text}» at ${size} px`, box: box(t) });
     if (t.el.closest(':disabled, [aria-disabled=true]')) continue;
     let bg: number[] | null = null;
@@ -224,13 +264,18 @@ export function measurePage(): Finding[] {
     const L1 = lum(mix), L2 = lum(bg);
     const ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
     const large = size >= 24 || (size >= 18.6 && Number(s.fontWeight) >= 700);
-    if (ratio < (large ? 3 : 4.5)) out.push({ kind: 'contrast', where: name(t.el), detail: `«${t.text}» ${ratio.toFixed(2)}:1 (needs ${large ? 3 : 4.5})`, box: box(t) });
+    // WCAG 1.4.3; Apple asks 3:1 for bold text at any size: such text is reported apart (standards.md, readable text)
+    const bold = Number(s.fontWeight) >= 600;
+    if (ratio < (large ? 3 : 4.5))
+      out.push({ kind: bold && ratio >= 3 ? 'contrast (bold)' : 'contrast', where: name(t.el), detail: `«${t.text}» ${ratio.toFixed(2)}:1 (WCAG needs ${large ? 3 : 4.5}${bold && ratio >= 3 ? '; bold: meets Apple\'s 3:1' : ''})`, box: box(t) });
   }
   for (const e of all.filter((e) => e.matches('button, a[href], [role=button], [role=tab], input, select, textarea'))) {
     const x = e.getBoundingClientRect();
     if (x.width < 2 || !onTop(e, x.left + x.width / 2, x.top + x.height / 2) || e.closest(':disabled')) continue;
-    if (x.height < 36 || x.width < 36)
-      out.push({ kind: 'small target', where: name(e), detail: `${r2(x.width)}x${r2(x.height)} px («${(e.textContent ?? '').trim().slice(0, 16)}»)`, box: box({ l: x.left, r: x.right, t: x.top, b: x.bottom, el: e, kind: 'box' }) });
+    // Apple: 44 x 44 by default, never under 28 x 28 (standards.md, tap targets)
+    const small = Math.min(x.height, x.width);
+    if (small < 44)
+      out.push({ kind: small < 28 ? 'small target' : 'target under 44', where: name(e), detail: `${r2(x.width)}x${r2(x.height)} px («${(e.textContent ?? '').trim().slice(0, 16)}»)`, box: box({ l: x.left, r: x.right, t: x.top, b: x.bottom, el: e, kind: 'box' }) });
   }
 
   // one finding per thing: the same pair can be met from two roots

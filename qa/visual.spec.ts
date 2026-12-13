@@ -77,7 +77,7 @@ async function marked(page: Page, file: string, fs: (Finding & { n: number })[])
 }
 
 /** Design-wide: the same colour, size or control everywhere; counted once per run, not per element, and not marked. */
-const WIDE = new Set(['contrast', 'tiny text', 'small target']);
+const WIDE = new Set(['contrast', 'contrast (bold)', 'tiny text', 'small target', 'target under 44']);
 
 const isAccepted = (view: string, f: Finding) =>
   accepted.find((a) => (!a.view || view.startsWith(a.view)) && a.kind === f.kind && f.where.includes(a.where));
@@ -145,7 +145,7 @@ test('visual QA', async ({ page, request }) => {
       const acc = all.flatMap((f) => { const a = isAccepted(view, f); return a ? [{ ...f, why: a.why }] : []; });
       const fresh = all.filter((f) => !isAccepted(view, f) && !WIDE.has(f.kind));
       for (const f of all.filter((f) => WIDE.has(f.kind) && !isAccepted(view, f))) {
-        const key = `${f.kind}: ${f.kind === 'contrast' ? f.detail.split('» ')[1] : f.kind === 'tiny text' ? f.detail.split(' at ')[1] : f.where.replace(/^\[[^\]]*\]\s*/, '') + ' ' + (f.detail.match(/x([\d.]+) px/)?.[1] ?? '') + ' px high'}`;
+        const key = `${f.kind}: ${f.kind.startsWith('contrast') ? f.detail.split('» ')[1] : f.kind === 'tiny text' ? f.detail.split(' at ')[1] : f.where.replace(/^\[[^\]]*\]\s*/, '') + ' ' + (f.detail.match(/x([\d.]+) px/)?.[1] ?? '') + ' px high'}`;
         const w = (wide[key] ??= { views: new Set(), examples: new Set() });
         w.views.add(`${view}/${p.pass}`);
         if (w.examples.size < 4) w.examples.add(`${f.where} ${(f.detail.split(' (')[0] ?? '').slice(0, 40)}`);

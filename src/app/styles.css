@@ -1112,3 +1112,29 @@ fieldset.ro { border: none; padding: 0; margin: 0; min-width: 0; opacity: 0.6; }
 .sheet .fl { font-size: 12.5px; margin: 12px 2px 4px; }
 .sheet input.pname { width: 100%; box-sizing: border-box; background: var(--field); border: none; border-radius: 14px; min-height: 48px; font-size: 16px; padding: 0 14px; color: var(--fg); }
 .sheet p.muted { line-height: 1.55; font-size: 14px; }
+
+/* (owner, 13 Dec: "go by the experts' standards"; .claude/skills/visual-qa/standards.md, alignment) one text line per screen:
+   every card of a screen the same padding inside; a heading or note of a card on that card's text line (Apple's inset grouped
+   lists, Material 3's supporting text); a page's title and back link on the cards' edge; a label on its field's edge (GOV.UK,
+   Carbon, Polaris). Summary's cards: their text 14 px in (the tables'); Visit's: 16 px + the 1 px border */
+html:not([data-look='old']) .tlcard { padding-inline: 14px; }
+html:not([data-look='old']) .cnt { padding-inline: 13px; } /* + its 1 px border */
+html:not([data-look='old']) [data-testid='day-summary'] > p.muted,
+html:not([data-look='old']) .week .wk-sub,
+html:not([data-look='old']) [data-testid='week-note'] { padding: 0 14px; margin-inline: 0; }
+html:not([data-look='old']) .week h3 { margin-inline: 14px; }
+html:not([data-look='old']) .qsec { margin-inline: 17px; }
+html:not([data-look='old']) .vnote { margin-inline: 17px; }
+html:not([data-look='old']) .page[data-testid='settings'] > h2 { margin-inline: 0; }
+html:not([data-look='old']) .sback { padding-inline-start: 0; }
+html:not([data-look='old']) :is(.sheet .fl, .sect h3, .sect .fl, .pnote) { margin-inline: 0; }
+html:not([data-look='old']) :is(.prow, .sect .prow, .loglist li) { padding-inline: 0; }
+
+/* (same, readable text) nothing a parent reads under Apple's 11 pt minimum; the muted grey meets WCAG's 4.5:1 by day
+   (was 3.5:1) and at night (was 4.2:1 on the cards) */
+html:not([data-theme='night']) { --muted: #6e687d; }
+html[data-theme='night']:not([data-tint='red']) { --muted: #907959; }
+html:not([data-look='old']) :is(.tl-axis, .bar .bn, .bar .bd, .ring bdi, .dots em, .parts .r) { font-size: 11px; }
+/* the "הנקה הבאה" tag too (9 to 10 px on shorter screens) */
+@container (max-height: 112px) { html:not([data-look='old']) .feedrow .big .nexttag { font-size: 11px; line-height: 1; } }
+@container (max-height: 92px) { html:not([data-look='old']) .feedrow .big .nexttag { padding: 0 5px; } } /* 12 px above the icon at 560 */

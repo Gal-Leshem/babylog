@@ -78,8 +78,10 @@ is reviewed against every skill that owns the file.
 - (owner, 13 Dec) Small heights (700, 560) are left to the visual QA's recommendation; the owner looks at 852. Built: one
   line for the icons of a Home row (the "הנקה הבאה" tag hangs above the icon inside `.inner`, the medicines button keeps an
   empty line for tummy time's dots; `e2e/soft.spec.ts`); the event form scrolling at 560 accepted (`qa/accepted.json`).
-- (owner, 13 Dec) Titles and notes OUTSIDE the rounded cards keep their small inset from the cards' edge (2 to 6 px; it suits
-  the soft corners): not to be lined up flush. Only lines INSIDE one card share one start line (the Summary fix).
+- (owner, 13 Dec, replacing the same day's "keep the small inset outside cards") Layout, text size and contrast go by the
+  experts' standards (Apple HIG, Material 3, WCAG; `.claude/skills/visual-qa/standards.md`): one start line inside a card,
+  a card's heading or note on its text line, page titles on the cards' edge; text at least 11 px; grey `--muted` at 4.5:1 by
+  day and at night (`e2e/standards.spec.ts`). Kept: the kinds' tones, the red night tint, chips over 28 px.
 - Medicines are "תוספים ותרופות" (owner, 13 Dec) in every title (Home, window, Settings, the screen, Summary, History filter,
   visit report; with tummy "תוספים, תרופות ופעילויות"): supplements first, never "illness". The category's icon is the
   `supplements` variant of 💊 (a dropper, drawn later; the capsule until then and for a chosen medicine).

@@ -1640,3 +1640,26 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   and the design-wide list says which passes each item came from.
 - Items 1 and 4 shown to the owner as before / after sheets (waiting): labels on one line with the paragraphs in a card; a
   darker day grey and 11 px labels.
+
+## 13 December 2026: the experts' design standards (alignment, readable text, tap targets)
+- **(owner)** "Find what the industry standard is for aligning text beside rounded boxes, and we go by it", then: the skill
+  should follow the standards accepted by the experts. The owner opened the session's network to Apple, Material, NN/g,
+  W3C, Carbon, Polaris, Atlassian, Fluent, GOV.UK and web.dev. This replaces the same day's "keep the small inset outside
+  cards" (round 1, item 1) and decides item 4.
+- Research (sources in `.claude/skills/visual-qa/standards.md`): Apple's inset grouped lists put a section's header on the
+  rows' text line (developer forums, accepted answer) and use indentation only for hierarchy (HIG Layout); Material 3 puts
+  the text under a rounded field on the field's inner line (16 dp, tokens in `@material/web`); GOV.UK, Carbon and Polaris
+  put a label flush with its field; Apple's minimums: 11 pt text, 28 pt controls (44 default), 3:1 for bold text; WCAG 2.2
+  4.5:1 and 24 px targets.
+- Built (`src/app/styles.css`, the end): Summary's notes, the week's headings and notes on the cards' text line (30 px from
+  the edge, every card's inside the same); Visit's section icons and note on its cards' line; Settings' title and back link
+  on the cards' edge; labels in windows and Settings flush with their fields, the sections' rows without their extra 2 px;
+  the grey `--muted` darker by day (`#6e687d`, 4.5:1 or more, was 3.5:1) and at night (`#907959`, was 4.2:1 on the cards);
+  the timeline's hours, the count bars' numbers and days and "הנקה הבאה" on short screens at 11 px (were 9 to 10). Kept:
+  the red night tint, the kinds' tones (bold, Apple's 3:1), chips of 29 to 41 px (over Apple's 28; 560 high has no room).
+- The QA (`qa/measure.ts`): a new "outside line" check (a heading or note beside a card on neither the edge nor the card's
+  text line), bold text judged by Apple's 3:1 as well, targets under 28 (fault) and under 44 (reported); the 13 Dec
+  "small inset" entry left `qa/accepted.json`. The full run: no findings.
+- Test: `e2e/standards.spec.ts` (one start line on Summary, Visit and Settings; grey at 4.5:1 day and night; no text under
+  11 px on Summary and on Home at four heights): each part failed without its CSS. Full suite 372 passed, unit 621,
+  `MOCK_DELAY=250` on the Home, Summary and Visit specs.

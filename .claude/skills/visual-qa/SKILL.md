@@ -43,8 +43,11 @@ Alignment is measured against the right edge (RTL: lines START on the right).
   count as one block); also icon-to-text gaps that differ within one list.
 - **cut off / off screen / overlap**: text clipped by its box (ellipsis or overflow), content outside the viewport, inks
   overlapping each other. **window scrolls**: content of a window hidden below the fold (a parent may not know it is there).
+- **outside line**: a heading, note or icon outside the cards that starts neither on the cards' edge nor on the text line
+  inside the card it belongs to (the nearest card below within 60 px, else above); a deeper indent is left alone.
 - Design-wide (one section at the end, counted across views, not per view): **contrast** under WCAG 4.5:1 (3:1 for large
-  text), **tiny text** under 11 px, **small target** under 36 px high or wide.
+  text; bold text that meets Apple's 3:1 is **contrast (bold)**, reported, not a fault), **tiny text** under 11 px,
+  **small target** under 28 px (Apple's minimum) and **target under 44** (Apple's default; kept where 560 high needs it).
 Not counted on purpose: centred content (centred text, a tile's icon over its label, flex-centred blocks), a label over its
 field, the tab bar against the screen, the emoji fallback `.ic-t`.
 
@@ -55,6 +58,7 @@ Open `sheet.png`, then the marked shots of the views the change touched, and loo
 - Consistency with sibling screens: card style, spacing, icon set, button shapes, where the save button sits.
 - Night mode: nothing glaring white, nothing lost in the dark; 560 high: nothing important pushed below the fold.
 - Empty states and long values (a long medicine name, a three-digit amount) when the change can produce them.
+The rules behind every check, with their sources, and what was kept on purpose: `standards.md` beside this file.
 Then for each finding decide: real (a fix to propose), deliberate (an owner decision: add it to `qa/accepted.json` with the
 decision as its `why`), or noise of the measure (fix `qa/measure.ts` so it stops, and prove it still catches the real case).
 
@@ -69,9 +73,9 @@ decision as its `why`), or noise of the measure (fix `qa/measure.ts` so it stops
   and show no new finding (or each new one is explained in the report to the owner).
 
 ## Owner decisions that shape findings (the full list: features skill, "Owner decisions in force")
-- (13 Dec) Lines INSIDE one card share one start line (texts and icons together): the Summary fix.
-- (13 Dec) Titles and notes OUTSIDE rounded cards keep their small inset (2 to 6 px) from the cards' edge: never flag them as
-  a fix; they are in `qa/accepted.json` where the run met them.
+- (13 Dec, replaces the same day's "keep the small inset outside cards") Go by the experts' standards (`standards.md`),
+  not taste invented here: one start line inside a card; a card's heading or note on its text line; page titles on the edge.
+- (13 Dec) The 560 high screen is left to the QA's recommendation.
 
 ## Extending
 - A new screen or window: add one line to `VIEWS` in `qa/visual.spec.ts` (how to open it from Home) and, if it needs data,
@@ -95,14 +99,14 @@ decision as its `why`), or noise of the measure (fix `qa/measure.ts` so it stops
   in CI (git ignores it; locally it existed, so `npm test` passed) -> a path git ignores is written without backticks.
 - (13 Dec) The row check looked only within 8 px, and there was no 700 pass: Home's tummy icon 8.5 px off at 852 and the
   tagged feed icon 10.5 px off at 700 went unseen -> tiles of one height side by side are compared up to 24 px; four passes.
+- (13 Dec) Taking a whole rule out with `grep -v "max-height: 112px"` also took an `@container` opener: the build failed and
+  the old build "passed" -> remove exactly the line (`grep -vF` with the whole line) and read `build=0` before the run.
+- (13 Dec) A Home tag that fitted in the QA's seed did not fit in a test with tummy dots (a 67 px tile, not 75) -> check a
+  size change against the e2e tests at every height, not the QA seed alone.
 - `qa/` runs under the package's ES modules: `import.meta.url`, never `__dirname`.
 
 ## Open
-- Round 1 (13 Dec), waiting for the owner on the before / after sheets: (1) labels and small headings 2 px inside the
-  paragraphs of the same card (windows and Settings sections; proposal: all on one line, `margin-inline: 0` for `.sheet .fl`,
-  `.sect h3`, `.sect .fl`, `.pnote`); (4) the day's muted grey `#8c8698` -> `#6e687d` (4.5:1 on every surface), 9 to 10 px
-  labels to 11 px; kept on purpose: night colours (dim by design), the kinds' tones, the 29 px chips (room at 560 high).
-- Done in round 1 (owner left the small heights to the recommendation): Home's icons on one line in every row; the event form
-  at 560 high scrolls (accepted).
+- Round 1 and the standards (13 Dec): built and live; nothing waits for the owner. Next sweep: after the next visual change.
 
-Last reviewed: 13 December 2026 (round 1: the 700 pass, the row check for tiles; before it: created, proof, first sweep).
+Last reviewed: 13 December 2026 (the experts' standards: `standards.md`, the outside line, Apple's contrast and target tiers;
+before it round 1: the 700 pass, the row check for tiles).

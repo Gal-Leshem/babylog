@@ -34,9 +34,9 @@ data in the owner's private Google Sheet, server = Google Apps Script web app, h
 Everything built is live; the three parallel sessions are closed and their knowledge is in the skills (`CLAUDE.md`).
 **13 Dec (owner):** "תוספים ותרופות" as the title everywhere, the dropper icon, and one start line in the Summary cards
 (after a racy motion test was fixed): see the changelog's 13 December entries.
-**13 Dec (owner): visual QA skill** (`.claude/skills/visual-qa/`, the run in `qa/`). Round 1: Home's icons on one line
-(small heights left to the QA by the owner) shipped; waiting for the owner on the before / after sheets of item 1 (labels on
-one line with the paragraphs in a card) and item 4 (darker day grey, 11 px labels): the skill's "Open".
+**13 Dec (owner): visual QA skill** (`.claude/skills/visual-qa/`, the run in `qa/`). Round 1 (Home's icons on one line)
+and the experts' standards (owner: "go by them"; `standards.md` beside the skill: alignment by rounded cards, 11 px text,
+grey at 4.5:1, tap targets) built and shipped; nothing waits for the owner.
 **Sync log 7 (9 Dec, owner):** a second request when the first is stuck (4 s / 6 s), "נשלחה בקשה שנייה" in the sync log,
 "השרת לא עונה, מנסה שוב" for no answer (`REFACTOR_PLAN.md` section 8, log 7). Live in `9e6d99d` (9 Dec, LIVE TEST
 PASSED; servers unchanged since 9aa9ec3). Next: the owner's next sync log shows whether the second request
