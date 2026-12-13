@@ -21,7 +21,8 @@ newest sections of `docs/CHANGELOG.md`.
 - `src/server/core.ts` (event validation, settings parsing, `usage`, Siri `status` / `next`, the visit questions),
   `src/server/gas.ts` (the Settings rows, the "שימוש" and "שאלות לביקור" tabs), `src/server/readme.ts`
 - `src/app/screens/Privacy.tsx` (the privacy and terms wording the owner approved)
-- (F29) `src/app/screens/People.tsx`, `src/shared/people.ts`, `src/server/people.ts`, `e2e/people.spec.ts` (caregivers; spec
+- (F29) `src/app/screens/People.tsx`, `src/app/screens/Sitter.tsx`, `src/shared/people.ts`, `src/server/people.ts`,
+  `e2e/people.spec.ts`, `e2e/sitter.spec.ts` (caregivers and babysitters; spec
   `docs/F29_SPEC.md`; the request path and `join` are also performance's)
 
 Shared: `src/app/screens/SyncLog.tsx` with performance, `src/app/screens/Feedback.tsx` ("משפחות נוספות") with families,
@@ -77,7 +78,9 @@ is reviewed against every skill that owns the file.
   person (24 h, every device of that person); caregivers see Home as parents do, no feeding / activity / medicines settings,
   family details read-only. Names are the parents' choice: the same name is the same person in old entries; only a parent's
   name (now or before) is refused, and the two parents differ. Renames show in old entries (`settings.renamed`, entries not
-  rewritten). Stage 2 (babysitter) per the spec, not built.
+  rewritten). Stage 2, the babysitter (13 Dec, built per the spec): a `#j=` link, one phone, 24 h from the link's making,
+  sees 48 h, edits its own entries up to 6 h, no Summary; a parent or a caregiver invites and revokes; the Settings family
+  line ends "· בייביסיטר" (cut first when too long, owner). Wordings beyond the spec approved 13 Dec (spec 6.4).
 - Sync pill (owner, 9 Dec, sync log 7): "השרת לא עונה, מנסה שוב" when a request got no answer in time, "אין חיבור" only when the
   network refused at once (`noAnswer`; the widest words of the pill now, tested in `e2e/home.spec.ts`); engine side in `performance`.
 - Medicines tile (owner, 9 Dec): every dose due today given -> "קיבל הכל" / "קיבלה הכל" (`gotAll`) with the drawn star at its end, and
@@ -147,6 +150,11 @@ is reviewed against every skill that owns the file.
 - `npx prettier` reformatted whole files -> never run it; edit only the lines you mean.
 - (F29) Stamping `user` did not stop a caregiver naming a parent in `woke:<name>` (security review) -> every field that names
   a person is checked against the caller on the server, not only `user`.
+- (F29 stage 2, reviews) A role-limited answer filtered only `events` / `changes`; a repeated write (`duplicate`, `event`,
+  `results[]`, `speech`) handed back any entry -> a view filter covers the whole answer, retry paths included.
+- (F29 stage 2) A link opened in the tab the app is already in changes only the hash: no reload -> read it on `hashchange`
+  too. A one-use link must let the same phone ask again (its own random value) when the answer is lost.
+- (F29 stage 2) A new identity on a phone kept the old queue -> `engine.reset()` before configuring another person.
 - The phone stored question states but did not read them back -> unit-test the round trip of anything stored.
 
 ## Verify
@@ -164,4 +172,4 @@ or timing also `MOCK_DELAY=250` and the three heights. Screenshots of the change
 - F27 onboarding: live, the owner tries it with the next family.
 - F21b: keeping the tummy time sources current (a monthly check of links and quotes; research first, `docs/BACKLOG.md`).
 
-Last reviewed: 13 December 2026 (F29 stage 1, caregivers). Before: 9 December 2026 (the pill's "השרת לא עונה"; before it: the pipeline in parts and two midnight-safe tests, traps.md tests section; before it F25 own icons).
+Last reviewed: 13 December 2026 (F29 stage 2, the babysitter; before it stage 1, caregivers). Before: 9 December 2026 (the pill's "השרת לא עונה"; before it: the pipeline in parts and two midnight-safe tests, traps.md tests section; before it F25 own icons).

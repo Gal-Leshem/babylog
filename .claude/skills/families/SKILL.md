@@ -69,7 +69,8 @@ Shared: in `src/server/core.ts` / `src/server/gas.ts` this skill means `familySe
 - Siri for families later (Siri itself is not yet tried on the owner's phones).
 
 - (F29, 13 Dec) Every family server has the caregivers (API 0.6.0): a caregiver's key, like the family's, gets `send_only`
-  for feedback reading; the admin key may not touch `people*` (not in `ADMIN_ACTIONS`).
+  for feedback reading; the admin key may not touch `people*` (not in `ADMIN_ACTIONS`). Stage 2 (API 0.7.0): babysitters
+  too, the same on every family server; a babysitter's feedback is signed "<name> (בייביסיטר)" and send-only.
 
 ## Waiting for the owner (ask, do not build)
 - An explicit "קראתי ומסכים/ה" at install for a new family: on hold until the owner's legal research; a lawyer's reading of the
@@ -127,4 +128,4 @@ After shipping: `scripts/ship.sh` prints one line per family ("answers from this
 ## Open
 - First family live (November 2026): the owner is in touch with them and passes on their notes (owner, 9 Dec): not followed by the sessions; its in-app feedback still reaches the owner's phone through the admin code.
 
-Last reviewed: 13 December 2026 (F29 caregivers on family servers). Before: 9 December 2026 (the pipeline's tests in parts: the `families` job unchanged, still after `prod` in its own group; before it F27 onboarding).
+Last reviewed: 13 December 2026 (F29 caregivers and babysitters on family servers). Before: 9 December 2026 (the pipeline's tests in parts: the `families` job unchanged, still after `prod` in its own group; before it F27 onboarding).

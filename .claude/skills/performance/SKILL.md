@@ -47,6 +47,9 @@ this skill means the `sync` / `list` paths. `src/app/screens/SyncLog.tsx` with f
 - (F29) A caregiver's key is looked up (hash, `PEOPLE` from the same snapshot) only after the family and admin keys fail:
   the parents' requests cost nothing more (`tests/gas.test.ts` counts it). `join` needs no key: a wrong code is refused
   from the snapshot, the lock is taken only for a right one (`tests/people.test.ts` counts it).
+- (F29 stage 2) A parent's or caregiver's `sync` answer carries `sitters` (babysitters with access now), the "nothing new"
+  answer too: it parses `PEOPLE` from the same snapshot, no extra properties call; the engine keeps it on every answer (a
+  link made or revoked moves no `REV`). A babysitter's answers go through `sitterView` (48 h, duplicates included).
 - `REV` moves only on a real write; the journal (`JOURNAL`) stays under 8 KB; anything the journal cannot vouch for gets the full list.
 - One Events tab lookup and row count per request (`sheet` in the timing).
 - API changes (`src/shared/protocol.ts`) and anything that could slow the owner's own app are told to the owner before shipping.
@@ -174,4 +177,4 @@ Engine tests in `tests/engine.test.ts`; the built bundle in the fake Google runt
 count calls, not only results; browser tests count requests per tap / per open (`/__calls` on the mock). After shipping, the
 `TIMING` table in the `main` server report.
 
-Last reviewed: 13 December 2026 (log 8: the slow pace seen working; a second request that hung with the first; and F29: caregiver keys after the family key, `join` without the lock). Before: 9 December 2026 (log 7: the second request, `noAnswer`). Before: 8 December 2026 (#19: `slowCheck`).
+Last reviewed: 13 December 2026 (F29 stage 2: `sitters` on sync answers; log 8: the slow pace seen working; a second request that hung with the first; and F29: caregiver keys after the family key, `join` without the lock). Before: 9 December 2026 (log 7: the second request, `noAnswer`). Before: 8 December 2026 (#19: `slowCheck`).

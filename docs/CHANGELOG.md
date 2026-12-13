@@ -1546,3 +1546,31 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   Live in `66ad4b1` (LIVE TEST PASSED, pages report success; servers unchanged since ad662a2).
 - No server or API change. Tests: `tests/engine.test.ts`, `tests/synclog.test.ts`, `tests/api.test.ts`,
   `e2e/update.spec.ts` (each proven to fail with its fix broken; the browser test reproduces "offline" without the fix).
+
+## 13 December 2026: F29 stage 2, the babysitter (owner)
+- Built per `docs/F29_SPEC.md`: a parent or a permanent caregiver invites a babysitter in "בני המשפחה" ("בייביסיטר 1" by
+  default, up to two at once); a link (`#j=`) opens in the browser on ONE phone, the welcome screen, then Home, History and
+  Settings (no Summary). It logs under its own name for 24 hours from the link's making; sees the last 48 hours (an open sleep
+  however old); edits and deletes only its own entries, up to 6 hours after logging (a tap on another's says why); Settings
+  "הגישה שלי", display, feedback (send only, signed "<name> (בייביסיטר)") and the privacy page. "ביטול הגישה" ends it at once;
+  its phone shows "הגישה הסתיימה" naming what it never sent. "העתקת הקישור" before it is opened makes a new link with the same
+  end. Every rule is enforced by the server (`asSitter`, `sitterView`, `sitterMayChange` in `core.ts`). API 0.7.0, every
+  family server too. No new icon.
+- Reviews (change-reviewer, security review), all fixed with a test that failed without it: a repeated write (an old id, or
+  `awake`'s retry) answered a babysitter with any entry -> duplicates outside 48 hours come back without the entry or its
+  words, inside `sync` too; the deletion of an old open sleep never reached its phone; a lost answer to opening the link locked
+  the phone out -> the phone sends a random value of its own (kept until it joins) and the same phone may ask again; a new
+  link on an old babysitter's phone sent its unsent entries under the new name -> it starts clean; the same link opened again
+  showed "already opened" -> it opens the app; a link opened in the tab the app is in was not read (hash only) -> `hashchange`;
+  invite and revoke over and over could fill the 9 KB `PEOPLE` property -> an unopened link is dropped on revoke, at most four
+  ended babysitters kept; no rename or "cancel code" for a babysitter; names are cleaned (an invisible mark passed for a
+  parent's name); access ends on the whole minute its phone is told.
+- **(owner, 13 Dec)** Approved the wordings not in the spec: the revoke window, "ההורים ביטלו את הגישה ליומן של X.",
+  "הקישור כבר לא בתוקף / כדי לקבל גישה, צריך לבקש מההורים קישור חדש." and the join errors ("אין חיבור", "משהו השתבש").
+  The Settings family line ends "· בייביסיטר" while one has access (spec 6.1; first left out, then built when the owner asked):
+  every parent's and caregiver's `sync` answer, "nothing new" too, carries `sitters` (the people property is in the request's
+  one properties read: no extra call). **(owner)** when the line is too long, "בייביסיטר" is the part cut (it is last).
+- Left as the spec lists it: `doseCount` answers a babysitter over any range (medicine counts only).
+- Tests: `tests/people.test.ts` (babysitter: 16), `tests/engine.test.ts`, the built bundle in `tests/gas.test.ts`,
+  `e2e/sitter.spec.ts` (8); broken builds proved each rule. Full suite at normal speed and with `MOCK_DELAY=250` on the
+  babysitter, people, history and settings screens.

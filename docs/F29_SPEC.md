@@ -123,7 +123,8 @@ guard, usage labels, visit report). Applies to parents too: today a parent's ren
   מחובר · הקוד בתוקף עד מחר ב-14:30" [קוד חדש] [ביטול הקוד].
 - "בייביסיטר (עד שניים בו־זמנית)": "<שם הבייביסיטר> · הקישור נפתח · הגישה בתוקף עד מחר ב-10:15" [ביטול הגישה]; "הקישור עוד לא נפתח ·
   בתוקף עד מחר ב-19:40" [העתקת הקישור] [ביטול הגישה]; [הזמנת בייביסיטר].
-- Settings list line: "אמא · <שם התינוק> · חודשיים ושבוע · 2 מטפלים · בייביסיטר".
+- Settings list line: "אמא · <שם התינוק> · חודשיים ושבוע · 2 מטפלים · בייביסיטר". Built from `sitters` on every sync answer (no request of its
+  own); **(owner, 13 Dec)** when the line is too long, "בייביסיטר" is the part cut.
 
 ### 6.2 Windows
 - "הוספת מטפל קבוע": "השם (יופיע ליד כל רישום)"; "בלחיצה על 'יצירת קוד' יופיע קוד אישי לסבא. הקוד בתוקף ל-24 שעות,
@@ -155,5 +156,11 @@ guard, usage labels, visit report). Applies to parents too: today a parent's ren
 - Feedback (send only): "באג, רעיון או כל דבר אחר. נשלח ליוצר האפליקציה עם השעה, השם והגרסה."
 - Ended: "הגישה הסתיימה" / "הגישה ליומן של <שם התינוק> הייתה בתוקף עד היום ב-10:15." / "רישום אחד לא נשלח בזמן ולכן לא נשמר:
   קקי ב-10:22. כדאי לספר עליו להורים." / "כדי לקבל גישה חדשה, צריך לבקש מההורים קישור חדש."
-- **To approve**: the link opened on a second phone: "הקישור כבר נפתח בטלפון אחר. כדי לקבל גישה, צריך לבקש מההורים קישור
-  חדש."
+- **(owner, 13 Dec, approved)** The link opened on a second phone: "הקישור כבר נפתח בטלפון אחר. כדי לקבל גישה, צריך לבקש
+  מההורים קישור חדש."; a link that ended or was revoked: "הקישור כבר לא בתוקף" / "כדי לקבל גישה, צריך לבקש מההורים קישור
+  חדש."; revoked before its end: "ההורים ביטלו את הגישה ליומן של <שם התינוק>."; opening errors with "ניסיון חוזר": "אין חיבור" /
+  "אין תגובה מהשרת. בדקו את החיבור לאינטרנט ונסו שוב." and "משהו השתבש" / "השרת לא קיבל את הקישור. נסו שוב בעוד רגע."
+- **(owner, 13 Dec, approved)** The revoke window: "לבטל את הגישה של <שם>?" / "הגישה תסתיים מיד, גם אם הקישור כבר נפתח." /
+  "הרישומים של <שם> יישארו ביומן." [ביטול הגישה] [חזרה].
+- As built (reviews, 13 Dec): the same link opened again on its phone opens the app; a lost answer to opening it may be asked
+  again by the same phone only (a random value of the phone's); a new link on an old babysitter's phone starts clean.
