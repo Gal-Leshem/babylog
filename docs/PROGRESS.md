@@ -110,13 +110,10 @@ caregivers log under their own names, family details read-only, removal shows "�
 privacy page names the caregivers (owner approved); names are the parents' choice except a parent's (owner, 13 Dec).
 Reviewed (change-reviewer and a security review; all findings fixed or answered, `docs/CHANGELOG.md` 13 Dec). Next: the
 owner tries it with a real caregiver.
-**Stage 2 (the babysitter) built 13 Dec, waiting for the owner, not shipped:** on branch `claude/charming-albattani-chh805`
-(`06b1d7b` server, `5f0a1b1` phone, `dc4bb0c` fixes from the change-reviewer and the security review; API 0.7.0, every family
-server gets it). All tests pass (unit 613, browser 368, slow mock on the sitter screens). Waiting for: the owner's approval of
-three wordings not in the spec (the revoke window, "ההורים ביטלו את הגישה ליומן של X.", "הקישור כבר לא בתוקף / כדי לקבל
-גישה, צריך לבקש מההורים קישור חדש.") and the join errors ("אין חיבור", "משהו השתבש"), and the go-ahead to ship. Then: merge
-into `dev`, `ship.sh`, `close-task` (changelog, skills, spec 6.1's "· בייביסיטר" menu line not built: it would cost a request
-each time Settings opens; `doseCount` stays open to a babysitter over any range, as the spec lists it).
+**Stage 2 (the babysitter) live 13 Dec in `53e5a74`** (API 0.7.0; LIVE TEST PASSED, prod server deployed, the family
+server answers from this build, the site serves it): link `#j=` on one phone, 24 h, 48 h seen, own entries 6 h, no Summary;
+"· בייביסיטר" in the Settings family line; the owner approved every wording (spec 6.4). Reviewed (change-reviewer and
+security; all fixed, `docs/CHANGELOG.md` 13 Dec). Next: the owner tries a babysitter link on a real phone. F29 is complete.
 
 Next up: nothing else in progress. **F21 tummy time** is live (30 Nov): off until the owner turns it on in Settings > "פעילות"
 (shared by both phones; goal and icon there); decisions and what is not in this version in `docs/BACKLOG.md` F21; F21b
