@@ -400,6 +400,16 @@ export class Engine {
     this.emit();
   }
 
+  /** (F29 stage 2) Entries still waiting to be sent: a babysitter's "access ended" screen names them (they will not be saved). */
+  unsent(): Pick<BabyEvent, 'type' | 'detail' | 'start'>[] {
+    return this.p.queue.flatMap((op): Pick<BabyEvent, 'type' | 'detail' | 'start'>[] => {
+      const r = op.req as unknown as Record<string, string>;
+      if (r.action === 'log') return [{ type: r.type as BabyEvent['type'], detail: r.detail ?? '', start: r.start ?? '' }];
+      if (r.action === 'asleep') return [{ type: 'sleep', detail: '', start: r.start ?? '' }];
+      return [];
+    });
+  }
+
   clearError(): void {
     this.lastError = null;
     this.emit(false);

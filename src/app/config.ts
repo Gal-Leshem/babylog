@@ -6,6 +6,8 @@ export interface Config {
   me: string;
   /** (F29) a permanent caregiver's device (its own key, its name fixed by the server); missing = a parent's, as before */
   role?: Role;
+  /** (F29 stage 2) a babysitter's device: when its access ends ('YYYY-MM-DD HH:mm', local) */
+  ends?: string;
 }
 
 export type NightMode = 'auto' | 'always' | 'never';
@@ -101,6 +103,14 @@ export const decodeCarerCode = (code: string): { url: string; secret: string } |
   return d ? { url: d.url, secret: d.key } : null;
 };
 export const encodeCarerCode = (url: string, secret: string): string => `BL2.${encodeSetupCode(url, secret).slice(4)}`;
+
+/** (F29 stage 2) A babysitter's link: the app's address with `#j=` and the server address and secret (as in a code). */
+export const encodeSitterLink = (appUrl: string, url: string, secret: string): string => `${appUrl}#j=${encodeSetupCode(url, secret).slice(4)}`;
+export const decodeSitterLink = (hash: string): { url: string; secret: string } | null => {
+  if (!hash.startsWith('#j=')) return null;
+  const d = decodeCode(`BL3.${hash.slice(3)}`, 'BL3.');
+  return d ? { url: d.url, secret: d.key } : null;
+};
 
 export function encodeSetupCode(url: string, key: string): string {
   const bytes = new TextEncoder().encode(JSON.stringify({ u: url, k: key }));

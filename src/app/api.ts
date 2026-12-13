@@ -45,6 +45,9 @@ export async function callApi(
     try {
       const parsed = JSON.parse(text) as ApiResponse;
       if (typeof parsed !== 'object' || parsed === null || typeof parsed.ok !== 'boolean') throw new Error('shape');
+      // (F29 stage 2) a babysitter whose access ended: the engine stops as for a key that no longer works; the screen tells
+      // the two apart by the role
+      if (!parsed.ok && parsed.error === 'access_ended') return { ok: false, error: 'unauthorized', detail: 'access_ended' };
       return parsed;
     } catch {
       throw new NetworkError(`unexpected answer (HTTP ${res.status})`);

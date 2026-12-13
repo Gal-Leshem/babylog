@@ -54,7 +54,11 @@ export function History({ onEdit }: { onEdit: (e: BabyEvent) => void }) {
   const { events, settings } = useEngine();
   const now = useNow(60_000);
   const today = localDate(now);
-  const view = usePrefs().historyView;
+  // (F29 stage 2, owner 12 Dec) a babysitter: the last 48 hours only (what its server sends), no "לפי יום"
+  const sitter = engine.getConfig()?.role === 'sitter';
+  const chosen = usePrefs().historyView;
+  const view = sitter ? 'last24' : chosen;
+  const span = sitter ? 2 * DAY_MS : DAY_MS;
   useEffect(() => count(view === 'last24' ? 'history.24h' : 'history.day'), [view]); // (owner, F15)
   const [date, setDate] = useState(today);
   const [on, setOn] = useState<FilterId[]>([]);
@@ -71,7 +75,7 @@ export function History({ onEdit }: { onEdit: (e: BabyEvent) => void }) {
   const inView = (e: BabyEvent) => {
     if (view === 'day') return localDate(eventTime(e)) === date;
     const t = eventTime(e);
-    return t > now - DAY_MS && t <= now + 60_000; // a minute ahead: a phone clock a little behind the other one
+    return t > now - span && t <= now + 60_000; // a minute ahead: a phone clock a little behind the other one
   };
   const rows = events.filter((e) => inView(e) && kind(e)).sort(byTimeDesc);
   const shown = FILTERS.filter((f) => f.id !== 'activity' || tummyOf(settings).on || events.some((e) => e.type === 'activity'));
@@ -114,6 +118,16 @@ export function History({ onEdit }: { onEdit: (e: BabyEvent) => void }) {
 
   return (
     <section class="page" data-testid="history">
+      {sitter ? (
+        <>
+          <h2 class="hsitter" data-testid="history-sitter">
+            48 השעות האחרונות
+          </h2>
+          <p class="muted hsince" data-testid="history-since">
+            מ{dayName(localDate(now - span), today)} ב-{formatLocal(now - span).slice(11)} ועד עכשיו. אפשר לערוך ולמחוק רישומים שלך עד 6 שעות אחרי שנרשמו.
+          </p>
+        </>
+      ) : (
       <div class="seg" role="tablist">
         <button type="button" role="tab" class={view === 'last24' ? 'on' : ''} aria-selected={view === 'last24'} data-testid="hview-last24" onClick={() => setHistoryView('last24')}>
           24 שעות אחרונות
@@ -122,7 +136,8 @@ export function History({ onEdit }: { onEdit: (e: BabyEvent) => void }) {
           לפי יום
         </button>
       </div>
-      {view === 'day' ? (
+      )}
+      {sitter ? null : view === 'day' ? (
         <DayNav date={date} today={today} onChange={setDate} />
       ) : (
         <p class="muted hsince" data-testid="history-since">
@@ -144,7 +159,7 @@ export function History({ onEdit }: { onEdit: (e: BabyEvent) => void }) {
       {loading && <p class="muted">טוען…</p>}
       <ul class="list" data-testid="history-list">
         {items}
-        {!loading && rows.length === 0 && <li class="empty">{view === 'day' ? 'אין אירועים ביום הזה' : 'אין אירועים ב-24 השעות האחרונות'}</li>}
+        {!loading && rows.length === 0 && <li class="empty">{view === 'day' ? 'אין אירועים ביום הזה' : sitter ? 'אין אירועים ב-48 השעות האחרונות' : 'אין אירועים ב-24 השעות האחרונות'}</li>}
       </ul>
     </section>
   );

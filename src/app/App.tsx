@@ -18,6 +18,9 @@ import { BOTTLE_TOAST_MS, DOUBLE_DONE_MS, EARLIER_MIN, TOAST_ML } from './action
 import { type Toast, TOAST_DONE_MS, count, engine, hideToast, holdToast, isToastGone, releaseToast, updateToast, useEngine, useNow, usePrefs, useToast } from './state';
 import { Emo } from './Emo';
 import { babyCalled } from './words';
+import { decodeSitterLink } from './config';
+import { SITTER_EDIT_TEXT, SitterEnded, SitterJoin, SitterWelcome, sitterEnds, sitterMayEdit } from './screens/Sitter';
+import { showToast } from './state';
 
 type Tab = 'home' | 'history' | 'summary' | 'settings';
 const TABS: [Tab, string, string][] = [
@@ -364,6 +367,19 @@ function ToastView() {
 /** History has one row per sleep: a finished sleep opens on its wake-up (owner agreed), an open one on falling asleep. */
 const historyFocus = (e: BabyEvent): Moment | undefined => (e.type === 'sleep' ? (e.end ? 'end' : 'start') : undefined);
 
+/**
+ * (F29 stage 2) A babysitter's link (`#j=`), read once and taken off the address (a reload must not open it again). It is
+ * used on a phone with no connection, or one whose babysitter access is over; a parent's or a caregiver's phone ignores it.
+ */
+const sitterLink = (() => {
+  if (typeof location === 'undefined') return null;
+  const link = decodeSitterLink(location.hash);
+  if (location.hash.startsWith('#j=')) history.replaceState(null, '', location.pathname + location.search);
+  if (!link) return null;
+  const cfg = engine.getConfig();
+  return !cfg || (cfg.role === 'sitter' && !(sitterEnds(cfg) > Date.now())) ? link : null;
+})();
+
 /** After a reload for the theme, the parent is back on the tab they were on, scrolled where they were. */
 const restored = takeNav();
 const startTab: Tab = TABS.some(([id]) => id === restored?.tab) ? (restored!.tab as Tab) : 'home';
@@ -403,8 +419,30 @@ export function App() {
     if (open) hideToast();
     setMedsState(open);
   };
+  // (F29 stage 2) a babysitter: the link being opened, the welcome once joined, the end of its access (a timer, not a clock)
+  const [joining, setJoining] = useState(sitterLink);
+  const [welcome, setWelcome] = useState(false);
+  const cfg = engine.getConfig();
+  const ends = sitterEnds(cfg);
+  const [, tick] = useState(0);
+  useEffect(() => {
+    if (!(ends > Date.now())) return;
+    const t = setTimeout(() => tick((v) => v + 1), Math.min(ends - Date.now() + 500, 2 ** 31 - 1));
+    return () => clearTimeout(t);
+  }, [ends]);
 
+  if (joining) return <SitterJoin link={joining} onJoined={() => (setJoining(null), setWelcome(true))} />;
   if (!st.configured) return <Install />;
+  const sitter = cfg?.role === 'sitter';
+  if (sitter && (st.status === 'auth' || !(ends > Date.now()))) return <SitterEnded />;
+  if (sitter && welcome) return <SitterWelcome onStart={() => setWelcome(false)} />;
+  /** (owner, 12 Dec) a babysitter's tap on an entry it may not change says why instead of opening it */
+  const mayEdit = (e: BabyEvent): boolean => {
+    if (!sitter || sitterMayEdit(e, cfg!.me, st.settings.renamed, Date.now())) return true;
+    showToast({ text: SITTER_EDIT_TEXT, tone: 'warn' });
+    return false;
+  };
+  const tabs = sitter ? TABS.filter(([id]) => id !== 'summary') : TABS;
   // (F29) a permanent caregiver removed by the parents: this device's key no longer works
   if (st.status === 'auth' && engine.getConfig()?.role === 'carer') return <Disconnected />;
 
@@ -413,14 +451,14 @@ export function App() {
       <Banner />
       {/* One scroll container per tab (no shared scroll offset). Home is a fixed screen: nothing on it can be dragged out of place. */}
       <main class={`main ${tab === 'home' ? 'fixed' : ''}`} key={`${tab}-${n}`}>
-        {tab === 'home' && <Home onEdit={(event, focus) => setForm({ mode: 'edit', event, focus })} onAddLate={() => setForm({ mode: 'add' })} onOpenMeds={() => (count('meds.window'), setMedsOpen(true))} onOpenBottle={() => (count('bottle.window'), setBottleOpen(true))} onOpenTummy={() => (count('tummy.window'), setTummyOpen(true))} onFixWake={(event) => (count('sleep.forgotWake'), setForm({ mode: 'edit', event, focus: 'end', wake: true }))} />}
-        {tab === 'history' && <History onEdit={(event) => setForm({ mode: 'edit', event, focus: historyFocus(event) })} />}
-        {tab === 'summary' && <Summary />}
+        {tab === 'home' && <Home onEdit={(event, focus) => mayEdit(event) && setForm({ mode: 'edit', event, focus })} onAddLate={() => setForm({ mode: 'add' })} onOpenMeds={() => (count('meds.window'), setMedsOpen(true))} onOpenBottle={() => (count('bottle.window'), setBottleOpen(true))} onOpenTummy={() => (count('tummy.window'), setTummyOpen(true))} onFixWake={(event) => (count('sleep.forgotWake'), mayEdit(event) && setForm({ mode: 'edit', event, focus: 'end', wake: true }))} />}
+        {tab === 'history' && <History onEdit={(event) => mayEdit(event) && setForm({ mode: 'edit', event, focus: historyFocus(event) })} />}
+        {tab === 'summary' && !sitter && <Summary />}
         {tab === 'settings' && <Settings />}
       </main>
       <ToastView />
       <nav class="tabs" aria-label="ניווט">
-        {TABS.map(([id, icon, label]) => (
+        {tabs.map(([id, icon, label]) => (
           <button type="button" key={id} class={tab === id ? 'on' : ''} data-testid={`tab-${id}`} aria-current={tab === id ? 'page' : undefined} onClick={() => (count(`tab.${id}`), setNav((v) => ({ tab: id, n: v.tab === id ? v.n + 1 : v.n })))}>
             <span class="ti">
               <Emo s={icon} />

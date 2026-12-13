@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { NetworkError } from '../api';
-import { encodeCarerCode } from '../config';
+import { encodeCarerCode, encodeSitterLink } from '../config';
 import { engine, useEngine } from '../state';
 import { overlay } from '../overlay';
 import { Emo } from '../Emo';
 import { dayName } from '../labels';
 import { babyCalled } from '../words';
 import { addDays, localDate } from '../../shared/tz';
-import { CARERS_MAX, NAME_MAX, type PersonRow, carerDefaultName } from '../../shared/people';
+import { CARERS_MAX, NAME_MAX, SITTERS_MAX, type PersonRow, carerDefaultName, sitterDefaultName } from '../../shared/people';
 import type { ApiResponse } from '../../shared/protocol';
 
 /**
@@ -18,7 +18,10 @@ import type { ApiResponse } from '../../shared/protocol';
 
 type Win =
   | { kind: 'add'; name: string }
+  | { kind: 'addSitter'; name: string }
   | { kind: 'code'; name: string; code: string; until: string }
+  | { kind: 'link'; name: string; link: string; until: string }
+  | { kind: 'revoke'; row: PersonRow }
   | { kind: 'rename'; row: PersonRow; name: string }
   | { kind: 'remove'; row: PersonRow };
 
@@ -38,6 +41,10 @@ function refusal(r: Extract<ApiResponse, { ok: false }>): string {
   if (r.error === 'not_found') return 'המטפל כבר לא ברשימה.';
   return 'השרת סירב. נסו שוב.';
 }
+
+/** (stage 2) The message a babysitter's "שיתוף" sends: the link itself, which opens in the browser (owner, 12 Dec). */
+export const sitterMessage = (baby: string, link: string, until: string): string =>
+  `הוזמנת לתעד את השגרה של ${baby}. הקישור נפתח בדפדפן, בלי התקנה, ובתוקף עד ${until}:\n${link}`;
 
 /** The message "שיתוף" sends: the app's address, the steps and the code (owner, 12 Dec). */
 export function inviteMessage(baby: string, appUrl: string, code: string, until: string): string {
@@ -109,12 +116,22 @@ export function People() {
     setWin({ kind: 'code', name, code: encodeCarerCode(cfg.url, r.code), until: until ? untilText(until, today) : '' });
   };
 
+  /** (stage 2) a babysitter's link, new or made again ("העתקת הקישור" before it was opened) */
+  const showLink = (r: ApiResponse | null, name: string) => {
+    if (!r?.ok || !r.code || !cfg) return;
+    const ends = r.people?.find((p) => p.role === 'sitter' && p.name === name && p.inviteUntil)?.ends ?? '';
+    setCopied(false);
+    setWin({ kind: 'link', name, link: encodeSitterLink(appUrl, cfg.url, r.code), until: ends ? untilText(ends, today) : '' });
+  };
   const taken = (n: string) => [...st.settings.parents, ...(st.settings.carers ?? []), ...(rows ?? []).map((p) => p.name), ...Object.keys(st.settings.renamed ?? {})].includes(n);
   const openAdd = () => setWin({ kind: 'add', name: carerDefaultName(taken) });
+  const carers = (rows ?? []).filter((p) => p.role !== 'sitter');
+  const sitters = (rows ?? []).filter((p) => p.role === 'sitter');
+  const openAddSitter = () => setWin({ kind: 'addSitter', name: sitterDefaultName((n) => sitters.some((p) => p.name === n)) });
 
   const appUrl = typeof location === 'undefined' ? '' : `${location.origin}${location.pathname}`;
-  const share = async (w: Extract<Win, { kind: 'code' }>, how: 'share' | 'copy') => {
-    const text = inviteMessage(baby, appUrl, w.code, w.until);
+  const share = async (w: Extract<Win, { kind: 'code' | 'link' }>, how: 'share' | 'copy') => {
+    const text = w.kind === 'link' ? sitterMessage(baby, w.link, w.until) : inviteMessage(baby, appUrl, w.code, w.until);
     try {
       if (how === 'share' && typeof navigator.share === 'function') return void (await navigator.share({ text }));
       await navigator.clipboard.writeText(text);
@@ -163,6 +180,71 @@ export function People() {
         </div>
       );
     }
+    if (win.kind === 'revoke') {
+      return (
+        <div class="sheet-backdrop confirm" data-testid="people-revoke" onClick={(e) => e.target === e.currentTarget && setWin(null)}>
+          <div class="sheet" role="alertdialog" aria-modal="true" aria-label="ביטול הגישה">
+            <h2>
+              לבטל את הגישה של <bdi>{win.row.name}</bdi>?
+            </h2>
+            <p>הגישה תסתיים מיד, גם אם הקישור כבר נפתח.</p>
+            <p class="muted">
+              הרישומים של <bdi>{win.row.name}</bdi> יישארו ביומן.
+            </p>
+            <div class="actions">
+              <button
+                type="button"
+                class="danger"
+                data-testid="people-revoke-yes"
+                disabled={busy}
+                onClick={async () => {
+                  const r = await change({ action: 'peopleRemove', id: win.row.id });
+                  if (r?.ok) setWin(null);
+                }}
+              >
+                ביטול הגישה
+              </button>
+              <button type="button" onClick={() => setWin(null)}>
+                חזרה
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    if (win.kind === 'link') {
+      return (
+        <div class="sheet-backdrop" data-testid="people-link" onClick={(e) => e.target === e.currentTarget && setWin(null)}>
+          <div class="sheet" role="dialog" aria-modal="true" aria-label="הקישור">
+            <h2>
+              הקישור של <bdi>{win.name}</bdi> מוכן
+            </h2>
+            <div class="codebox" data-testid="people-link-text">
+              {win.link}
+            </div>
+            <p class="muted">
+              בלחיצה על "שיתוף" נשלחת הודעה עם הקישור והסבר קצר. הקישור נפתח בדפדפן, בלי התקנה, בטלפון אחד בלבד. הגישה בתוקף עד {win.until}.
+            </p>
+            {copied && (
+              <p class="muted" role="status" data-testid="people-copied">
+                ההודעה הועתקה.
+              </p>
+            )}
+            <div class="actions">
+              <button type="button" class="primary" data-testid="people-share" onClick={() => void share(win, 'share')}>
+                שיתוף
+              </button>
+              <button type="button" data-testid="people-copy" onClick={() => void share(win, 'copy')}>
+                העתקה
+              </button>
+              <button type="button" data-testid="people-close" onClick={() => setWin(null)}>
+                סגירה
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
     if (win.kind === 'code') {
       return (
         <div class="sheet-backdrop" data-testid="people-code" onClick={(e) => e.target === e.currentTarget && setWin(null)}>
@@ -197,23 +279,26 @@ export function People() {
       );
     }
     const adding = win.kind === 'add';
+    const sitterAdd = win.kind === 'addSitter';
     const submit = async () => {
       const name = win.name.trim();
       if (!name) return setMsg('צריך שם.');
-      if (adding) showCode(await change({ action: 'peopleInvite', name }), name);
+      if (sitterAdd) showLink(await change({ action: 'peopleInvite', role: 'sitter', name }), name);
+      else if (adding) showCode(await change({ action: 'peopleInvite', name }), name);
       else {
         const r = await change({ action: 'peopleRename', id: win.row.id, name });
         if (r?.ok) setWin(null);
       }
     };
     return (
-      <div class="sheet-backdrop" data-testid={adding ? 'people-add' : 'people-rename'} onClick={(e) => e.target === e.currentTarget && setWin(null)}>
-        <div class="sheet" role="dialog" aria-modal="true" aria-label={adding ? 'הוספת מטפל קבוע' : 'שינוי שם'}>
-          <h2>{adding ? 'הוספת מטפל קבוע' : 'שינוי שם'}</h2>
+      <div class="sheet-backdrop" data-testid={sitterAdd ? 'people-add-sitter' : adding ? 'people-add' : 'people-rename'} onClick={(e) => e.target === e.currentTarget && setWin(null)}>
+        <div class="sheet" role="dialog" aria-modal="true" aria-label={sitterAdd ? 'הזמנת בייביסיטר' : adding ? 'הוספת מטפל קבוע' : 'שינוי שם'}>
+          <h2>{sitterAdd ? 'הזמנת בייביסיטר' : adding ? 'הוספת מטפל קבוע' : 'שינוי שם'}</h2>
           <label class="fl" for="people-name">
             השם (יופיע ליד כל רישום)
           </label>
           <input id="people-name" class="pname" data-testid="people-name" value={win.name} maxLength={NAME_MAX} onInput={(e) => setWin({ ...win, name: (e.target as HTMLInputElement).value })} />
+          {sitterAdd && <p class="muted">הקישור נפתח בדפדפן, בלי התקנה ובלי קוד, ועובד בטלפון אחד בלבד. הגישה בתוקף ל-24 שעות מרגע יצירת הקישור, גם אם עוד לא פתחו אותו. אפשר לבטל אותה בכל שלב.</p>}
           {adding && (
             <p class="muted">
               בלחיצה על "יצירת קוד" יופיע קוד אישי ל<bdi>{win.name.trim() || 'מטפל'}</bdi>. הקוד בתוקף ל-24 שעות, ואפשר להשתמש בו בכל המכשירים של <bdi>{win.name.trim() || 'המטפל'}</bdi>.
@@ -226,7 +311,7 @@ export function People() {
           )}
           <div class="actions">
             <button type="button" class="primary" data-testid="people-submit" disabled={busy} onClick={() => void submit()}>
-              {adding ? 'יצירת קוד' : 'שמירה'}
+              {sitterAdd ? 'יצירת קישור' : adding ? 'יצירת קוד' : 'שמירה'}
             </button>
             <button type="button" onClick={() => (setWin(null), setMsg(''))}>
               ביטול
@@ -254,12 +339,13 @@ export function People() {
       <ul class="muted pnote plist">
         <li>הורים מתחברים עם קוד המשפחה שקיבלו בהתקנה הראשונה.</li>
         <li>אפשר להוסיף מטפלים קבועים: לכל מטפל יוצרים קוד אישי, שבתוקף ל-24 שעות.</li>
+        <li>אפשר להזמין בייביסיטר לגישה זמנית ומוגבלת: הוספת רישומים במשך 24 שעות.</li>
       </ul>
       <h3>מטפלים קבועים (עד שניים)</h3>
       {rows === null && !msg && <p class="muted">טוען…</p>}
-      {rows !== null && rows.length === 0 && <p class="muted pnote">עדיין אין מטפלים קבועים.</p>}
+      {rows !== null && carers.length === 0 && <p class="muted pnote">עדיין אין מטפלים קבועים.</p>}
       <ul class="medlist">
-        {(rows ?? []).map((p) => {
+        {carers.map((p) => {
           const code = p.inviteUntil ? `הקוד בתוקף עד ${untilText(p.inviteUntil, today)}` : '';
           const line =
             p.devices > 0
@@ -292,12 +378,48 @@ export function People() {
         })}
       </ul>
       {!parent && <p class="muted pnote">רק ההורים יכולים להוסיף מטפלים, לשנות את שמם או להסיר אותם.</p>}
-      {parent && rows !== null && rows.length < CARERS_MAX && (
+      {parent && rows !== null && carers.length < CARERS_MAX && (
         <div class="actions">
           <button type="button" class="primary" data-testid="people-add-open" disabled={busy} onClick={() => (setMsg(''), openAdd())}>
             הוספת מטפל קבוע
           </button>
         </div>
+      )}
+      {rows !== null && (
+        <>
+          <h3>בייביסיטר (עד שניים בו־זמנית)</h3>
+          <ul class="medlist">
+            {sitters.map((p) => {
+              const until = p.ends ? untilText(p.ends, today) : '';
+              const opened = p.devices > 0;
+              return (
+                <li class="med pp" key={p.id} data-testid="sitter-row">
+                  <div class="mt">
+                    <bdi>{p.name}</bdi>
+                  </div>
+                  <div class="ms" data-testid="sitter-line">
+                    {opened ? `הקישור נפתח · הגישה בתוקף עד ${until}` : `הקישור עוד לא נפתח · בתוקף עד ${until}`}
+                  </div>
+                  <div class="pacts">
+                    {!opened && b('העתקת הקישור', 'sitter-link', async () => showLink(await change({ action: 'peopleNewCode', id: p.id }), p.name))}
+                    {b('ביטול הגישה', 'sitter-revoke', () => (setMsg(''), setWin({ kind: 'revoke', row: p })), true)}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          {sitters.length < SITTERS_MAX ? (
+            <div class="actions">
+              <button type="button" class="primary" data-testid="sitter-add-open" disabled={busy} onClick={() => (setMsg(''), openAddSitter())}>
+                הזמנת בייביסיטר
+              </button>
+            </div>
+          ) : (
+            <p class="muted pnote" data-testid="sitters-full">
+              כבר יש שני בייביסיטרים עם גישה. כדי להזמין עוד אחד, צריך קודם לבטל גישה.
+            </p>
+          )}
+        </>
       )}
       {msg && !win && (
         <p class="err" role="alert" data-testid="people-msg">

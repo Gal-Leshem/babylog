@@ -9,13 +9,14 @@ import { amountStepper } from './Amount';
 import { BOTTLE_MAX_ML, BOTTLE_STEP_ML, bottleKindsOn, defaultMl, feedingOf, measureKey, measures } from '../../shared/bottle';
 import { DateField } from './DateField';
 import { ageText } from '../labels';
-import { localDate } from '../../shared/tz';
+import { localDate, parseLocal } from '../../shared/tz';
 import { Feedback, copyUsage } from './Feedback';
 import { Privacy } from './Privacy';
 import { SyncLog } from './SyncLog';
 import { Emo } from '../Emo';
 import type { Settings as SettingsData } from '../../shared/types';
-import { People } from './People';
+import { People, untilText } from './People';
+import { hoursLeftText } from './Sitter';
 
 const NIGHT: [NightMode, string][] = [
   ['auto', 'אוטומטי'],
@@ -80,6 +81,9 @@ export function Settings() {
   const me = engine.getConfig()?.me ?? '';
   // (F29, owner 12 Dec) a permanent caregiver does not change family settings: read-only details, no feeding / activity / medicines
   const carer = engine.getConfig()?.role === 'carer';
+  // (F29 stage 2, owner 12 Dec) a babysitter: "הגישה שלי", "תצוגה והתנהגות", "משוב" (send only), "פרטיות ותנאים"
+  const sitter = engine.getConfig()?.role === 'sitter';
+  const ends = engine.getConfig()?.ends ?? '';
   const [baby, setBaby] = useState(st.settings.babyName);
   const [p1, setP1] = useState(st.settings.parents[0]);
   const [p2, setP2] = useState(st.settings.parents[1]);
@@ -194,13 +198,28 @@ export function Settings() {
         <>
           <h2>הגדרות</h2>
           <div class="smenu" data-testid="settings-menu">
-            {catRow('family', '👤', 'אני והמשפחה', [me, st.settings.babyName.trim(), st.settings.babyBirth ? ageText(st.settings.babyBirth, localDate(Date.now())) : '', carersLine(st.settings.carers)].filter(Boolean).join(' · '), setCat)}
-            {!carer && catRow('feeding', '🍼', 'האכלה', FEEDING.filter(([k]) => feeding[k]).map(([, label]) => label).join(' · '), setCat)}
-            {!carer && catRow('activity', tummyIcon, 'פעילות', tummy.on ? `זמן בטן${tummy.goal ? ` · מטרה ${tummy.goal} ביום` : ''}` : 'כבוי', setCat)}
-            {!carer && catRow('medicines', '💊', 'תרופות', activeMeds.length ? activeMeds.map((m) => m.name).join(' · ') : 'אין תרופות פעילות', setCat)}
+            {sitter && catRow('family', '👤', 'הגישה שלי', [me, ends ? `עד ${untilText(ends, localDate(Date.now()))}` : ''].filter(Boolean).join(' · '), setCat)}
+            {!sitter && catRow('family', '👤', 'אני והמשפחה', [me, st.settings.babyName.trim(), st.settings.babyBirth ? ageText(st.settings.babyBirth, localDate(Date.now())) : '', carersLine(st.settings.carers)].filter(Boolean).join(' · '), setCat)}
+            {!carer && !sitter && catRow('feeding', '🍼', 'האכלה', FEEDING.filter(([k]) => feeding[k]).map(([, label]) => label).join(' · '), setCat)}
+            {!carer && !sitter && catRow('activity', tummyIcon, 'פעילות', tummy.on ? `זמן בטן${tummy.goal ? ` · מטרה ${tummy.goal} ביום` : ''}` : 'כבוי', setCat)}
+            {!carer && !sitter && catRow('medicines', '💊', 'תרופות', activeMeds.length ? activeMeds.map((m) => m.name).join(' · ') : 'אין תרופות פעילות', setCat)}
             {catRow('behaviour', '🌙', 'תצוגה והתנהגות', `מצב לילה: ${NIGHT.find(([id]) => id === prefs.nightMode)?.[1] ?? ''} · ${TINT.find(([id]) => id === prefs.nightTint)?.[1] ?? ''} · תנועות ${(prefs.motion ?? 'on') === 'on' ? 'פועלות' : 'כבויות'}`, setCat)}
             {catRow('feedback', '🐞', 'משוב', 'באג, רעיון או שאלה', openFeedback)}
-            {catRow('advanced', '🛠️', 'מתקדם', 'סנכרון, יומן סנכרון, ניתוק', setCat)}
+            {!sitter && catRow('advanced', '🛠️', 'מתקדם', 'סנכרון, יומן סנכרון, ניתוק', setCat)}
+            {sitter && (
+              <button type="button" class="srow t-other" data-testid="set-privacy" onClick={() => setPrivacyOpen(true)}>
+                <span class="sic emo">
+                  <Emo s="🛠️" />
+                </span>
+                <span class="stx">
+                  <b>פרטיות ותנאים</b>
+                  <small>איפה הנתונים ומי רואה אותם</small>
+                </span>
+                <span class="sch" aria-hidden="true">
+                  ‹
+                </span>
+              </button>
+            )}
           </div>
         </>
       ) : (
@@ -209,8 +228,16 @@ export function Settings() {
         </button>
       )}
 
+      {cat === 'family' && sitter && section('family', '👤', 'הגישה שלי', [
+        <p key="a" class="pnote" data-testid="sitter-access">
+          הרישומים שלך נשמרים בשם <bdi>{me}</bdi>.
+        </p>,
+        <p key="b" class="pnote" data-testid="sitter-access-until">
+          {ends ? `הגישה בתוקף עד ${untilText(ends, localDate(Date.now()))} (${hoursLeftText(parseLocal(ends), Date.now())}). ` : ''}ההורים יכולים לבטל אותה בכל שלב.
+        </p>,
+      ])}
       {cat === 'family' && carer && section('family', '👤', 'אני והמשפחה', carerFamily(st.settings, me))}
-      {cat === 'family' && !carer && section('family', '👤', 'אני והמשפחה', [
+      {cat === 'family' && !carer && !sitter && section('family', '👤', 'אני והמשפחה', [
         <h3 key="h1">מי אני (במכשיר הזה)</h3>,
         <div class="chips" role="radiogroup" key="me">
           {st.settings.parents.map((p) => (
@@ -265,7 +292,7 @@ export function Settings() {
           {msgAt('details')}
         </div>,
       ])}
-      {cat === 'family' && <People />}
+      {cat === 'family' && !sitter && <People />}
 
       {cat === 'feeding' && section('feeding', '🍼', 'האכלה', [
         <h3 key="h">סוגי האכלה (לשני הטלפונים)</h3>,
