@@ -140,8 +140,8 @@ script properties: values never sent); 4 whose account writes (version history);
 Waiting for something from the owner's daily use:
 2. **The next sync log** (Settings > מתקדם > "יומן סנכרון" > "העתקה"): log 6 (3 Dec, `REFACTOR_PLAN.md` section 8) was
    read: nothing to change, 4% of the quota. Log 8 (13 Dec, `REFACTOR_PLAN.md` section 8): the hour open untouched seen and
-   working (60 s checks, a full list every 30 min); one timeout where both requests hung; 3% of the quota; proposals (a) and
-   (b) wait for the owner. Script cache
+   working (60 s checks, a full list every 30 min); one timeout where both requests hung; 3% of the quota; (a) the cut-by-reload
+   wording and (b) the preconnect experiment approved and built (13 Dec); next log: compare openings and returns with log 8. Script cache
    stage 1: not now (owner; `BACKLOG.md`, look again when a family is added or a day goes above about 20%).
 3. **The first family** (live, `families.json`): the owner is in touch with them and passes on their notes (owner, 9 Dec): not
    followed here. Adding another: the `families` skill ("Adding a family, end to end") and `INSTALL.he.md` "משפחה נוספת".

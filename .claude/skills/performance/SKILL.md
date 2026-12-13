@@ -90,6 +90,9 @@ this skill means the `sync` / `list` paths. `src/app/screens/SyncLog.tsx` with f
 - Full list (owner, 27 Nov): every 5 minutes, 15 after 10 minutes untouched, 30 after 30 (`fullRefreshDelay`); a touch after
   such a slowdown, when one is due by the usual 5 minutes, makes the touch's check a full list; never in normal use (no
   "מתעדכן…" for it). Keep it with the checks' pace if either changes.
+- (owner, 13 Dec, log 8) A request cut by the reload into a new version is logged as such (`engine.reloading()`, result
+  `reload`). Experiment: a `preconnect` to Google's redirect host at each opening and return (`warmConnections`); judge it by
+  the openings and returns in the next logs against log 8, and remove it if nothing changed.
 - Options kept for later, only if the owner asks: a read copy outside Google. (The second request was built, 9 Dec.)
 - Pill words (owner, 9 Dec): "השרת לא עונה, מנסה שוב" when the last failure was a timeout (`noAnswer`), "אין חיבור" only when the
   network refused at once; both keep status 'offline' (the toasts' "ממתין לסנכרון" goes by it).
@@ -118,6 +121,12 @@ if an app is left open for over 30 minutes, checks a minute apart and a full lis
   the request the test is about (`__control?stallOps=N`: only syncs with entries; `stall=N`: any sync).
 - (log 8) One timeout had both requests hang together and the next touch answered in 2.2 s -> a second request rescues a
   stuck connection, not a wider hang; count such cases across logs before proposing more.
+- (log 8, reviewer) A flag set just before the reload ("unloading") silenced every later failure note had the reload not
+  come -> tie such a mark to the one exchange it describes (`reloadCut` = its seq); test the case where the action never happens.
+- (log 8) A browser test that reloads the page itself can cut a request too (slow mock): it saw an "offline" row of its own
+  -> compare only the log rows added after the step under test.
+- A new `SyncLogEntry` result: also `SyncLog.tsx` (any result but 'ok' is highlighted; 'reload' is too, not changed: the
+  look needs the owner).
 - (log 8) "רישומים שנשלחו לשרת" counts entries on every request that carries them (retries, second requests) -> a day where
   it is twice the entries is re-sends, not more use.
 - (log 7) A timeout showed "אין חיבור" to an owner with a working network -> the pill tells a timeout from a refusal.

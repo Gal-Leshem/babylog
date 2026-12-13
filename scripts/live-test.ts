@@ -112,6 +112,8 @@ if (!first.json) {
   process.exit(1);
 }
 check('ping ok', first.json.ok === true, JSON.stringify(first.json));
+// (sync log 8) the phone warms a connection to the host Google redirects to (`redirectHosts` in src/app/api.ts): show that host
+console.log(`redirect ${await redirectTrace('POST')}`);
 
 // Right after a deploy Google can still answer from the previous version for a while (seen: a check of a new feature failed
 // on the first deploy of a commit and passed on the second). Wait until three answers in a row come from this commit's build.

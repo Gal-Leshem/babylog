@@ -435,7 +435,8 @@ timeout with a second request.
   "הופסק לטעינת גרסה חדשה" (log clarity only). (b) An experiment: `<link rel="preconnect">` to the host Google redirects to
   (each request is a POST to one host and a GET to another), so a cold opening or return could open the second connection
   in parallel; measured only by comparing openings in the next logs. (c) Nothing for the quota or the pace.
-- **Owner's decisions:** waiting.
+- **Owner's decisions (13 Dec):** (a) yes, worded "נקטעה: גרסה חדשה של האפליקציה נטענה · הסנכרון חזר מיד"; (b) yes, as an
+  experiment: compare openings and returns (especially the first after a long pause: 2.5 to 3.9 s in this log) in the next logs.
 
 ### Proposal: the script cache for the per-request read (examined 26 November 2026, at the owner's request; not built)
 Raised by the families session; the owner asked for an orderly proposal (gain, speed, risks) before anything is built.

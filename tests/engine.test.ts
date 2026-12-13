@@ -1436,6 +1436,39 @@ describe('the sync log', () => {
     expect(makeEngine().syncLog()).toHaveLength(0);
   });
 
+  // (owner, sync log 8) a request cut by the page reloading into a new version said "אין חיבור", a network problem that was not one
+  it('a request cut by the reload into a new version is logged once, as cut by it, not as no connection', async () => {
+    const e = makeEngine();
+    await e.returned();
+    const before = e.syncLog().length;
+    let cut!: (err: Error) => void;
+    gate = new Promise<void>((_, rej) => (cut = rej));
+    clock += 6_000;
+    const running = e.pollOnce();
+    await idle(); // the check is on its way
+    e.reloading(); // the new version is about to reload the page
+    cut(new TypeError('Load failed')); // the reload cuts the request
+    await running;
+    gate = null;
+    const log = e.syncLog();
+    expect(log).toHaveLength(before + 1);
+    expect(log[0]).toMatchObject({ why: 'poll', result: 'reload', serverMs: null });
+    expect(log[0]!.totalMs).toBeGreaterThanOrEqual(0);
+  });
+
+  it('a reload with no request on its way logs nothing', async () => {
+    const e = makeEngine();
+    await e.returned();
+    const before = e.syncLog().length;
+    e.reloading();
+    expect(e.syncLog()).toHaveLength(before);
+    // (reviewer) should the reload not happen, a later failure is still logged as usual
+    clock += 60_000;
+    offline = true;
+    await e.pollOnce();
+    expect(e.syncLog()[0]).toMatchObject({ why: 'poll', result: 'offline' });
+  });
+
   it('keeps only the last 60', async () => {
     const e = makeEngine();
     for (let i = 0; i < 70; i++) await e.pollOnce();
