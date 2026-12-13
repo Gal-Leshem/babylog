@@ -313,8 +313,8 @@ class SheetStore implements Store {
       ['measureExpressed', s.feeding?.expressedMeasure ?? ''],
       ['measureFormula', s.feeding?.formulaMeasure ?? ''],
       // (F29) the permanent caregivers' names and the renames (old -> new, JSON); empty until the parents add someone
-      ['carer1', s.carers?.[0] ?? ''],
-      ['carer2', s.carers?.[1] ?? ''],
+      ['carer1', asText(s.carers?.[0] ?? '')],
+      ['carer2', asText(s.carers?.[1] ?? '')],
       ['renamed', s.renamed && Object.keys(s.renamed).length ? JSON.stringify(s.renamed) : ''],
     ];
     sh.getRange(1, 1, rows.length, 2).setValues(rows);
@@ -660,7 +660,7 @@ function sha256(s: string): string {
 
 /** (F29) the caregivers' names and the renames from the Settings tab */
 function carersFrom(map: Record<string, string>): Pick<Settings, 'carers' | 'renamed'> {
-  const carers = [map.carer1, map.carer2].filter((n): n is string => Boolean(n));
+  const carers = [map.carer1, map.carer2].map(fromText).filter(Boolean);
   let renamed: Record<string, string> | undefined;
   try {
     const r = map.renamed ? (JSON.parse(map.renamed) as unknown) : null;

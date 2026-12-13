@@ -228,3 +228,69 @@ describe('(F29) the phone: caregiver codes and current names', () => {
     expect(out[1]).toBe(events[1]); // untouched entries keep their identity
   });
 });
+
+describe('(F29) after the security review', () => {
+  it('a caregiver cannot log or edit a sleep as woken by a parent: the server names the caregiver', () => {
+    const c = carer();
+    const start = '2026-12-12 09:00';
+    const logged = ok(call({ action: 'log', id: 's1', type: 'sleep', start, end: '2026-12-12 10:00', detail: 'woke:אמא', user: 'אמא', source: 'app' }, c.key));
+    expect(logged.event).toMatchObject({ user: 'סבתא', detail: 'woke:סבתא' });
+    // a parent's sleep that a parent ended: the caregiver's edit keeps that parent; a new name is refused (its own instead)
+    ok(call({ action: 'log', id: 's2', type: 'sleep', start: '2026-12-12 06:00', end: '2026-12-12 07:00', detail: 'woke:אבא', user: 'אבא', source: 'app' }));
+    expect(ok(call({ action: 'update', id: 's2', patch: { end: '2026-12-12 07:10', detail: 'woke:אבא' } }, c.key)).event?.detail).toBe('woke:אבא');
+    expect(ok(call({ action: 'update', id: 's2', patch: { detail: 'woke:אמא' } }, c.key)).event?.detail).toBe('woke:סבתא');
+    // inside a sync too
+    const s = ok(call({ action: 'sync', from: '2026-12-11', to: '2026-12-12', ops: [{ action: 'log', id: 's3', type: 'sleep', start: '2026-12-12 04:00', end: '2026-12-12 05:00', detail: 'woke:אבא', user: 'אבא', source: 'app' }] }, c.key));
+    expect(s.results?.[0]).toMatchObject({ ok: true });
+    expect(store.all().find((e) => e.id === 's3')).toMatchObject({ user: 'סבתא', detail: 'woke:סבתא' });
+  });
+
+  it('a caregiver cannot clear the feedback list', () => {
+    const c = carer();
+    expect(call({ action: 'feedbackClear' }, c.key)).toMatchObject({ ok: false, error: 'forbidden' });
+  });
+
+  it('a wrong code is refused without taking the lock; the family key is never hashed', () => {
+    let locks = 0;
+    let hashes = 0;
+    const real = deps.crypto!;
+    deps = { ...deps, withLock: (fn) => (locks++, fn()), crypto: { ...real, hash: (s) => (hashes++, real.hash(s)) } };
+    invite();
+    locks = 0;
+    hashes = 0;
+    expect(handle({ action: 'join', secret: 'x'.repeat(64) }, deps)).toMatchObject({ ok: false, error: 'invite_invalid' });
+    expect(locks).toBe(0);
+    ok(call({ action: 'ping' }));
+    ok(call({ action: 'sync', from: '2026-12-11', to: '2026-12-12', ops: [{ action: 'log', id: id(), type: 'diaper', detail: 'wet', start: '2026-12-12 11:00', user: 'אמא', source: 'app' }] }));
+    expect(hashes).toBe(1); // the join's own
+  });
+
+  it('a former name stays taken (its old entries would move to the new person), except to take one`s own back', () => {
+    ok(call({ action: 'settings', set: { parents: ['אמא', 'אבי'] } })); // אבא -> אבי
+    expect(store.getSettings().renamed).toEqual({ אבא: 'אבי' });
+    expect(call({ action: 'peopleInvite', name: 'אבא' })).toMatchObject({ ok: false, error: 'name_taken' });
+    expect(call({ action: 'settings', set: { parents: ['אבא', 'אבי'] } })).toMatchObject({ ok: false, error: 'name_taken' });
+    ok(call({ action: 'settings', set: { parents: ['אמא', 'אבא'] } })); // back to his own name
+    expect(store.getSettings().renamed ?? {}).toEqual({ אבי: 'אבא' });
+    const c = carer('סבתא');
+    ok(call({ action: 'peopleRename', id: c.id, name: 'Grandma' }));
+    expect(call({ action: 'settings', set: { parents: ['סבתא', 'אבא'] } })).toMatchObject({ ok: false, error: 'name_taken' });
+    ok(call({ action: 'peopleRename', id: c.id, name: 'סבתא' })); // her own former name
+  });
+
+  it('a malformed person in PEOPLE (a hand edit) is left out instead of failing every request', async () => {
+    const { parsePeople } = await import('../src/server/people');
+    const good = { id: 'a', name: 'סבתא', role: 'carer', created: 1, devices: [{ h: 'x', created: 1 }] };
+    expect(parsePeople(JSON.stringify({ v: 1, people: [good, { id: 'b', name: 'x', role: 'carer' }, null] })).people).toEqual([good]);
+    expect(parsePeople('{nope').people).toEqual([]);
+  });
+
+  it('renames are capped (they ride in the cached settings): the oldest go first', async () => {
+    const { RENAMED_MAX } = await import('../src/shared/people');
+    let r: Record<string, string> = {};
+    for (let i = 0; i < RENAMED_MAX + 5; i++) r = withRename(r, `n${i}`, `n${i + 1}`);
+    expect(Object.keys(r)).toHaveLength(RENAMED_MAX);
+    expect(currentName('n24', r)).toBe('n25');
+    expect('n0' in r).toBe(false);
+  });
+});

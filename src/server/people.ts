@@ -42,12 +42,26 @@ export function parsePeople(raw: string | null | undefined): People {
   if (!raw) return NO_PEOPLE;
   try {
     const p = JSON.parse(raw) as People;
-    if (p && p.v === 1 && Array.isArray(p.people)) return p;
+    // (security review) a person whose shape is wrong (a hand edit) is left out, rather than failing every caregiver's request
+    if (p && p.v === 1 && Array.isArray(p.people)) return { v: 1, people: p.people.filter(wellFormed) };
   } catch {
     /* unreadable: nobody */
   }
   return NO_PEOPLE;
 }
+
+const wellFormed = (x: unknown): x is PersonSecret => {
+  const o = x as PersonSecret | null;
+  return (
+    !!o &&
+    typeof o.id === 'string' &&
+    typeof o.name === 'string' &&
+    o.role === 'carer' &&
+    Array.isArray(o.devices) &&
+    o.devices.every((d) => d && typeof d.h === 'string') &&
+    (o.invite === undefined || (typeof o.invite.h === 'string' && typeof o.invite.until === 'number'))
+  );
+};
 
 /** The person whose device has this key hash, if any. */
 export function actorOf(p: People, keyHash: string): Actor | null {

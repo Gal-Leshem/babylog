@@ -1,7 +1,7 @@
 import { byTimeAsc, eventTime, lastBottle, lastFeed, live, nextSide, openSleep, vitaminDOnDate, WOKE_PREFIX, wokeDetail } from '../shared/domain';
 import type { Change, Since } from './journal';
 import { type Actor, type Crypto, type People, actorOf, carersFull, inviteOf, inviteUntil, rowsOf, withDevice, withPerson } from './people';
-import { NAME_MAX, withRename } from '../shared/people';
+import { NAME_MAX, currentName, withRename } from '../shared/people';
 import { FEEDBACK_KINDS, FEEDBACK_LOG_MAX, FEEDBACK_TEXT_MAX, type FeedbackItem, type FeedbackKind, VISIT_MAX, VISIT_TEXT_MAX, type VisitQuestion } from '../shared/protocol';
 import { type Medicine, VITAMIN_D_ID, normalizeMedicine, withVitaminD, withVitaminDYear } from '../shared/medicines';
 import { API_VERSION, type ApiOk, type ApiResponse, type EventPatch, type UsageDayRow, type UsageTotal } from '../shared/protocol';
@@ -91,13 +91,17 @@ export interface Deps {
 }
 
 /** (F29) What a permanent caregiver may not do: change people, or read the owner's usage numbers. */
-const CARER_FORBIDDEN = new Set(['peopleInvite', 'peopleNewCode', 'peopleCancelCode', 'peopleRename', 'peopleRemove', 'usageTotals', 'usageDays']);
+const CARER_FORBIDDEN = new Set(['peopleInvite', 'peopleNewCode', 'peopleCancelCode', 'peopleRename', 'peopleRemove', 'usageTotals', 'usageDays', 'feedbackClear']);
 /** (F29) Actions whose `user` the server sets from a caregiver's key, whatever the phone sent. */
 const STAMPED = new Set(['log', 'asleep', 'awake', 'feedback', 'usage', 'visitAdd']);
 
-/** (F29) The request with the caregiver's name as `user` in itself and in every operation of a `sync`. */
+/**
+ * (F29) The request with the caregiver's name as `user` in itself and in every operation of a `sync`; a sleep it logs
+ * as woken names the caregiver too (`woke:<name>`, security review: no entry may say a parent woke the baby).
+ */
 function stamped(raw: Obj, name: string): Obj {
-  const one = (o: unknown): unknown => (isObj(o) && STAMPED.has(str(o.action)) ? { ...o, user: name } : o);
+  const woke = (o: Obj): Obj => (typeof o.detail === 'string' && o.detail.startsWith(WOKE_PREFIX) ? { ...o, detail: WOKE_PREFIX + name } : o);
+  const one = (o: unknown): unknown => (isObj(o) && STAMPED.has(str(o.action)) ? woke({ ...o, user: name }) : o);
   const out = one(raw) as Obj;
   return Array.isArray(raw.ops) ? { ...out, ops: raw.ops.map(one) } : out;
 }
@@ -582,7 +586,9 @@ function saveSettings(set: unknown, deps: Deps, now: number): ApiResponse {
   }
   if (patch.parents) {
     // (F29) a parent may not take a caregiver's name; a parent renamed shows the new name in the history too (owner, 12 Dec)
-    if (patch.parents[0] === patch.parents[1] || patch.parents.some((n) => (current.carers ?? []).includes(n))) fail('name_taken');
+    // (reviews) nor a former name (a key of `renamed`) unless it is this parent's own: that would hand the old entries over
+    const former = (n: string, i: number) => n in (current.renamed ?? {}) && currentName(n, current.renamed) !== current.parents[i];
+    if (patch.parents[0] === patch.parents[1] || patch.parents.some((n, i) => (current.carers ?? []).includes(n) || former(n, i))) fail('name_taken');
     let renamed = current.renamed;
     current.parents.forEach((old, i) => {
       const now = patch.parents![i]!;
@@ -912,6 +918,7 @@ function update(o: Obj, deps: Deps, now: number): ApiResponse {
   // the version before this edit is kept with the event (one step back), so it can be restored later (owner)
   const next = { ...applyPatch(base, parsePatch(o.patch)), edited: stamp(now), prev: JSON.stringify(coreOf(base)) };
   if (next.type === 'sleep' && !next.end) next.detail = ''; // a sleep open again has no wake-up, so nobody woke it
+  if (deps.actor && next.type === 'sleep' && next.detail.startsWith(WOKE_PREFIX)) next.detail = wokeByActor(next.detail, base, deps.actor.name, store);
   validateEvent(next, now);
   if (next.type === 'medicine' && next.detail !== base.detail) checkMedicineKnown(next, store);
   if (next.type === 'sleep' && next.start && !next.end && !base.deleted) {
@@ -932,13 +939,25 @@ function setDeleted(id: string, deleted: boolean, deps: Deps, now: number): ApiR
   return { ok: true, event: next };
 }
 
+/**
+ * (F29, security review) A caregiver's edit of a sleep keeps who woke it (the phone sends the name it shows, maybe a newer
+ * one) or names the caregiver itself; it never names someone else.
+ */
+function wokeByActor(detail: string, base: BabyEvent, me: string, store: Store): string {
+  const who = detail.slice(WOKE_PREFIX.length);
+  const renamed = settingsOf(store).renamed;
+  const was = base.type === 'sleep' && base.detail.startsWith(WOKE_PREFIX) ? base.detail.slice(WOKE_PREFIX.length) : null;
+  return who === me || (was !== null && currentName(who, renamed) === currentName(was, renamed)) ? detail : WOKE_PREFIX + me;
+}
+
 /** (F29) A name for a caregiver: 1-20 letters, and no one's name now or before (but `self`'s own). */
 function personName(o: Obj, store: Store, self?: string): string {
   const name = typeof o.name === 'string' ? o.name.trim() : '';
   if (!name || name.length > NAME_MAX) fail('bad_request', `name must be 1-${NAME_MAX} characters`);
   const s = settingsOf(store);
-  const taken = [...s.parents, ...(s.carers ?? []), ...Object.keys(s.renamed ?? {})].filter((n) => n !== self);
-  if (taken.includes(name)) fail('name_taken');
+  // a former name of `self` is free for it again (a rename taken back)
+  const former = Object.keys(s.renamed ?? {}).filter((n) => self === undefined || currentName(n, s.renamed) !== self);
+  if ([...s.parents, ...(s.carers ?? []), ...former].filter((n) => n !== self).includes(name)) fail('name_taken');
   return name;
 }
 
@@ -998,6 +1017,9 @@ function join(o: Obj, deps: Deps): ApiResponse {
   const crypto = deps.crypto ?? fail('server_error', 'no crypto');
   const secret = str(o.secret);
   if (!secret || secret.length > 200) fail('bad_request', 'secret missing');
+  // (security review) anyone can send `join`: a wrong code is refused from the request's own read, without the lock the
+  // parents' writes wait for; a right one is checked again under it
+  if (!inviteOf(deps.store.people(), crypto.hash(secret), deps.now())) fail('invite_invalid');
   return deps.withLock(() => {
     const { store } = deps;
     const now = deps.now();

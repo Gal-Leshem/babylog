@@ -8,6 +8,7 @@ import { visitRange, visitReport } from '../../shared/visit-report';
 import { NetworkError } from '../api';
 import { ageText, errorText, lifeDay } from '../labels';
 import { count, engine, useEngine, useNow } from '../state';
+import { currentName } from '../../shared/people';
 import { rangeText, visitCopyText, visitSections } from '../visitRows';
 import { babyCalled, babyWords } from '../words';
 import { DateField } from './DateField';
@@ -53,6 +54,7 @@ export function askedWhen(created: string, today: string): string {
  */
 export function Visit() {
   const now = useNow(60_000);
+  const renamed = useEngine().settings.renamed; // (F29) a question shows who asked it by that person's current name
   // (owner, step 2) the report runs from this date to yesterday; undefined = the last 7 days (not kept: each opening starts there)
   const [from, setFrom] = useState<string | undefined>(undefined);
   const today = localDate(now);
@@ -255,7 +257,7 @@ export function Visit() {
                   <div class="vt">
                     <span dir="auto">{q.text}</span>
                     <small>
-                      <bdi>{q.user}</bdi> · {askedWhen(q.created, today)}
+                      <bdi>{currentName(q.user, renamed)}</bdi> · {askedWhen(q.created, today)}
                       {q.edited && <span data-testid="visit-edited"> · נערכה</span>}
                     </small>
                   </div>

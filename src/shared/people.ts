@@ -52,5 +52,11 @@ export function withRename(renamed: Readonly<Record<string, string>> | undefined
   for (const [k, v] of Object.entries(renamed ?? {})) if (k !== to) out[k] = v === from ? to : v;
   if (from !== to) out[from] = to;
   delete out[to];
+  // (reviewer) it rides in the settings, whose cached copy has a size limit: the oldest renames go first past RENAMED_MAX
+  const keys = Object.keys(out);
+  for (const k of keys.slice(0, Math.max(0, keys.length - RENAMED_MAX))) delete out[k];
   return out;
 }
+
+/** At most this many old names are remembered (a family renames someone a few times in all). */
+export const RENAMED_MAX = 20;

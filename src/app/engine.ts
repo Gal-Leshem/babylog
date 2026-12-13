@@ -339,8 +339,10 @@ export class Engine {
       const settings = store.getSettings();
       const allEvents = withCurrentNames(store.all(), settings.renamed);
       view = { events: live(allEvents), allEvents, settings };
-      // (F29) this device's own name was changed (on another phone, or a caregiver by a parent): follow it
-      const me = this.config && settings.renamed ? currentName(this.config.me, settings.renamed) : null;
+      // (F29) this device's own name was changed (on another phone, or a caregiver by a parent): follow it. Only the server's
+      // renames (reviewer): a rename still queued here may yet be refused, and `me` is kept on the phone
+      const renamed = this.p.settings.renamed;
+      const me = this.config && renamed ? currentName(this.config.me, renamed) : null;
       if (this.config && me && me !== this.config.me) {
         this.config = { ...this.config, me };
         this.storage.set(CONFIG_KEY, this.config);

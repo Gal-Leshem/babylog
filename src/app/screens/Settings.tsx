@@ -137,7 +137,7 @@ export function Settings() {
       action: 'settings',
       set: { babyName: baby.trim(), parents: [p1.trim(), p2.trim()], mergeWindowMin: n },
     });
-    if (!res.ok) return setMsg('לא נשמר: בדקו ששמות ההורים והתינוק מלאים, ושחלון האיחוד הוא בין 0 ל-180 דקות');
+    if (!res.ok) return setMsg(res.error === 'name_taken' ? 'לא נשמר: השם הזה כבר בשימוש ביומן (או היה בשימוש). בחרו שם אחר.' : 'לא נשמר: בדקו ששמות ההורים והתינוק מלאים, ושחלון האיחוד הוא בין 0 ל-180 דקות');
     // keep "who am I" pointing at the same parent if that name was edited
     const old = st.settings.parents;
     if (me === old[0] && p1.trim() !== old[0]) engine.setMe(p1.trim());
@@ -506,7 +506,6 @@ export function Settings() {
 /** Milliseconds as seconds with one decimal ("1.4"). */
 const secs = (ms: number): string => (ms / 1000).toFixed(1);
 
-/** A settings section: a card with its own icon and title (a plain function, not a component defined inside one). */
 /** (F29) the family row's line: how many permanent caregivers there are */
 const carersLine = (carers: readonly string[] | undefined): string => (!carers?.length ? '' : carers.length === 1 ? 'מטפל קבוע אחד' : `${carers.length} מטפלים`);
 
@@ -548,6 +547,7 @@ function carerFamily(s: SettingsData, me: string): JSX.Element[] {
   ];
 }
 
+/** A settings section: a card with its own icon and title (a plain function, not a component defined inside one). */
 function section(id: string, icon: string, title: string, children: (JSX.Element | null | false)[]): JSX.Element {
   return (
     <div class="sect" data-testid={`sect-${id}`}>
