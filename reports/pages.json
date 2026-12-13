@@ -1,10 +1,10 @@
 {
   "job": "pages",
   "status": "success",
-  "sha": "5d4e258",
+  "sha": "78e9d76",
   "ref": "main",
-  "at": "2026-12-13T07:54:17.536Z",
-  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/49083842145",
+  "at": "2026-12-13T09:44:14.648Z",
+  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/49093879429",
   "logs": {
     "build-app": [
       "✓ 130 modules transformed.",
@@ -74,25 +74,25 @@
       "dist/assets/rubik-latin-500-normal-1os41rQk.woff2    19.03 kB",
       "dist/assets/rubik-latin-600-normal-7iWW07_k.woff2    19.06 kB",
       "dist/assets/rubik-latin-700-normal-D-tMm-eS.woff2    19.11 kB",
-      "dist/assets/index-CKyNe2eb.css                       66.27 kB │ gzip:  12.61 kB",
-      "dist/assets/index-BjXahRgv.js                       331.75 kB │ gzip: 102.83 kB",
+      "dist/assets/index-DpKVT-mm.css                       66.68 kB │ gzip:  12.67 kB",
+      "dist/assets/index-CsxXDK-n.js                       331.75 kB │ gzip: 102.83 kB",
       "",
-      "✓ built in 196ms",
+      "✓ built in 161ms",
       "",
       "PWA v2.0.0",
       "mode      generateSW",
-      "precache  71 entries (716.99 KiB)",
+      "precache  71 entries (717.39 KiB)",
       "files generated",
       "  dist/sw.js",
       "  dist/workbox-9c191d2f.js",
       "shortcut templates written (32)",
-      "took 3s"
+      "took 2s"
     ],
     "enable-pages": [
       "+ bash -c gh api -X POST \"repos/$GITHUB_REPOSITORY/pages\" -f \"source[branch]=gh-pages\" -f \"source[path]=/\" --silent && echo \"pages enabled\" || echo \"could not enable pages automatically\"",
       "gh: Resource not accessible by integration (HTTP 403)",
       "could not enable pages automatically",
-      "took 0s"
+      "took 3s"
     ],
     "install": [
       "+ npm ci",
@@ -114,7 +114,7 @@
       "  npm audit fix --force",
       "",
       "Run `npm audit` for details.",
-      "took 6s"
+      "took 5s"
     ],
     "privacy": [
       "+ npm run privacy",
@@ -127,15 +127,15 @@
     ],
     "publish": [
       "+ bash scripts/publish-pages.sh",
-      "published 5d4e258 to gh-pages",
+      "published 78e9d76 to gh-pages",
       "took 2s"
     ],
     "verify": [
       "+ node scripts/verify-pages.mjs",
-      "attempt 1: serves 288fcdc, waiting for 5d4e258",
-      "attempt 2: serves 288fcdc, waiting for 5d4e258",
-      "site is live and serves 5d4e258",
-      "took 21s"
+      "attempt 1: serves 5d4e258, waiting for 78e9d76",
+      "attempt 2: serves 5d4e258, waiting for 78e9d76",
+      "site is live and serves 78e9d76",
+      "took 20s"
     ]
   }
 }
