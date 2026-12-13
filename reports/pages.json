@@ -1,10 +1,10 @@
 {
   "job": "pages",
   "status": "success",
-  "sha": "52461f7",
+  "sha": "176b1b6",
   "ref": "main",
-  "at": "2026-12-13T15:29:24.430Z",
-  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/49127526892",
+  "at": "2026-12-13T16:26:48.694Z",
+  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/49133617206",
   "logs": {
     "build-app": [
       "✓ 129 modules transformed.",
@@ -75,9 +75,9 @@
       "dist/assets/rubik-latin-600-normal-7iWW07_k.woff2    19.06 kB",
       "dist/assets/rubik-latin-700-normal-D-tMm-eS.woff2    19.11 kB",
       "dist/assets/index-gSen0Ut3.css                       68.12 kB │ gzip:  12.91 kB",
-      "dist/assets/index-CMIuBJKQ.js                       333.05 kB │ gzip: 103.25 kB",
+      "dist/assets/index-D6UV4vlQ.js                       333.05 kB │ gzip: 103.25 kB",
       "",
-      "✓ built in 177ms",
+      "✓ built in 164ms",
       "",
       "PWA v2.0.0",
       "mode      generateSW",
@@ -92,7 +92,7 @@
       "+ bash -c gh api -X POST \"repos/$GITHUB_REPOSITORY/pages\" -f \"source[branch]=gh-pages\" -f \"source[path]=/\" --silent && echo \"pages enabled\" || echo \"could not enable pages automatically\"",
       "gh: Resource not accessible by integration (HTTP 403)",
       "could not enable pages automatically",
-      "took 0s"
+      "took 3s"
     ],
     "install": [
       "+ npm ci",
@@ -100,7 +100,7 @@
       "npm warn deprecated glob@11.1.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting [email]",
       "npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting [email]",
       "",
-      "added 657 packages, and audited 658 packages in 6s",
+      "added 657 packages, and audited 658 packages in 5s",
       "",
       "210 packages are looking for funding",
       "  run `npm fund` for details",
@@ -114,7 +114,7 @@
       "  npm audit fix --force",
       "",
       "Run `npm audit` for details.",
-      "took 6s"
+      "took 5s"
     ],
     "privacy": [
       "+ npm run privacy",
@@ -123,18 +123,18 @@
       "> tsx scripts/privacy-check.ts",
       "",
       "Privacy check passed (9 forbidden words, tree + build + history scanned).",
-      "took 1s"
+      "took 0s"
     ],
     "publish": [
       "+ bash scripts/publish-pages.sh",
-      "published 52461f7 to gh-pages",
+      "published 176b1b6 to gh-pages",
       "took 2s"
     ],
     "verify": [
       "+ node scripts/verify-pages.mjs",
-      "attempt 1: serves dd752b4, waiting for 52461f7",
-      "attempt 2: serves dd752b4, waiting for 52461f7",
-      "site is live and serves 52461f7",
+      "attempt 1: serves 52461f7, waiting for 176b1b6",
+      "attempt 2: serves 52461f7, waiting for 176b1b6",
+      "site is live and serves 176b1b6",
       "took 20s"
     ]
   }
