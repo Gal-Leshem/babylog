@@ -1,10 +1,10 @@
 {
   "job": "families",
   "status": "success",
-  "sha": "66ad4b1",
+  "sha": "53e5a74",
   "ref": "main",
-  "at": "2026-12-13T01:07:01.942Z",
-  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/49048906427",
+  "at": "2026-12-13T06:12:14.400Z",
+  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/49075037836",
   "logs": {
     "deploy-families": [
       "+ npx tsx scripts/deploy-families.ts",
@@ -12,16 +12,19 @@
       "using existing family-r6swjd5e script",
       "::add-mask::[deployment]",
       "::add-mask::[deployment]",
-      "server bundle ready (family, 101 KB)",
-      "server unchanged since ad662a2: no new version (version 26 stays)",
+      "server bundle ready (family, 108 KB)",
+      "Pushed 2 files at 6:12:10 AM.",
+      "└─ apps-script/dist/appsscript.json",
+      "└─ apps-script/dist/Code.js",
+      "redeployed existing web app deployment (version 27)",
       "::add-mask::[deployment]",
       "deployment version=HEAD entryPoints=[WEB_APP(access=ANYONE_ANONYMOUS, executeAs=USER_DEPLOYING)]",
-      "deployment version=26 entryPoints=[WEB_APP(access=ANYONE_ANONYMOUS, executeAs=USER_DEPLOYING)]",
+      "deployment version=27 entryPoints=[WEB_APP(access=ANYONE_ANONYMOUS, executeAs=USER_DEPLOYING)]",
       "sheet access: owned by the deploying account=yes, it can edit=yes, access: owner 1, pending owner=0",
-      "family-r6swjd5e server deployed (unchanged since ad662a2)",
-      "FAMILY r6swjd5e: unchanged, answers from build ad662a2",
+      "family-r6swjd5e server deployed",
+      "FAMILY r6swjd5e: deployed, answers from this build",
       "all 1 family servers deployed",
-      "took 6s"
+      "took 8s"
     ],
     "install": [
       "+ npm ci",
@@ -43,7 +46,7 @@
       "  npm audit fix --force",
       "",
       "Run `npm audit` for details.",
-      "took 4s"
+      "took 5s"
     ]
   }
 }
