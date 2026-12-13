@@ -30,6 +30,26 @@ export function sitterMayEdit(e: Pick<BabyEvent, 'user' | 'created'>, me: string
 }
 export const SITTER_EDIT_TEXT = 'אפשר לערוך רק רישומים שלך, עד 6 שעות אחרי שנרשמו';
 
+/** The part of a link a babysitter's phone remembers (enough to know the same link, useless to join with). */
+export const linkMark = (secret: string): string => secret.slice(0, 12);
+
+const JOIN_KEY = 'bl.join.v1';
+/**
+ * (review) A random value of this phone's, sent with the link and kept until the join succeeds: if the server's answer was
+ * lost, asking again (the retry button, or the link opened again) gets this phone its key, while another phone is refused.
+ */
+function joinNonce(secret: string): string {
+  try {
+    const kept = JSON.parse(localStorage.getItem(JOIN_KEY) ?? 'null') as { s?: string; n?: string } | null;
+    if (kept?.s === linkMark(secret) && kept.n) return kept.n;
+    const n = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
+    localStorage.setItem(JOIN_KEY, JSON.stringify({ s: linkMark(secret), n }));
+    return n;
+  } catch {
+    return '';
+  }
+}
+
 /** The link was opened: this phone asks the server for its own key, then the welcome. */
 export function SitterJoin({ link, onJoined }: { link: { url: string; secret: string }; onJoined: () => void }) {
   const [error, setError] = useState<{ title: string; text: string; retry: boolean } | null>(null);
@@ -37,11 +57,19 @@ export function SitterJoin({ link, onJoined }: { link: { url: string; secret: st
   useEffect(() => {
     let live = true;
     setError(null);
-    callApi({ url: link.url, key: '' }, { action: 'join', secret: link.secret }).then(
+    callApi({ url: link.url, key: '' }, { action: 'join', secret: link.secret, nonce: joinNonce(link.secret) }).then(
       (res) => {
         if (!live) return;
         if (res.ok) {
-          engine.configure({ url: link.url, key: res.token!, me: res.name!, role: 'sitter', ...(res.ends ? { ends: res.ends } : {}) }, res.settings);
+          try {
+            localStorage.removeItem(JOIN_KEY);
+          } catch {
+            /* nothing kept */
+          }
+          // (review) a phone that was a babysitter before starts clean: what it never sent was not saved (its "access ended"
+          // screen said so) and must not go out now under this link's name
+          if (engine.getConfig()) engine.reset();
+          engine.configure({ url: link.url, key: res.token!, me: res.name!, role: 'sitter', link: linkMark(link.secret), ...(res.ends ? { ends: res.ends } : {}) }, res.settings);
           void engine.refresh();
           onJoined();
         } else if (res.error === 'link_used') setError({ title: 'הקישור כבר נפתח', text: 'הקישור כבר נפתח בטלפון אחר. כדי לקבל גישה, צריך לבקש מההורים קישור חדש.', retry: false });

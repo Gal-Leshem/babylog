@@ -401,6 +401,80 @@ describe('(F29 stage 2) the babysitter', () => {
     expect(ids(ok(call({ action: 'sync', from: '2026-12-01', to: '2026-12-12', rev, delta: true, ops: [] }, s.key)))).toEqual(['edge']);
   });
 
+  it('(security review) a repeated write answers without an entry older than 48 hours, or the words about it', () => {
+    ok(call({ action: 'log', id: 'old', type: 'diaper', detail: 'poop', start: '2026-12-09 11:00', user: 'אמא', source: 'app' }));
+    const s = sitter();
+    const again = ok(call({ action: 'log', id: 'old', type: 'diaper', detail: 'wet', start: '2026-12-12 11:50', user: 'x', source: 'siri' }, s.key));
+    expect(again.duplicate).toBe(true);
+    expect(again.event).toBeUndefined();
+    expect(again.speech).toBeUndefined();
+    const sy = ok(call({ action: 'sync', from: '2026-12-12', to: '2026-12-12', ops: [{ action: 'log', id: 'old', type: 'diaper', detail: 'wet', start: '2026-12-12 11:50' }] }, s.key));
+    expect(sy.results?.[0]).toMatchObject({ ok: true, duplicate: true });
+    expect((sy.results?.[0] as ApiOk).event).toBeUndefined();
+    // its own recent entry, sent again, still comes back
+    const mine = ok(logAs(s.key)).event!;
+    expect(ok(call({ action: 'log', id: mine.id, type: 'diaper', detail: 'wet', start: mine.start }, s.key)).event?.id).toBe(mine.id);
+  });
+
+  it('(review) the deletion of an old open sleep reaches its phone', () => {
+    ok(call({ action: 'asleep', id: 'nap', start: '2026-12-09 20:00', user: 'אמא', source: 'app' }));
+    const s = sitter();
+    const rev = ok(call({ action: 'sync', from: '2026-12-01', to: '2026-12-12', ops: [] }, s.key)).rev;
+    ok(call({ action: 'delete', id: 'nap' }));
+    const d = ok(call({ action: 'sync', from: '2026-12-01', to: '2026-12-12', rev, delta: true, ops: [] }, s.key));
+    expect(d.changes?.map((e) => [e.id, !!e.deleted])).toEqual([['nap', true]]);
+  });
+
+  it('(review) the same phone may ask again with its own value when the answer was lost; no other phone', () => {
+    const inv = sitterInvite();
+    const lost = ok(handle({ action: 'join', secret: inv.code, nonce: 'phone-a' }, deps));
+    expect(handle({ action: 'join', secret: inv.code, nonce: 'phone-b' }, deps)).toMatchObject({ ok: false, error: 'link_used' });
+    expect(handle({ action: 'join', secret: inv.code }, deps)).toMatchObject({ ok: false, error: 'link_used' });
+    const again = ok(handle({ action: 'join', secret: inv.code, nonce: 'phone-a' }, deps));
+    expect(again.ends).toBe('2026-12-13 12:00');
+    expect(call({ action: 'ping' }, lost.token!)).toMatchObject({ ok: false, error: 'unauthorized' }); // the key never received
+    expect(ok(call({ action: 'ping' }, again.token!)).ok).toBe(true);
+    expect(ok(call({ action: 'people' })).people!.find((p) => p.role === 'sitter')!.devices).toBe(1);
+    hours(24);
+    expect(handle({ action: 'join', secret: inv.code, nonce: 'phone-a' }, deps)).toMatchObject({ ok: false, error: 'invite_invalid' });
+  });
+
+  it('(security review) invite and revoke over and over keeps the people property small', () => {
+    const opened = sitter('דנה');
+    for (let i = 0; i < 30; i++) {
+      const s = i % 2 ? sitter(`ב${i}`) : { id: sitterInvite(`ב${i}`).people!.find((p) => p.name === `ב${i}`)!.id };
+      ok(call({ action: 'peopleRemove', id: s.id }));
+    }
+    const sitters = store.people().people.filter((p) => p.role === 'sitter');
+    expect(sitters.length).toBeLessThanOrEqual(5); // the one with access, and at most four ended ones (all opened)
+    expect(sitters.every((p) => p.devices.length)).toBe(true);
+    expect(ok(call({ action: 'ping' }, opened.key)).ok).toBe(true);
+  });
+
+  it('(review) a babysitter keeps its name and its link goes with its access: no rename, no "cancel code"', () => {
+    const inv = sitterInvite();
+    const sid = inv.people!.find((p) => p.role === 'sitter')!.id;
+    expect(call({ action: 'peopleRename', id: sid, name: 'נוי' })).toMatchObject({ ok: false, error: 'forbidden' });
+    expect(call({ action: 'peopleCancelCode', id: sid })).toMatchObject({ ok: false, error: 'forbidden' });
+  });
+
+  it('(security review) names are cleaned: an invisible mark does not pass for a parent`s name', () => {
+    expect(call({ action: 'peopleInvite', role: 'sitter', name: 'אמא\u200f' })).toMatchObject({ ok: false, error: 'name_taken' });
+    expect(call({ action: 'peopleInvite', name: '\u200eאמא' })).toMatchObject({ ok: false, error: 'name_taken' });
+    const r = sitterInvite('  דנה   כהן ');
+    expect(r.people!.some((p) => p.name === 'דנה כהן')).toBe(true);
+  });
+
+  it('(review) its access ends on the whole minute its phone was told', () => {
+    now += 30_000; // the link made at 12:00:30
+    const s = sitter();
+    expect(s.ends).toBe('2026-12-13 12:00');
+    now = T('2026-12-13 12:00') - 1;
+    expect(ok(call({ action: 'ping' }, s.key)).ok).toBe(true);
+    now += 1;
+    expect(call({ action: 'ping' }, s.key)).toMatchObject({ ok: false, error: 'access_ended' });
+  });
+
   it('edits and deletes only its own entries, up to 6 hours after logging; a refused op does not block the others', () => {
     const s = sitter();
     const mine = ok(logAs(s.key)).event!.id;

@@ -63,7 +63,36 @@ test('a babysitter opens the link: welcome, logs under its name, Home and Histor
   // a reload keeps it connected (no welcome again)
   await s.reload();
   await expect(s.getByTestId('home')).toBeVisible();
+  // (review) the same link opened again (from the chat) is the way back in, not "already opened"
+  await s.goto(link);
+  await expect(s.getByTestId('home')).toBeVisible();
+  await expect(s.getByTestId('sitter-join')).toHaveCount(0);
   await s.context().close();
+});
+
+test('(review) the answer to opening the link was lost: "ניסיון חוזר" on the same phone gets in', async ({ page, browser }) => {
+  await install(page);
+  const link = await inviteSitter(page);
+  const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, locale: 'he-IL' });
+  const s = await ctx.newPage();
+  let lost = false;
+  await s.route('**/*', async (route) => {
+    if (!lost && (route.request().postData() ?? '').includes('"join"')) {
+      lost = true;
+      await route.fetch(); // the server took the link...
+      return route.abort(); // ...and its answer never arrived
+    }
+    return route.continue();
+  });
+  await s.goto(link);
+  await expect(s.getByTestId('sitter-retry')).toBeVisible();
+  await s.getByTestId('sitter-retry').click();
+  await expect(s.getByTestId('sitter-welcome')).toBeVisible();
+  // another phone still cannot
+  const other = await openLink(browser, link);
+  await expect(other.getByTestId('sitter-join-error')).toContainText('הקישור כבר נפתח בטלפון אחר');
+  await ctx.close();
+  await other.context().close();
 });
 
 test('the link works on one phone only; a second phone is told so', async ({ page, browser }) => {
@@ -126,6 +155,16 @@ test('revoked: "הגישה הסתיימה" at once, naming an entry that was not
   await expect(s.getByTestId('sitter-ended')).toContainText('ההורים ביטלו את הגישה ליומן של Baby.');
   await expect(s.getByTestId('sitter-lost')).toContainText('רישום אחד לא נשלח בזמן ולכן לא נשמר: קקי ב-');
   expect((await serverEvents(request)).length).toBe(0);
+
+  // (review) a new link on the same phone starts clean: the entry it never sent does not go out under the new name
+  await page.getByTestId('sitter-add-open').click();
+  await page.getByTestId('people-submit').click();
+  const again = (await page.getByTestId('people-link-text').textContent())!.trim();
+  await page.getByTestId('people-close').click();
+  await s.goto(again);
+  await s.getByTestId('sitter-start').click();
+  await s.getByTestId('btn-wet').click();
+  await expect.poll(async () => (await serverEvents(request)).map((e) => e.detail)).toEqual(['wet']);
   await s.context().close();
 });
 

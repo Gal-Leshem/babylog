@@ -93,7 +93,7 @@ export type ApiRequest =
    * (F29, API 0.6.0) Permanent caregivers. `join` needs no key: a caregiver's code (`secret`) gets this device its own key.
    * `people` lists them (parents and caregivers); the rest only a parent may do (a caregiver gets `forbidden`).
    */
-  | { action: 'join'; secret: string }
+  | { action: 'join'; secret: string; nonce?: string }
   | { action: 'people' }
   /** (stage 2, API 0.7.0) `role: 'sitter'` invites a babysitter (a parent or a caregiver); without it, a caregiver */
   | { action: 'peopleInvite'; name: string; role?: 'carer' | 'sitter' }

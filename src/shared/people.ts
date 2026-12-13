@@ -31,6 +31,13 @@ export const INVITE_HOURS = 24;
 export const DEVICES_MAX = 10;
 /** A name is 1 to this many characters, as the parents' names. */
 export const NAME_MAX = 20;
+/**
+ * (security review, stage 2) A name as typed, cleaned: no invisible marks (a right-to-left mark made "דנה" look like a parent
+ * yet pass the check), one space between words. The server keeps and compares names in this form; the phone uses it to find
+ * the person it just named.
+ */
+export const cleanName = (raw: string): string => raw.normalize('NFKC').replace(/\p{Cf}/gu, '').replace(/\s+/g, ' ').trim();
+
 /** The default name of a new caregiver (owner, 9 Dec): "מטפל/ת 1", "מטפל/ת 2", ... the first one no one has or had. */
 export const carerDefaultName = (taken: (name: string) => boolean): string => {
   for (let i = 1; ; i++) if (!taken(`מטפל/ת ${i}`)) return `מטפל/ת ${i}`;

@@ -7,7 +7,7 @@ import { Emo } from '../Emo';
 import { dayName } from '../labels';
 import { babyCalled } from '../words';
 import { addDays, localDate } from '../../shared/tz';
-import { CARERS_MAX, NAME_MAX, SITTERS_MAX, type PersonRow, carerDefaultName, sitterDefaultName } from '../../shared/people';
+import { CARERS_MAX, NAME_MAX, SITTERS_MAX, type PersonRow, carerDefaultName, cleanName, sitterDefaultName } from '../../shared/people';
 import type { ApiResponse } from '../../shared/protocol';
 
 /**
@@ -111,7 +111,7 @@ export function People() {
 
   const showCode = (r: ApiResponse | null, name: string) => {
     if (!r?.ok || !r.code || !cfg) return;
-    const until = r.people?.find((p) => p.name === name)?.inviteUntil ?? '';
+    const until = r.people?.find((p) => p.name === cleanName(name))?.inviteUntil ?? '';
     setCopied(false);
     setWin({ kind: 'code', name, code: encodeCarerCode(cfg.url, r.code), until: until ? untilText(until, today) : '' });
   };
@@ -119,7 +119,7 @@ export function People() {
   /** (stage 2) a babysitter's link, new or made again ("העתקת הקישור" before it was opened) */
   const showLink = (r: ApiResponse | null, name: string) => {
     if (!r?.ok || !r.code || !cfg) return;
-    const ends = r.people?.find((p) => p.role === 'sitter' && p.name === name && p.inviteUntil)?.ends ?? '';
+    const ends = r.people?.find((p) => p.role === 'sitter' && p.name === cleanName(name) && p.inviteUntil)?.ends ?? '';
     setCopied(false);
     setWin({ kind: 'link', name, link: encodeSitterLink(appUrl, cfg.url, r.code), until: ends ? untilText(ends, today) : '' });
   };

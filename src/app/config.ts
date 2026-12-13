@@ -8,6 +8,8 @@ export interface Config {
   role?: Role;
   /** (F29 stage 2) a babysitter's device: when its access ends ('YYYY-MM-DD HH:mm', local) */
   ends?: string;
+  /** (review) the start of the babysitter's link this phone joined with: the same link opened again just opens the app */
+  link?: string;
 }
 
 export type NightMode = 'auto' | 'always' | 'never';

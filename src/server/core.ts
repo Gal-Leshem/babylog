@@ -1,7 +1,7 @@
 import { byTimeAsc, eventTime, lastBottle, lastFeed, live, nextSide, openSleep, vitaminDOnDate, WOKE_PREFIX, wokeDetail } from '../shared/domain';
 import type { Change, Since } from './journal';
-import { type Actor, type Crypto, type People, actorOf, carersFull, inviteOf, inviteUntil, rowsOf, sitterEnds, sittersFull, usedLinkOf, withDevice, withPerson, withoutOldSitters } from './people';
-import { NAME_MAX, SITTER_EDIT_HOURS, SITTER_HISTORY_HOURS, currentName, sitterSigned, withRename } from '../shared/people';
+import { type Actor, type Crypto, type People, type PersonSecret, actorOf, carersFull, inviteOf, inviteUntil, rejoinOf, rowsOf, sitterEnds, sittersFull, usedLinkOf, withDevice, withPerson, withoutOldSitters } from './people';
+import { NAME_MAX, SITTER_EDIT_HOURS, SITTER_HISTORY_HOURS, cleanName, currentName, sitterSigned, withRename } from '../shared/people';
 import { FEEDBACK_KINDS, FEEDBACK_LOG_MAX, FEEDBACK_TEXT_MAX, type FeedbackItem, type FeedbackKind, VISIT_MAX, VISIT_TEXT_MAX, type VisitQuestion } from '../shared/protocol';
 import { type Medicine, VITAMIN_D_ID, normalizeMedicine, withVitaminD, withVitaminDYear } from '../shared/medicines';
 import { API_VERSION, type ApiOk, type ApiResponse, type EventPatch, type UsageDayRow, type UsageTotal } from '../shared/protocol';
@@ -413,16 +413,32 @@ function asSitter(raw: Obj, action: string, actor: Actor, deps: Deps): ApiRespon
   return action === 'feedback' && out.ok ? { ...out, sendOnly: true } : out;
 }
 
-/** (F29 stage 2) The answer without entries older than 48 hours (an open sleep stays: it is now). */
+/**
+ * (F29 stage 2) The answer without entries older than 48 hours (an open sleep stays: it is now; review: so does its deletion,
+ * or the babysitter's phone would show it asleep for days). (security review) Every entry in the answer goes through it: the
+ * lists, and the entry a repeated write answers with (`event`, also inside `results`: an id it was told or the latest sleep
+ * could bring back anything), with the spoken text about it.
+ */
 function sitterView(r: ApiResponse, now: number): ApiResponse {
   if (!r.ok) return r;
   const cutoff = now - SITTER_HISTORY_HOURS * 3_600_000;
   const recent = (e: BabyEvent): boolean => {
-    if (e.type === 'sleep' && e.start && !e.end && !e.deleted) return true;
+    if (e.type === 'sleep' && e.start && !e.end) return true;
     const ts = [e.start, e.end].filter(Boolean).map(parseLocal).filter((t) => !Number.isNaN(t));
     return (ts.length ? Math.max(...ts) : parseLocal(e.created)) >= cutoff;
   };
-  return { ...r, ...(r.events ? { events: r.events.filter(recent) } : {}), ...(r.changes ? { changes: r.changes.filter(recent) } : {}) };
+  const one = (x: ApiResponse): ApiResponse => {
+    if (!x.ok || !x.duplicate || !x.event || recent(x.event)) return x; // what it has just written comes back as written
+    const { event: _old, speech: _said, ...rest } = x;
+    return rest as ApiResponse;
+  };
+  const out = one(r);
+  return {
+    ...out,
+    ...(r.events ? { events: r.events.filter(recent) } : {}),
+    ...(r.changes ? { changes: r.changes.filter(recent) } : {}),
+    ...(r.results ? { results: r.results.map(one) } : {}),
+  };
 }
 
 /** (F29 stage 2, owner 12 Dec) A babysitter edits or deletes only its own entries, up to 6 hours after they were logged. */
@@ -998,7 +1014,7 @@ function wokeByActor(detail: string, base: BabyEvent, me: string, store: Store):
  * as that person ("סבתא" stays "סבתא", a babysitter who comes again keeps her name).
  */
 function personName(o: Obj, store: Store): string {
-  const name = typeof o.name === 'string' ? o.name.trim() : '';
+  const name = typeof o.name === 'string' ? cleanName(o.name) : '';
   if (!name || name.length > NAME_MAX) fail('bad_request', `name must be 1-${NAME_MAX} characters`);
   const s = settingsOf(store);
   if (s.parents.includes(currentName(name, s.renamed))) fail('name_taken');
@@ -1022,6 +1038,7 @@ function changePeople(o: Obj, deps: Deps, now: number): ApiResponse {
   const person = () => people.people.find((x) => x.id === str(o.id)) ?? fail('not_found');
   // (owner, 12 Dec) a caregiver may invite and revoke babysitters, nothing else here
   const parentOnly = () => deps.actor && fail('forbidden');
+  const notSitter = (p: PersonSecret) => (p.role === 'sitter' ? fail('forbidden') : p);
   switch (o.action) {
     case 'peopleInvite': {
       const name = personName(o, store);
@@ -1060,10 +1077,11 @@ function changePeople(o: Obj, deps: Deps, now: number): ApiResponse {
       break;
     }
     case 'peopleCancelCode':
-      people = withPerson(people, person().id, ({ invite: _gone, ...x }) => x);
+      // (review) a babysitter's link is withdrawn with its access ("ביטול הגישה"); a babysitter keeps the name it came with
+      people = withPerson(people, notSitter(person()).id, ({ invite: _gone, ...x }) => x);
       break;
     case 'peopleRename': {
-      const p = person();
+      const p = notSitter(person());
       const name = personName(o, store);
       people = withPerson(people, p.id, (x) => ({ ...x, name }));
       const renamed = withRename(settings.renamed, p.name, name);
@@ -1073,8 +1091,10 @@ function changePeople(o: Obj, deps: Deps, now: number): ApiResponse {
     case 'peopleRemove': {
       const p = person();
       if (p.role === 'sitter') {
-        // "ביטול הגישה": kept as ended (until a week later), so its phone is told the access ended rather than "unknown"
-        people = withPerson(people, p.id, ({ invite: _gone, ...x }) => ({ ...x, ends: Math.min(x.ends ?? now, now) }));
+        // "ביטול הגישה": kept as ended (until a week later), so its phone is told the access ended rather than "unknown";
+        // (security review) a link never opened has no phone to tell: gone at once, so the property cannot fill up
+        people = p.devices.length ? withPerson(people, p.id, ({ invite: _gone, ...x }) => ({ ...x, ends: Math.min(x.ends ?? now, now) })) : withPerson(people, p.id, () => null);
+        people = withoutOldSitters(people, now);
         break;
       }
       parentOnly();
@@ -1101,16 +1121,24 @@ function join(o: Obj, deps: Deps): ApiResponse {
   const h = crypto.hash(secret);
   // a babysitter's link opened before (on another phone): said so, not "wrong link"
   const refuse = (p: People, now: number) => fail(usedLinkOf(p, h, now) ? 'link_used' : 'invite_invalid');
-  if (!inviteOf(deps.store.people(), h, deps.now())) refuse(deps.store.people(), deps.now());
+  // (review) a babysitter's phone sends a random value of its own with the link: if the answer was lost on the way, the same
+  // phone (and only it) may ask again and gets a new key in place of the one it never received
+  const nonce = str(o.nonce);
+  const n = nonce && nonce.length <= 100 ? crypto.hash(nonce) : '';
+  const found = (p: People, now: number) => inviteOf(p, h, now) ?? rejoinOf(p, h, n, now);
+  if (!found(deps.store.people(), deps.now())) refuse(deps.store.people(), deps.now());
   return deps.withLock(() => {
     const { store } = deps;
     const now = deps.now();
     const people = store.people();
-    const p = inviteOf(people, h, now) ?? refuse(people, now);
+    const p = found(people, now) ?? refuse(people, now);
     const token = crypto.newSecret();
-    let next = withDevice(people, p.id, crypto.hash(token), now);
+    const d = crypto.hash(token);
+    const again = p.invite?.used ? p.invite.d : undefined;
+    let next = again ? withPerson(people, p.id, (x) => ({ ...x, devices: x.devices.filter((v) => v.h !== again) })) : people;
+    next = withDevice(next, p.id, d, now);
     // (stage 2) a babysitter's link works once
-    if (p.role === 'sitter') next = withPerson(next, p.id, (x) => ({ ...x, invite: { ...x.invite!, used: true } }));
+    if (p.role === 'sitter') next = withPerson(next, p.id, (x) => ({ ...x, invite: { ...x.invite!, used: true, ...(n ? { n } : {}), d } }));
     store.setPeople(next);
     return { ok: true, token, name: p.name, role: p.role, ...(p.ends !== undefined ? { ends: stamp(p.ends) } : {}), settings: settingsOf(store) };
   });

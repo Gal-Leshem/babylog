@@ -19,7 +19,7 @@ import { type Toast, TOAST_DONE_MS, count, engine, hideToast, holdToast, isToast
 import { Emo } from './Emo';
 import { babyCalled } from './words';
 import { decodeSitterLink } from './config';
-import { SITTER_EDIT_TEXT, SitterEnded, SitterJoin, SitterWelcome, sitterEnds, sitterMayEdit } from './screens/Sitter';
+import { SITTER_EDIT_TEXT, SitterEnded, SitterJoin, SitterWelcome, linkMark, sitterEnds, sitterMayEdit } from './screens/Sitter';
 import { showToast } from './state';
 
 type Tab = 'home' | 'history' | 'summary' | 'settings';
@@ -369,16 +369,19 @@ const historyFocus = (e: BabyEvent): Moment | undefined => (e.type === 'sleep' ?
 
 /**
  * (F29 stage 2) A babysitter's link (`#j=`), read once and taken off the address (a reload must not open it again). It is
- * used on a phone with no connection, or one whose babysitter access is over; a parent's or a caregiver's phone ignores it.
+ * used on a phone with no connection, or a babysitter's phone given another link; a parent's or a caregiver's phone ignores it.
  */
-const sitterLink = (() => {
+function takeSitterLink(): { url: string; secret: string } | null {
   if (typeof location === 'undefined') return null;
   const link = decodeSitterLink(location.hash);
   if (location.hash.startsWith('#j=')) history.replaceState(null, '', location.pathname + location.search);
   if (!link) return null;
   const cfg = engine.getConfig();
-  return !cfg || (cfg.role === 'sitter' && !(sitterEnds(cfg) > Date.now())) ? link : null;
-})();
+  // (review) a babysitter's phone takes a new link (after its access ended or was revoked); the same link opened again is
+  // just the way back into the app
+  return !cfg || (cfg.role === 'sitter' && cfg.link !== linkMark(link.secret)) ? link : null;
+}
+const sitterLink = takeSitterLink();
 
 /** After a reload for the theme, the parent is back on the tab they were on, scrolled where they were. */
 const restored = takeNav();
@@ -421,6 +424,15 @@ export function App() {
   };
   // (F29 stage 2) a babysitter: the link being opened, the welcome once joined, the end of its access (a timer, not a clock)
   const [joining, setJoining] = useState(sitterLink);
+  // (review) a link opened in the tab the app is already in changes only the address's hash: no reload, so read it here
+  useEffect(() => {
+    const onHash = () => {
+      const link = takeSitterLink();
+      if (link) setJoining(link);
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
   const [welcome, setWelcome] = useState(false);
   const cfg = engine.getConfig();
   const ends = sitterEnds(cfg);

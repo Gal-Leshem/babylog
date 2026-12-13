@@ -14,9 +14,10 @@ export interface PersonSecret {
   ends?: number;
   /**
    * the code: its hash and when it stops working (epoch ms). A babysitter's link works once: after it is opened its hash is
-   * kept as `used`, so a second phone is told "already opened" rather than "wrong link".
+   * kept as `used`, so a second phone is told "already opened" rather than "wrong link". `n` is the hash of the opening
+   * phone's own random value and `d` its device's key hash: the same phone may ask again when the answer was lost.
    */
-  invite?: { h: string; until: number; used?: true };
+  invite?: { h: string; until: number; used?: true; n?: string; d?: string };
   devices: { h: string; created: number }[];
 }
 
@@ -85,11 +86,28 @@ export function inviteOf(p: People, codeHash: string, now: number): PersonSecret
 export const usedLinkOf = (p: People, codeHash: string, now: number): PersonSecret | null =>
   p.people.find((x) => x.invite?.used && x.invite.h === codeHash && (x.ends ?? 0) > now) ?? null;
 
-/** (stage 2) A babysitter's access: 24 hours from the link's making. */
-export const sitterEnds = (now: number): number => now + SITTER_HOURS * 3_600_000;
+/**
+ * (stage 2) A babysitter's access: 24 hours from the link's making, to the whole minute (the phone is told the end as a
+ * minute, so its "access ended" screen comes when the server stops answering, not up to a minute earlier).
+ */
+export const sitterEnds = (now: number): number => Math.floor((now + SITTER_HOURS * 3_600_000) / 60_000) * 60_000;
 
-/** (stage 2) Babysitters whose access ended more than a week ago are forgotten (the property stays small). */
-export const withoutOldSitters = (p: People, now: number): People => ({ v: 1, people: p.people.filter((x) => x.role !== 'sitter' || (x.ends ?? 0) > now - 7 * 86_400_000) });
+/** (review) The same phone asking again with the link it opened (its first answer was lost): while the access lasts. */
+export const rejoinOf = (p: People, codeHash: string, nonceHash: string, now: number): PersonSecret | null =>
+  (nonceHash && p.people.find((x) => x.invite?.used && x.invite.h === codeHash && x.invite.n === nonceHash && (x.ends ?? 0) > now)) || null;
+
+/** Ended babysitters kept (their phones are told "access ended"; usage rows keep the label): at most this many. */
+const ENDED_SITTERS_KEPT = 4;
+
+/**
+ * (stage 2) Babysitters whose access ended more than a week ago are forgotten, and (security review: invite-and-revoke over
+ * and over filled the 9 KB property) no more than four ended ones are kept, the newest.
+ */
+export const withoutOldSitters = (p: People, now: number): People => {
+  const ended = p.people.filter((x) => x.role === 'sitter' && (x.ends ?? 0) <= now).sort((a, b) => (b.ends ?? 0) - (a.ends ?? 0));
+  const keep = new Set(ended.filter((x) => (x.ends ?? 0) > now - 7 * 86_400_000).slice(0, ENDED_SITTERS_KEPT));
+  return { v: 1, people: p.people.filter((x) => x.role !== 'sitter' || (x.ends ?? 0) > now || keep.has(x)) };
+};
 
 export const inviteUntil = (now: number): number => now + INVITE_HOURS * 3_600_000;
 
