@@ -15,7 +15,7 @@ By how ready each item is. The owner sets the order; the proposed order is below
 | Live, waits for daily use | Sync log 7 (a second request when the first is stuck) | The owner's next sync log shows whether it helps. | - |
 | Live, waits for time or use | F12 awake time; F17 "ביקור רופא"; F22 bottle without amount; F27 onboarding; F25 icons; F16 / F8 which questions get used | F12 shows from 3 months once stable (card B only after card A proves itself); F17 after the visits; F27 with the next family; F25's new home-screen icon after the app is added again. | - |
 | Needs research or a decision | Consent at install | On hold for the owner's legal research; best settled before more families and before F29 adds more people. | S |
-| Needs research or a decision | F21b keeping sources current | A monthly check of every quoted source; proposal written. | S |
+| Decided, to build | F21b keeping sources current | Owner said yes to every recommendation (13 Dec); probe from GitHub passed. | S-M |
 | Needs research or a decision | F11 Siri | Signed, the test on the phones on hold; F29 wants Siri for caregivers later. | - |
 | Needs research or a decision | Script cache stage 1 | Not now; again when a family is added or a day goes above about 20% of the quota. | S |
 | Needs research or a decision | F13 a real app (push, widgets) | Very low priority; deep research before any proposal. | L |
@@ -596,6 +596,22 @@ time and each in its own conversation: owner, 29 Nov, saving tokens), one propos
   `ci-status` report and becomes a task (update the quote and its date, or drop it); the sources live in one file with the
   date each was checked, shown in the app; a unit test that every source has a link, a date and an age band. gov.il refuses
   automated reads (403) -> prefer me.health.gov.il pages, and check gov.il ones by hand.
+  **Research (13 Dec):** every quote and claim taken from a page: `tummy-sources.ts` (15 quotes, 9 pages), the awake card's
+  "מה זה אומר?" in `questions.ts` (2 MoH quotes, 2 CPS sentences translated, "יועצות שינה" in Tipat Halav; links only in
+  `sleep-sources.ts`, whose CHECKED is not shown), and Install's vitamin D line (no link). On 13 Dec all 11 links answered 200
+  and every quote was on its page word for word (Hebrew) or in its English original; the pages' dates match. The pages are
+  plain HTML (no browser needed). A probe from GitHub's runners (session branch, two runs) read all 11 pages with their
+  quotes: me.health.gov.il does not block them. Traps met: a quote can have markup inside it (WHO's `<b>`), so the check
+  reads the page as text; a step shows at most 10 notices. There were no scheduled jobs in the pipeline.
+  **Owner, 13 Dec: all recommendations.** (a) One sources file for every source and quote (the awake card's included), each
+  with link, page date, age band or "general", and the English original of a translation. (b) A separate monthly workflow
+  (and by hand), never in the push pipeline; its own `sources` report on `ci-status`, by date, outside the dev/main rule; a
+  failed run is the alert (GitHub's e-mail), no issue. (c) Matching after normalising (niqqud, quote and dash forms, spaces,
+  direction marks); a small change of wording is a warning with the page's new sentence, a missing quote or a dead link a
+  failure; a blocked site its own state, a task only when blocked again the next month; a page's new date is information.
+  (d) When a source changes the app stays as it is until a conversation updates the quote with the owner's yes; "נבדקו:"
+  is the date a person read the page, never written by the job. (e) Scope: the awake card's quotes too; a source with a link
+  for the vitamin D line at install; "נבדקו:" also in the awake card.
 - **F22 A bottle without a measured amount (feedback #12, owner, 4 Dec): live 4 Dec (`5a0dd37`)**:
   with nursing beside the bottles there is no real daily amount to measure, so the owner wants "ללא מדידה" as an option and as
   the default. Proposed: per bottle kind in Settings the default is "ללא מדידה" or an amount; an unmeasured bottle is logged in
