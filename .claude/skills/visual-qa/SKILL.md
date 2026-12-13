@@ -87,6 +87,8 @@ decision as its `why`), or noise of the measure (fix `qa/measure.ts` so it stops
   windows before opening Settings; `actionTimeout` 10 s so a stuck step fails fast.
 - (13 Dec) Pairwise comparisons buried the report (hundreds of lines) -> group lines that share a start into one finding, and
   send contrast, tiny text and small targets to one design-wide section.
+- (13 Dec) `skills-check` gave `qa/` to features: the guide checker reads only paths under the folders it knows -> a new
+  top folder goes into `ROOTS` in `scripts/skills-lib.ts` (tested in `tests/skills.test.ts`).
 - `qa/` runs under the package's ES modules: `import.meta.url`, never `__dirname`.
 
 ## Open
