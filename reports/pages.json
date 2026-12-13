@@ -1,19 +1,19 @@
 {
   "job": "pages",
   "status": "success",
-  "sha": "9e6d99d",
+  "sha": "ad662a2",
   "ref": "main",
-  "at": "2026-12-09T22:49:51.407Z",
-  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/48423562190",
+  "at": "2026-12-13T00:29:08.184Z",
+  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/49045485477",
   "logs": {
     "build-app": [
       "transforming...",
-      "✓ 125 modules transformed.",
+      "✓ 128 modules transformed.",
       "rendering chunks...",
       "computing gzip size...",
       "dist/registerSW.js                                    0.13 kB",
       "dist/manifest.webmanifest                             0.46 kB",
-      "dist/index.html                                       1.77 kB │ gzip:  0.85 kB",
+      "dist/index.html                                       1.77 kB │ gzip:  0.84 kB",
       "dist/assets/tab_history-GUvoGIlc.webp                 3.29 kB",
       "dist/assets/tab_summary-CjdHAlK1.webp                 3.36 kB",
       "dist/assets/balloon-DVoocvL5.webp                     3.41 kB",
@@ -74,14 +74,14 @@
       "dist/assets/rubik-latin-500-normal-1os41rQk.woff2    19.03 kB",
       "dist/assets/rubik-latin-600-normal-7iWW07_k.woff2    19.06 kB",
       "dist/assets/rubik-latin-700-normal-D-tMm-eS.woff2    19.11 kB",
-      "dist/assets/index-CJ_cHDE6.css                       65.06 kB │ gzip: 12.34 kB",
-      "dist/assets/index-CNuIbP47.js                       298.24 kB │ gzip: 93.32 kB",
+      "dist/assets/index-BIltp1kd.css                       66.19 kB │ gzip: 12.60 kB",
+      "dist/assets/index-B4QwG4vg.js                       315.34 kB │ gzip: 98.35 kB",
       "",
-      "✓ built in 183ms",
+      "✓ built in 169ms",
       "",
       "PWA v2.0.0",
       "mode      generateSW",
-      "precache  70 entries (678.29 KiB)",
+      "precache  70 entries (696.09 KiB)",
       "files generated",
       "  dist/sw.js",
       "  dist/workbox-9c191d2f.js",
@@ -92,7 +92,7 @@
       "+ bash -c gh api -X POST \"repos/$GITHUB_REPOSITORY/pages\" -f \"source[branch]=gh-pages\" -f \"source[path]=/\" --silent && echo \"pages enabled\" || echo \"could not enable pages automatically\"",
       "gh: Resource not accessible by integration (HTTP 403)",
       "could not enable pages automatically",
-      "took 0s"
+      "took 1s"
     ],
     "install": [
       "+ npm ci",
@@ -105,7 +105,7 @@
       "210 packages are looking for funding",
       "  run `npm fund` for details",
       "",
-      "12 vulnerabilities (9 moderate, 2 high, 1 critical)",
+      "17 vulnerabilities (14 moderate, 2 high, 1 critical)",
       "",
       "To address issues that do not require attention, run:",
       "  npm audit fix",
@@ -127,16 +127,15 @@
     ],
     "publish": [
       "+ bash scripts/publish-pages.sh",
-      "published 9e6d99d to gh-pages",
-      "took 3s"
+      "published ad662a2 to gh-pages",
+      "took 2s"
     ],
     "verify": [
       "+ node scripts/verify-pages.mjs",
-      "attempt 1: serves 5ca3381, waiting for 9e6d99d",
-      "attempt 2: serves 5ca3381, waiting for 9e6d99d",
-      "attempt 3: serves 5ca3381, waiting for 9e6d99d",
-      "site is live and serves 9e6d99d",
-      "took 30s"
+      "attempt 1: serves 9e6d99d, waiting for ad662a2",
+      "attempt 2: serves 9e6d99d, waiting for ad662a2",
+      "site is live and serves ad662a2",
+      "took 20s"
     ]
   }
 }
