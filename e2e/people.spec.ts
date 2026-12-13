@@ -83,7 +83,7 @@ test('renaming a caregiver shows the new name on its entries and on its phone; r
   await page.getByTestId('person-rename').click();
   await page.getByTestId('people-name').fill('Parent One'); // a parent's name is taken
   await page.getByTestId('people-submit').click();
-  await expect(page.getByTestId('people-msg')).toContainText('השם הזה כבר בשימוש');
+  await expect(page.getByTestId('people-msg')).toContainText('זה השם של אחד ההורים');
   await page.getByTestId('people-name').fill('Grandma');
   await page.getByTestId('people-submit').click();
   await expect(page.getByTestId('people-rename')).toBeHidden();

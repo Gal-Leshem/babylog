@@ -146,12 +146,11 @@ describe('what a caregiver may do', () => {
 });
 
 describe('people: limits and names', () => {
-  it('at most two caregivers; names unique against the parents, the caregivers and old names', () => {
+  it('at most two caregivers; a parent`s name is refused, any other name is the parents` choice (owner, 13 Dec)', () => {
     invite('סבתא');
     expect(call({ action: 'peopleInvite', name: 'אמא' })).toMatchObject({ ok: false, error: 'name_taken' });
-    expect(call({ action: 'peopleInvite', name: 'סבתא' })).toMatchObject({ ok: false, error: 'name_taken' });
     expect(call({ action: 'peopleInvite', name: ' ' })).toMatchObject({ ok: false, error: 'bad_request' });
-    invite('סבא');
+    invite('סבתא'); // the same name twice: fine, its entries are one person's
     expect(call({ action: 'peopleInvite', name: 'דודה' })).toMatchObject({ ok: false, error: 'too_many' });
   });
 
@@ -169,8 +168,10 @@ describe('people: limits and names', () => {
     ok(call({ action: 'log', id: 'new', type: 'diaper', detail: 'wet', start: '2026-12-12 11:30', user: 'z', source: 'app' }, c.key));
     expect(store.find('new')!.user).toBe('סבתא');
     expect(currentName(store.find('old')!.user, store.getSettings().renamed)).toBe('סבתא');
-    // the old name cannot go to someone else (their entries would show as hers)
-    expect(call({ action: 'peopleInvite', name: 'מטפל/ת 1' })).toMatchObject({ ok: false, error: 'name_taken' });
+    // (owner, 13 Dec) the old name may be given again: it is somebody's current name, and its entries show under it
+    const again = ok(call({ action: 'peopleInvite', name: 'מטפל/ת 1' }));
+    expect(again.settings?.renamed).toBeUndefined();
+    expect(currentName(store.find('old')!.user, store.getSettings().renamed)).toBe('מטפל/ת 1');
   });
 
   it('a parent renamed is recorded too (owner, 12 Dec: the history shows the new name)', () => {
@@ -265,10 +266,11 @@ describe('(F29) after the security review', () => {
     expect(hashes).toBe(1); // the join's own
   });
 
-  it('a former name stays taken (its old entries would move to the new person), except to take one`s own back', () => {
+  it('a parent`s name, now or before, is the parent`s alone (owner, 13 Dec); taking one`s own back is fine', () => {
     ok(call({ action: 'settings', set: { parents: ['אמא', 'אבי'] } })); // אבא -> אבי
     expect(store.getSettings().renamed).toEqual({ אבא: 'אבי' });
     expect(call({ action: 'peopleInvite', name: 'אבא' })).toMatchObject({ ok: false, error: 'name_taken' });
+    expect(call({ action: 'peopleInvite', name: 'אבי' })).toMatchObject({ ok: false, error: 'name_taken' });
     expect(call({ action: 'settings', set: { parents: ['אבא', 'אבי'] } })).toMatchObject({ ok: false, error: 'name_taken' });
     ok(call({ action: 'settings', set: { parents: ['אמא', 'אבא'] } })); // back to his own name
     expect(store.getSettings().renamed ?? {}).toEqual({ אבי: 'אבא' });

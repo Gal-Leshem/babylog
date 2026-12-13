@@ -32,7 +32,7 @@ export function untilText(local: string, today: string): string {
 const devicesText = (n: number): string => (n === 1 ? 'מכשיר אחד מחובר' : `${n} מכשירים מחוברים`);
 
 function refusal(r: Extract<ApiResponse, { ok: false }>): string {
-  if (r.error === 'name_taken') return 'השם הזה כבר בשימוש ביומן (או היה בשימוש). בחרו שם אחר.';
+  if (r.error === 'name_taken') return 'זה השם של אחד ההורים. בחרו שם אחר.';
   if (r.error === 'too_many') return `כבר יש ${CARERS_MAX === 2 ? 'שני' : CARERS_MAX} מטפלים קבועים.`;
   if (r.error === 'forbidden') return 'רק ההורים יכולים לעשות את זה.';
   if (r.error === 'not_found') return 'המטפל כבר לא ברשימה.';

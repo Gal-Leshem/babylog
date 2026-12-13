@@ -276,7 +276,10 @@ test('privacy and terms: on the install screen before connecting, and in Setting
   await expect(page.getByTestId('privacy')).toContainText('היא אינה מכשיר רפואי, אינה מאבחנת, אינה ממליצה על טיפול');
   await expect(page.getByTestId('privacy')).toContainText('ובמצב חירום חייגו 101');
   await expect(page.getByTestId('privacy')).not.toContainText('בלי התחייבות');
-  await expect(page.getByTestId('privacy-updated')).toHaveText('עודכן: נובמבר 2026');
+  // (F29, owner 13 Dec) the permanent caregivers are named
+  await expect(page.getByTestId('privacy')).toContainText('המטפלים הקבועים שההורים הוסיפו');
+  await expect(page.getByTestId('privacy')).not.toContainText('שני ההורים');
+  await expect(page.getByTestId('privacy-updated')).toHaveText('עודכן: דצמבר 2026');
   await page.getByTestId('privacy-back').click();
   await expect(page.getByTestId('sect-advanced')).toBeVisible();
 });

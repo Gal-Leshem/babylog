@@ -950,15 +950,23 @@ function wokeByActor(detail: string, base: BabyEvent, me: string, store: Store):
   return who === me || (was !== null && currentName(who, renamed) === currentName(was, renamed)) ? detail : WOKE_PREFIX + me;
 }
 
-/** (F29) A name for a caregiver: 1-20 letters, and no one's name now or before (but `self`'s own). */
-function personName(o: Obj, store: Store, self?: string): string {
+/**
+ * (F29) A name for a caregiver: 1-20 letters, and not a parent's (now or before). (owner, 13 Dec) Any other name is the
+ * parents' choice, even one that someone has or had: the same name is the same person, and the old entries under it show
+ * as that person ("סבתא" stays "סבתא", a babysitter who comes again keeps her name).
+ */
+function personName(o: Obj, store: Store): string {
   const name = typeof o.name === 'string' ? o.name.trim() : '';
   if (!name || name.length > NAME_MAX) fail('bad_request', `name must be 1-${NAME_MAX} characters`);
   const s = settingsOf(store);
-  // a former name of `self` is free for it again (a rename taken back)
-  const former = Object.keys(s.renamed ?? {}).filter((n) => self === undefined || currentName(n, s.renamed) !== self);
-  if ([...s.parents, ...(s.carers ?? []), ...former].filter((n) => n !== self).includes(name)) fail('name_taken');
+  if (s.parents.includes(currentName(name, s.renamed))) fail('name_taken');
   return name;
+}
+
+/** (F29) A name given to someone now is nobody's old name any more: its entries show under it again. */
+function withoutOldName(renamed: Settings['renamed'], name: string): Pick<Settings, 'renamed'> {
+  const { [name]: _gone, ...rest } = renamed ?? {};
+  return Object.keys(rest).length ? { renamed: rest } : {};
 }
 
 /** (F29) A parent adds a caregiver, gives it a new code, withdraws a code, renames or removes it. Under the lock. */
@@ -977,7 +985,8 @@ function changePeople(o: Obj, deps: Deps, now: number): ApiResponse {
       code = crypto.newSecret();
       const id = crypto.newSecret().slice(0, 12);
       people = { v: 1, people: [...people.people, { id, name, role: 'carer', created: now, invite: { h: crypto.hash(code), until: inviteUntil(now) }, devices: [] }] };
-      next = { ...settings, carers: [...(settings.carers ?? []), name] };
+      const { renamed: _old, ...plain } = settings;
+      next = { ...plain, carers: [...(settings.carers ?? []), name], ...withoutOldName(settings.renamed, name) };
       break;
     }
     case 'peopleNewCode': {
@@ -991,7 +1000,7 @@ function changePeople(o: Obj, deps: Deps, now: number): ApiResponse {
       break;
     case 'peopleRename': {
       const p = person();
-      const name = personName(o, store, p.name);
+      const name = personName(o, store);
       people = withPerson(people, p.id, (x) => ({ ...x, name }));
       const renamed = withRename(settings.renamed, p.name, name);
       next = { ...settings, carers: (settings.carers ?? []).map((n) => (n === p.name ? name : n)), ...(Object.keys(renamed).length ? { renamed } : {}) };
