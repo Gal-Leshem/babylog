@@ -1694,3 +1694,9 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
 - What a parent sees: nothing changes by itself when a page changes; a conversation updates the quote with the owner's yes.
   "המקורות נבדקו:" (the day a person read the pages, now 13.12.2026) also under the awake card's sources; the install screen's
   vitamin D note links its Ministry page (on the note's start line, 28 px to tap: visual QA) **(owner)**.
+- Tested: the unit tests fail on deliberate breaks (inline tags, niqqud, the near match, blocked twice, the awake wording);
+  the two new browser checks fail without the link and the date line; full suite 372 passed, slow run of the touched specs.
+  The review (`change-reviewer`) found two real gaps, fixed: the run now stops itself after 10 minutes and still writes its
+  state (the job allows 20), and a page date is matched whole ("5 ינואר" not inside "15 ינואר"). A run by hand counts as a
+  run for "blocked twice". Shipped `52461f7`; the first run by hand from `main`: 12 pages, 22 quotes, all ok.
+

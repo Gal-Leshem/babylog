@@ -107,6 +107,8 @@ decision as its `why`), or noise of the measure (fix `qa/measure.ts` so it stops
 
 ## Open
 - Round 1 and the standards (13 Dec): built and live; nothing waits for the owner. Next sweep: after the next visual change.
+- Not in `VIEWS` yet: the first-run screen, the questions' "מה זה אומר?" window and the tummy sources window (F21b measured
+  them with a scratchpad spec: the vitamin D link fixed to the note's line and 28 px). Add them at the next sweep.
 
 Last reviewed: 13 December 2026 (the experts' standards: `standards.md`, the outside line, Apple's contrast and target tiers;
 before it round 1: the 700 pass, the row check for tiles).

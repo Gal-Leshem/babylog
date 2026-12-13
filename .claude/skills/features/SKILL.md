@@ -75,6 +75,10 @@ is reviewed against every skill that owns the file.
   made "90 ml", a bottle nobody gave).
 
 ## Owner decisions in force (newest first; history in `docs/CHANGELOG.md`, F15-F18 rounds in `docs/BACKLOG.md`)
+- F21b sources (owner, 13 Dec): every sentence taken from a public page lives in `src/app/sources.ts` (link, page date, ages,
+  the English original of a translation); a monthly workflow (`sources.yml`, also by hand, never in the push pipeline) checks
+  each is still on its page: a small change of wording warns, a missing quote or broken link fails, a page blocked twice in a
+  row fails; the app never changes by itself; "נבדקו:" is the day a person read the pages (window and awake card).
 - (owner, 13 Dec) Small heights (700, 560) are left to the visual QA's recommendation; the owner looks at 852. Built: one
   line for the icons of a Home row (the "הנקה הבאה" tag hangs above the icon inside `.inner`, the medicines button keeps an
   empty line for tummy time's dots; `e2e/soft.spec.ts`); the event form scrolling at 560 accepted (`qa/accepted.json`).
@@ -178,6 +182,8 @@ is reviewed against every skill that owns the file.
   first one did: a tag next to a space changes nothing; it needs one closed right before punctuation).
 - (F21b) Quotes lived outside the source files (the awake card's text in `questions.ts`, vitamin D on the install screen)
   -> every sentence the app takes from a page goes through `src/app/sources.ts`, so the monthly check sees it.
+- (F21b review) Three tries of 40 s for each of 12 pages could outlast the job's 15 minutes and lose the "blocked" state ->
+  a scheduled job that fetches other sites has its own deadline inside the job's limit and writes its state before it ends.
 
 ## Verify
 `npm test`, `npm run typecheck`, `npm run build && npx playwright test --trace off` (one Playwright run at a time), and for layout
@@ -195,4 +201,4 @@ or timing also `MOCK_DELAY=250` and the three heights. Screenshots of the change
 - F21b: built 13 Dec; the monthly check runs on the 3rd (`.github/workflows/sources.yml`, report `sources` on ci-status). A
   failed run is a task: read the page, propose the new quote (or dropping it) to the owner, then update it and `CHECKED`.
 
-Last reviewed: 13 December 2026 (F29 stage 2, the babysitter; before it stage 1, caregivers). Before: 9 December 2026 (the pill's "השרת לא עונה"; before it: the pipeline in parts and two midnight-safe tests, traps.md tests section; before it F25 own icons).
+Last reviewed: 13 December 2026 (F21b, the sources file and the monthly check). Before: F29 stage 2, the babysitter.
