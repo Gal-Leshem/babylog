@@ -47,23 +47,26 @@ experts' design standards (`visual-qa` skill, `standards.md`).
    into `docs/BACKLOG.md` F28.
 2. **Consent at install** (families): on hold for the owner's legal research (`docs/BACKLOG.md`); more relevant now that
    the privacy page names caregivers.
-3. **Next feature**: the owner picks from `docs/BACKLOG.md` "Summary". F21b is built (13 Dec): its monthly check runs on the
+3. **Fix: a wake-up logged twice** (investigated 14 Dec, `docs/CHANGELOG.md`): a late copy of `awake` after "היה לפני"
+   writes a second, start-less wake-up. Proposed: `awake` carries the closed sleep's id, a repeat is a duplicate. Build on
+   the owner's yes (server + engine: `change-reviewer`).
+4. **Next feature**: the owner picks from `docs/BACKLOG.md` "Summary". F21b is built (13 Dec): its monthly check runs on the
    3rd (`scripts/read-ci.sh sources`); a failed run is a task: update the quote and CHECKED with the owner's yes, or drop it.
 
 **Waiting for the owner's daily use:**
-4. **F29 on real phones**: a real caregiver joining with a personal code; a babysitter link on a real phone.
-5. **The next sync log** (Settings > מתקדם > "יומן סנכרון" > "העתקה"): compare openings and returns with log 8 after the
+5. **F29 on real phones**: a real caregiver joining with a personal code; a babysitter link on a real phone.
+6. **The next sync log** (Settings > מתקדם > "יומן סנכרון" > "העתקה"): compare openings and returns with log 8 after the
    preconnect experiment and the cut-by-reload wording (13 Dec; `REFACTOR_PLAN.md` section 8). Script cache stage 1: not
    now (look again when a family is added or a day goes above about 20% of the quota).
-6. **F12 awake time** shows by itself from 3 months once stable: hear whether it reads right; card B (a forecast) only
+7. **F12 awake time** shows by itself from 3 months once stable: hear whether it reads right; card B (a forecast) only
    after that. **F17 "ביקור רופא"**: a pediatrician visit (13 Dec) was not very relevant to it; the owner
    refines the tab after the טיפת חלב visit. **F22** bottle without amount: hear in use.
    **F27 onboarding**: seen with the next family. **F25**: the new home-screen icon after the app is added again.
-7. **Feedback list** (Settings > מתקדם > "🐞 משוב"): the owner pastes it when they want; never ask for it.
-8. **Which questions get used** (F8 / F16): the per-question states in the usage days ("העתקת נתוני שימוש").
-9. **Deletes on one phone** (about one in 10 entries): the owner checks whether they are mistaken taps; not urgent.
-10. "Could not get back" after a toast was never reproduced: ask for a screenshot if it happens again.
-11. **The first family** is live (`families.json`); the owner passes on their notes. Adding another: the `families` skill.
+8. **Feedback list** (Settings > מתקדם > "🐞 משוב"): the owner pastes it when they want; never ask for it.
+9. **Which questions get used** (F8 / F16): the per-question states in the usage days ("העתקת נתוני שימוש").
+10. **Deletes on one phone** (about one in 10 entries): the owner checks whether they are mistaken taps; not urgent.
+11. "Could not get back" after a toast was never reproduced: ask for a screenshot if it happens again.
+12. **The first family** is live (`families.json`); the owner passes on their notes. Adding another: the `families` skill.
 
 **On hold by the owner:** **Siri (F11)**: 58 shortcuts signed; the test on the phones is on hold (when resumed: the list in
 the archive above, item 7).
