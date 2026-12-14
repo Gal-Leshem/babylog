@@ -1713,3 +1713,16 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   last week's pace about 7,500 a month; a `dev` run about 12.6 minutes, `main` about 15). Private would need GitHub Pro for
   Pages plus paid minutes above the 3,000 included: roughly 18-31 USD a month at that pace (prices from secondary sources).
   Left to the owner; trimming the pipeline (no run on docs-only commits, the slow browser pass only before `main`) would cut it.
+
+## 14 December 2026: the caregivers' heading is "מטפלים ובייביסיטר" (owner)
+- **(owner)** Settings > "אני והמשפחה": the section that manages caregivers and babysitters was titled "בני המשפחה" with the
+  parents' picture, which read as the family. Renamed "מטפלים ובייביסיטר" (gender-neutral options were offered; the owner
+  kept the plain masculine plural, and an all-feminine wording was dropped: "בייביסיטר" is already used for both, and a
+  grandfather or a male nanny would show under "מטפלות"). The privacy page's pointer to it follows. `e2e/summary-settings.spec.ts`
+  checks the heading: failed without the change.
+- **(owner)** Its icon: a changing bag with a bottle and a pacifier (batch 8, `docs/design/icons/batch8/`). Three ideas were
+  drawn (stroller, bag, a hand holding a baby's) and put into the real heading at its size (about 22 px), day and night: the
+  hand blurred, the bag's contents became dots; the owner chose the bag redrawn simpler (b2: no pocket, larger bottle and
+  pacifier). Cut from the sheet here; shown as the `carers` variant of 👶 (`Emo s="👶" v="carers"`; 👶 alone stays the
+  swaddled baby). `tests/icons.test.ts` checks the variant: failed with the file moved aside. Live: `6d1b634` (the title),
+  `256e7f6` (the icon).

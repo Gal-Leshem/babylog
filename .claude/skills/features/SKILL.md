@@ -75,6 +75,8 @@ is reviewed against every skill that owns the file.
   made "90 ml", a bottle nobody gave).
 
 ## Owner decisions in force (newest first; history in `docs/CHANGELOG.md`, F15-F18 rounds in `docs/BACKLOG.md`)
+- (owner, 14 Dec) The caregivers' section in "אני והמשפחה" is titled "מטפלים ובייביסיטר" (not "בני המשפחה": it manages the
+  helpers, not the family), plain masculine plural as elsewhere; its icon is the changing bag (`Emo s="👶" v="carers"`).
 - F21b sources (owner, 13 Dec): every sentence taken from a public page lives in `src/app/sources.ts` (link, page date, ages,
   the English original of a translation); a monthly workflow (`sources.yml`, also by hand, never in the push pipeline) checks
   each is still on its page: a small change of wording warns, a missing quote or broken link fails, a page blocked twice in a
@@ -185,6 +187,11 @@ is reviewed against every skill that owns the file.
 - (F21b review) Three tries of 40 s for each of 12 pages could outlast the job's 15 minutes and lose the "blocked" state ->
   a scheduled job that fetches other sites has its own deadline inside the job's limit and writes its state before it ends.
 
+- (14 Dec) An icon choice judged on the sheet misleads: in the 22 px heading a hand holding a hand blurred and a bag's contents
+  became dots -> put each option into the real screen (swap the `img` src in a scratchpad spec) before the owner picks. A
+  stand-in for an undrawn icon is a variant of a drawn emoji (as `supplements`, `carers`), never a ZWJ emoji such as 🧑‍🍼:
+  `splitIcons` would draw its 🍼 part as the bottle and leave the rest as text.
+
 ## Verify
 `npm test`, `npm run typecheck`, `npm run build && npx playwright test --trace off` (one Playwright run at a time), and for layout
 or timing also `MOCK_DELAY=250` and the three heights. Screenshots of the change to the owner: day, night, 560.
@@ -201,4 +208,4 @@ or timing also `MOCK_DELAY=250` and the three heights. Screenshots of the change
 - F21b: built 13 Dec; the monthly check runs on the 3rd (`.github/workflows/sources.yml`, report `sources` on ci-status). A
   failed run is a task: read the page, propose the new quote (or dropping it) to the owner, then update it and `CHECKED`.
 
-Last reviewed: 13 December 2026 (F21b, the sources file and the monthly check). Before: F29 stage 2, the babysitter.
+Last reviewed: 14 December 2026 (the caregivers' heading and its icon). Before: F21b, the sources file and the monthly check. Before: F29 stage 2, the babysitter.
