@@ -1,10 +1,10 @@
 {
   "job": "pages",
   "status": "success",
-  "sha": "256e7f6",
+  "sha": "e0a987f",
   "ref": "main",
-  "at": "2026-12-14T06:39:33.393Z",
-  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/49228138812",
+  "at": "2026-12-14T08:12:15.032Z",
+  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/49241132832",
   "logs": {
     "build-app": [
       "rendering chunks...",
@@ -75,13 +75,13 @@
       "dist/assets/rubik-latin-600-normal-7iWW07_k.woff2    19.06 kB",
       "dist/assets/rubik-latin-700-normal-D-tMm-eS.woff2    19.11 kB",
       "dist/assets/index-gSen0Ut3.css                       68.12 kB │ gzip:  12.91 kB",
-      "dist/assets/index-BTcM6QVH.js                       333.23 kB │ gzip: 103.31 kB",
+      "dist/assets/index-ClQGelPf.js                       333.53 kB │ gzip: 103.42 kB",
       "",
-      "✓ built in 211ms",
+      "✓ built in 183ms",
       "",
       "PWA v2.0.0",
       "mode      generateSW",
-      "precache  72 entries (726.18 KiB)",
+      "precache  72 entries (726.47 KiB)",
       "files generated",
       "  dist/sw.js",
       "  dist/workbox-9c191d2f.js",
@@ -114,7 +114,7 @@
       "  npm audit fix --force",
       "",
       "Run `npm audit` for details.",
-      "took 7s"
+      "took 6s"
     ],
     "privacy": [
       "+ npm run privacy",
@@ -123,19 +123,20 @@
       "> tsx scripts/privacy-check.ts",
       "",
       "Privacy check passed (9 forbidden words, tree + build + history scanned).",
-      "took 0s"
+      "took 1s"
     ],
     "publish": [
       "+ bash scripts/publish-pages.sh",
-      "published 256e7f6 to gh-pages",
+      "published e0a987f to gh-pages",
       "took 2s"
     ],
     "verify": [
       "+ node scripts/verify-pages.mjs",
-      "attempt 1: serves 6d1b634, waiting for 256e7f6",
-      "attempt 2: serves 6d1b634, waiting for 256e7f6",
-      "site is live and serves 256e7f6",
-      "took 20s"
+      "attempt 1: serves 256e7f6, waiting for e0a987f",
+      "attempt 2: serves 256e7f6, waiting for e0a987f",
+      "attempt 3: serves 256e7f6, waiting for e0a987f",
+      "site is live and serves e0a987f",
+      "took 30s"
     ]
   }
 }
