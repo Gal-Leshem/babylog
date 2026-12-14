@@ -1700,3 +1700,16 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   state (the job allows 20), and a page date is matched whole ("5 ינואר" not inside "15 ינואר"). A run by hand counts as a
   run for "blocked twice". Shipped `52461f7`; the first run by hand from `main`: 12 pages, 22 quotes, all ok.
 
+## 13 December 2026: the repository becomes "all rights reserved" (owner)
+- **(owner)** The repository is public but not open source: a proprietary `LICENSE` (no right to copy, re-implement, deploy
+  or train on any part, the working method included; a section addressed to AI assistants and coding agents), `AGENTS.md`
+  (the notice AI coding tools read first), a short notice at the top of `CLAUDE.md` and `README.md`, and `"license"` in
+  `package.json`. A licence is a signal, not a lock: only a private repository stops copying.
+- **(owner)** The copyright line names the owner. The privacy guard would fail on it, so it skips exactly one line: the first
+  exact copyright line of the root `LICENSE` (`exemptLines` in `scripts/privacy-lib.ts`); every other line and file, the build
+  and the history are still checked; `PRIVACY_NO_EXEMPT=1` turns it off. Tests read the words from that line at run time (so
+  they are never written elsewhere) and prove they fail there with the exemption off; breaking the exemption failed 2 tests.
+- Measured for the owner's question about going private: the last 29 days used about 5,300 billed Actions minutes (658 runs;
+  last week's pace about 7,500 a month; a `dev` run about 12.6 minutes, `main` about 15). Private would need GitHub Pro for
+  Pages plus paid minutes above the 3,000 included: roughly 18-31 USD a month at that pace (prices from secondary sources).
+  Left to the owner; trimming the pipeline (no run on docs-only commits, the slow browser pass only before `main`) would cut it.

@@ -55,6 +55,7 @@ background -> live site serves the commit, "LIVE TEST PASSED", "prod server depl
 ## Rules for every task
 - The repository is public: never write names, e-mail addresses, device models, the baby's name, keys, script or deployment ids
   or server addresses into code, docs, commit messages or logs. Screenshots from the owner may show names: never copy them.
+  One exception (owner, 13 Dec 2026): the owner's name on the copyright line of `LICENSE`, the only line the privacy guard skips.
 - For anything new: research, propose (screenshots of the real app when visual), wait for the owner's decisions, then build.
 - Never force-push or rewrite pushed history; no changes to repository settings, secrets or collaborators.
 - Commits are authored as `Claude <noreply@anthropic.com>` (`git config user.name Claude && git config user.email noreply@anthropic.com`).

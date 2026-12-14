@@ -13,7 +13,7 @@ By how ready each item is. The owner sets the order; the proposed order is below
 | Live, waits for daily use | F29 another caregiver | Both stages live 13 Dec (`docs/F29_SPEC.md`): the owner tries a real caregiver and a babysitter link on the phones. | - |
 | In progress, waits for the owner | F28 the family owns its sheet (way A) | Tooling on `dev`; the experiment's steps need the owner's second Google account (`PROGRESS.md`). No ship while the test server is away. | M |
 | Live, waits for daily use | Sync log 7 (a second request when the first is stuck) | The owner's next sync log shows whether it helps. | - |
-| Live, waits for time or use | F12 awake time; F17 "ביקור רופא"; F22 bottle without amount; F27 onboarding; F25 icons; F16 / F8 which questions get used | F12 shows from 3 months once stable (card B only after card A proves itself); F17 after the visits; F27 with the next family; F25's new home-screen icon after the app is added again. | - |
+| Live, waits for time or use | F12 awake time; F17 "ביקור רופא"; F22 bottle without amount; F27 onboarding; F25 icons; F16 / F8 which questions get used | F12 shows from 3 months once stable (card B only after card A proves itself); F17: a pediatrician visit (13 Dec) was not very relevant to it, the owner refines it after the טיפת חלב visit; F27 with the next family; F25's new home-screen icon after the app is added again. | - |
 | Needs research or a decision | Consent at install | On hold for the owner's legal research; best settled before more families and before F29 adds more people. | S |
 | Live, waits for time | F21b keeping sources current | Built 13 Dec; the first monthly run on the 3rd; a failed run is a task. | - |
 | Needs research or a decision | F11 Siri | Signed, the test on the phones on hold; F29 wants Siri for caregivers later. | - |
@@ -22,7 +22,7 @@ By how ready each item is. The owner sets the order; the proposed order is below
 | Needs research or a decision | Deletes on one phone (about 1 in 10 entries) | The owner checks whether they are mistaken taps; not urgent. | - |
 | Upkeep | Old session branches (about 20) | Delete only with the owner's yes. | - |
 
-Proposed order (13 Dec): F21b next (research first, its own conversation); F28 at the owner's pace; consent at install before more families.
+Proposed order (13 Dec, after F21b shipped): consent at install before more families; F28 at the owner's pace; F17 refined after the טיפת חלב visit.
 Declined (do not propose again): F2, F3, F5, F10, F23, an iron preset, a caregiver handoff text, AI chat, an in-app calendar, ads.
 
 ## Track 1: fixes and quality of life
@@ -426,6 +426,8 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   text follows the mockup: "לקראת הביקור · <name> בת <age>", the range and basis, "❓ שאלות", a section per card with
   "• label: value (sub)", and a note; rows still waiting for data are not copied. F17 is complete; the owner looks again
   after the visits (short wake-ups, a visit record, the copied text).
+  Owner (13 Dec): a pediatrician visit was not very relevant to the tab; the owner waits for the טיפת חלב visit to refine
+  "ביקור רופא" and brings the notes then (nothing to build before).
 - **F18 Bottles: expressed milk and formula (owner, 26 Nov 2026, asked by the second family)**: Settings toggles per family for
   feeding modes (breastfeeding, expressed-milk bottle, formula bottle); Home buttons follow them. Research: trackers model a
   bottle as its own entry with the milk type and an optional amount (ml), saved in one tap with the last amount, corrected in

@@ -34,7 +34,7 @@ data in the owner's private Google Sheet, server = Google Apps Script web app, h
 Keep this section short: only what is open. What was done goes to `docs/CHANGELOG.md`; the longer text this section held
 until 13 Dec is in `docs/archive/where-we-are-to-2026-12-13.md` (search it, do not read it whole).
 
-**State:** everything built is live; `main` = `dev` at `dd752b4` (13 Dec, LIVE TEST PASSED). Nothing in progress.
+**State:** everything built is live; `main` at `176b1b6` (13 Dec, LIVE TEST PASSED: the license), `dev` ahead by docs only. Nothing in progress.
 `dev` may run ahead of `main` by docs only; they reach `main` with the next app change (owner: docs alone are not shipped).
 Last features: F29 another caregiver, both stages live 13 Dec (spec `docs/F29_SPEC.md`); "תוספים ותרופות"; the
 experts' design standards (`visual-qa` skill, `standards.md`).
@@ -56,7 +56,8 @@ experts' design standards (`visual-qa` skill, `standards.md`).
    preconnect experiment and the cut-by-reload wording (13 Dec; `REFACTOR_PLAN.md` section 8). Script cache stage 1: not
    now (look again when a family is added or a day goes above about 20% of the quota).
 6. **F12 awake time** shows by itself from 3 months once stable: hear whether it reads right; card B (a forecast) only
-   after that. **F17 "ביקור רופא"**: the owner looks again after the visits. **F22** bottle without amount: hear in use.
+   after that. **F17 "ביקור רופא"**: a pediatrician visit (13 Dec) was not very relevant to it; the owner
+   refines the tab after the טיפת חלב visit. **F22** bottle without amount: hear in use.
    **F27 onboarding**: seen with the next family. **F25**: the new home-screen icon after the app is added again.
 7. **Feedback list** (Settings > מתקדם > "🐞 משוב"): the owner pastes it when they want; never ask for it.
 8. **Which questions get used** (F8 / F16): the per-question states in the usage days ("העתקת נתוני שימוש").
@@ -66,6 +67,11 @@ experts' design standards (`visual-qa` skill, `standards.md`).
 
 **On hold by the owner:** **Siri (F11)**: 58 shortcuts signed; the test on the phones is on hold (when resumed: the list in
 the archive above, item 7).
+
+**Repository visibility** (13 Dec): `LICENSE` is now "all rights reserved" with a notice to AI agents (`AGENTS.md`).
+Going private is the owner's decision (repository settings are never changed from a session): it needs GitHub Pro for
+Pages and paid Actions minutes, about 18-31 USD a month at the current pace (`docs/CHANGELOG.md`, 13 Dec); if chosen, offer
+to trim the pipeline first.
 
 **Upkeep:** old session branches: the owner deletes them in GitHub (this environment refuses ref deletes with 403).
 
