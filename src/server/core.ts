@@ -857,6 +857,12 @@ function awake(o: Obj, deps: Deps, now: number): ApiResponse {
   if (existing) return { ok: true, duplicate: true, event: existing, speech: voiceOf(o, store).awake(sleepMinutes(existing)) };
 
   const recent = store.recent(RECENT_ROWS);
+  // (owner bug, 14 Dec 2026) The phone names the sleep it closes. A copy of this request (the second request, a retry) that
+  // arrives once that sleep is closed is that wake-up, even after "היה לפני" moved it: never a second, start-less wake-up,
+  // and never the close of a sleep begun since. Siri and older apps send no name: the checks below as before.
+  const sleepId = optString(o, 'sleepId', 64);
+  const named = sleepId ? live(recent).find((e) => e.id === sleepId && e.type === 'sleep') : undefined;
+  if (named?.end) return { ok: true, duplicate: true, event: named, speech: voiceOf(o, store).awake(sleepMinutes(named)) };
   const open = openSleep(recent);
   if (open) {
     const closed = { ...open, end, detail: wokeDetail(open.user, typeof o.user === 'string' ? o.user.trim().slice(0, 20) : '') };

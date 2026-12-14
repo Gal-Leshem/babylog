@@ -1737,7 +1737,7 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   "הקוד בתוקף עד" for the parents stays. `e2e/people.spec.ts` checks both windows, the list and the copied message (read
   from the clipboard): 3 tests failed on the old wording, and with the message alone broken. Live: `e0a987f`.
 
-## 14 December 2026: investigation, a wake-up logged twice (owner's screenshots; nothing changed in the code)
+## 14 December 2026: a wake-up logged twice (owner's screenshots), found and fixed
 - Seen: one phone, one sleep 07:45-09:40 ("נערך") and a second wake-up of its own at 09:45 with no start (History
   "…–09:45"); Home listed "התעורר" at 09:40 and at 09:45.
 - Cause (reproduced with `src/server/core.ts` in a scratch script, not committed): "התעורר" at 09:45, then "היה לפני" moved
@@ -1749,5 +1749,10 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   The other one-tap actions are safe: their rows carry the request's id.
 - Not verified on the data: the sheet's `created` of the 09:45 row should be at or after the sleep row's `edited`. The
   owner can delete the 09:45 wake-up from History (the sleep stays 07:45-09:40).
-- Proposed fix, waiting for the owner: the phone sends with `awake` the id of the sleep it closes; the server answers a
-  repeat for an already closed sleep with that sleep (a duplicate) instead of a new row; older apps and Siri as today.
+- **Fixed (owner: "כן תבנה")**: `awake` carries `sleepId`, the sleep the phone closes (`toggleSleep`); the server answers a
+  request whose named sleep is already closed with that sleep (a duplicate, nothing written), checked before the open sleep,
+  so a late copy never closes a sleep begun since either. Siri and older apps send no `sleepId`: as before. The engine runs
+  the same `handle` locally, so its replay of the queue gets the same rule. Tests: three in `tests/server.test.ts`, and
+  `e2e/home.spec.ts` "a late copy of the wake-up request..." (the real phone's request resent after "היה לפני"); each
+  failed with the server check broken, and the browser test also with the phone not sending `sleepId`. Every family server
+  gets the same change.

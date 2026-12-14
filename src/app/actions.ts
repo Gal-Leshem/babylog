@@ -247,7 +247,7 @@ export function toggleSleep(): void {
     return;
   }
   const id = uid();
-  const res = engine.dispatch({ action: 'awake', id, user: me(), source: 'app', end: start });
+  const res = engine.dispatch({ action: 'awake', id, user: me(), source: 'app', end: start, sleepId: open.id });
   if (!res.ok) return fail(res.error, res.detail);
   count('log.awake');
   // If an open sleep was closed, undo reopens it; if an end-only row was created, undo deletes it.

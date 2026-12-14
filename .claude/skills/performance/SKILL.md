@@ -35,6 +35,9 @@ this skill means the `sync` / `list` paths. `src/app/screens/SyncLog.tsx` with f
 - One exchange at a time (`Engine.sync`); a request made meanwhile is remembered and runs right after, never dropped. The one
   exception: the regular timer check when the exchange it waited for has just succeeded.
 - Every operation has a client id, so a retry or a beacon is always safe; a first attempt travels with `fresh: true`.
+- An `awake` that closes a sleep writes no row of its own id (the sleep keeps its id): it carries `sleepId`, and a copy
+  whose named sleep is closed is a duplicate (owner bug, 14 Dec). A new action that changes an existing row needs the same:
+  something in the request the server can find again after the row was edited.
 - An exchange older than 30 s is dead (iOS freezes requests while asleep); its late answer is ignored by a sequence token.
 - (owner, 9 Dec) A `sync` with no answer after 4 s (6 s with entries or the full list) goes out ONCE more inside the same
   exchange (`callWithSecond`, `SECOND_AFTER_MS`); first answer wins, both end at the first one's limit; a refusal at once
@@ -172,9 +175,13 @@ if an app is left open for over 30 minutes, checks a minute apart and a full lis
   older days the days were simply missing) -> `ensureRange` asks again, up to 3 times, when only overtaken (`fetchRange`
   returns 'ok' / 'failed' / 'overtaken'); `refresh(range)` alone still gives up (`tests/engine.test.ts`).
 
+- (14 Dec, owner's screenshots) Two wake-ups from one phone: a copy of `awake` (second request or retry) reached the server
+  after "היה לפני" had moved the wake-up, and "same end minute" was its only duplicate check -> "safe by its id" holds only
+  where the id is stored; test a copy that arrives AFTER a later edit (`tests/server.test.ts`, `e2e/home.spec.ts`).
+
 ## Verify
 Engine tests in `tests/engine.test.ts`; the built bundle in the fake Google runtime (`tests/gas.test.ts`, `tests/gas-fake.ts`):
 count calls, not only results; browser tests count requests per tap / per open (`/__calls` on the mock). After shipping, the
 `TIMING` table in the `main` server report.
 
-Last reviewed: 13 December 2026 (F29 stage 2: `sitters` on sync answers; log 8: the slow pace seen working; a second request that hung with the first; and F29: caregiver keys after the family key, `join` without the lock). Before: 9 December 2026 (log 7: the second request, `noAnswer`). Before: 8 December 2026 (#19: `slowCheck`).
+Last reviewed: 14 December 2026 (a late copy of `awake` after a move: `sleepId`). Before: 13 December 2026 (F29 stage 2: `sitters` on sync answers; log 8: the slow pace seen working; a second request that hung with the first; and F29: caregiver keys after the family key, `join` without the lock). Before: 9 December 2026 (log 7: the second request, `noAnswer`). Before: 8 December 2026 (#19: `slowCheck`).

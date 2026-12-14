@@ -753,6 +753,34 @@ test.describe('the toast after a one-tap log: "it happened earlier"', () => {
     await expect(page.getByTestId('banner-rejected')).toHaveCount(0);
   });
 
+  // (owner bug, 14 Dec 2026) One phone showed two wake-ups, 09:40 and 09:45: "התעורר" at 09:45, "היה לפני" moved it to 09:40,
+  // then a copy of the same wake-up request (the second request, or a retry) reached the server and wrote a start-less one.
+  test('a late copy of the wake-up request after "היה לפני" adds no second wake-up', async ({ page, request }) => {
+    await install(page);
+    await page.getByTestId('btn-sleep').click();
+    await page.getByTestId('toast-back-30').click();
+    const sleeps = async () => (await serverEvents(request)).filter((e) => e.type === 'sleep');
+    await expect.poll(async () => (await sleeps())[0]?.start ?? '').not.toBe('');
+    await expect(page.getByTestId('btn-sleep')).toBeEnabled({ timeout: 3000 });
+    const sent: Record<string, unknown>[] = [];
+    page.on('request', (r) => {
+      if (r.method() !== 'POST' || !r.url().startsWith(MOCK)) return;
+      const ops = (JSON.parse(r.postData() ?? '{}') as { ops?: Record<string, unknown>[] }).ops ?? [];
+      sent.push(...ops.filter((o) => o.action === 'awake'));
+    });
+    await page.getByTestId('btn-sleep').click(); // wakes up
+    await expect.poll(async () => (await sleeps())[0]?.end ?? '').not.toBe('');
+    const woke = (await sleeps())[0]!.end;
+    await page.getByTestId('toast-back-5').click();
+    await expect.poll(async () => (await sleeps())[0]?.end).not.toBe(woke);
+    const moved = (await sleeps())[0]!.end;
+    expect(sent.length).toBeGreaterThan(0);
+    const { fresh: _first, ...copy } = sent[0]!; // the copy arrives last, as a retry
+    expect((await api(request, copy)).ok).toBe(true);
+    const after = await sleeps();
+    expect(after.map((e) => [e.start ? 'start' : 'none', e.end])).toEqual([['start', moved]]);
+  });
+
   // Owner: a used button closes the toast, after a moment in which the parent sees that the tap worked.
   test('a minute picked in the toast stays lit for a moment, then the toast goes (long before it would by itself)', async ({ page }) => {
     await page.clock.install();

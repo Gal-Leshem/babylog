@@ -179,6 +179,35 @@ describe('asleep / awake', () => {
     expect(store.all()).toHaveLength(1);
   });
 
+  // (owner bug, 14 Dec 2026) a copy of the wake-up (second request, retry) arriving after "היה לפני" moved it wrote a second one
+  it('a late copy of a wake-up that names its sleep is that wake-up, even after the wake-up was moved', () => {
+    const s = ok(asleep('2026-11-14 07:45')).event!;
+    const body = { action: 'awake', id: 'w1', user: 'Parent 1', source: 'app', end: '2026-11-14 09:45', sleepId: s.id };
+    ok(call({ ...body, fresh: true }));
+    ok(call({ action: 'update', id: s.id, patch: { end: '2026-11-14 09:40' } }));
+    const copy = ok(call({ ...body, queuedAt: now }));
+    expect(copy.duplicate).toBe(true);
+    expect(copy.event).toMatchObject({ id: s.id, end: '2026-11-14 09:40' });
+    expect(store.all().map((e) => [e.start, e.end])).toEqual([['2026-11-14 07:45', '2026-11-14 09:40']]);
+  });
+
+  it('a late copy of a wake-up never closes a sleep begun since', () => {
+    const s = ok(asleep('2026-11-14 07:45')).event!;
+    const body = { action: 'awake', id: 'w1', user: 'Parent 1', source: 'app', end: '2026-11-14 09:45', sleepId: s.id };
+    ok(call(body));
+    ok(asleep('2026-11-14 10:30'));
+    expect(ok(call(body)).duplicate).toBe(true);
+    expect(store.all().map((e) => [e.start, e.end])).toEqual([['2026-11-14 07:45', '2026-11-14 09:45'], ['2026-11-14 10:30', '']]);
+  });
+
+  it('a wake-up without the sleep named (Siri, older apps) after a move still writes its own row, as before', () => {
+    ok(asleep('2026-11-14 07:45'));
+    const w = ok(awake('2026-11-14 09:45')).event!;
+    ok(call({ action: 'update', id: w.id, patch: { end: '2026-11-14 09:40' } }));
+    ok(call({ action: 'awake', id: 'other', user: 'Parent 1', source: 'siri', end: '2026-11-14 09:45' }));
+    expect(store.all()).toHaveLength(2);
+  });
+
   it('rejects a wake time before the sleep began', () => {
     ok(asleep('2026-11-14 10:35'));
     expect(awake('2026-11-14 10:00')).toMatchObject({ ok: false, error: 'invalid_event' });

@@ -31,7 +31,8 @@ export type ApiRequest =
       note?: string;
     }
   | { action: 'asleep'; id: string; user: string; source: Source; start: string }
-  | { action: 'awake'; id: string; user: string; source: Source; end: string }
+  /** `sleepId` (owner bug, 14 Dec 2026): the sleep the phone closes, so a late copy of this request is known after a move. */
+  | { action: 'awake'; id: string; user: string; source: Source; end: string; sleepId?: string }
   | { action: 'update'; id: string; patch: EventPatch }
   | { action: 'delete'; id: string }
   | { action: 'restore'; id: string }
