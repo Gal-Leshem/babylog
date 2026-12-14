@@ -1740,3 +1740,18 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   קבוע. **הקוד יפוג <time>.** אם לא הספיקו להתחבר עד אז, אפשר ליצור קוד חדש בהגדרות, במסך 'אני והמשפחה'."; the
   caregiver's message: "(הקוד יפוג <time>. אם לא הספקתם להתחבר עד אז, בקשו מההורים קוד חדש. אחרי שמתחברים, החיבור קבוע.)".
   The same tests failed on the previous wording.
+
+## 14 December 2026: investigation, a wake-up logged twice (owner's screenshots; nothing changed in the code)
+- Seen: one phone, one sleep 07:45-09:40 ("נערך") and a second wake-up of its own at 09:45 with no start (History
+  "…–09:45"); Home listed "התעורר" at 09:40 and at 09:45.
+- Cause (reproduced with `src/server/core.ts` in a scratch script, not committed): "התעורר" at 09:45, then "היה לפני" moved
+  it to 09:40; a copy of the same `awake` request reached the server AFTER that move. `awake` that closes an open sleep
+  leaves no trace of its own id (the row keeps the sleep's id), so a copy is recognised only by "the latest closed sleep
+  ends at the same minute": after the move it ends at 09:40, the copy finds no open sleep and writes an end-only row at
+  09:45. The likely copy: the second request of `callWithSecond` (9 Dec; sent after 6 s without an answer, "cancelled" only
+  on the phone, so the server still runs it, possibly after the next request), or the retry after an answer lost on leaving.
+  The other one-tap actions are safe: their rows carry the request's id.
+- Not verified on the data: the sheet's `created` of the 09:45 row should be at or after the sleep row's `edited`. The
+  owner can delete the 09:45 wake-up from History (the sleep stays 07:45-09:40).
+- Proposed fix, waiting for the owner: the phone sends with `awake` the id of the sleep it closes; the server answers a
+  repeat for an already closed sleep with that sleep (a duplicate) instead of a new row; older apps and Siri as today.
