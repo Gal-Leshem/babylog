@@ -1,10 +1,10 @@
 {
   "job": "pages",
   "status": "success",
-  "sha": "176b1b6",
+  "sha": "6d1b634",
   "ref": "main",
-  "at": "2026-12-13T16:26:48.694Z",
-  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/49133617206",
+  "at": "2026-12-14T06:19:45.370Z",
+  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/49225515791",
   "logs": {
     "build-app": [
       "✓ 129 modules transformed.",
@@ -75,13 +75,13 @@
       "dist/assets/rubik-latin-600-normal-7iWW07_k.woff2    19.06 kB",
       "dist/assets/rubik-latin-700-normal-D-tMm-eS.woff2    19.11 kB",
       "dist/assets/index-gSen0Ut3.css                       68.12 kB │ gzip:  12.91 kB",
-      "dist/assets/index-D6UV4vlQ.js                       333.05 kB │ gzip: 103.25 kB",
+      "dist/assets/index-D4SKD0UY.js                       333.15 kB │ gzip: 103.28 kB",
       "",
-      "✓ built in 164ms",
+      "✓ built in 194ms",
       "",
       "PWA v2.0.0",
       "mode      generateSW",
-      "precache  71 entries (720.07 KiB)",
+      "precache  71 entries (720.16 KiB)",
       "files generated",
       "  dist/sw.js",
       "  dist/workbox-9c191d2f.js",
@@ -92,7 +92,7 @@
       "+ bash -c gh api -X POST \"repos/$GITHUB_REPOSITORY/pages\" -f \"source[branch]=gh-pages\" -f \"source[path]=/\" --silent && echo \"pages enabled\" || echo \"could not enable pages automatically\"",
       "gh: Resource not accessible by integration (HTTP 403)",
       "could not enable pages automatically",
-      "took 3s"
+      "took 1s"
     ],
     "install": [
       "+ npm ci",
@@ -127,15 +127,16 @@
     ],
     "publish": [
       "+ bash scripts/publish-pages.sh",
-      "published 176b1b6 to gh-pages",
+      "published 6d1b634 to gh-pages",
       "took 2s"
     ],
     "verify": [
       "+ node scripts/verify-pages.mjs",
-      "attempt 1: serves 52461f7, waiting for 176b1b6",
-      "attempt 2: serves 52461f7, waiting for 176b1b6",
-      "site is live and serves 176b1b6",
-      "took 20s"
+      "attempt 1: serves 176b1b6, waiting for 6d1b634",
+      "attempt 2: serves 176b1b6, waiting for 6d1b634",
+      "attempt 3: serves 176b1b6, waiting for 6d1b634",
+      "site is live and serves 6d1b634",
+      "took 30s"
     ]
   }
 }
