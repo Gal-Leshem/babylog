@@ -1736,3 +1736,7 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   installs a day later knows in advance (a late join already says "הקוד כבר לא בתוקף... בקשו מההורים קוד חדש"). The rows'
   "הקוד בתוקף עד" for the parents stays. `e2e/people.spec.ts` checks both windows, the list and the copied message (read
   from the clipboard): 3 tests failed on the old wording, and with the message alone broken. Live: `e0a987f`.
+- **(owner)** A second round the same day: "צריך להתחבר עד" sounded pushy. The code window now says "אחרי שמתחברים, החיבור
+  קבוע. **הקוד יפוג <time>.** אם לא הספיקו להתחבר עד אז, אפשר ליצור קוד חדש בהגדרות, במסך 'אני והמשפחה'."; the
+  caregiver's message: "(הקוד יפוג <time>. אם לא הספקתם להתחבר עד אז, בקשו מההורים קוד חדש. אחרי שמתחברים, החיבור קבוע.)".
+  The same tests failed on the previous wording.

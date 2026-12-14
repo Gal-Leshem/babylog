@@ -259,7 +259,7 @@ export function People() {
             </div>
             <p class="muted">
               שלחו את הקוד ל<bdi>{win.name}</bdi>. מדביקים אותו בהתקנה, כמו את קוד המשפחה, ואפשר להשתמש בו בכל המכשירים של <bdi>{win.name}</bdi>.{' '}
-              אחרי שמתחברים, החיבור קבוע. <b data-testid="people-join-by">הקוד יפוג {win.until}.</b> אם לא הספיקו להתחבר עד אז, אפשר ליצור קוד חדש ברשימה.
+              אחרי שמתחברים, החיבור קבוע. <b data-testid="people-join-by">הקוד יפוג {win.until}.</b> אם לא הספיקו להתחבר עד אז, אפשר ליצור קוד חדש בהגדרות, במסך 'אני והמשפחה'.
             </p>
             {copied && (
               <p class="muted" role="status" data-testid="people-copied">
