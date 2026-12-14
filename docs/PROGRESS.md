@@ -74,6 +74,8 @@ Pages and paid Actions minutes, about 18-31 USD a month at the current pace (`do
 to trim the pipeline first.
 
 **Upkeep:** old session branches: the owner deletes them in GitHub (this environment refuses ref deletes with 403).
+  Checked 14 Dec (full history): all 25 `claude/*` branches are in `dev` or hold only throwaway work (F27 mockup
+  prototype, F21b probes, a test fix already in `dev`): all safe to delete, except a branch of a session still open.
 
 ## How to resume (first 10 minutes in a new session)
 1. Attach the repository with push access (`add_repo`), clone it, `npm ci` (Chromium and Playwright are preinstalled in the sandbox).
