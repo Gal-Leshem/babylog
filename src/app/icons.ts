@@ -71,8 +71,8 @@ export const EMOJI_ICON: Readonly<Record<string, string>> = {
  * Where one emoji has two drawings: 'wake' (the sun of waking up, not vitamin D's), 'formula' (the formula bottle) and
  * 'right' (nursing on the right: the left picture mirrored), and (owner, 13 Dec) 'supplements': the category "תוספים ותרופות"
  * (a dropper; the capsule stays the icon a parent may choose for one medicine). Until `supplements.webp` is drawn the
- * category shows the capsule. (owner, 14 Dec) 'carers': the heading "מטפלים ובייביסיטר" (a drawing in the baby-gear / people
- * direction, brief in `STYLE-PROMPT.md` batch 8); until `carers.webp` is drawn it shows the swaddled baby.
+ * category shows the capsule. (owner, 14 Dec) 'carers': the heading "מטפלים ובייביסיטר" a changing bag with a bottle and a
+ * pacifier, batch 8's b2); without `carers.webp` it would show the swaddled baby.
  */
 export type IconVariant = 'wake' | 'formula' | 'right' | 'supplements' | 'carers';
 

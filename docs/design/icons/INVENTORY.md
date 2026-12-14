@@ -90,8 +90,13 @@ here; the screen shows it through `Emo` either way, so the drawing replaces it b
 | id | today | meaning | where | status |
 |---|---|---|---|---|
 | supplements | 💊 (the capsule stands in) | "תוספים ותרופות", the category (owner, 13 Dec: supplements, not illness; a dropper; brief in `STYLE-PROMPT.md` batch 7) | Settings row, Summary and visit report heading, install's vitamin D section (`Emo` variant `supplements`) | in app |
-| carers | 👶 (`welcome`, the swaddled baby, stands in) | "מטפלים ובייביסיטר", the caregivers' heading (owner, 14 Dec: replaces "בני המשפחה" and the parents' picture; a stroller, baby gear or a hand holding a baby's hand; brief in `STYLE-PROMPT.md` batch 8) | Settings > אני והמשפחה (`Emo` variant `carers`) | waiting for a drawing |
+| carers | 👶 (`welcome`, the swaddled baby, without the file) | "מטפלים ובייביסיטר", the caregivers' heading (owner, 14 Dec: replaces "בני המשפחה" and the parents' picture; brief in `STYLE-PROMPT.md` batch 8) | Settings > אני והמשפחה (`Emo` variant `carers`) | in app |
 
+Batch 8, drawn 14 Dec (`docs/design/icons/batch8/`, sheets in `sheets/`): sheet 1 offered a stroller, a changing bag and a
+grown-up's hand holding a baby's; measured in the heading at its real size (about 22 px), the hand blurred into one shape
+and the bag's bottle and pacifier became dots. The owner chose the bag, redrawn simpler (sheet 2): b2, without the front
+pocket, the bottle and the pacifier larger (`carers.png`, 470 px wide in the 512 cell). Kept in `batch8/alt/`: `carers_b1`
+(with the pocket). Cut from the sheet here, not uploaded by the image chat (owner, 14 Dec).
 Batch 7, drawn 13 Dec (`docs/design/icons/batch7/`, sheets in `sheets/`): sheet 1 (a bottle with a dropper out at an angle)
 was not clear at 24 px; the owner had it redrawn compact (sheet 2: the dropper upright as the bottle's cap) and chose the
 one **with a small drop** beside it (`supplements.png`, 470 px tall in the 512 cell). Kept in `batch7/alt/` (not built:
