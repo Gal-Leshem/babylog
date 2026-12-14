@@ -18,10 +18,22 @@ async function addCarer(page: Page): Promise<string> {
   await expect(page.getByTestId('sect-people')).toContainText('עדיין אין מטפלים קבועים');
   await page.getByTestId('people-add-open').click();
   await expect(page.getByTestId('people-name')).toHaveValue('מטפל/ת 1');
+  // (owner, 14 Dec) the window says the caregiver stays; the 24 hours are said only once the code exists, as a time to join by
+  await expect(page.getByTestId('people-add')).toContainText('ונשאר מחובר עד שתסירו אותו');
+  await expect(page.getByTestId('people-add')).not.toContainText('24');
+  await expect(page.getByTestId('sect-people')).toContainText('ונשארים מחוברים עד שמסירים אותם');
+  await expect(page.getByTestId('sect-people')).not.toContainText('קוד אישי, שבתוקף');
   await page.getByTestId('people-submit').click();
   const code = (await page.getByTestId('people-code-text').textContent())!.trim();
   expect(code.startsWith('BL2.')).toBe(true);
-  await expect(page.getByTestId('people-code')).toContainText('הקוד בתוקף עד מחר ב-') // 24 hours from now;
+  await expect(page.getByTestId('people-join-by')).toContainText('צריך להתחבר עד מחר ב-'); // 24 hours from now
+  await expect(page.getByTestId('people-code')).toContainText('אחרי שמתחברים, החיבור קבוע');
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.getByTestId('people-copy').click();
+  await expect(page.getByTestId('people-copied')).toBeVisible();
+  const message = await page.evaluate(() => navigator.clipboard.readText());
+  expect(message).toContain(code);
+  expect(message).toMatch(/\(צריך להתחבר עד מחר ב-\d\d:\d\d\. אחרי זה החיבור קבוע\.\)$/);
   await page.getByTestId('people-close').click();
   return code;
 }

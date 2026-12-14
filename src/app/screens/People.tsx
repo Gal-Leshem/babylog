@@ -46,13 +46,14 @@ function refusal(r: Extract<ApiResponse, { ok: false }>): string {
 export const sitterMessage = (baby: string, link: string, until: string): string =>
   `הוזמנת לתעד את השגרה של ${baby}. הקישור נפתח בדפדפן, בלי התקנה, ובתוקף עד ${until}:\n${link}`;
 
-/** The message "שיתוף" sends: the app's address, the steps and the code (owner, 12 Dec). */
+/** The message "שיתוף" sends: the app's address, the steps and the code (owner, 12 Dec); (owner, 14 Dec) the 24 hours are
+ * said as the time to join by, and the joining as permanent: "הקוד בתוקף" read as if the caregiver were temporary. */
 export function inviteMessage(baby: string, appUrl: string, code: string, until: string): string {
   return [
     `הוזמנת להצטרף ליומן של ${baby}.`,
     `כדי להתחבר: פותחים את הקישור ${appUrl} , מוסיפים את האפליקציה למסך הבית, פותחים אותה מהאייקון ומדביקים את הקוד הזה:`,
     code,
-    `(הקוד בתוקף עד ${until})`,
+    `(צריך להתחבר עד ${until}. אחרי זה החיבור קבוע.)`,
   ].join('\n');
 }
 
@@ -256,7 +257,8 @@ export function People() {
               {win.code}
             </div>
             <p class="muted">
-              בלחיצה על "שיתוף" נשלחת הודעה עם הקוד והוראות קצרות להתחברות. הקוד בתוקף עד {win.until}, ואפשר להתחבר איתו בכל המכשירים של <bdi>{win.name}</bdi>.
+              שלחו את הקוד ל<bdi>{win.name}</bdi>. מדביקים אותו בהתקנה, כמו את קוד המשפחה, ואפשר להשתמש בו בכל המכשירים של <bdi>{win.name}</bdi>.{' '}
+              <b data-testid="people-join-by">צריך להתחבר עד {win.until}.</b> אחרי שמתחברים, החיבור קבוע.
             </p>
             {copied && (
               <p class="muted" role="status" data-testid="people-copied">
@@ -301,7 +303,7 @@ export function People() {
           {sitterAdd && <p class="muted">הקישור נפתח בדפדפן, בלי התקנה ובלי קוד, ועובד בטלפון אחד בלבד. הגישה בתוקף ל-24 שעות מרגע יצירת הקישור, גם אם עוד לא פתחו אותו. אפשר לבטל אותה בכל שלב.</p>}
           {adding && (
             <p class="muted">
-              בלחיצה על "יצירת קוד" יופיע קוד אישי ל<bdi>{win.name.trim() || 'מטפל'}</bdi>. הקוד בתוקף ל-24 שעות, ואפשר להשתמש בו בכל המכשירים של <bdi>{win.name.trim() || 'המטפל'}</bdi>.
+              מטפל קבוע רושם ורואה את היומן כמו ההורים, ונשאר מחובר עד שתסירו אותו. בלחיצה על "יצירת קוד" יופיע קוד אישי ל<bdi>{win.name.trim() || 'מטפל'}</bdi>, שמדביקים בהתקנה כמו את קוד המשפחה.
             </p>
           )}
           {msg && (
@@ -338,7 +340,7 @@ export function People() {
       </div>
       <ul class="muted pnote plist">
         <li>הורים מתחברים עם קוד המשפחה שקיבלו בהתקנה הראשונה.</li>
-        <li>אפשר להוסיף מטפלים קבועים: לכל מטפל יוצרים קוד אישי, שבתוקף ל-24 שעות.</li>
+        <li>אפשר להוסיף מטפלים קבועים, כמו סבתא או מטפלת. הם מתחברים עם קוד אישי, בדיוק כמו ההורים, ונשארים מחוברים עד שמסירים אותם.</li>
         <li>אפשר להזמין בייביסיטר לגישה זמנית ומוגבלת: הוספת רישומים במשך 24 שעות.</li>
       </ul>
       <h3>מטפלים קבועים (עד שניים)</h3>
