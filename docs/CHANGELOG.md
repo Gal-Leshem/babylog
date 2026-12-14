@@ -1755,4 +1755,5 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   the same `handle` locally, so its replay of the queue gets the same rule. Tests: three in `tests/server.test.ts`, and
   `e2e/home.spec.ts` "a late copy of the wake-up request..." (the real phone's request resent after "היה לפני"); each
   failed with the server check broken, and the browser test also with the phone not sending `sleepId`. Every family server
-  gets the same change.
+  gets the same change. Reviewed (`change-reviewer`): no defect. Left as before (rare): a copy that arrives after "בטל"
+  reopened the sleep closes it again; a named sleep beyond the last 500 rows falls back to the old check.
