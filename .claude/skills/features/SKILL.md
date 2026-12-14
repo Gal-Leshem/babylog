@@ -77,6 +77,8 @@ is reviewed against every skill that owns the file.
 ## Owner decisions in force (newest first; history in `docs/CHANGELOG.md`, F15-F18 rounds in `docs/BACKLOG.md`)
 - (owner, 14 Dec) The caregivers' section in "אני והמשפחה" is titled "מטפלים ובייביסיטר" (not "בני המשפחה": it manages the
   helpers, not the family), plain masculine plural as elsewhere; its icon is the changing bag (`Emo s="👶" v="carers"`).
+  A caregiver's windows say first that it stays until removed; the 24 hours appear only once the code exists, as
+  "צריך להתחבר עד <time>" (code window and shared message), never as the code's or the caregiver's validity.
 - F21b sources (owner, 13 Dec): every sentence taken from a public page lives in `src/app/sources.ts` (link, page date, ages,
   the English original of a translation); a monthly workflow (`sources.yml`, also by hand, never in the push pipeline) checks
   each is still on its page: a small change of wording warns, a missing quote or broken link fails, a page blocked twice in a
