@@ -1726,3 +1726,13 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   pacifier). Cut from the sheet here; shown as the `carers` variant of 👶 (`Emo s="👶" v="carers"`; 👶 alone stays the
   swaddled baby). `tests/icons.test.ts` checks the variant: failed with the file moved aside. Live: `6d1b634` (the title),
   `256e7f6` (the icon).
+
+## 14 December 2026: a permanent caregiver reads as permanent (owner)
+- **(owner)** The list at the top of "מטפלים ובייביסיטר", the add window and the code window each said the code is valid for
+  24 hours, before saying that the caregiver stays: it read as a temporary caregiver. Now the list and the add window say a
+  caregiver joins with a personal code like the parents and stays until removed (no 24 hours); the code window and the
+  shared message say "צריך להתחבר עד <time>" (bold in the window) and that the joining is permanent. The owner first asked
+  to drop the time altogether and show it only on a late join; kept in the window and the message so a caregiver who
+  installs a day later knows in advance (a late join already says "הקוד כבר לא בתוקף... בקשו מההורים קוד חדש"). The rows'
+  "הקוד בתוקף עד" for the parents stays. `e2e/people.spec.ts` checks both windows, the list and the copied message (read
+  from the clipboard): 3 tests failed on the old wording, and with the message alone broken. Live: `e0a987f`.
