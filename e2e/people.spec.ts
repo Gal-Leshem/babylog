@@ -26,14 +26,16 @@ async function addCarer(page: Page): Promise<string> {
   await page.getByTestId('people-submit').click();
   const code = (await page.getByTestId('people-code-text').textContent())!.trim();
   expect(code.startsWith('BL2.')).toBe(true);
-  await expect(page.getByTestId('people-join-by')).toContainText('צריך להתחבר עד מחר ב-'); // 24 hours from now
-  await expect(page.getByTestId('people-code')).toContainText('אחרי שמתחברים, החיבור קבוע');
+  await expect(page.getByTestId('people-join-by')).toContainText('הקוד יפוג מחר ב-'); // 24 hours from now
+  await expect(page.getByTestId('people-code')).toContainText('אחרי שמתחברים, החיבור קבוע. הקוד יפוג מחר ב-');
+  await expect(page.getByTestId('people-code')).toContainText("אפשר ליצור קוד חדש בהגדרות, במסך 'אני והמשפחה'.");
+  await expect(page.getByTestId('people-code')).not.toContainText('צריך להתחבר');
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.getByTestId('people-copy').click();
   await expect(page.getByTestId('people-copied')).toBeVisible();
   const message = await page.evaluate(() => navigator.clipboard.readText());
   expect(message).toContain(code);
-  expect(message).toMatch(/\(צריך להתחבר עד מחר ב-\d\d:\d\d\. אחרי זה החיבור קבוע\.\)$/);
+  expect(message).toMatch(/\(הקוד יפוג מחר ב-\d\d:\d\d\. אם לא הספקתם להתחבר עד אז, בקשו מההורים קוד חדש\. אחרי שמתחברים, החיבור קבוע\.\)$/);
   await page.getByTestId('people-close').click();
   return code;
 }

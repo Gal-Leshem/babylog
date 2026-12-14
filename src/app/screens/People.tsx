@@ -47,13 +47,14 @@ export const sitterMessage = (baby: string, link: string, until: string): string
   `הוזמנת לתעד את השגרה של ${baby}. הקישור נפתח בדפדפן, בלי התקנה, ובתוקף עד ${until}:\n${link}`;
 
 /** The message "שיתוף" sends: the app's address, the steps and the code (owner, 12 Dec); (owner, 14 Dec) the 24 hours are
- * said as the time to join by, and the joining as permanent: "הקוד בתוקף" read as if the caregiver were temporary. */
+ * said as the time the code expires with what to do then, and the joining as permanent: "הקוד בתוקף" read as if the caregiver
+ * were temporary, and "צריך להתחבר עד" as pushy (owner, 14 Dec). */
 export function inviteMessage(baby: string, appUrl: string, code: string, until: string): string {
   return [
     `הוזמנת להצטרף ליומן של ${baby}.`,
     `כדי להתחבר: פותחים את הקישור ${appUrl} , מוסיפים את האפליקציה למסך הבית, פותחים אותה מהאייקון ומדביקים את הקוד הזה:`,
     code,
-    `(צריך להתחבר עד ${until}. אחרי זה החיבור קבוע.)`,
+    `(הקוד יפוג ${until}. אם לא הספקתם להתחבר עד אז, בקשו מההורים קוד חדש. אחרי שמתחברים, החיבור קבוע.)`,
   ].join('\n');
 }
 
@@ -258,7 +259,7 @@ export function People() {
             </div>
             <p class="muted">
               שלחו את הקוד ל<bdi>{win.name}</bdi>. מדביקים אותו בהתקנה, כמו את קוד המשפחה, ואפשר להשתמש בו בכל המכשירים של <bdi>{win.name}</bdi>.{' '}
-              <b data-testid="people-join-by">צריך להתחבר עד {win.until}.</b> אחרי שמתחברים, החיבור קבוע.
+              אחרי שמתחברים, החיבור קבוע. <b data-testid="people-join-by">הקוד יפוג {win.until}.</b> אם לא הספיקו להתחבר עד אז, אפשר ליצור קוד חדש בהגדרות, במסך 'אני והמשפחה'.
             </p>
             {copied && (
               <p class="muted" role="status" data-testid="people-copied">
