@@ -249,3 +249,18 @@ digital thermometer).
    Draw it on a sheet of three variations labelled a / b / c (a: the bottle with the falling drop; b: the same, the drop
    held by a tiny leaf; c: a closer crop, just the dropper and the drop, for the smallest sizes), so the owner chooses one.
    Upload the chosen one as `supplements.png` in `design/icons/inbox/<date>-batch7/` (section 9).
+
+**Batch 8: the caregivers' heading** (owner, 14 Dec 2026)
+1. `carers` — "מטפלים ובייביסיטר", the heading in Settings > "אני והמשפחה" where the parents add the people who help them
+   look after the baby (a grandparent, a nanny, a babysitter for an evening). It must NOT read as the parents or the family
+   (those are `family` 👤 and `parents` 👥, the couple): it is about looking after a baby, by anyone, of any gender. Start
+   from the app's own look (section 5) in the "other" family (section 4: slate / lilac, deep shade #55657a), readable at
+   24 px by day and on the dark night circle. No text, no adult drawn as a man or a woman.
+   Draw a sheet of three variations labelled a / b / c, so the owner chooses one (owner's direction: baby gear, or people
+   and babies):
+   a: a baby stroller (pram) seen from the side, a soft hood, a tiny baby face peeking out, round wheels;
+   b: baby gear together: a small changing bag with a bottle and a pacifier peeking out;
+   c: a grown-up's hand holding a baby's tiny hand (no faces, no gender), with a small heart.
+   Must be told apart at a glance from: `welcome` (the swaddled baby, which stands in until this one is drawn), `bottle` and
+   `formula` (keep any bottle small and secondary), `teddy`.
+   Upload the chosen one as `carers.png` in `design/icons/inbox/<date>-batch8/` (section 9).

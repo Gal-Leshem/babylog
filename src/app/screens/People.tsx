@@ -11,7 +11,7 @@ import { CARERS_MAX, NAME_MAX, SITTERS_MAX, type PersonRow, carerDefaultName, cl
 import type { ApiResponse } from '../../shared/protocol';
 
 /**
- * (F29 stage 1, owner 12 Dec 2026) "בני המשפחה" under "אני והמשפחה": the permanent caregivers, one row per person. A parent
+ * (F29 stage 1, owner 12 Dec 2026; titled "מטפלים ובייביסיטר" since 14 Dec, before "בני המשפחה") under "אני והמשפחה": the permanent caregivers, one row per person. A parent
  * adds one (a personal code), gives it a code for one more device, renames or removes it; a caregiver sees the list only.
  * Shown only when the server answers `people` (a server a version behind: nothing, as before). Spec: `docs/F29_SPEC.md`.
  */
@@ -332,9 +332,9 @@ export function People() {
     <div class="sect" data-testid="sect-people">
       <div class="sect-h">
         <span class="emo">
-          <Emo s="👥" />
+          <Emo s="👶" v="carers" />
         </span>
-        <span>בני המשפחה</span>
+        <span>מטפלים ובייביסיטר</span>
       </div>
       <ul class="muted pnote plist">
         <li>הורים מתחברים עם קוד המשפחה שקיבלו בהתקנה הראשונה.</li>

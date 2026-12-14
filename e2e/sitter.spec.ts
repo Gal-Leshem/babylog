@@ -2,7 +2,7 @@ import { type Browser, type Page, expect, test } from '@playwright/test';
 import { api, install, nowLocal, openSettings, resetServer, serverEvents } from './helpers';
 
 /**
- * (F29 stage 2, owner 12 Dec 2026) A babysitter: a parent (or a caregiver) invites one in "בני המשפחה"; the link opens in the
+ * (F29 stage 2, owner 12 Dec 2026) A babysitter: a parent (or a caregiver) invites one in "מטפלים ובייביסיטר"; the link opens in the
  * browser on one phone, shows the welcome, logs under the babysitter's name for 24 hours; History shows 48 hours and only its
  * own entries can be changed; revoking ends it at once ("הגישה הסתיימה", with what was not saved). Spec: docs/F29_SPEC.md.
  */

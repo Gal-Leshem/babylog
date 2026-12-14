@@ -30,7 +30,7 @@ describe('own icons (F25)', () => {
     const files = readdirSync('src/app/icons').map((f) => f.replace(/\.webp$/, ''));
     const ids = new Set([...Object.values(EMOJI_ICON), 'wake', 'formula']);
     for (const id of ids) expect(files, id).toContain(id);
-    for (const f of files) expect(ids.has(f) || f === 'supplements', f).toBe(true); // the category's dropper, once drawn
+    for (const f of files) expect(ids.has(f) || f === 'supplements' || f === 'carers', f).toBe(true); // variants, once drawn
     for (const e of Object.keys(EMOJI_ICON)) expect(iconOf(e)?.url, e).toBeTruthy();
   });
 
@@ -74,6 +74,9 @@ describe('own icons (F25)', () => {
     expect(iconOf('💊', 'supplements')?.id).toBe(dropper ? 'supplements' : 'medicine');
     expect(iconOf('💊')?.id).toBe('medicine');
     expect(iconOf('🍓', 'supplements')?.id).toBe('strawberry');
+    // (owner, 14 Dec) "מטפלים ובייביסיטר": its own drawing once drawn, the swaddled baby until then; 👶 alone stays the baby
+    expect(iconOf('👶', 'carers')?.id).toBe(existsSync('src/app/icons/carers.webp') ? 'carers' : 'welcome');
+    expect(iconOf('👶')?.id).toBe('welcome');
     expect(iconOf('🦒')).toBeNull();
   });
 

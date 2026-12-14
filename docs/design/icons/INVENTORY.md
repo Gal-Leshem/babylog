@@ -90,6 +90,7 @@ here; the screen shows it through `Emo` either way, so the drawing replaces it b
 | id | today | meaning | where | status |
 |---|---|---|---|---|
 | supplements | 💊 (the capsule stands in) | "תוספים ותרופות", the category (owner, 13 Dec: supplements, not illness; a dropper; brief in `STYLE-PROMPT.md` batch 7) | Settings row, Summary and visit report heading, install's vitamin D section (`Emo` variant `supplements`) | in app |
+| carers | 👶 (`welcome`, the swaddled baby, stands in) | "מטפלים ובייביסיטר", the caregivers' heading (owner, 14 Dec: replaces "בני המשפחה" and the parents' picture; a stroller, baby gear or a hand holding a baby's hand; brief in `STYLE-PROMPT.md` batch 8) | Settings > אני והמשפחה (`Emo` variant `carers`) | waiting for a drawing |
 
 Batch 7, drawn 13 Dec (`docs/design/icons/batch7/`, sheets in `sheets/`): sheet 1 (a bottle with a dropper out at an angle)
 was not clear at 24 px; the owner had it redrawn compact (sheet 2: the dropper upright as the bottle's cap) and chose the

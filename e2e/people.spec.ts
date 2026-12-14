@@ -3,7 +3,7 @@ import { encodeCarerCode } from '../src/app/config';
 import { MOCK, control, install, openSettings, resetServer, serverEvents } from './helpers';
 
 /**
- * (F29 stage 1, owner 12 Dec 2026) A permanent caregiver: a parent adds one in Settings > אני והמשפחה > "בני המשפחה", the
+ * (F29 stage 1, owner 12 Dec 2026) A permanent caregiver: a parent adds one in Settings > אני והמשפחה > "מטפלים ובייביסיטר", the
  * caregiver's phone joins with the personal code (BL2), logs under its own name, sees the family's details read-only; a
  * parent renames it (the history follows) and removes it (its phone shows "המכשיר נותק"). Spec: docs/F29_SPEC.md.
  */
@@ -134,7 +134,7 @@ test('a used-up or cancelled code is refused with the 24-hour explanation', asyn
   await ctx.close();
 });
 
-test('a server a version behind (no people actions): no "בני המשפחה" card, the parent family section as before', async ({ page, request }) => {
+test('a server a version behind (no people actions): no "מטפלים ובייביסיטר" card, the parent family section as before', async ({ page, request }) => {
   await install(page);
   await control(request, 'refuse=people');
   await openSettings(page, 'family');

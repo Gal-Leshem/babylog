@@ -177,8 +177,8 @@ test('settings: seven sections with an icon and a title each, in order', async (
   await page.getByTestId('med-back').click();
   await expect(page.getByTestId('settings-menu')).toBeVisible();
   const cats = ['family', 'feeding', 'activity', 'behaviour', 'advanced'] as const;
-  // (F29) the family category also holds "בני המשפחה"
-  const heads = [['👤אני והמשפחה', '👥בני המשפחה'], ['🍼האכלה'], ['🦭פעילות'], ['🌙תצוגה והתנהגות'], ['🛠️מתקדם']];
+  // (F29) the family category also holds "מטפלים ובייביסיטר" (owner, 14 Dec: before "בני המשפחה" with the parents' picture)
+  const heads = [['👤אני והמשפחה', '👶מטפלים ובייביסיטר'], ['🍼האכלה'], ['🦭פעילות'], ['🌙תצוגה והתנהגות'], ['🛠️מתקדם']];
   for (const [i, c] of cats.entries()) {
     await openSettings(page, c);
     await expect(page.locator('.sect-h')).toHaveText(heads[i]!);

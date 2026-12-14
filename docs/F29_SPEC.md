@@ -89,7 +89,7 @@ guard, usage labels, visit report). Applies to parents too: today a parent's ren
 - `Config` gains `role` (`parent` default, `carer`, `sitter`) and `ends` (sitter); `me` is fixed for carer and sitter.
 - **Install**: `BL2` in the existing code field joins as a caregiver (no "מי אני"); `#j=` in the address joins as a
   babysitter and shows the welcome screen (6.4).
-- **Settings > אני והמשפחה**: the card "בני המשפחה" (6.1) for parents and caregivers; for a caregiver the details are
+- **Settings > אני והמשפחה**: the card "מטפלים ובייביסיטר" (6.1; "בני המשפחה" until 14 Dec, owner) for parents and caregivers; for a caregiver the details are
   read-only with the note, "מי אני" shows its own name only. The card shows only when the server answers `people`
   (an older server: no card, as today).
 - **Babysitter**: tabs בית, היסטוריה, הגדרות; History "48 השעות האחרונות" (no "לפי יום"), ✎ on its own rows still editable;

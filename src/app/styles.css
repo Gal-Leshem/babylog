@@ -1100,7 +1100,7 @@ html:not([data-look='old']) .sect .actions:has(> :is(button, a):not(.primary)) >
 html:not([data-look='old']) .sect .actions > button.danger { color: var(--soft-danger); }
 html:not([data-look='old']) .sect .actions > button.danger::after { content: none; }
 
-/* (F29) "בני המשפחה": one row per caregiver, its buttons, the code window; a caregiver's read-only family details */
+/* (F29) "מטפלים ובייביסיטר": one row per caregiver, its buttons, the code window; a caregiver's read-only family details */
 .sect .med.pp { background: var(--field); box-shadow: none; border: none; border-radius: 16px; padding: 12px 14px; }
 .sect .med.pp .mt { font-size: 16px; }
 .pacts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }

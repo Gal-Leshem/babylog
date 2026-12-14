@@ -71,9 +71,10 @@ export const EMOJI_ICON: Readonly<Record<string, string>> = {
  * Where one emoji has two drawings: 'wake' (the sun of waking up, not vitamin D's), 'formula' (the formula bottle) and
  * 'right' (nursing on the right: the left picture mirrored), and (owner, 13 Dec) 'supplements': the category "תוספים ותרופות"
  * (a dropper; the capsule stays the icon a parent may choose for one medicine). Until `supplements.webp` is drawn the
- * category shows the capsule.
+ * category shows the capsule. (owner, 14 Dec) 'carers': the heading "מטפלים ובייביסיטר" (a drawing in the baby-gear / people
+ * direction, brief in `STYLE-PROMPT.md` batch 8); until `carers.webp` is drawn it shows the swaddled baby.
  */
-export type IconVariant = 'wake' | 'formula' | 'right' | 'supplements';
+export type IconVariant = 'wake' | 'formula' | 'right' | 'supplements' | 'carers';
 
 export const iconKey = (emoji: string): string => emoji.replace(/\uFE0F/g, '');
 
@@ -89,6 +90,7 @@ export function iconOf(emoji: string, v?: IconVariant): { id: string; url: strin
   if (v === 'wake' && id === 'vitamin_d') id = 'wake';
   if (v === 'formula' && id === 'bottle') id = 'formula';
   if (v === 'supplements' && id === 'medicine' && iconUrl('supplements')) id = 'supplements';
+  if (v === 'carers' && id === 'welcome' && iconUrl('carers')) id = 'carers';
   const url = iconUrl(id);
   return url ? { id, url, mirror: v === 'right' && id === 'nursing_left' } : null;
 }
