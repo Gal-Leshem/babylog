@@ -34,7 +34,7 @@ data in the owner's private Google Sheet, server = Google Apps Script web app, h
 Keep this section short: only what is open. What was done goes to `docs/CHANGELOG.md`; the longer text this section held
 until 13 Dec is in `docs/archive/where-we-are-to-2026-12-13.md` (search it, do not read it whole).
 
-**State:** everything built is live; `main` at `e0a987f` (14 Dec: the caregivers' heading "מטפלים ובייביסיטר" with the bag icon; a caregiver's windows say it stays, the code window says when the code expires and where to make a new one). Nothing in progress.
+**State:** everything built is live; `main` at `9c4f5be` (14 Dec: a late copy of a wake-up after "היה לפני" no longer writes a second wake-up (`sleepId`); the caregivers' heading "מטפלים ובייביסיטר" with the bag icon; a caregiver's windows say it stays, the code window says when the code expires and where to make a new one). Nothing in progress.
 `dev` may run ahead of `main` by docs only; they reach `main` with the next app change (owner: docs alone are not shipped).
 Last features: F29 another caregiver, both stages live 13 Dec (spec `docs/F29_SPEC.md`); "תוספים ותרופות"; the
 experts' design standards (`visual-qa` skill, `standards.md`).
