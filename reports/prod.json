@@ -1,10 +1,10 @@
 {
   "job": "prod",
   "status": "success",
-  "sha": "90748ae",
+  "sha": "38d5e3e",
   "ref": "main",
-  "at": "2026-12-15T12:22:59.461Z",
-  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/49538307718",
+  "at": "2026-12-15T16:07:42.808Z",
+  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/49584092946",
   "logs": {
     "deploy-prod": [
       "+ npx tsx scripts/deploy-server.ts prod",
@@ -13,16 +13,13 @@
       "::add-mask::[deployment]",
       "::add-mask::[deployment]",
       "server bundle ready (production, 110 KB)",
-      "Pushed 2 files at 12:22:55 PM.",
-      "└─ apps-script/dist/appsscript.json",
-      "└─ apps-script/dist/Code.js",
-      "redeployed existing web app deployment (version 114)",
+      "server unchanged since 90748ae: no new version (version 114 stays)",
       "::add-mask::[deployment]",
       "deployment version=HEAD entryPoints=[WEB_APP(access=ANYONE_ANONYMOUS, executeAs=USER_DEPLOYING)]",
-      "deployment version=113 entryPoints=[WEB_APP(access=ANYONE_ANONYMOUS, executeAs=USER_DEPLOYING)]",
+      "deployment version=114 entryPoints=[WEB_APP(access=ANYONE_ANONYMOUS, executeAs=USER_DEPLOYING)]",
       "sheet access: owned by the deploying account=yes, it can edit=yes, access: reader 1, owner 1, pending owner=0",
-      "prod server deployed",
-      "took 9s"
+      "prod server deployed (unchanged since 90748ae)",
+      "took 4s"
     ],
     "install": [
       "+ npm ci",
