@@ -42,12 +42,14 @@ export function PumpWindow({ onClose }: { onClose: () => void }) {
           {choice('right', 'ימין')}
           {choice('both', 'שני הצדדים')}
         </div>
-        {/* (owner, 15 Dec, round 2) warm and short: what "הבא" means, and that the amount comes later */}
-        <p class="muted pumpnote" data-testid="pump-note">
-          „הבא" מסמן את הצד שהגיע תורו, כדי ששני הצדדים יתרוקנו באותה מידה.
-          <br />
-          את הכמות אפשר להוסיף אחר כך, בהקשה על השאיבה ברשימה.
-        </p>
+        {/* (owner, 15 Dec, round 2) warm and short: what "הבא" means, and that the amount comes later;
+            (owner, 15 Dec evening) the tag itself in the text, not quote marks, and each sentence its own balanced lines */}
+        <div class="muted pumpnote" data-testid="pump-note">
+          <p>
+            <span class="tagnote">הבא</span> מסמן את הצד שהגיע תורו, כדי ששני הצדדים יתרוקנו באותה מידה.
+          </p>
+          <p>את הכמות אפשר להוסיף אחר כך, בהקשה על השאיבה ברשימה.</p>
+        </div>
         <div class="actions">
           <button type="button" data-testid="pump-cancel" onClick={onClose}>
             ביטול

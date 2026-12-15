@@ -1795,3 +1795,8 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   failed with the filter and the refusal broken. Security review (`change-reviewer`): the delete / restore answer could
   still carry a sitter's own pump -> every answer's pump is stripped now. Left as with the 48-hour rule: an entry a parent
   edits INTO a pump stays on the babysitter's phone as it was until a full refresh.
+
+## 15 December 2026: the pumping window's note shows the "הבא" tag itself (owner)
+- **(owner)** The quote marks around „הבא" read oddly in the right-to-left line and the first sentence left one word alone on
+  a line: the note now shows the same tag as on the side button, and each sentence is its own paragraph with balanced lines
+  (`text-wrap: balance`). Checked by the visual QA (`pump-window`, day, night, 700, 560: no findings) and the pump tests.

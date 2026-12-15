@@ -922,7 +922,8 @@ html:not([data-look='old']) .row1:has(.t-tummy .tcount) :is(.t-meds:not(.done), 
 .pumppick .ico { font-size: 30px; line-height: 1; display: inline-flex; gap: 2px; }
 .pumppick .both .ico { font-size: 24px; }
 .pumppick .tagnext { position: absolute; top: 8px; inset-inline-start: 10px; background: var(--k, var(--accent)); color: var(--tag-fg, #fff); font-size: 12px; font-weight: 700; line-height: 1; padding: 4px 9px; border-radius: 999px; }
-.pumpnote { line-height: 1.6; }
+.pumpnote p { margin: 0 0 6px; line-height: 1.6; text-wrap: balance; }
+.pumpnote .tagnote { display: inline-block; background: var(--k, var(--accent)); color: var(--tag-fg, #fff); font-size: 12px; font-weight: 700; line-height: 1; padding: 4px 9px; border-radius: 999px; vertical-align: 1px; }
 /* "כמה נשאב?": an empty field and the phone's number pad (owner: no number suggested) */
 .mlhead { display: flex; align-items: center; gap: 10px; margin-bottom: 2px; }
 .mlhead h2 { margin: 0; }
