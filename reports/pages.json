@@ -1,10 +1,10 @@
 {
   "job": "pages",
   "status": "success",
-  "sha": "34e2483",
+  "sha": "90748ae",
   "ref": "main",
-  "at": "2026-12-15T11:17:23.215Z",
-  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/49526836567",
+  "at": "2026-12-15T12:23:21.863Z",
+  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/49538307718",
   "logs": {
     "build-app": [
       "dist/manifest.webmanifest                             0.46 kB",
@@ -75,24 +75,24 @@
       "dist/assets/rubik-latin-600-normal-7iWW07_k.woff2    19.06 kB",
       "dist/assets/rubik-latin-700-normal-D-tMm-eS.woff2    19.11 kB",
       "dist/assets/index-Cp9Kpo2B.css                       71.65 kB │ gzip:  13.40 kB",
-      "dist/assets/index-DlMPWAOa.js                       343.43 kB │ gzip: 106.08 kB",
+      "dist/assets/index-W5ZPjrX6.js                       343.61 kB │ gzip: 106.14 kB",
       "",
-      "✓ built in 238ms",
+      "✓ built in 145ms",
       "",
       "PWA v2.0.0",
       "mode      generateSW",
-      "precache  75 entries (753.79 KiB)",
+      "precache  75 entries (753.97 KiB)",
       "files generated",
       "  dist/sw.js",
       "  dist/workbox-9c191d2f.js",
       "shortcut templates written (32)",
-      "took 4s"
+      "took 2s"
     ],
     "enable-pages": [
       "+ bash -c gh api -X POST \"repos/$GITHUB_REPOSITORY/pages\" -f \"source[branch]=gh-pages\" -f \"source[path]=/\" --silent && echo \"pages enabled\" || echo \"could not enable pages automatically\"",
       "gh: Resource not accessible by integration (HTTP 403)",
       "could not enable pages automatically",
-      "took 0s"
+      "took 1s"
     ],
     "install": [
       "+ npm ci",
@@ -100,7 +100,7 @@
       "npm warn deprecated glob@11.1.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting [email]",
       "npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting [email]",
       "",
-      "added 657 packages, and audited 658 packages in 8s",
+      "added 657 packages, and audited 658 packages in 5s",
       "",
       "210 packages are looking for funding",
       "  run `npm fund` for details",
@@ -114,7 +114,7 @@
       "  npm audit fix --force",
       "",
       "Run `npm audit` for details.",
-      "took 9s"
+      "took 5s"
     ],
     "privacy": [
       "+ npm run privacy",
@@ -127,15 +127,15 @@
     ],
     "publish": [
       "+ bash scripts/publish-pages.sh",
-      "published 34e2483 to gh-pages",
-      "took 3s"
+      "published 90748ae to gh-pages",
+      "took 2s"
     ],
     "verify": [
       "+ node scripts/verify-pages.mjs",
-      "attempt 1: serves 9c4f5be, waiting for 34e2483",
-      "attempt 2: serves 9c4f5be, waiting for 34e2483",
-      "attempt 3: serves 9c4f5be, waiting for 34e2483",
-      "site is live and serves 34e2483",
+      "attempt 1: serves 34e2483, waiting for 90748ae",
+      "attempt 2: serves 34e2483, waiting for 90748ae",
+      "attempt 3: serves 34e2483, waiting for 90748ae",
+      "site is live and serves 90748ae",
       "took 30s"
     ]
   }
