@@ -492,7 +492,7 @@ function dispatch(o: Obj, deps: Deps): ApiResponse {
 
     case 'status': {
       const recent = store.recent(RECENT_ROWS);
-      // (owner, F18) the last feeding of either kind; the next side from nursing only
+      // (owner, F18) the last feeding of either kind; (F30) the next side from nursing or a one-sided pump
       const nursing = lastFeed(recent);
       const bottle = lastBottle(recent);
       const last = bottle && (!nursing || eventTime(bottle) >= eventTime(nursing)) ? bottle : nursing;

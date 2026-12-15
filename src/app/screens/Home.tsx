@@ -139,7 +139,7 @@ export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onOpenTummy,
   const askMl = lastPump && parsePump(lastPump.detail)?.ml === null ? lastPump.id : null;
   const feeding = feedingOf(settings);
   const bottleKinds = bottleKindsOn(feeding);
-  // (F18) the feed tile shows the last feeding of any kind; the next side comes from nursing only
+  // (F18) the feed tile shows the last feeding of any kind; (F30) the next side comes from nursing or a one-sided pump
   const lastNursing = lastFeed(events);
   const lastB = lastBottle(events);
   const last = lastB && (!lastNursing || eventTime(lastB) >= eventTime(lastNursing)) ? lastB : lastNursing;

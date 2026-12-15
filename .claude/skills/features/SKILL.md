@@ -131,7 +131,12 @@ is reviewed against every skill that owns the file.
   **Settings**: a list of categories with a line of what is set, each its own page ("› הגדרות" back); "תרופות" opens the
   medicines screen; the tab starts over at the list. Parents rarely open Settings.
 - Bottle without an amount (F22, 4 Dec): per kind "ללא מדידה" or a default amount; missing = measured; detail = the kind alone
-  (`formula`); counts take every bottle, ml figures measured ones only ("180 (ועוד 2 ללא מדידה)"). Pumping: not wanted.
+  (`formula`); counts take every bottle, ml figures measured ones only ("180 (ועוד 2 ללא מדידה)"). Pumping is its own type (F30).
+- Pumping (F30, 15 Dec): type `pump`, detail `left|right|both[:5-500]` (`src/shared/pump.ts`); off until `feeding.pump`
+  (sheet `feedPump`); a one-side pump moves `nextSide` (shared with Siri), "both" never; never a feeding (not in
+  `feedGroups`, the feed tile or the next-feed estimate). ml later from "+ מ״ל" on the newest pump: an EMPTY field, never a
+  suggested number (owner: nothing that reads as a norm); no timers or targets. Icon per phone (a/b/c, `prefs.pumpIcon`);
+  a babysitter has no button. A new event type the server accepts for every role needs a babysitter decision and a test.
 - Double entry (F1, 4 Dec): the other parent's same kind up to 5 minutes before (`src/app/double.ts`; not sleep or medicines)
   -> the toast's row "👥 כבר נרשם ע״י X" with "מחיקת הרישום שלי"; only the later entry is warned; never a blocking dialog.
 - Awake time (F12, 4 Dec): question `awake` from 3 months only, shown by itself once stable; never an age table, no forecast,
@@ -145,7 +150,7 @@ is reviewed against every skill that owns the file.
 - Medicines (28 Nov): one logging path for all, vitamin D included (default course until the day before the first birthday);
   a course's end offers "העברה לארכיון"; `courseStart` is set by the server, `doseCount` covers older doses.
 - Bottles (F18): "בקבוק" third in the feed row, LEFT of nursing; "מתוכן X עם בקבוק" only with nursing AND bottles
-  (sensitive); out of scope: pumping, stash, timers, targets, solids. Details: `docs/BACKLOG.md` F18.
+  (sensitive); out of scope: stash, timers, targets, solids. Details: `docs/BACKLOG.md` F18.
 - Age (F19 C): "🌱 <name> בן / בת <age>" above Summary / insights, a quiet line on Home each whole month.
 - Questions (F16): a question shows itself once it has enough data, each parent turns any on or off; every card has "מה זה
   אומר?" with "אם משהו מדאיג" and the not-medical note; every question listed for every family, unfit ones off. Medians,

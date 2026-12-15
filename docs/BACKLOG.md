@@ -306,7 +306,7 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   names and the like: read-only for them); proposed with it, waiting for the owner: a caregiver's Settings list has no
   "האכלה", "פעילות" or "תרופות" (it still logs doses from Home).
   **Owner, 12 Dec 2026: approved** (the wording and the caregiver's shorter Settings list). The final spec: `docs/F29_SPEC.md`.
-- **F30 Pumping with a side (owner, feedback #20, 14 Dec 2026): proposal, waiting for the owner's decisions**: reopens F23
+- **F30 Pumping with a side (owner, feedback #20, 14 Dec 2026): built 15 Dec on `claude/project-thread-n5tr0n`, waiting for the owner's yes to ship**: reopens F23
   (dropped 4 Dec) and F18's "pumping: out of scope". The owner's idea: one "שאיבה" button opens a side picker like the
   medicines window, no confirm button (a side logs it with the usual toast); the side pumped moves the "הנקה הבאה" tag too, to
   keep the breasts balanced; ml later, from the edit form (a pump is marked at its start). Research (14 Dec): trackers log
@@ -337,6 +337,17 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   per-side ml was a burden. Open question for the owner: the next side by the entries' TIME (the app's rule today; a pump
   entered late with an earlier time stays in the past) or by the order entered; recommended: time, entry order only within
   the same minute. The full research runs in a separate conversation (`docs/research/F30-pumping-research-prompt.md`).
+  **Owner, 15 Dec (third round, after mockups on an iPhone-size screen):** Home bottom row, RTL: pumping on the RIGHT,
+  medicines in the middle, tummy time on the LEFT (swapped from the first mockup). The window's text: „הבא" מסמן את הצד
+  שהגיע תורו, כדי ששני הצדדים יתרוקנו באותה מידה. / את הכמות אפשר להוסיף אחר כך, בהקשה על השאיבה ברשימה. ml later:
+  a soft "+ מ״ל" pill (4B: pump colour, no border, small) on the newest pump without an amount in the recent list; its window
+  opens EMPTY with the number pad, never a suggested number (no last amount, no average: nothing that reads as a norm). The
+  amount shows grey, regular weight, after a "·" (6A). Haakaa: not now. Three drawn icons (batch 9 a, b, c); Settings lets
+  each phone pick one (default a), so the pumping mother feels at ease. Defaults (Claude, owner did not object): the switch
+  in Settings > האכלה, off by default, for both phones; no Siri phrase for pumping yet; a babysitter sees no button (rows of
+  the last 48 hours still show: open question). Siri's "which side next" follows pumps too (`nextSide` is shared).
+  Built: type `pump`, detail `left|right|both[:5-500]` (`src/shared/pump.ts`), sheet row `feedPump`, `PumpWindow.tsx`,
+  the rule also in the side-balance card's "מה זה אומר?" when pumping is on.
 - **F31 The medicines window closes by itself (owner, 15 Dec 2026): proposal, waiting for the owner**: after two once-a-day
   supplements are marked, "סיום" is one tap too many. Proposed rule: after a mark (or "לרשום בכל זאת"), the window stays
   open only while another medicine, not marked in this window, is still owed now (`medicineToday().missing`: once a day not

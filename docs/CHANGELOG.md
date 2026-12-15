@@ -1761,3 +1761,26 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   failed with the server check broken, and the browser test also with the phone not sending `sleepId`. Every family server
   gets the same change. Reviewed (`change-reviewer`): no defect. Left as before (rare): a copy that arrives after "בטל"
   reopened the sleep closes it again; a named sleep beyond the last 500 rows falls back to the old check.
+
+## 15 December 2026: F30 pumping with a side (owner, built; waiting for the owner's yes to ship)
+- **(owner)** A "שאיבה" switch in Settings > האכלה (both phones, off by default, sheet row `feedPump`); when on, a button on
+  Home's bottom row (RTL: pumping right, medicines middle, tummy left) opens a window: שמאל / ימין / שני הצדדים, the side
+  whose turn it is marked "הבא", a tap logs with the usual toast. Type `pump`, detail `left|right|both`, `:ml` (5-500) added
+  later. No timers, no targets, never a suggested amount.
+- **(owner)** The next side is the opposite of the side emptied last, by nursing or by a one-side pump, by time (the entry
+  made later wins within a minute); "both" changes nothing. `nextSide` is shared, so Siri's "status" / "next" follow pumps too.
+  Said in the pump window and in the side-balance card's "מה זה אומר?" when pumping is on.
+- **(owner, 4B / 6A)** The amount later: a soft "+ מ״ל" pill on the newest pump without an amount opens a window with an
+  empty field and the number pad; the amount shows grey, regular weight, after a "·" (Home, History). The edit form has an
+  optional "כמה נשאב?" field. Summary: a "שאיבה" row (times, ml when entered).
+- **(owner)** Three drawn icons (batch 9); each phone picks one in Settings (`prefs.pumpIcon`); right is the mirror, "both"
+  the two side by side (`Emo` variant `pair`).
+- Server: `validateEvent` refuses a pump detail outside the format; `parseFeeding` keeps `pump`; a settings save without
+  `pump` (a phone a version behind) keeps the stored value. An older phone shows a pump as a neutral "רישום". A family
+  server is updated by the `families` job after prod; until then a family's switch would not stick (off by default).
+- Found while building: the "+ מ״ל" pill's enlarged tap area (`::after`, inset -40px) covered the row's time and opened
+  the amount window instead of the edit form -> a small inset (-8px -4px) and the test taps the time.
+- Tests: `tests/pump.test.ts` (11), server and gas tests (F30), `e2e/pump.spec.ts` (5); visual QA views `pump-window`,
+  `pump-ml-window`, `pump-form` (the form scrolls at 700 and 560 with only the note below: accepted like `event-form`).
+  Reviewed (`change-reviewer`): no defect; added a Siri test after a pump and fixed two stale comments. Open for the owner:
+  should a babysitter see pump rows (the button is hidden; the last 48 hours' rows show, the server does not refuse a pump).

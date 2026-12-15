@@ -94,6 +94,15 @@ describe('log', () => {
     expect(log('pump', 'right', '2026-11-14 11:00', { end: '2026-11-14 11:20' })).toMatchObject({ ok: false, error: 'invalid_event' });
   });
 
+  it('(F30) Siri\'s next side counts a one-sided pump as the side emptied last; both sides change nothing', () => {
+    log('feed', 'left', '2026-11-14 11:40');
+    expect(ok(call({ action: 'next' })).speech).toBe('Next: right side');
+    log('pump', 'right', '2026-11-14 11:45');
+    expect(ok(call({ action: 'next' })).speech).toBe('Next: left side');
+    log('pump', 'both:150', '2026-11-14 11:50');
+    expect(ok(call({ action: 'next' })).speech).toBe('Next: left side');
+  });
+
   it('(F21) tummy time settings: off until set, a goal of 0-12 times a day, anything else refused', () => {
     expect(ok(call({ action: 'settings' })).settings!.tummy).toBeUndefined();
     expect(ok(call({ action: 'settings', set: { tummy: { on: true, goal: 6 } } })).settings!.tummy).toEqual({ on: true, goal: 6 });

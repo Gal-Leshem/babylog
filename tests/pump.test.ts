@@ -3,6 +3,8 @@ import { nextSide } from '../src/shared/domain';
 import { parsePump, pumpDay, pumpDetail, pumpedSide, pumpOn } from '../src/shared/pump';
 import { eventLabel, kindOf, kindVariant, setPumpIcon, KIND_ICON } from '../src/app/labels';
 import { iconOf } from '../src/app/icons';
+import { QUESTIONS } from '../src/app/questions';
+import { babyWords } from '../src/app/words';
 import { ev } from './helpers';
 
 // (owner, F30, 15 Dec 2026) pumping with a side: the detail, the next side, the labels and the drawings.
@@ -88,5 +90,15 @@ describe('labels and drawings', () => {
     setPumpIcon('🐸');
     expect(iconOf(KIND_ICON.pump_left)!.id).toBe('pump_a');
     setPumpIcon(undefined);
+  });
+});
+
+describe('the side-balance card', () => {
+  it('(owner) says the next-side rule for pumps only when pumping is on', () => {
+    const q = QUESTIONS.find((x) => x.id === 'sides')!;
+    const f = { breast: true, expressed: false, formula: false, expressedMl: 60, formulaMl: 90 };
+    const text = (pump: boolean) => q.about!(babyWords(undefined), { ...f, pump }).map((x) => x.text).join(' ');
+    expect(text(true)).toContain('שאיבה מצד אחד');
+    expect(text(false)).not.toContain('שאיבה');
   });
 });

@@ -120,6 +120,8 @@ Removing: drop the id from `families.json` (no more deploys), the owner deletes 
   with SIGPIPE once the `test` report (the logs of every browser part, about 100 KB) outgrew a pipe's buffer -> reports are
   read whole (`scripts/ship-lib.sh`, `tests/ship-lib.test.ts` with a 400 KB report); in a `pipefail` script never pipe into a
   reader that stops early (`grep -q`, `head`) where the exit code counts.
+- (F30) a new `feeding` field (`pump`) is dropped by a family server a version behind until the `families` job updates it
+  (the switch reverts, a pump log is refused) -> a new setting or event type ships off by default, and the changelog says so.
 
 ## Verify
 `tests/families.test.ts`, `tests/quota.test.ts`, the built `--family` bundle in `tests/gas.test.ts`, `e2e/families.spec.ts`.
