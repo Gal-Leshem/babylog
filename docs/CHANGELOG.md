@@ -1800,3 +1800,5 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
 - **(owner)** The quote marks around „הבא" read oddly in the right-to-left line and the first sentence left one word alone on
   a line: the note now shows the same tag as on the side button, and each sentence is its own paragraph with balanced lines
   (`text-wrap: balance`). Checked by the visual QA (`pump-window`, day, night, 700, 560: no findings) and the pump tests.
+- Shipped `38d5e3e`. The first `dev` run failed before any test: one part's browser install hit a 403 from the runner's
+  Microsoft apt repository ("Failed to install browser dependencies"); a re-run of the failed jobs passed (no code change).
