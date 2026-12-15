@@ -1,17 +1,14 @@
 {
   "job": "pages",
   "status": "success",
-  "sha": "9c4f5be",
+  "sha": "34e2483",
   "ref": "main",
-  "at": "2026-12-14T10:12:54.180Z",
-  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/49261678607",
+  "at": "2026-12-15T11:17:23.215Z",
+  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/49526836567",
   "logs": {
     "build-app": [
-      "rendering chunks...",
-      "computing gzip size...",
-      "dist/registerSW.js                                    0.13 kB",
       "dist/manifest.webmanifest                             0.46 kB",
-      "dist/index.html                                       1.77 kB │ gzip:   0.84 kB",
+      "dist/index.html                                       1.77 kB │ gzip:   0.85 kB",
       "dist/assets/tab_history-GUvoGIlc.webp                 3.29 kB",
       "dist/assets/tab_summary-CjdHAlK1.webp                 3.36 kB",
       "dist/assets/balloon-DVoocvL5.webp                     3.41 kB",
@@ -40,6 +37,7 @@
       "dist/assets/poop-DLUokcv6.webp                        4.38 kB",
       "dist/assets/tab_settings-nKhe2Bei.webp                4.40 kB",
       "dist/assets/bear-CUtomhBF.webp                        4.43 kB",
+      "dist/assets/pump_c-BqGhb7co.webp                      4.43 kB",
       "dist/assets/lemon-BRGVf_wv.webp                       4.45 kB",
       "dist/assets/blossom-CxhKaOAk.webp                     4.45 kB",
       "dist/assets/blueberries-CWfiQedE.webp                 4.47 kB",
@@ -49,6 +47,7 @@
       "dist/assets/tab_home-BCBj7PkL.webp                    4.54 kB",
       "dist/assets/siri-DxHS_P0b.webp                        4.63 kB",
       "dist/assets/parents-BQ4TlzsH.webp                     4.68 kB",
+      "dist/assets/pump_a-dTsrVlkK.webp                      4.75 kB",
       "dist/assets/idea-BRun6Gyc.webp                        4.75 kB",
       "dist/assets/unicorn-oZFWuJDF.webp                     4.75 kB",
       "dist/assets/hello-BwHcfQgF.webp                       4.77 kB",
@@ -62,6 +61,7 @@
       "dist/assets/nursing_left-DtOyRxl_.webp                5.30 kB",
       "dist/assets/[token].woff2    5.32 kB",
       "dist/assets/formula-_kgaBAWQ.webp                     5.34 kB",
+      "dist/assets/pump_b-CVml0w0v.webp                      5.36 kB",
       "dist/assets/[token].woff2    5.41 kB",
       "dist/assets/[token].woff2    5.45 kB",
       "dist/assets/[token].woff2    5.46 kB",
@@ -74,14 +74,14 @@
       "dist/assets/rubik-latin-500-normal-1os41rQk.woff2    19.03 kB",
       "dist/assets/rubik-latin-600-normal-7iWW07_k.woff2    19.06 kB",
       "dist/assets/rubik-latin-700-normal-D-tMm-eS.woff2    19.11 kB",
-      "dist/assets/index-gSen0Ut3.css                       68.12 kB │ gzip:  12.91 kB",
-      "dist/assets/index-BI4HmttC.js                       333.91 kB │ gzip: 103.54 kB",
+      "dist/assets/index-Cp9Kpo2B.css                       71.65 kB │ gzip:  13.40 kB",
+      "dist/assets/index-DlMPWAOa.js                       343.43 kB │ gzip: 106.08 kB",
       "",
-      "✓ built in 235ms",
+      "✓ built in 238ms",
       "",
       "PWA v2.0.0",
       "mode      generateSW",
-      "precache  72 entries (726.84 KiB)",
+      "precache  75 entries (753.79 KiB)",
       "files generated",
       "  dist/sw.js",
       "  dist/workbox-9c191d2f.js",
@@ -92,7 +92,7 @@
       "+ bash -c gh api -X POST \"repos/$GITHUB_REPOSITORY/pages\" -f \"source[branch]=gh-pages\" -f \"source[path]=/\" --silent && echo \"pages enabled\" || echo \"could not enable pages automatically\"",
       "gh: Resource not accessible by integration (HTTP 403)",
       "could not enable pages automatically",
-      "took 1s"
+      "took 0s"
     ],
     "install": [
       "+ npm ci",
@@ -127,15 +127,16 @@
     ],
     "publish": [
       "+ bash scripts/publish-pages.sh",
-      "published 9c4f5be to gh-pages",
-      "took 2s"
+      "published 34e2483 to gh-pages",
+      "took 3s"
     ],
     "verify": [
       "+ node scripts/verify-pages.mjs",
-      "attempt 1: serves 02d94ad, waiting for 9c4f5be",
-      "attempt 2: serves 02d94ad, waiting for 9c4f5be",
-      "site is live and serves 9c4f5be",
-      "took 20s"
+      "attempt 1: serves 9c4f5be, waiting for 34e2483",
+      "attempt 2: serves 9c4f5be, waiting for 34e2483",
+      "attempt 3: serves 9c4f5be, waiting for 34e2483",
+      "site is live and serves 34e2483",
+      "took 30s"
     ]
   }
 }
