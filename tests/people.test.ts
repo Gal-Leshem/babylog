@@ -387,6 +387,20 @@ describe('(F29 stage 2) the babysitter', () => {
     expect(f.sendOnly).toBe(true);
   });
 
+  it('(owner, F30) sees no pumps and cannot log one or turn an entry into one', () => {
+    ok(call({ action: 'log', id: 'p1', type: 'pump', detail: 'left:90', start: '2026-12-12 11:40', user: 'אמא', source: 'app' }));
+    ok(call({ action: 'log', id: 'd1', type: 'diaper', detail: 'wet', start: '2026-12-12 11:45', user: 'אמא', source: 'app' }));
+    const s = sitter();
+    const ids = (r: ApiOk) => (r.events ?? r.changes ?? []).map((e) => e.id).sort();
+    expect(ids(ok(call({ action: 'list', from: '2026-12-01', to: '2026-12-12' }, s.key)))).toEqual(['d1']);
+    expect(ids(ok(call({ action: 'sync', from: '2026-12-01', to: '2026-12-12', ops: [] }, s.key)))).toEqual(['d1']);
+    expect(logAs(s.key, { type: 'pump', detail: 'right' })).toMatchObject({ ok: false, error: 'forbidden' });
+    const mine = ok(logAs(s.key)).event!;
+    expect(call({ action: 'update', id: mine.id, patch: { type: 'pump', detail: 'right' } }, s.key)).toMatchObject({ ok: false, error: 'forbidden' });
+    const again = ok(call({ action: 'log', id: 'p1', type: 'pump', detail: 'left:90', start: '2026-12-12 11:40', user: 'אמא', source: 'app' }, s.key));
+    expect(again.event).toBeUndefined(); // a repeated id does not hand the pump back either
+  });
+
   it('sees only the last 48 hours (an open sleep however old)', () => {
     ok(call({ action: 'log', id: 'old', type: 'diaper', detail: 'wet', start: '2026-12-10 11:00', user: 'אמא', source: 'app' }));
     ok(call({ action: 'log', id: 'edge', type: 'diaper', detail: 'wet', start: '2026-12-10 12:30', user: 'אמא', source: 'app' }));

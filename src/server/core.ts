@@ -431,7 +431,7 @@ function asSitter(raw: Obj, action: string, actor: Actor, deps: Deps): ApiRespon
 }
 
 /**
- * (F29 stage 2) The answer without entries older than 48 hours (an open sleep stays: it is now; review: so does its deletion,
+ * (F29 stage 2) The answer without entries older than 48 hours, and (F30) without pumps (an open sleep stays: it is now; review: so does its deletion,
  * or the babysitter's phone would show it asleep for days). (security review) Every entry in the answer goes through it: the
  * lists, and the entry a repeated write answers with (`event`, also inside `results`: an id it was told or the latest sleep
  * could bring back anything), with the spoken text about it.
@@ -440,6 +440,7 @@ function sitterView(r: ApiResponse, now: number): ApiResponse {
   if (!r.ok) return r;
   const cutoff = now - SITTER_HISTORY_HOURS * 3_600_000;
   const recent = (e: BabyEvent): boolean => {
+    if (e.type === 'pump') return false; // (owner, F30, 15 Dec) a babysitter is not shown pumping at all
     if (e.type === 'sleep' && e.start && !e.end) return true;
     const ts = [e.start, e.end].filter(Boolean).map(parseLocal).filter((t) => !Number.isNaN(t));
     return (ts.length ? Math.max(...ts) : parseLocal(e.created)) >= cutoff;
@@ -456,6 +457,11 @@ function sitterView(r: ApiResponse, now: number): ApiResponse {
     ...(r.changes ? { changes: r.changes.filter(recent) } : {}),
     ...(r.results ? { results: r.results.map(one) } : {}),
   };
+}
+
+/** (owner, F30, 15 Dec) pumping is the mother's own: a babysitter neither logs a pump nor turns an entry into one. */
+function sitterNoPump(e: BabyEvent, deps: Deps): void {
+  if (deps.actor?.role === 'sitter' && e.type === 'pump') fail('forbidden', 'pumping is not for a babysitter');
 }
 
 /** (F29 stage 2, owner 12 Dec) A babysitter edits or deletes only its own entries, up to 6 hours after they were logged. */
@@ -795,6 +801,7 @@ function logEvent(o: Obj, deps: Deps, now: number): ApiResponse {
   const rawDetail = optString(o, 'detail', 64);
   const e = newEvent(o, type, rawDetail === '-' ? '' : rawDetail, optString(o, 'start', 16), optString(o, 'end', 16), now);
   validateEvent(e, now);
+  sitterNoPump(e, deps);
   checkMedicineKnown(e, store);
   const recent = store.recent(RECENT_ROWS);
 
@@ -1000,6 +1007,7 @@ function update(o: Obj, deps: Deps, now: number): ApiResponse {
   if (next.type === 'sleep' && !next.end) next.detail = ''; // a sleep open again has no wake-up, so nobody woke it
   if (deps.actor && next.type === 'sleep' && next.detail.startsWith(WOKE_PREFIX)) next.detail = wokeByActor(next.detail, base, deps.actor.name, store);
   validateEvent(next, now);
+  sitterNoPump(next, deps);
   if (next.type === 'medicine' && next.detail !== base.detail) checkMedicineKnown(next, store);
   if (next.type === 'sleep' && next.start && !next.end && !base.deleted) {
     const other = openSleep(store.recent(RECENT_ROWS).filter((e) => e.id !== id));
