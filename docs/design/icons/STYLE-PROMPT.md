@@ -75,6 +75,7 @@ circle: it needs contrast against it.
 | morning (gold to peach) | #ffd27a | #5b3a12 | wake |
 | medicines (yellow) | #f6e396 | #a07a0a | vitamin_d, medicine and every medicine choice (their own colours inside) |
 | tummy (teal) | #bfe8e2 | #2f8f84 | tummy and the tummy choices (their own colours inside) |
+| pumping (orchid, proposed 15 Dec; checked in the app before it is final) | #f4c4f4 | #9c3fa8 | pump |
 | other (slate / lilac) | #dbe2ea or #e6def7 | #55657a | note, tabs, Settings and the rest |
 The choices (fruits, flowers, animals) keep their natural cheerful colours; they only have to read on a yellow or teal
 circle.
@@ -264,3 +265,19 @@ digital thermometer).
    Must be told apart at a glance from: `welcome` (the swaddled baby, which stands in until this one is drawn), `bottle` and
    `formula` (keep any bottle small and secondary), `teddy`.
    Upload the chosen one as `carers.png` in `design/icons/inbox/<date>-batch8/` (section 9).
+
+**Batch 9: pumping** (owner, 15 Dec 2026: one icon)
+1. `pump` — "שאיבה": a parent logs that breast milk was pumped (by a pump or by hand) on the left, the right or both sides.
+   It is shown on Home's bottom-row button, in the pumping window's three choices, in the recent list, History, Summary and
+   the toast. Draw a small breast pump as an object, no body and no person: a soft funnel-shaped cup (flange) joined at an
+   angle to a small round collection bottle with a little milk in it, a kawaii face on the bottle, a tiny white drop at the
+   funnel's mouth. The funnel points to the viewer's LEFT: the app uses this drawing for the left side and mirrors it for
+   the right one (as `nursing_left` / `nursing_right`), and puts the drawing and its mirror side by side for "both".
+   Main colour: the pumping family (section 4: orchid, circle #f4c4f4, deep shade #9c3fa8); the milk off-white and opaque.
+   Must be told apart at a glance from: `bottle` and `formula` (the feeding bottle with a teat in the row above: here the
+   bottle is short and round, the funnel is the main shape, no teat), `nursing_left` (a person), `supplements` (the dropper)
+   and `pee` (a blue drop). Readable at 24 px by day and on the dark night circle; and read side by side with its mirror at
+   about 20 px each ("both").
+   Draw a sheet of three variations labelled a / b / c (a: the funnel large and the bottle small below it; b: a manual pump
+   with a small lever handle; c: a hands-free cup, a round dome with a drop, for the smallest sizes), so the owner chooses.
+   Upload the chosen one as `pump.png` in `design/icons/inbox/<date>-batch9/` (section 9).

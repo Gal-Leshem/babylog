@@ -329,6 +329,14 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   inside the natural flow is studied with use. A new icon (what is needed: to be specified). Summary: pumps per day, ml
   when entered. A permanent caregiver sees the button like a parent, a babysitter does not. Open: the research again
   with more sites opened by the owner (app stores, apps' and lactation sites), the ml flow, the icon brief, screenshots.
+  **Owner, 15 Dec (second round):** the rule is shown in the app (a line in the pumping window and in the side-balance
+  card's "מה זה אומר?"); one icon, `pump` (brief: `STYLE-PROMPT.md` batch 9): right is its mirror, "both" the two side
+  by side in the window, one icon with the words elsewhere. Research round 2 (15 Dec, search summaries mostly): no app
+  found that counts pumps in the next-side hint (Which Side?, FeedSide hint from nursing only); pump apps log left / right /
+  both and ml by a timer's stop or an edit form, none asks for ml later; open-source Newbee added "total only" because
+  per-side ml was a burden. Open question for the owner: the next side by the entries' TIME (the app's rule today; a pump
+  entered late with an earlier time stays in the past) or by the order entered; recommended: time, entry order only within
+  the same minute. The full research runs in a separate conversation (`docs/research/F30-pumping-research-prompt.md`).
 - **F31 The medicines window closes by itself (owner, 15 Dec 2026): proposal, waiting for the owner**: after two once-a-day
   supplements are marked, "סיום" is one tap too many. Proposed rule: after a mark (or "לרשום בכל זאת"), the window stays
   open only while another medicine, not marked in this window, is still owed now (`medicineToday().missing`: once a day not
@@ -336,6 +344,7 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   hold it open. On closing, the toast takes over the window's per-row lines: "היה לפני" / "בטל" for what was marked in the
   window, and "העברה לארכיון" after a course's last dose (the Home one-tap path already does both). Opened when nothing is
   owed: the first tap closes it. "סיום" stays for opening just to look.
+  **Owner, 15 Dec 2026: accepted** as proposed; after several marks the toast's "בטל" and "היה לפני" act on all of them.
 - **F16 Questions instead of insight cards (owner: liked)**: every insight is a question with a short answer, grouped by topic
   (feeding, sleep, diapers, general, visit); each parent picks the questions that interest them ("בחירת שאלות", "לא להציג
   יותר"), and a "הציעו שאלה" link sends a suggestion through the feedback. Mockups shown (owner liked the design).

@@ -91,6 +91,7 @@ here; the screen shows it through `Emo` either way, so the drawing replaces it b
 |---|---|---|---|---|
 | supplements | 💊 (the capsule stands in) | "תוספים ותרופות", the category (owner, 13 Dec: supplements, not illness; a dropper; brief in `STYLE-PROMPT.md` batch 7) | Settings row, Summary and visit report heading, install's vitamin D section (`Emo` variant `supplements`) | in app |
 | carers | 👶 (`welcome`, the swaddled baby, without the file) | "מטפלים ובייביסיטר", the caregivers' heading (owner, 14 Dec: replaces "בני המשפחה" and the parents' picture; brief in `STYLE-PROMPT.md` batch 8) | Settings > אני והמשפחה (`Emo` variant `carers`) | in app |
+| pump | 🍼 (the plain bottle, `expressed`, stands in) | "שאיבה", left / right (mirrored) / both (the two side by side) (owner, 15 Dec: one icon; brief in `STYLE-PROMPT.md` batch 9) | Home bottom row, the pumping window, recent list, History, Summary, toast (`Emo` variant `pump`) | todo |
 
 Batch 8, drawn 14 Dec (`docs/design/icons/batch8/`, sheets in `sheets/`): sheet 1 offered a stroller, a changing bag and a
 grown-up's hand holding a baby's; measured in the heading at its real size (about 22 px), the hand blurred into one shape
