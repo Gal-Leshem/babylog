@@ -306,6 +306,19 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   names and the like: read-only for them); proposed with it, waiting for the owner: a caregiver's Settings list has no
   "האכלה", "פעילות" or "תרופות" (it still logs doses from Home).
   **Owner, 12 Dec 2026: approved** (the wording and the caregiver's shorter Settings list). The final spec: `docs/F29_SPEC.md`.
+- **F30 Pumping with a side (owner, feedback #20, 14 Dec 2026): proposal, waiting for the owner's decisions**: reopens F23
+  (dropped 4 Dec) and F18's "pumping: out of scope". The owner's idea: one "שאיבה" button opens a side picker like the
+  medicines window, no confirm button (a side logs it with the usual toast); the side pumped moves the "הנקה הבאה" tag too, to
+  keep the breasts balanced; ml later, from the edit form (a pump is marked at its start). Research (14 Dec): trackers log
+  pumping as its own type with left / right / both, optional timer, ml per side or total, a stash in paid tiers; none found
+  that moves the nursing side hint (BabyBuddy: start, end, amount, no side); MoH: pump at least 8 a day when apart, switch
+  breast when the flow slows; no source on balancing sides. Fit: type `pump`, detail `left` / `right` / `both` (later
+  `:ml`), off by default; outside `feedGroups` (never a feeding), the feed tile and the next-feed estimate; only `nextSide`
+  changes (Siri `next` follows); a pump press already ends a nursing side's measured length (`sideLengths`: any entry is a
+  boundary). Proposed questions to the owner: sides offered (right / left / both); "both" leaves the next side alone; a
+  pump on the side just nursed (finishing it) changes nothing by itself (the rule gives the same answer); where the button
+  goes on Home (560 high); the setting; the icon (a new drawing); a count in Summary; medicines without confirm is already
+  so except when the parents' limits warn (the window stays open for several).
 - **F16 Questions instead of insight cards (owner: liked)**: every insight is a question with a short answer, grouped by topic
   (feeding, sleep, diapers, general, visit); each parent picks the questions that interest them ("בחירת שאלות", "לא להציג
   יותר"), and a "הציעו שאלה" link sends a suggestion through the feedback. Mockups shown (owner liked the design).
