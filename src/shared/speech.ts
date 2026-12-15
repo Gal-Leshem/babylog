@@ -42,6 +42,9 @@ export function speechForLogged(e: BabyEvent, all: readonly BabyEvent[]): string
     // (F21) not offered by Siri; a sentence all the same
     case 'activity':
       return `Tummy time logged, ${t}`;
+    // (F30) not offered by Siri either
+    case 'pump':
+      return `Pumping logged, ${t}`;
   }
 }
 
@@ -133,6 +136,8 @@ export function voiceHe(sex: 'boy' | 'girl' | undefined): Voice {
           return e.start ? `${fellAsleep} ב-${t}` : `${wokeUp}. אורך השינה לא ידוע`;
         case 'activity':
           return `נרשם זמן בטן, ${t}`;
+        case 'pump':
+          return `נרשמה שאיבה, ${t}`;
       }
     },
     vitaminAgain: (first) => `ויטמין די נרשם שוב. כבר ניתן היום ב-${at(first)}`,

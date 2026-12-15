@@ -40,6 +40,8 @@ export interface Prefs {
   declined?: Partial<Record<'expressed' | 'formula', number>>;
   /** (owner, F21) the icon for tummy time on this phone (one of TUMMY_ICONS); missing = the seal */
   tummyIcon?: string;
+  /** (owner, F30) the drawing for pumping on this phone (one of PUMP_ICONS); missing = a */
+  pumpIcon?: string;
   /** (owner, F24 stage 2) the timeline's layers this parent has on; missing = sleep and feeds */
   timelineLayers?: Layer[];
   /** (owner, F26) light motion on this phone; missing = on. The phone's own Reduce Motion turns it off as well. */

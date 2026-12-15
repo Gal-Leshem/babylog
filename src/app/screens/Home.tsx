@@ -7,7 +7,8 @@ import { localDate, parseLocal } from '../../shared/tz';
 import type { BabyEvent } from '../../shared/types';
 import { archiveMedicine, logBottle, logMedicine, quickLog, toggleSleep } from '../actions';
 import { KIND_ICON, KIND_LABEL, type Kind, type Tone, eventIcon, eventLabel, kindOf, kindVariant, kindOfBottle, monthDayText, timeOf, toneOf } from '../labels';
-import { useEngine, useNow, useOlderDoses, withOlderDoses } from '../state';
+import { engine, useEngine, useNow, useOlderDoses, withOlderDoses } from '../state';
+import { parsePump, pumpOn } from '../../shared/pump';
 import { ConfirmDose } from './ConfirmDose';
 import { tummyDots } from './TummyWindow';
 import { overlay } from '../overlay';
@@ -38,6 +39,8 @@ interface RecentRow {
   /** (F24) the colour family of the circle behind the icon, by day */
   tone: Tone;
   label: string;
+  /** (owner, F30) a pump's amount, shown quieter beside its label (6A) */
+  ml?: number | undefined;
   /** who marked this moment (feedback #4: a wake-up can be marked by the other parent) */
   who: string;
 }
@@ -53,6 +56,9 @@ function recentRows(events: readonly BabyEvent[], meds: readonly Medicine[], w: 
     if (e.type === 'sleep') {
       if (e.start) rows.push({ key: `${e.id}:s`, e, at: e.start, icon: '🌙', tone: 'sleep', label: w.fellAsleep, who: e.user });
       if (e.end) rows.push({ key: `${e.id}:e`, e, at: e.end, icon: '☀️', tone: 'wake', label: w.wokeUp, who: wokeBy(e), v: 'wake' });
+    } else if (e.type === 'pump') {
+      const p = parsePump(e.detail);
+      rows.push({ key: e.id, e, at: e.start, icon: eventIcon(e, meds), v: kindVariant(kindOf(e)), tone: 'pump', label: KIND_LABEL[kindOf(e)], ml: p?.ml ?? undefined, who: e.user });
     } else rows.push({ key: e.id, e, at: e.start, icon: eventIcon(e, meds), v: kindVariant(kindOf(e)), tone: toneOf(kindOf(e)), label: eventLabel(e, meds), who: e.user });
   }
   return rows.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0)).slice(0, RECENT_ROWS);
@@ -89,7 +95,7 @@ function medsTile(meds: readonly Medicine[], events: readonly BabyEvent[], now: 
   };
 }
 
-export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onOpenTummy, onFixWake }: { onEdit: (e: BabyEvent, focus?: 'start' | 'end') => void; onAddLate: () => void; onOpenMeds: () => void; onOpenBottle: () => void; onOpenTummy: () => void; onFixWake: (sleep: BabyEvent) => void }) {
+export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onOpenTummy, onOpenPump, onAddPumpMl, onFixWake }: { onEdit: (e: BabyEvent, focus?: 'start' | 'end') => void; onAddLate: () => void; onOpenMeds: () => void; onOpenBottle: () => void; onOpenTummy: () => void; onOpenPump: () => void; onAddPumpMl: (e: BabyEvent) => void; onFixWake: (sleep: BabyEvent) => void }) {
   const { events, settings, arrived } = useEngine();
   const now = useNow(15_000);
   // After a tap the same button rests for 1.5 s (a double tap must not log twice); the others only for a moment, so
@@ -126,6 +132,11 @@ export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onOpenTummy,
     else if (filled > m.dots) m.pop = filled - 1;
     m.dots = filled;
   }
+  // (owner, F30) pumping, while the family has it on; a babysitter does not see it (a permanent caregiver does)
+  const pump = pumpOn(settings) && engine.getConfig()?.role !== 'sitter';
+  // the "+ מ״ל" waits on the newest pump only, until its amount is added (no reminder, nothing else)
+  const lastPump = pump ? [...events].filter((e) => e.type === 'pump' && !e.deleted && e.start).sort((a, b) => (a.start < b.start ? 1 : a.start > b.start ? -1 : 0))[0] : undefined;
+  const askMl = lastPump && parsePump(lastPump.detail)?.ml === null ? lastPump.id : null;
   const feeding = feedingOf(settings);
   const bottleKinds = bottleKindsOn(feeding);
   // (F18) the feed tile shows the last feeding of any kind; the next side comes from nursing only
@@ -379,8 +390,19 @@ export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onOpenTummy,
             <span class="lbl">{asleep ? w.wokeUp : w.fellAsleep}</span>
           </button>
         </div>
-        {(meds.length > 0 || tday) && (
-          <div class={`row1 ${meds.length > 0 && tday ? 'two' : ''}`}>
+        {(meds.length > 0 || tday || pump) && (
+          // (owner, F30) RTL: pumping on the right, the medicines in the middle, tummy time on the left
+          <div class={`row1 ${['', '', 'two', 'three'][[pump, meds.length > 0, tday].filter(Boolean).length]}`}>
+            {pump && (
+              <button type="button" class="big t-pump" data-testid="open-pump" onClick={onOpenPump}>
+                <span class="inner">
+                  <span class="ico">
+                    <Emo s={KIND_ICON.pump_left} />
+                  </span>
+                  <span class="lbl">שאיבה</span>
+                </span>
+              </button>
+            )}
             {meds.length > 0 && medsButton(meds)}
             {tday && (
               <button type="button" class="big t-tummy" data-testid="open-tummy" onClick={onOpenTummy}>
@@ -417,7 +439,7 @@ export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onOpenTummy,
             היום {settings.babyName} {settings.babySex === 'girl' ? 'בת' : 'בן'} {monthDay}
           </li>
         )}
-        {recent.map(({ key, e, at, icon, v, tone, label, who }) => (
+        {recent.map(({ key, e, at, icon, v, tone, label, ml, who }) => (
           <li key={key}>
             <button type="button" class={`rrow ${isNew(e.id) ? 'new' : seen.current.added.has(key) ? 'in' : ''}`} data-testid="recent-row" onClick={() => onEdit(e, key.endsWith(':e') ? 'end' : key.endsWith(':s') ? 'start' : undefined)}>
               <span class="ri emo">
@@ -425,7 +447,30 @@ export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onOpenTummy,
                   <Emo s={icon} v={v} />
                 </span>
               </span>
-              <span class="rl">{label}</span>
+              {e.type === 'pump' ? (
+                <span class="rl pumprl">
+                  <span class="rlt">{label}</span>
+                  {/* (owner, F30, 6A) the amount quieter: grey, regular weight */}
+                  {ml !== undefined && <span class="mlv" data-testid="pump-ml">· {ml} מ״ל</span>}
+                  {/* (owner, F30, 4B) a soft "+ מ״ל" on the newest pump until its amount is added; a span: the row is a button */}
+                  {key === askMl && (
+                    <span
+                      class="addml"
+                      role="button"
+                      tabIndex={0}
+                      data-testid="add-ml"
+                      onClick={(ev) => {
+                        ev.stopPropagation();
+                        onAddPumpMl(e);
+                      }}
+                    >
+                      + מ״ל
+                    </span>
+                  )}
+                </span>
+              ) : (
+                <span class="rl">{label}</span>
+              )}
               <span class="rt">{timeOf(at)}</span>
               <span class="rm">
                 {who}

@@ -61,6 +61,8 @@ export interface Feeding {
    */
   expressedMeasure?: boolean;
   formulaMeasure?: boolean;
+  /** (owner, F30) the "שאיבה" button on Home; missing = off (`pumpOn`) */
+  pump?: boolean;
 }
 
 /** Families set up before bottles: breastfeeding only (nothing changes for them). */

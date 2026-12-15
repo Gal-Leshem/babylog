@@ -11,6 +11,7 @@ import { Settings, openSettingsCat, restoreSettingsCat } from './screens/Setting
 import { MedsWindow } from './screens/MedsWindow';
 import { BottleWindow } from './screens/BottleWindow';
 import { TummyWindow } from './screens/TummyWindow';
+import { PumpMlWindow, PumpWindow } from './screens/PumpWindow';
 import { Summary } from './screens/Summary';
 import { isNight } from './theme';
 import { type Nav, followTheme, takeNav } from './statusbar';
@@ -418,6 +419,17 @@ export function App() {
     if (open) hideToast();
     setTummyState(open);
   };
+  // (owner, F30) the pumping window, and the amount of one pump ("+ מ״ל" on its row)
+  const [pumpOpen, setPumpState] = useState(false);
+  const setPumpOpen = (open: boolean) => {
+    if (open) hideToast();
+    setPumpState(open);
+  };
+  const [pumpMl, setPumpMlState] = useState<BabyEvent | null>(null);
+  const setPumpMl = (e: BabyEvent | null) => {
+    if (e) hideToast();
+    setPumpMlState(e);
+  };
   const setMedsOpen = (open: boolean) => {
     if (open) hideToast();
     setMedsState(open);
@@ -463,7 +475,7 @@ export function App() {
       <Banner />
       {/* One scroll container per tab (no shared scroll offset). Home is a fixed screen: nothing on it can be dragged out of place. */}
       <main class={`main ${tab === 'home' ? 'fixed' : ''}`} key={`${tab}-${n}`}>
-        {tab === 'home' && <Home onEdit={(event, focus) => mayEdit(event) && setForm({ mode: 'edit', event, focus })} onAddLate={() => setForm({ mode: 'add' })} onOpenMeds={() => (count('meds.window'), setMedsOpen(true))} onOpenBottle={() => (count('bottle.window'), setBottleOpen(true))} onOpenTummy={() => (count('tummy.window'), setTummyOpen(true))} onFixWake={(event) => (count('sleep.forgotWake'), mayEdit(event) && setForm({ mode: 'edit', event, focus: 'end', wake: true }))} />}
+        {tab === 'home' && <Home onEdit={(event, focus) => mayEdit(event) && setForm({ mode: 'edit', event, focus })} onAddLate={() => setForm({ mode: 'add' })} onOpenMeds={() => (count('meds.window'), setMedsOpen(true))} onOpenBottle={() => (count('bottle.window'), setBottleOpen(true))} onOpenTummy={() => (count('tummy.window'), setTummyOpen(true))} onOpenPump={() => (count('pump.window'), setPumpOpen(true))} onAddPumpMl={(event) => mayEdit(event) && setPumpMl(event)} onFixWake={(event) => (count('sleep.forgotWake'), mayEdit(event) && setForm({ mode: 'edit', event, focus: 'end', wake: true }))} />}
         {tab === 'history' && <History onEdit={(event) => mayEdit(event) && setForm({ mode: 'edit', event, focus: historyFocus(event) })} />}
         {tab === 'summary' && !sitter && <Summary />}
         {tab === 'settings' && <Settings />}
@@ -482,6 +494,8 @@ export function App() {
       {medsOpen && <MedsWindow onClose={() => setMedsOpen(false)} />}
       {bottleOpen && <BottleWindow onClose={() => setBottleOpen(false)} />}
       {tummyOpen && <TummyWindow onClose={() => setTummyOpen(false)} />}
+      {pumpOpen && <PumpWindow onClose={() => setPumpOpen(false)} />}
+      {pumpMl && <PumpMlWindow event={pumpMl} onClose={() => setPumpMl(null)} />}
       {form && <EventForm mode={form.mode} event={form.event} focus={form.focus} wake={form.wake} onClose={() => setForm(null)} />}
     </>
   );

@@ -4,5 +4,11 @@
     "kind": "window scrolls",
     "where": "event-form",
     "why": "(owner left 560 high to the QA's recommendation, 13 Dec) at 560 high only the optional note is below the fold; the save, cancel and delete buttons stay in view and the window scrolls. Fitting it would need smaller buttons"
+  },
+  {
+    "view": "pump-form",
+    "kind": "window scrolls",
+    "where": "pump-form",
+    "why": "(F30, same as event-form; the owner left 560 high to the QA, 15 Dec) a pump in the edit form adds the optional amount field, so at 700 and 560 high only the optional note is below the fold; save, cancel and delete stay in view and the window scrolls"
   }
 ]

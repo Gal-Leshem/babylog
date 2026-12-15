@@ -5,8 +5,9 @@ import { type BabyEvent, type EventCore, coreOf, previousOf } from '../../shared
 import { deleteEvent, deleteWake } from '../actions';
 import { VITAMIN_D_ID } from '../../shared/medicines';
 import { TUMMY_MINUTES, activityDetail, minutesText, parseActivity, tummyOf } from '../../shared/activity';
-import { KINDS, KIND_ICON, KIND_LABEL, type Kind, kindVariant, bottleAmountText, bottleKindOf, dayName, errorText, eventLabel, fromKind, kindOf, kindOfBottle, nowLocal, timeOf } from '../labels';
-import { BOTTLE_MAX_ML, BOTTLE_STEP_ML, bottleDetail, bottleKindsOn, defaultMl, feedingOf, measures, parseBottle } from '../../shared/bottle';
+import { KINDS, KIND_ICON, KIND_LABEL, type Kind, kindVariant, bottleAmountText, bottleKindOf, dayName, errorText, eventLabel, fromKind, kindOf, kindOfBottle, nowLocal, pumpSideOf, timeOf } from '../labels';
+import { parsePump, pumpDetail, pumpOn } from '../../shared/pump';
+import { BOTTLE_MAX_ML, BOTTLE_MIN_ML, BOTTLE_STEP_ML, bottleDetail, bottleKindsOn, defaultMl, feedingOf, measures, parseBottle } from '../../shared/bottle';
 import { amountStepper, measureChoice } from './Amount';
 import { count, engine, showToast, useEngine } from '../state';
 import { DateField } from './DateField';
@@ -65,6 +66,9 @@ export function EventForm({ mode, event, focus, wake, onClose }: Props) {
   // (owner, F21) tummy time: about how many minutes; a new one has none chosen until a chip is tapped
   const wasTummy = event?.type === 'activity' ? parseActivity(event.detail) : null;
   const [mins, setMins] = useState<number | null>(wasTummy?.minutes ?? null);
+  // (owner, F30) a pump's amount: optional, an empty field (no number suggested)
+  const wasPump = event?.type === 'pump' ? parsePump(event.detail) : null;
+  const [pumpMl, setPumpMl] = useState(wasPump?.ml ? String(wasPump.ml) : '');
   const setSel = (next: string) => {
     const b = bottleKindOf(next as Kind);
     // every bottle starts from the default of its kind (the entry's own amount when it is that kind already)
@@ -108,6 +112,7 @@ export function EventForm({ mode, event, focus, wake, onClose }: Props) {
   const offered = (k: Kind) => {
     if (k === 'feed_left' || k === 'feed_right') return feeding.breast || event?.type === 'feed';
     if (k === 'tummy') return tummyOf(settings).on || event?.type === 'activity';
+    if (pumpSideOf(k)) return pumpOn(settings) || event?.type === 'pump';
     const b = bottleKindOf(k);
     return b ? feeding[b] : true;
   };
@@ -193,11 +198,15 @@ export function EventForm({ mode, event, focus, wake, onClose }: Props) {
       }
     }
     if (kind === 'tummy' && mins === null) return setError('כמה זמן היה, בערך?');
+    const side = pumpSideOf(kind);
+    const ml = pumpMl.trim() === '' ? null : Number(pumpMl.trim());
+    if (side && ml !== null && !(Number.isInteger(ml) && ml >= BOTTLE_MIN_ML && ml <= BOTTLE_MAX_ML)) return setError(`כמות בין ${BOTTLE_MIN_ML} ל-${BOTTLE_MAX_ML} מ״ל`);
+    const pump = side ? { side, ml } : null;
     const { type, detail: kindDetail } = fromKind(kind);
     const bk = bottleKindOf(kind);
     const bottle = bk ? (measured ? { kind: bk, given, left: Math.min(left, given) } : { kind: bk, given: null, left: 0 }) : null;
     const tummy = kind === 'tummy' && mins !== null ? { id: 'tummy' as const, minutes: mins } : null;
-    const detail = kind === 'medicine' ? medId! : bottle ? bottleDetail(bottle) : tummy ? activityDetail(tummy) : kindDetail;
+    const detail = kind === 'medicine' ? medId! : bottle ? bottleDetail(bottle) : tummy ? activityDetail(tummy) : pump ? pumpDetail(pump) : kindDetail;
     const label =
       medId !== null
         ? (settings.medicines.find((m) => m.id === medId)?.name ?? KIND_LABEL[kind])
@@ -207,7 +216,9 @@ export function EventForm({ mode, event, focus, wake, onClose }: Props) {
             : `${KIND_LABEL[kind]} · ${bottleAmountText(bottle)}`
           : tummy
             ? `${KIND_LABEL[kind]} · ${minutesText(tummy.minutes)}`
-            : KIND_LABEL[kind];
+            : pump?.ml
+              ? `${KIND_LABEL[kind]} · ${pump.ml} מ״ל`
+              : KIND_LABEL[kind];
     const me = engine.getConfig()?.me ?? '?';
     // (feedback #4) a sleep's detail is who marked its wake-up: closing an open sleep here names this parent when it is the other
     // one; any other edit of a sleep leaves the detail out, so the server keeps what it has (also a server or phone a version behind)
@@ -288,6 +299,28 @@ export function EventForm({ mode, event, focus, wake, onClose }: Props) {
                   {minutesText(m)}
                 </button>
               ))}
+            </div>
+          </>
+        )}
+
+        {pumpSideOf(kind) && (
+          <>
+            <label class="fl" for="form-pump-ml">
+              כמה נשאב? (לא חובה)
+            </label>
+            <div class="mlfield form">
+              <input
+                id="form-pump-ml"
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                maxLength={3}
+                placeholder="כמות"
+                data-testid="form-pump-ml"
+                value={pumpMl}
+                onInput={(e) => setPumpMl((e.target as HTMLInputElement).value.replace(/\D/g, ''))}
+              />
+              <span>מ״ל</span>
             </div>
           </>
         )}

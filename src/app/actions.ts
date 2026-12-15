@@ -5,7 +5,8 @@ import type { ApiRequest } from '../shared/protocol';
 import { openSleep } from '../shared/domain';
 import { formatLocal, parseLocal } from '../shared/tz';
 import type { BabyEvent } from '../shared/types';
-import { KIND_LABEL, errorText, fromKind, hm, kindOf, kindOfBottle, nowLocal, timeOf, type Kind } from './labels';
+import { KIND_LABEL, errorText, fromKind, hm, kindOf, kindOfBottle, nowLocal, pumpKind, timeOf, type Kind } from './labels';
+import { type PumpSide, parsePump, pumpDetail } from '../shared/pump';
 import { type Suggest, type Toast, count, currentToast, declineDefault, engine, getPrefs as prefs, isToastGone, showToast, updateToast } from './state';
 import { doubleOf, doubleText, keptText } from './double';
 import { babyWords } from './words';
@@ -230,6 +231,37 @@ export function logTummy(minutes: number): void {
   const mv = earlierFor(id, 'start', start, text);
   showToast({ text: text(start), earlier: mv.earlier, undo: () => (mv.unmove(), undoOp(res.opId, { action: 'delete', id })) }, TAP_TOAST_MS);
   watchDouble(id);
+}
+
+/**
+ * (owner, F30) A pump, logged at its start from the pumping window: one tap on a side logs it now, with the toast's
+ * "היה לפני" and "בטל" like every one-tap log. Its amount comes later ("+ מ״ל" on its row, `setPumpMl`).
+ */
+export function logPump(side: PumpSide): void {
+  const start = nowLocal();
+  const id = uid();
+  const res = engine.dispatch({ action: 'log', id, type: 'pump', detail: pumpDetail({ side, ml: null }), start, user: me(), source: 'app' });
+  if (!res.ok) return fail(res.error, res.detail);
+  count('log.pump');
+  const label = KIND_LABEL[pumpKind(side)];
+  const offline = engine.getState().status === 'offline';
+  const text = (t: string) => savedText(label, timeOf(t), offline);
+  const mv = earlierFor(id, 'start', start, text);
+  showToast({ text: text(start), earlier: mv.earlier, undo: () => (mv.unmove(), undoOp(res.opId, { action: 'delete', id })) }, TAP_TOAST_MS);
+  watchDouble(id);
+}
+
+/** (owner, F30) The amount of a pump, added after it ("+ מ״ל" on its row): the toast says so and offers "בטל" only. */
+export function setPumpMl(e: BabyEvent, ml: number): void {
+  const p = parsePump(e.detail);
+  if (!p) return;
+  const detail = pumpDetail({ side: p.side, ml });
+  const res = engine.dispatch({ action: 'update', id: e.id, patch: { detail } });
+  if (!res.ok) return fail(res.error, res.detail);
+  count('pump.ml');
+  const offline = engine.getState().status === 'offline';
+  const text = `${offline ? 'ממתין לסנכרון' : 'נשמר'}: ${KIND_LABEL[pumpKind(p.side)]} · ${ml} מ״ל`;
+  showToast({ text, undo: () => undoOp(res.opId, { action: 'update', id: e.id, patch: { detail: e.detail } }) }, TAP_TOAST_MS);
 }
 
 /** The sleep button: falls asleep or wakes up depending on the current state. */

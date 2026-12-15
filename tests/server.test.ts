@@ -73,6 +73,11 @@ describe('log', () => {
     ['activity', 'tummy:61'],
     ['activity', 'tummy:-1'],
     ['activity', 'crawl:3'],
+    // (F30) a pump: its side, and an amount of 5-500 ml or none
+    ['pump', ''],
+    ['pump', 'middle'],
+    ['pump', 'left:4'],
+    ['pump', 'both:501'],
   ])('rejects invalid type/detail %s/%s', (type, detail) => {
     expect(log(type, detail, '2026-11-14 12:00')).toMatchObject({ ok: false, error: 'invalid_event' });
   });
@@ -81,6 +86,12 @@ describe('log', () => {
     expect(log('activity', 'tummy:3', '2026-11-14 11:50').ok).toBe(true);
     expect(log('activity', 'tummy:0', '2026-11-14 11:55').ok).toBe(true);
     expect(log('activity', 'tummy:2', '2026-11-14 11:00', { end: '2026-11-14 11:02' })).toMatchObject({ ok: false, error: 'invalid_event' });
+  });
+
+  it('(F30) logs a pump with its side, its amount added later; never with an end', () => {
+    expect(log('pump', 'left', '2026-11-14 11:50').ok).toBe(true);
+    expect(log('pump', 'both:240', '2026-11-14 11:52').ok).toBe(true);
+    expect(log('pump', 'right', '2026-11-14 11:00', { end: '2026-11-14 11:20' })).toMatchObject({ ok: false, error: 'invalid_event' });
   });
 
   it('(F21) tummy time settings: off until set, a goal of 0-12 times a day, anything else refused', () => {
@@ -935,6 +946,14 @@ describe('bottles (F18, owner)', () => {
     // an older phone changes the default amount and sends no choice: the stored choices stay
     expect(ok(call({ action: 'settings', set: { feeding: { ...f, formulaMl: 150 } } })).settings!.feeding).toEqual({ ...f, formulaMl: 150, formulaMeasure: false, expressedMeasure: true });
     expect(call({ action: 'settings', set: { feeding: { ...f, formulaMeasure: 'no' } } })).toMatchObject({ ok: false, error: 'bad_request' });
+  });
+
+  it('(F30) pumping on or off is part of the feeding settings; a phone a version behind (none sent) keeps it', () => {
+    const f = { breast: true, expressed: false, formula: false, expressedMl: 60, formulaMl: 90 };
+    expect(ok(call({ action: 'settings', set: { feeding: { ...f, pump: true } } })).settings!.feeding).toEqual({ ...f, pump: true });
+    expect(ok(call({ action: 'settings', set: { feeding: { ...f, expressedMl: 70 } } })).settings!.feeding).toEqual({ ...f, expressedMl: 70, pump: true });
+    expect(ok(call({ action: 'settings', set: { feeding: { ...f, pump: false } } })).settings!.feeding).toEqual({ ...f, pump: false });
+    expect(call({ action: 'settings', set: { feeding: { ...f, pump: 'yes' } } })).toMatchObject({ ok: false, error: 'bad_request' });
   });
 });
 

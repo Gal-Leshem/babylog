@@ -25,6 +25,10 @@ const VIEWS: [string, (page: Page) => Promise<unknown>][] = [
   ['meds-window', (p) => p.getByTestId('btn-meds').click()],
   ['bottle-window', (p) => p.getByTestId('btn-bottle').click()],
   ['tummy-window', (p) => p.getByTestId('open-tummy').click()],
+  // (F30) pumping: the side window, the amount ("+ מ״ל" on the newest pump), and a pump in the edit form
+  ['pump-window', (p) => p.getByTestId('open-pump').click()],
+  ['pump-ml-window', (p) => p.getByTestId('add-ml').click()],
+  ['pump-form', async (p) => { await p.getByTestId('recent-row').filter({ has: p.getByTestId('add-ml') }).locator('.rt').click(); await p.getByTestId('note').waitFor(); }],
   ['event-form', async (p) => { await p.getByTestId('recent-row').first().click(); await p.getByTestId('note').waitFor(); }],
   ['history', (p) => p.getByTestId('tab-history').click()],
   ['summary-day', async (p) => { await p.getByTestId('tab-summary').click(); await p.getByTestId('view-day').click(); }],
@@ -90,7 +94,7 @@ test('visual QA', async ({ page, request }) => {
     set: {
       tummy: { on: true, goal: 3 },
       babyBirth: '2026-10-01',
-      feeding: { breast: true, expressed: true, formula: true, expressedMl: 60, formulaMl: 90 }, medicines: [{ id: 'm1', name: 'ברזל', schedule: 'daily' }, { id: 'm2', name: 'ויטמין D', schedule: 'daily' }] },
+      feeding: { breast: true, expressed: true, formula: true, expressedMl: 60, formulaMl: 90, pump: true }, medicines: [{ id: 'm1', name: 'ברזל', schedule: 'daily' }, { id: 'm2', name: 'ויטמין D', schedule: 'daily' }] },
   });
   await seed(request, [
     { type: 'feed', detail: 'left', start: nowLocal(-30), end: nowLocal(-15) },
@@ -103,6 +107,8 @@ test('visual QA', async ({ page, request }) => {
     { type: 'sleep', start: nowLocal(-1700), end: nowLocal(-1500) },
     { type: 'medicine', detail: 'm1', start: nowLocal(-120) },
     { type: 'activity', detail: 'tummy:5', start: nowLocal(-90) },
+    { type: 'pump', detail: 'right', start: nowLocal(-60) },
+    { type: 'pump', detail: 'both:180', start: nowLocal(-500) },
     { type: 'feed', detail: 'left', start: nowLocal(-1600), end: nowLocal(-1590), note: 'הערה קצרה' },
   ]);
   await install(page);

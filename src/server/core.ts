@@ -10,6 +10,7 @@ import { QUESTION_STATES, type QuestionStateName, USAGE_LABELS, USAGE_MAX_DAYS, 
 import { addDays, dayStart, formatLocal, isDateString, parseLocal } from '../shared/tz';
 import { BOTTLE_MAX_ML, BOTTLE_MIN_ML, type Feeding, parseBottle } from '../shared/bottle';
 import { TUMMY_GOAL_MAX, parseActivity } from '../shared/activity';
+import { parsePump } from '../shared/pump';
 import {
   type BabyEvent,
   DEFAULT_SETTINGS,
@@ -172,6 +173,7 @@ export function validateEvent(e: BabyEvent, now: number): void {
   if (e.type === 'medicine' && (e.detail === '' || e.detail.length > 64)) fail('invalid_event', 'medicine needs the id of a medicine');
   if (e.type === 'bottle' && !parseBottle(e.detail)) fail('invalid_event', 'bottle needs its kind and amounts');
   if (e.type === 'activity' && !parseActivity(e.detail)) fail('invalid_event', 'activity needs its kind and minutes');
+  if (e.type === 'pump' && !parsePump(e.detail)) fail('invalid_event', 'pump needs its side and amount');
   if (e.note.length > 200) fail('invalid_event', 'note too long');
   if (e.user.length === 0 || e.user.length > 20) fail('invalid_event', 'user must be 1-20 characters');
 
@@ -278,7 +280,7 @@ function parseFeeding(raw: unknown): Feeding {
   }
   if (!raw.breast && !raw.expressed && !raw.formula) fail('bad_request', 'feeding needs at least one kind');
   // (F22) whether each bottle kind is measured: optional (a phone a version behind sends none; saveSettings keeps the stored ones)
-  for (const k of ['expressedMeasure', 'formulaMeasure'] as const) if (raw[k] !== undefined && typeof raw[k] !== 'boolean') fail('bad_request', `feeding.${k} must be true or false`);
+  for (const k of ['expressedMeasure', 'formulaMeasure', 'pump'] as const) if (raw[k] !== undefined && typeof raw[k] !== 'boolean') fail('bad_request', `feeding.${k} must be true or false`);
   return {
     breast: raw.breast as boolean,
     expressed: raw.expressed as boolean,
@@ -287,6 +289,8 @@ function parseFeeding(raw: unknown): Feeding {
     formulaMl: raw.formulaMl as number,
     ...(typeof raw.expressedMeasure === 'boolean' ? { expressedMeasure: raw.expressedMeasure } : {}),
     ...(typeof raw.formulaMeasure === 'boolean' ? { formulaMeasure: raw.formulaMeasure } : {}),
+    // (F30) pumping on or off: optional like the measures (a phone a version behind keeps the stored one)
+    ...(typeof raw.pump === 'boolean' ? { pump: raw.pump } : {}),
   };
 }
 
@@ -651,7 +655,7 @@ function saveSettings(set: unknown, deps: Deps, now: number): ApiResponse {
   const merged: Settings = { ...current, ...patch, medicines: medicines ? mergeMedicines(current.medicines, medicines, store, now) : current.medicines };
   // (F22) a feeding patch without the measure choices (a phone a version behind) keeps the stored ones
   if (patch.feeding && current.feeding) {
-    for (const k of ['expressedMeasure', 'formulaMeasure'] as const) if (patch.feeding[k] === undefined && current.feeding[k] !== undefined) merged.feeding = { ...merged.feeding!, [k]: current.feeding[k] };
+    for (const k of ['expressedMeasure', 'formulaMeasure', 'pump'] as const) if (patch.feeding[k] === undefined && current.feeding[k] !== undefined) merged.feeding = { ...merged.feeding!, [k]: current.feeding[k] };
   }
   if (patch.parents) {
     // (F29) a parent may not take a caregiver's name; a parent renamed shows the new name in the history too (owner, 12 Dec)

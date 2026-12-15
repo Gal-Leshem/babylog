@@ -5,7 +5,8 @@ import { formatLocal, localDate } from '../../shared/tz';
 import type { BabyEvent } from '../../shared/types';
 import { bottleKindsOn, feedingOf } from '../../shared/bottle';
 import { tummyOf } from '../../shared/activity';
-import { FILTERS, type FilterId, dayName, eventIcon, eventLabel, eventTimeText, inFilter, isBackfilled, kindOf, kindVariant, sleepDurationText, toneOf, toggleFilter } from '../labels';
+import { parsePump, pumpOn } from '../../shared/pump';
+import { FILTERS, KIND_LABEL, type FilterId, dayName, eventIcon, eventLabel, eventTimeText, inFilter, isBackfilled, kindOf, kindVariant, sleepDurationText, toneOf, toggleFilter } from '../labels';
 import { count, engine, setHistoryView, useEngine, useNow, usePrefs } from '../state';
 import { DayNav } from './DayNav';
 import { babyWords } from '../words';
@@ -23,7 +24,9 @@ function historyRow(e: BabyEvent, settings: ReturnType<typeof useEngine>['settin
           <Emo s={eventIcon(e, settings.medicines)} v={kindVariant(kindOf(e))} />
         </span>
         <span class="hl">
-          {eventLabel(e, settings.medicines)}
+          {e.type === 'pump' ? KIND_LABEL[kindOf(e)] : eventLabel(e, settings.medicines)}
+          {/* (owner, F30, 6A) a pump's amount quieter, like a sleep's length */}
+          {e.type === 'pump' && parsePump(e.detail)?.ml && <small data-testid="history-pump-ml"> · {parsePump(e.detail)!.ml} מ״ל</small>}
           {e.type === 'sleep' && sleepDurationText(e) && <small> · {sleepDurationText(e)}</small>}
           {e.type === 'sleep' && e.start && !e.end && <small> · {babyWords(settings.babySex).sleepingNow}</small>}
           {e.note && <small class="note"> · {e.note}</small>}
@@ -78,7 +81,7 @@ export function History({ onEdit }: { onEdit: (e: BabyEvent) => void }) {
     return t > now - span && t <= now + 60_000; // a minute ahead: a phone clock a little behind the other one
   };
   const rows = events.filter((e) => inView(e) && kind(e)).sort(byTimeDesc);
-  const shown = FILTERS.filter((f) => f.id !== 'activity' || tummyOf(settings).on || events.some((e) => e.type === 'activity'));
+  const shown = FILTERS.filter((f) => (f.id !== 'activity' || tummyOf(settings).on || events.some((e) => e.type === 'activity')) && (f.id !== 'pump' || pumpOn(settings) || events.some((e) => e.type === 'pump')));
   // (owner, F24) do the chips fit one row? Measured from the chips themselves (the break does not change their widths)
   const chipsRef = useRef<HTMLDivElement>(null);
   const [split, setSplit] = useState(false);

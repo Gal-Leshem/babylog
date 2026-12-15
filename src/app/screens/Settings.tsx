@@ -1,8 +1,9 @@
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { NightMode, NightTint } from '../config';
-import { count, engine, setNightMode, setMotion, setNightTint, setTummyIconPref, useEngine, usePrefs } from '../state';
+import { count, engine, setNightMode, setMotion, setNightTint, setPumpIconPref, setTummyIconPref, useEngine, usePrefs } from '../state';
 import { TUMMY_GOALS, TUMMY_ICONS, tummyOf } from '../../shared/activity';
+import { PUMP_ICONS, pumpOn } from '../../shared/pump';
 import { KIND_ICON } from '../labels';
 import { Medicines } from './Medicines';
 import { amountStepper } from './Amount';
@@ -190,6 +191,9 @@ export function Settings() {
   const tummy = tummyOf(st.settings);
   // (F21) this phone's icon, set with its prefs (usePrefs above re-renders on a change)
   const tummyIcon = KIND_ICON.tummy;
+  // (owner, F30) this phone's pumping drawing
+  const pumpIcon = KIND_ICON.pump_left;
+  const pump = pumpOn(st.settings);
   const activeMeds = st.settings.medicines.filter((m) => m.status === 'active');
   const openFeedback = (c: Cat) => (count('settings.feedback'), setCat(c));
   const msgAt = (where: 'details' | 'feeding') => msg && msgWhere === where && <span data-testid="settings-msg">{msg}</span>;
@@ -201,7 +205,7 @@ export function Settings() {
           <div class="smenu" data-testid="settings-menu">
             {sitter && catRow('family', '👤', 'הגישה שלי', [me, ends ? `עד ${untilText(ends, localDate(Date.now()))}` : ''].filter(Boolean).join(' · '), setCat)}
             {!sitter && catRow('family', '👤', 'אני והמשפחה', [me, st.settings.babyName.trim(), st.settings.babyBirth ? ageText(st.settings.babyBirth, localDate(Date.now())) : '', carersLine(st.settings.carers), st.sitters ? 'בייביסיטר' : ''].filter(Boolean).join(' · '), setCat)}
-            {!carer && !sitter && catRow('feeding', '🍼', 'האכלה', FEEDING.filter(([k]) => feeding[k]).map(([, label]) => label).join(' · '), setCat)}
+            {!carer && !sitter && catRow('feeding', '🍼', 'האכלה', [...FEEDING.filter(([k]) => feeding[k]).map(([, label]) => label), pump ? 'שאיבה' : ''].filter(Boolean).join(' · '), setCat)}
             {!carer && !sitter && catRow('activity', tummyIcon, 'פעילות', tummy.on ? `זמן בטן${tummy.goal ? ` · מטרה ${tummy.goal} ביום` : ''}` : 'כבוי', setCat)}
             {!carer && !sitter && catRow('medicines', '💊', 'תוספים ותרופות', activeMeds.length ? activeMeds.map((m) => m.name).join(' · ') : 'אין תרופות פעילות', setCat, 'supplements')}
             {catRow('behaviour', '🌙', 'תצוגה והתנהגות', `מצב לילה: ${NIGHT.find(([id]) => id === prefs.nightMode)?.[1] ?? ''} · ${TINT.find(([id]) => id === prefs.nightTint)?.[1] ?? ''} · תנועות ${(prefs.motion ?? 'on') === 'on' ? 'פועלות' : 'כבויות'}`, setCat)}
@@ -359,6 +363,35 @@ export function Settings() {
           <p class="muted" key="m">
             כל בקבוק חדש מתחיל מההגדרה של הסוג שלו, ואפשר לתקן מיד אחרי הרישום. המינונים לפי הנחיית הרופא או האריזה.
           </p>
+        ),
+        // (owner, F30) pumping: on or off for both phones (off by default), and this phone's drawing
+        <h3 key="h-pump">שאיבה (לשני הטלפונים)</h3>,
+        <button
+          type="button"
+          key="pump"
+          class="prow"
+          role="switch"
+          aria-checked={pump}
+          data-testid="feeding-pump"
+          onClick={() => engine.dispatch({ action: 'settings', set: { feeding: { ...feeding, pump: !pump } } })}
+        >
+          <span class="t">
+            <b>רישום שאיבה</b>
+            <small>כפתור במסך הבית: שמאל, ימין או שני הצדדים</small>
+          </span>
+          <span class={`sw ${pump ? 'on' : ''}`} />
+        </button>,
+        pump && <h3 key="h-pump-icon">אייקון (בטלפון הזה)</h3>,
+        pump && (
+          <div class="chips icons" role="radiogroup" aria-label="אייקון לשאיבה" key="pump-icon">
+            {PUMP_ICONS.map((i) => (
+              <button type="button" key={i} role="radio" aria-checked={i === pumpIcon} class={`chip ${i === pumpIcon ? 'on' : ''}`} data-testid={`pump-icon-${PUMP_ICONS.indexOf(i)}`} onClick={() => setPumpIconPref(i)}>
+                <span class="emo">
+                  <Emo s={i} />
+                </span>
+              </button>
+            ))}
+          </div>
         ),
         // (owner, 6 Dec) the merge window is about feedings (a bottle joins a nursing too): here, named for feedings
         <h3 key="h-merge">חלון איחוד האכלות (דקות)</h3>,

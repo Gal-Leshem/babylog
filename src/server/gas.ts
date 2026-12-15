@@ -96,6 +96,7 @@ function feedingFrom(map: Record<string, string>): { feeding?: Feeding } {
   const measure = (v: string | undefined) => on(v) ?? undefined; // (F22) empty = never chosen
   const em = measure(map.measureExpressed);
   const fm = measure(map.measureFormula);
+  const pump = measure(map.feedPump); // (F30) empty = never turned on
   return {
     feeding: {
       breast: f.breast,
@@ -105,6 +106,7 @@ function feedingFrom(map: Record<string, string>): { feeding?: Feeding } {
       formulaMl: ml(map.mlFormula, DEFAULT_FEEDING.formulaMl),
       ...(em === undefined ? {} : { expressedMeasure: em }),
       ...(fm === undefined ? {} : { formulaMeasure: fm }),
+      ...(pump === undefined ? {} : { pump }),
     },
   };
 }
@@ -312,6 +314,8 @@ class SheetStore implements Store {
       // (F22) whether a new bottle of each kind starts with its default amount; empty = never chosen (measured)
       ['measureExpressed', s.feeding?.expressedMeasure ?? ''],
       ['measureFormula', s.feeding?.formulaMeasure ?? ''],
+      // (F30) the pumping button on or off; empty until the parents turn it on
+      ['feedPump', s.feeding?.pump ?? ''],
       // (F29) the permanent caregivers' names and the renames (old -> new, JSON); empty until the parents add someone
       ['carer1', asText(s.carers?.[0] ?? '')],
       ['carer2', asText(s.carers?.[1] ?? '')],

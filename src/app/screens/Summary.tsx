@@ -5,6 +5,7 @@ import { type Medicine, dosesOf } from '../../shared/medicines';
 import { addDays, localDate } from '../../shared/tz';
 import type { BabyEvent } from '../../shared/types';
 import { tummyDay, tummyOf } from '../../shared/activity';
+import { pumpDay, pumpOn } from '../../shared/pump';
 import { KIND_ICON, KIND_LABEL, ageText, dayName, hm, lifeDay, mlWithUnmeasured } from '../labels';
 import { babyCalled, babyWords } from '../words';
 import { count, engine, setSummaryView, useEngine, useNow, usePrefs } from '../state';
@@ -144,6 +145,10 @@ function DaySummary() {
   const ta = tummyDay(events, date);
   const tb = tummyDay(events, prev);
   const withTummy = tummyOf(settings).on || ta.times + tb.times > 0;
+  // (owner, F30) pumps a day, and the ml of those with an amount; while pumping is on, or when one of the two days holds some
+  const pa = pumpDay(events, date);
+  const pb = pumpDay(events, prev);
+  const withPump = pumpOn(settings) || pa.times + pb.times > 0;
   const meds = settings.medicines.filter((m) => m.status === 'active' || dosesOf(m, events).some((e) => [date, prev].includes(e.start.slice(0, 10))));
 
   return (
@@ -160,6 +165,18 @@ function DaySummary() {
         <tbody class="t-feed">
           {groupHead('feed', '🍼', 'האכלה')}
           {feedRows(withNursing, withBottles).map(row)}
+          {withPump && (
+            <tr data-testid="sum-pump">
+              <th scope="row">
+                <span class="emo">
+                  <Emo s={KIND_ICON.pump_left} />
+                </span>{' '}
+                שאיבה
+              </th>
+              <td>{pumpCell(pa)}</td>
+              <td class="dim">{pumpCell(pb)}</td>
+            </tr>
+          )}
         </tbody>
         <tbody class="t-wet">
           {groupHead('wet', '💧', 'חיתולים')}
@@ -198,6 +215,17 @@ function DaySummary() {
         שינה שחוצה חצות מתחלקת בין שני הימים. {withBottles ? (withNursing ? 'הנקות ובקבוקים' : 'בקבוקים') : 'הנקות'} בהפרש של עד {settings.mergeWindowMin} דקות {withBottles ? 'נספרים' : 'נספרות'} כהאכלה אחת. {KIND_LABEL.both} נספר גם כפיפי וגם כקקי.
       </p>
     </div>
+  );
+}
+
+/** (F30) times, and under them the ml of the pumps that have an amount (nothing more: no target, no comparison) */
+function pumpCell(d: { times: number; ml: number; measured: number }) {
+  if (d.times === 0) return '0';
+  return (
+    <>
+      {d.times === 1 ? 'פעם אחת' : `${d.times} פעמים`}
+      {d.measured > 0 && <div class="sub">{d.ml} מ״ל</div>}
+    </>
   );
 }
 

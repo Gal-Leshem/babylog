@@ -65,6 +65,10 @@ export const EMOJI_ICON: Readonly<Record<string, string>> = {
   '👶': 'welcome',
   '👋': 'hello',
   'ℹ': 'info',
+  // batch 9 (owner, 15 Dec): pumping, three drawings a phone picks from (the emoji are only keys: no emoji is a pump)
+  '🫙': 'pump_a',
+  '🥛': 'pump_b',
+  '🫗': 'pump_c',
 };
 
 /**
@@ -74,7 +78,10 @@ export const EMOJI_ICON: Readonly<Record<string, string>> = {
  * category shows the capsule. (owner, 14 Dec) 'carers': the heading "מטפלים ובייביסיטר" a changing bag with a bottle and a
  * pacifier, batch 8's b2); without `carers.webp` it would show the swaddled baby.
  */
-export type IconVariant = 'wake' | 'formula' | 'right' | 'supplements' | 'carers';
+export type IconVariant = 'wake' | 'formula' | 'right' | 'supplements' | 'carers' | 'pair';
+
+/** (F30) the drawings shown mirrored for the right side: nursing, and every pumping drawing */
+const MIRRORED = (id: string) => id === 'nursing_left' || id.startsWith('pump_');
 
 export const iconKey = (emoji: string): string => emoji.replace(/\uFE0F/g, '');
 
@@ -92,7 +99,7 @@ export function iconOf(emoji: string, v?: IconVariant): { id: string; url: strin
   if (v === 'supplements' && id === 'medicine' && iconUrl('supplements')) id = 'supplements';
   if (v === 'carers' && id === 'welcome' && iconUrl('carers')) id = 'carers';
   const url = iconUrl(id);
-  return url ? { id, url, mirror: v === 'right' && id === 'nursing_left' } : null;
+  return url ? { id, url, mirror: v === 'right' && MIRRORED(id) } : null;
 }
 
 const KEYS = Object.keys(EMOJI_ICON).sort((a, b) => b.length - a.length);

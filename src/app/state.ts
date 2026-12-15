@@ -3,7 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { DEFAULT_PREFS, type NightMode, type NightTint, type Prefs, type SummaryView, type HistoryView, type Layer } from './config';
 import { Engine } from './engine';
 import { browserStorage } from './storage';
-import { setTummyIcon } from './labels';
+import { setPumpIcon, setTummyIcon } from './labels';
 import { Usage, type UsageKV } from './usage';
 import type { QuestionStateName, UsageName } from '../shared/usage';
 import { insights } from '../shared/insights';
@@ -96,6 +96,12 @@ export const setTummyIconPref = (icon: string): void => {
   setTummyIcon(icon);
 };
 setTummyIcon(prefs.tummyIcon);
+/** (owner, F30) this phone's drawing for pumping */
+export const setPumpIconPref = (icon: string): void => {
+  setPrefs({ pumpIcon: icon });
+  setPumpIcon(icon);
+};
+setPumpIcon(prefs.pumpIcon);
 /** (owner, F26) this phone's switch for the light motion: `data-motion="off"` on <html> turns every rule of motion.css off */
 const applyMotion = (v: Prefs['motion']): void => {
   if (typeof document === 'undefined') return;

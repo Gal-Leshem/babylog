@@ -1,4 +1,5 @@
 import { eaten, parseBottle } from './bottle';
+import { pumpedSide } from './pump';
 import { addDays, dayStart, formatLocal, localDate, parseLocal } from './tz';
 import type { BabyEvent } from './types';
 
@@ -60,10 +61,22 @@ export function lastBottle(events: readonly BabyEvent[]): BabyEvent | undefined 
   return best;
 }
 
-/** The recommended side for the next feeding: opposite of the most recent press. */
+/**
+ * The recommended side for the next feeding: opposite of the most recent press. (owner, F30) The side emptied last counts,
+ * by nursing or by a pump from one side; a pump from both sides changes nothing. By the entries' time; two in the same
+ * minute: the one entered later counts.
+ */
 export function nextSide(events: readonly BabyEvent[]): 'left' | 'right' | null {
-  const f = lastFeed(events);
-  return f ? oppositeSide(f.detail) : null;
+  let best: BabyEvent | undefined;
+  let side: 'left' | 'right' | null = null;
+  for (const e of live(events)) {
+    const s = e.type === 'feed' ? (e.detail === 'left' || e.detail === 'right' ? e.detail : null) : pumpedSide(e);
+    if (s && e.start && (!best || eventTime(e) >= eventTime(best))) {
+      best = e;
+      side = s;
+    }
+  }
+  return side ? oppositeSide(side) : null;
 }
 
 // ---------- sleep ----------

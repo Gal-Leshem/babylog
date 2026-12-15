@@ -1,13 +1,14 @@
 import { type Bottle, type BottleKind, eaten, parseBottle } from '../shared/bottle';
 import type { IconVariant } from './icons';
 import { DEFAULT_TUMMY_ICON, TUMMY_ICONS, activityDetail, minutesText, parseActivity } from '../shared/activity';
+import { DEFAULT_PUMP_ICON, PUMP_ICONS, type PumpSide, parsePump } from '../shared/pump';
 import { eventTime } from '../shared/domain';
 import { addDays, formatLocal, parseLocal } from '../shared/tz';
 import { type Medicine, VITAMIN_D_ID } from '../shared/medicines';
 import type { BabyEvent, EventType } from '../shared/types';
 
 /** The seven things a parent can record, as shown on buttons and in the add/edit form. */
-export type Kind = 'feed_left' | 'feed_right' | 'wet' | 'poop' | 'both' | 'sleep' | 'vitamin_d' | 'medicine' | 'bottle_expressed' | 'bottle_formula' | 'tummy' | 'other';
+export type Kind = 'feed_left' | 'feed_right' | 'wet' | 'poop' | 'both' | 'sleep' | 'vitamin_d' | 'medicine' | 'bottle_expressed' | 'bottle_formula' | 'tummy' | 'pump_left' | 'pump_right' | 'pump_both' | 'other';
 
 export const KIND_LABEL: Record<Kind, string> = {
   feed_left: 'הנקה שמאל',
@@ -21,6 +22,10 @@ export const KIND_LABEL: Record<Kind, string> = {
   bottle_expressed: 'בקבוק חלב שאוב',
   bottle_formula: 'בקבוק תמ״ל',
   tummy: 'זמן בטן',
+  // (owner, F30) pumping, by side
+  pump_left: 'שאיבה שמאל',
+  pump_right: 'שאיבה ימין',
+  pump_both: 'שאיבה משני הצדדים',
   // a type this version does not know yet (written by a newer phone): a neutral word, never another type's (F21)
   other: 'רישום',
 };
@@ -37,6 +42,10 @@ export const KIND_ICON: Record<Kind, string> = {
   bottle_expressed: '🍼',
   bottle_formula: '🍼',
   tummy: DEFAULT_TUMMY_ICON,
+  // (owner, F30) one drawing: the right side mirrors it, both sides are the drawing and its mirror side by side
+  pump_left: DEFAULT_PUMP_ICON,
+  pump_right: DEFAULT_PUMP_ICON,
+  pump_both: DEFAULT_PUMP_ICON + DEFAULT_PUMP_ICON,
   other: '📝',
 };
 
@@ -44,6 +53,17 @@ export const KIND_ICON: Record<Kind, string> = {
 export function setTummyIcon(icon: string | undefined): void {
   KIND_ICON.tummy = icon && (TUMMY_ICONS as readonly string[]).includes(icon) ? icon : DEFAULT_TUMMY_ICON;
 }
+
+/** (owner, F30) each phone picks its own drawing for pumping (Settings); one of the offered ones, else the default */
+export function setPumpIcon(icon: string | undefined): void {
+  const i = icon && (PUMP_ICONS as readonly string[]).includes(icon) ? icon : DEFAULT_PUMP_ICON;
+  KIND_ICON.pump_left = i;
+  KIND_ICON.pump_right = i;
+  KIND_ICON.pump_both = i + i;
+}
+
+export const pumpKind = (s: PumpSide): Kind => (s === 'left' ? 'pump_left' : s === 'right' ? 'pump_right' : 'pump_both');
+export const pumpSideOf = (k: Kind): PumpSide | null => (k === 'pump_left' ? 'left' : k === 'pump_right' ? 'right' : k === 'pump_both' ? 'both' : null);
 
 /** The kinds offered as chips in the add/edit form (a medicine dose is picked by medicine; bottles only when the family uses them). */
 export const KINDS = (Object.keys(KIND_LABEL) as Kind[]).filter((k) => k !== 'medicine' && k !== 'other');
@@ -70,6 +90,7 @@ export function kindOf(e: Pick<BabyEvent, 'type' | 'detail'>): Kind {
   if (e.type === 'bottle') return e.detail.startsWith('expressed') ? 'bottle_expressed' : 'bottle_formula';
   if (e.type === 'sleep' || e.type === 'medicine' || e.type === 'vitamin_d') return e.type;
   if (e.type === 'activity') return 'tummy';
+  if (e.type === 'pump') return pumpKind(parsePump(e.detail)?.side ?? 'both');
   // (F21) an unknown type showed as vitamin D on a phone a version behind: now a neutral "רישום"
   return 'other';
 }
@@ -78,7 +99,7 @@ export function kindOf(e: Pick<BabyEvent, 'type' | 'detail'>): Kind {
  * (owner, F24) The colour family of a kind by day: a button's tint and its icon's circle, and the circle behind the icon in
  * the recent list. Both nursing sides share one; "wake" is the morning colour of a wake-up. Night ignores it.
  */
-export type Tone = 'feed' | 'bottle' | 'wet' | 'poop' | 'both' | 'sleep' | 'wake' | 'meds' | 'tummy' | 'other';
+export type Tone = 'feed' | 'bottle' | 'wet' | 'poop' | 'both' | 'sleep' | 'wake' | 'meds' | 'tummy' | 'pump' | 'other';
 export function toneOf(k: Kind): Tone {
   switch (k) {
     case 'feed_left':
@@ -97,6 +118,10 @@ export function toneOf(k: Kind): Tone {
     case 'vitamin_d':
     case 'medicine':
       return 'meds';
+    case 'pump_left':
+    case 'pump_right':
+    case 'pump_both':
+      return 'pump';
   }
 }
 
@@ -126,6 +151,13 @@ export function fromKind(k: Kind): { type: EventType; detail: string } {
     // the minutes are added by whoever logs it
     case 'tummy':
       return { type: 'activity', detail: activityDetail({ id: 'tummy', minutes: 1 }) };
+    // (F30) the amount is added later
+    case 'pump_left':
+      return { type: 'pump', detail: 'left' };
+    case 'pump_right':
+      return { type: 'pump', detail: 'right' };
+    case 'pump_both':
+      return { type: 'pump', detail: 'both' };
     // never offered as a choice; editing such an entry keeps its type, which the server refuses if it does not know it either
     case 'other':
       return { type: 'other' as EventType, detail: '' };
@@ -140,12 +172,15 @@ export const eventLabel = (e: BabyEvent, meds: readonly Medicine[] = []): string
   const b = e.type === 'bottle' ? parseBottle(e.detail) : null;
   const a = e.type === 'activity' ? parseActivity(e.detail) : null;
   if (a) return `${KIND_LABEL.tummy} · ${minutesText(a.minutes)}`;
+  const p = e.type === 'pump' ? parsePump(e.detail) : null;
+  if (p) return p.ml === null ? KIND_LABEL[kindOf(e)] : `${KIND_LABEL[kindOf(e)]} · ${p.ml} מ״ל`;
   // (F22) a bottle without an amount: its kind alone ("בקבוק תמ״ל")
   return b ? (b.given === null ? KIND_LABEL[kindOf(e)] : `${KIND_LABEL[kindOf(e)]} · ${bottleAmountText(b)}`) : (medicineOf(e, meds)?.name ?? KIND_LABEL[kindOf(e)]);
 };
 export const eventIcon = (e: BabyEvent, meds: readonly Medicine[] = []): string => medicineOf(e, meds)?.icon ?? KIND_ICON[kindOf(e)];
 /** (F25) Which drawing a kind's emoji takes where one emoji has two: the formula bottle, nursing on the right (mirrored). */
-export const kindVariant = (k: Kind): IconVariant | undefined => (k === 'bottle_formula' ? 'formula' : k === 'feed_right' ? 'right' : undefined);
+export const kindVariant = (k: Kind): IconVariant | undefined =>
+  k === 'bottle_formula' ? 'formula' : k === 'feed_right' || k === 'pump_right' ? 'right' : k === 'pump_both' ? 'pair' : undefined;
 
 export const FILTERS: { id: 'all' | EventType; label: string }[] = [
   { id: 'all', label: 'הכל' },
@@ -155,6 +190,8 @@ export const FILTERS: { id: 'all' | EventType; label: string }[] = [
   { id: 'vitamin_d', label: 'תוספים ותרופות' }, // (owner, 13 Dec) supplements first; F24 "תרופות ותוספים", before "ויטמין D ותרופות"
   // (F21) shown only while tummy time is on, or when the days shown hold some
   { id: 'activity', label: 'פעילות' }, // (owner, 6 Dec) was "זמן בטן"
+  // (F30) shown only while pumping is on, or when the days shown hold some
+  { id: 'pump', label: 'שאיבה' },
 ];
 
 export type FilterId = (typeof FILTERS)[number]['id'];

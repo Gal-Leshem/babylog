@@ -600,6 +600,25 @@ describe('built Apps Script bundle against a fake Google runtime', () => {
     expect(post({ key, action: 'log', id: 'b2', type: 'bottle', detail: 'formula', start: '2026-11-14 11:00', user: 'P', source: 'app' }).ok).toBe(true);
   });
 
+  it('(F30) pumping on / off is a row of the Settings sheet; empty or broken by hand: off; a pump is logged through the bundle', () => {
+    const { rt, g, post } = boot();
+    g.setup!();
+    const key = rt.props.get('API_KEY')!;
+    const f = { breast: true, expressed: false, formula: false, expressedMl: 60, formulaMl: 90 };
+    post({ key, action: 'settings', set: { feeding: f } });
+    const rows = rt.sheets.get('Settings')!;
+    expect(rows.find((r) => r[0] === 'feedPump')![1]).toBe('');
+    post({ key, action: 'settings', set: { feeding: { ...f, pump: true } } });
+    expect(rows.find((r) => r[0] === 'feedPump')![1]).toBe(true);
+    rt.props.delete('SETTINGS_JSON');
+    expect(post({ key, action: 'settings' }).settings.feeding).toEqual({ ...f, pump: true });
+    rows.find((r) => r[0] === 'feedPump')![1] = 'maybe';
+    rt.props.delete('SETTINGS_JSON');
+    expect(post({ key, action: 'settings' }).settings.feeding).toEqual(f);
+    expect(post({ key, action: 'log', id: 'p1', type: 'pump', detail: 'right', start: '2026-11-14 11:00', user: 'P', source: 'app' }).ok).toBe(true);
+    expect(post({ key, action: 'update', id: 'p1', patch: { detail: 'right:110' } }).ok).toBe(true);
+  });
+
   it('(F21) tummy time on / off and its goal are rows of the Settings sheet; broken by hand: off or no goal', () => {
     const { rt, g, post } = boot();
     g.setup!();
