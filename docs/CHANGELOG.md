@@ -1786,3 +1786,12 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   should a babysitter see pump rows (the button is hidden; the last 48 hours' rows show, the server does not refuse a pump).
 - Shipped with the owner's yes: `main` at `34e2483`, LIVE TEST PASSED, prod server deployed, families success, pages success
   (the site check of `ship.sh` could not reach the site from this session's network; the `pages` report confirmed it).
+
+## 15 December 2026: a babysitter sees no pumping (owner)
+- **(owner)** "אין צורך להציג את זה בפני הבייביסיטר": the server's `sitterView` drops every pump from a babysitter's lists,
+  full and delta syncs, and from any answer's `event` (duplicate, delete, restore); `sitterNoPump` refuses a babysitter's
+  pump log or an edit into a pump (also inside sync ops). The button was already hidden on the phone.
+- Tests: `tests/people.test.ts` "(owner, F30) sees no pumps..." (list, full sync, delta sync, op, log, update, repeated id);
+  failed with the filter and the refusal broken. Security review (`change-reviewer`): the delete / restore answer could
+  still carry a sitter's own pump -> every answer's pump is stripped now. Left as with the 48-hour rule: an entry a parent
+  edits INTO a pump stays on the babysitter's phone as it was until a full refresh.

@@ -446,7 +446,8 @@ function sitterView(r: ApiResponse, now: number): ApiResponse {
     return (ts.length ? Math.max(...ts) : parseLocal(e.created)) >= cutoff;
   };
   const one = (x: ApiResponse): ApiResponse => {
-    if (!x.ok || !x.duplicate || !x.event || recent(x.event)) return x; // what it has just written comes back as written
+    // what it has just written comes back as written; (F30) a pump never does, in any answer (delete / restore too)
+    if (!x.ok || !x.event || (x.event.type !== 'pump' && (!x.duplicate || recent(x.event)))) return x;
     const { event: _old, speech: _said, ...rest } = x;
     return rest as ApiResponse;
   };

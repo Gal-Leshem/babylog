@@ -344,8 +344,8 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   opens EMPTY with the number pad, never a suggested number (no last amount, no average: nothing that reads as a norm). The
   amount shows grey, regular weight, after a "·" (6A). Haakaa: not now. Three drawn icons (batch 9 a, b, c); Settings lets
   each phone pick one (default a), so the pumping mother feels at ease. Defaults (Claude, owner did not object): the switch
-  in Settings > האכלה, off by default, for both phones; no Siri phrase for pumping yet; a babysitter sees no button (rows of
-  the last 48 hours still show: open question). Siri's "which side next" follows pumps too (`nextSide` is shared).
+  in Settings > האכלה, off by default, for both phones; no Siri phrase for pumping yet. A babysitter sees no pumping at all
+  (owner, 15 Dec: no button, no rows; the server filters and refuses). Siri's "which side next" follows pumps too (`nextSide` is shared).
   Built: type `pump`, detail `left|right|both[:5-500]` (`src/shared/pump.ts`), sheet row `feedPump`, `PumpWindow.tsx`,
   the rule also in the side-balance card's "מה זה אומר?" when pumping is on.
 - **F31 The medicines window closes by itself (owner, 15 Dec 2026): proposal, waiting for the owner**: after two once-a-day

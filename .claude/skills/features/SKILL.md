@@ -136,7 +136,8 @@ is reviewed against every skill that owns the file.
   (sheet `feedPump`); a one-side pump moves `nextSide` (shared with Siri), "both" never; never a feeding (not in
   `feedGroups`, the feed tile or the next-feed estimate). ml later from "+ מ״ל" on the newest pump: an EMPTY field, never a
   suggested number (owner: nothing that reads as a norm); no timers or targets. Icon per phone (a/b/c, `prefs.pumpIcon`);
-  a babysitter has no button. A new event type the server accepts for every role needs a babysitter decision and a test.
+  a babysitter sees no pumping (server: `sitterView` drops pumps, `sitterNoPump` refuses). A new event type needs a
+  babysitter decision; a sitter visibility rule covers every answer's `event`, and its test the list, full and delta sync and ops.
 - Double entry (F1, 4 Dec): the other parent's same kind up to 5 minutes before (`src/app/double.ts`; not sleep or medicines)
   -> the toast's row "👥 כבר נרשם ע״י X" with "מחיקת הרישום שלי"; only the later entry is warned; never a blocking dialog.
 - Awake time (F12, 4 Dec): question `awake` from 3 months only, shown by itself once stable; never an age table, no forecast,

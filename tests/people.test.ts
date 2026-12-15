@@ -399,6 +399,12 @@ describe('(F29 stage 2) the babysitter', () => {
     expect(call({ action: 'update', id: mine.id, patch: { type: 'pump', detail: 'right' } }, s.key)).toMatchObject({ ok: false, error: 'forbidden' });
     const again = ok(call({ action: 'log', id: 'p1', type: 'pump', detail: 'left:90', start: '2026-12-12 11:40', user: 'אמא', source: 'app' }, s.key));
     expect(again.event).toBeUndefined(); // a repeated id does not hand the pump back either
+    const rev = ok(call({ action: 'sync', from: '2026-12-01', to: '2026-12-12', ops: [] }, s.key)).rev;
+    ok(call({ action: 'log', id: 'p2', type: 'pump', detail: 'both', start: '2026-12-12 11:55', user: 'אמא', source: 'app' }));
+    ok(call({ action: 'update', id: 'd1', patch: { note: 'n' } }));
+    expect(ids(ok(call({ action: 'sync', from: '2026-12-01', to: '2026-12-12', rev, delta: true, ops: [] }, s.key)))).toEqual(['d1']);
+    const op = ok(call({ action: 'sync', from: '2026-12-01', to: '2026-12-12', ops: [{ action: 'log', id: id(), type: 'pump', detail: 'left', start: '2026-12-12 11:58', user: 'דנה', source: 'app' }] }, s.key));
+    expect(op.results?.[0]).toMatchObject({ ok: false, error: 'forbidden' });
   });
 
   it('sees only the last 48 hours (an open sleep however old)', () => {
