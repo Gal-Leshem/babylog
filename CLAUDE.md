@@ -60,6 +60,8 @@ background -> live site serves the commit, "LIVE TEST PASSED", "prod server depl
 - Never force-push or rewrite pushed history; no changes to repository settings, secrets or collaborators.
 - Commits are authored as `Claude <noreply@anthropic.com>` (`git config user.name Claude && git config user.email noreply@anthropic.com`).
 - Reports to the owner are in Hebrew.
+- (owner, 15 Dec 2026) Every prompt for the owner (research, icons, another conversation) goes in the reply as a code block,
+  whole and ready to copy (the block has a copy button); a file path alone is not enough.
 
 ## Learned across domains (one line each: what happened -> the rule)
 - One Playwright run at a time, the main conversation and agents together: every run uses the mock servers on ports 8787 to 8790,
