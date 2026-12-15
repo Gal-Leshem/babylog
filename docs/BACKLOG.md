@@ -319,6 +319,23 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   pump on the side just nursed (finishing it) changes nothing by itself (the rule gives the same answer); where the button
   goes on Home (560 high); the setting; the icon (a new drawing); a count in Summary; medicines without confirm is already
   so except when the parents' limits warn (the window stays open for several).
+  **Owner, 15 Dec 2026 (decisions):** a new type, not tied to bottles. No timers and no ml or time targets, ever: the aim is
+  to record that a pump happened and keep nursing and pumping even between the sides (engorgement, uneven supply). Window:
+  right / left / both, a tap logs at once with the usual toast, no confirm ("both" kept since double pumping exists; dropped
+  later if unused). **Rule (also stated in the app): the next side is the opposite of the side emptied last, by nursing or
+  by a one-side pump, in the order entered; "both" changes nothing.** Pumping during nursing is two entries (the feed and
+  the pump) and the order they were entered decides. Home: in the bottom row, pumping on the LEFT, medicines in the middle,
+  tummy time on the right. ml: an optional field in the edit form from the start (also for the data); how to ask for it
+  inside the natural flow is studied with use. A new icon (what is needed: to be specified). Summary: pumps per day, ml
+  when entered. A permanent caregiver sees the button like a parent, a babysitter does not. Open: the research again
+  with more sites opened by the owner (app stores, apps' and lactation sites), the ml flow, the icon brief, screenshots.
+- **F31 The medicines window closes by itself (owner, 15 Dec 2026): proposal, waiting for the owner**: after two once-a-day
+  supplements are marked, "סיום" is one tap too many. Proposed rule: after a mark (or "לרשום בכל זאת"), the window stays
+  open only while another medicine, not marked in this window, is still owed now (`medicineToday().missing`: once a day not
+  given; X a day below X and not too early; every X hours and due); as-needed, too-early, done-for-today medicines never
+  hold it open. On closing, the toast takes over the window's per-row lines: "היה לפני" / "בטל" for what was marked in the
+  window, and "העברה לארכיון" after a course's last dose (the Home one-tap path already does both). Opened when nothing is
+  owed: the first tap closes it. "סיום" stays for opening just to look.
 - **F16 Questions instead of insight cards (owner: liked)**: every insight is a question with a short answer, grouped by topic
   (feeding, sleep, diapers, general, visit); each parent picks the questions that interest them ("בחירת שאלות", "לא להציג
   יותר"), and a "הציעו שאלה" link sends a suggestion through the feedback. Mockups shown (owner liked the design).
