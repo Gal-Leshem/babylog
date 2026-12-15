@@ -216,4 +216,4 @@ or timing also `MOCK_DELAY=250` and the three heights. Screenshots of the change
 - F21b: built 13 Dec; the monthly check runs on the 3rd (`.github/workflows/sources.yml`, report `sources` on ci-status). A
   failed run is a task: read the page, propose the new quote (or dropping it) to the owner, then update it and `CHECKED`.
 
-Last reviewed: 14 December 2026 (the caregivers' heading and its icon). Before: F21b, the sources file and the monthly check. Before: F29 stage 2, the babysitter.
+Last reviewed: 15 December 2026 (F30 pumping). Before: 14 Dec, the caregivers' heading and its icon. Before: F21b, the sources file and the monthly check. Before: F29 stage 2, the babysitter.

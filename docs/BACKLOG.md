@@ -306,7 +306,7 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   names and the like: read-only for them); proposed with it, waiting for the owner: a caregiver's Settings list has no
   "האכלה", "פעילות" or "תרופות" (it still logs doses from Home).
   **Owner, 12 Dec 2026: approved** (the wording and the caregiver's shorter Settings list). The final spec: `docs/F29_SPEC.md`.
-- **F30 Pumping with a side (owner, feedback #20, 14 Dec 2026): built 15 Dec on `claude/project-thread-n5tr0n`, waiting for the owner's yes to ship**: reopens F23
+- **F30 Pumping with a side (owner, feedback #20, 14 Dec 2026): live 15 Dec (`34e2483`)**: reopens F23
   (dropped 4 Dec) and F18's "pumping: out of scope". The owner's idea: one "שאיבה" button opens a side picker like the
   medicines window, no confirm button (a side logs it with the usual toast); the side pumped moves the "הנקה הבאה" tag too, to
   keep the breasts balanced; ml later, from the edit form (a pump is marked at its start). Research (14 Dec): trackers log

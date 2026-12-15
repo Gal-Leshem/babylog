@@ -47,7 +47,7 @@ experts' design standards (`visual-qa` skill, `standards.md`).
    into `docs/BACKLOG.md` F28.
 2. **Consent at install** (families): on hold for the owner's legal research (`docs/BACKLOG.md`); more relevant now that
    the privacy page names caregivers.
-3. **F30 pumping with a side** (feedback #20): built 15 Dec on branch `claude/project-thread-n5tr0n` (tests and visual QA pass); waiting for the owner's yes to push to `dev` and ship. Open: should a babysitter see pump rows (`docs/BACKLOG.md` F30). **F31** the medicines window closing by itself: proposal waiting.
+3. **F30 pumping with a side**: live 15 Dec (`34e2483`), off until a parent turns it on. Open: should a babysitter see pump rows (recommended: hide them; `docs/BACKLOG.md` F30); how the ml pill is used in practice. **F31** the medicines window closing by itself: proposal waiting.
 3b. **Next feature**: the owner picks from `docs/BACKLOG.md` "Summary". F21b is built (13 Dec): its monthly check runs on the
    3rd (`scripts/read-ci.sh sources`); a failed run is a task: update the quote and CHECKED with the owner's yes, or drop it.
 

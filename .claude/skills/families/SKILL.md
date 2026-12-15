@@ -130,4 +130,4 @@ After shipping: `scripts/ship.sh` prints one line per family ("answers from this
 ## Open
 - First family live (November 2026): the owner is in touch with them and passes on their notes (owner, 9 Dec): not followed by the sessions; its in-app feedback still reaches the owner's phone through the admin code.
 
-Last reviewed: 13 December 2026 (F29 caregivers and babysitters on family servers). Before: 9 December 2026 (the pipeline's tests in parts: the `families` job unchanged, still after `prod` in its own group; before it F27 onboarding).
+Last reviewed: 15 December 2026 (F30: a new feeding field on family servers). Before: 13 Dec, F29 caregivers on family servers. Before: 9 December 2026 (the pipeline's tests in parts: the `families` job unchanged, still after `prod` in its own group; before it F27 onboarding).

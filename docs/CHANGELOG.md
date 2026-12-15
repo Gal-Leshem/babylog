@@ -1762,7 +1762,7 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   gets the same change. Reviewed (`change-reviewer`): no defect. Left as before (rare): a copy that arrives after "בטל"
   reopened the sleep closes it again; a named sleep beyond the last 500 rows falls back to the old check.
 
-## 15 December 2026: F30 pumping with a side (owner, built; waiting for the owner's yes to ship)
+## 15 December 2026: F30 pumping with a side (owner; live at `34e2483`)
 - **(owner)** A "שאיבה" switch in Settings > האכלה (both phones, off by default, sheet row `feedPump`); when on, a button on
   Home's bottom row (RTL: pumping right, medicines middle, tummy left) opens a window: שמאל / ימין / שני הצדדים, the side
   whose turn it is marked "הבא", a tap logs with the usual toast. Type `pump`, detail `left|right|both`, `:ml` (5-500) added
@@ -1784,3 +1784,5 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   `pump-ml-window`, `pump-form` (the form scrolls at 700 and 560 with only the note below: accepted like `event-form`).
   Reviewed (`change-reviewer`): no defect; added a Siri test after a pump and fixed two stale comments. Open for the owner:
   should a babysitter see pump rows (the button is hidden; the last 48 hours' rows show, the server does not refuse a pump).
+- Shipped with the owner's yes: `main` at `34e2483`, LIVE TEST PASSED, prod server deployed, families success, pages success
+  (the site check of `ship.sh` could not reach the site from this session's network; the `pages` report confirmed it).
