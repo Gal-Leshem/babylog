@@ -306,6 +306,45 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   names and the like: read-only for them); proposed with it, waiting for the owner: a caregiver's Settings list has no
   "האכלה", "פעילות" or "תרופות" (it still logs doses from Home).
   **Owner, 12 Dec 2026: approved** (the wording and the caregiver's shorter Settings list). The final spec: `docs/F29_SPEC.md`.
+- **F30 Pumping with a side (owner, feedback #20, 14 Dec 2026): proposal, waiting for the owner's decisions**: reopens F23
+  (dropped 4 Dec) and F18's "pumping: out of scope". The owner's idea: one "שאיבה" button opens a side picker like the
+  medicines window, no confirm button (a side logs it with the usual toast); the side pumped moves the "הנקה הבאה" tag too, to
+  keep the breasts balanced; ml later, from the edit form (a pump is marked at its start). Research (14 Dec): trackers log
+  pumping as its own type with left / right / both, optional timer, ml per side or total, a stash in paid tiers; none found
+  that moves the nursing side hint (BabyBuddy: start, end, amount, no side); MoH: pump at least 8 a day when apart, switch
+  breast when the flow slows; no source on balancing sides. Fit: type `pump`, detail `left` / `right` / `both` (later
+  `:ml`), off by default; outside `feedGroups` (never a feeding), the feed tile and the next-feed estimate; only `nextSide`
+  changes (Siri `next` follows); a pump press already ends a nursing side's measured length (`sideLengths`: any entry is a
+  boundary). Proposed questions to the owner: sides offered (right / left / both); "both" leaves the next side alone; a
+  pump on the side just nursed (finishing it) changes nothing by itself (the rule gives the same answer); where the button
+  goes on Home (560 high); the setting; the icon (a new drawing); a count in Summary; medicines without confirm is already
+  so except when the parents' limits warn (the window stays open for several).
+  **Owner, 15 Dec 2026 (decisions):** a new type, not tied to bottles. No timers and no ml or time targets, ever: the aim is
+  to record that a pump happened and keep nursing and pumping even between the sides (engorgement, uneven supply). Window:
+  right / left / both, a tap logs at once with the usual toast, no confirm ("both" kept since double pumping exists; dropped
+  later if unused). **Rule (also stated in the app): the next side is the opposite of the side emptied last, by nursing or
+  by a one-side pump, in the order entered; "both" changes nothing.** Pumping during nursing is two entries (the feed and
+  the pump) and the order they were entered decides. Home: in the bottom row, pumping on the LEFT, medicines in the middle,
+  tummy time on the right. ml: an optional field in the edit form from the start (also for the data); how to ask for it
+  inside the natural flow is studied with use. A new icon (what is needed: to be specified). Summary: pumps per day, ml
+  when entered. A permanent caregiver sees the button like a parent, a babysitter does not. Open: the research again
+  with more sites opened by the owner (app stores, apps' and lactation sites), the ml flow, the icon brief, screenshots.
+  **Owner, 15 Dec (second round):** the rule is shown in the app (a line in the pumping window and in the side-balance
+  card's "מה זה אומר?"); one icon, `pump` (brief: `STYLE-PROMPT.md` batch 9): right is its mirror, "both" the two side
+  by side in the window, one icon with the words elsewhere. Research round 2 (15 Dec, search summaries mostly): no app
+  found that counts pumps in the next-side hint (Which Side?, FeedSide hint from nursing only); pump apps log left / right /
+  both and ml by a timer's stop or an edit form, none asks for ml later; open-source Newbee added "total only" because
+  per-side ml was a burden. Open question for the owner: the next side by the entries' TIME (the app's rule today; a pump
+  entered late with an earlier time stays in the past) or by the order entered; recommended: time, entry order only within
+  the same minute. The full research runs in a separate conversation (`docs/research/F30-pumping-research-prompt.md`).
+- **F31 The medicines window closes by itself (owner, 15 Dec 2026): proposal, waiting for the owner**: after two once-a-day
+  supplements are marked, "סיום" is one tap too many. Proposed rule: after a mark (or "לרשום בכל זאת"), the window stays
+  open only while another medicine, not marked in this window, is still owed now (`medicineToday().missing`: once a day not
+  given; X a day below X and not too early; every X hours and due); as-needed, too-early, done-for-today medicines never
+  hold it open. On closing, the toast takes over the window's per-row lines: "היה לפני" / "בטל" for what was marked in the
+  window, and "העברה לארכיון" after a course's last dose (the Home one-tap path already does both). Opened when nothing is
+  owed: the first tap closes it. "סיום" stays for opening just to look.
+  **Owner, 15 Dec 2026: accepted** as proposed; after several marks the toast's "בטל" and "היה לפני" act on all of them.
 - **F16 Questions instead of insight cards (owner: liked)**: every insight is a question with a short answer, grouped by topic
   (feeding, sleep, diapers, general, visit); each parent picks the questions that interest them ("בחירת שאלות", "לא להציג
   יותר"), and a "הציעו שאלה" link sends a suggestion through the feedback. Mockups shown (owner liked the design).
