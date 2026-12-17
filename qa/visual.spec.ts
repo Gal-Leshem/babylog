@@ -25,10 +25,10 @@ const VIEWS: [string, (page: Page) => Promise<unknown>][] = [
   ['meds-window', (p) => p.getByTestId('btn-meds').click()],
   ['bottle-window', (p) => p.getByTestId('btn-bottle').click()],
   ['tummy-window', (p) => p.getByTestId('open-tummy').click()],
-  // (F30) pumping: the side window, the amount ("+ מ״ל" on the newest pump), and a pump in the edit form
+  // (F30) pumping: the side window, the amount ("+ מ״ל" on a pump without an amount), and a pump in the edit form
   ['pump-window', (p) => p.getByTestId('open-pump').click()],
-  ['pump-ml-window', (p) => p.getByTestId('add-ml').click()],
-  ['pump-form', async (p) => { await p.getByTestId('recent-row').filter({ has: p.getByTestId('add-ml') }).locator('.rt').click(); await p.getByTestId('note').waitFor(); }],
+  ['pump-ml-window', (p) => p.getByTestId('add-ml').first().click()],
+  ['pump-form', async (p) => { await p.getByTestId('recent-row').filter({ has: p.getByTestId('add-ml') }).first().locator('.rt').click(); await p.getByTestId('note').waitFor(); }],
   ['event-form', async (p) => { await p.getByTestId('recent-row').first().click(); await p.getByTestId('note').waitFor(); }],
   ['history', (p) => p.getByTestId('tab-history').click()],
   ['summary-day', async (p) => { await p.getByTestId('tab-summary').click(); await p.getByTestId('view-day').click(); }],

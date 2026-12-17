@@ -134,9 +134,9 @@ export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onOpenTummy,
   }
   // (owner, F30) pumping, while the family has it on; a babysitter does not see it (a permanent caregiver does)
   const pump = pumpOn(settings) && engine.getConfig()?.role !== 'sitter';
-  // the "+ מ״ל" waits on the newest pump only, until its amount is added (no reminder, nothing else)
-  const lastPump = pump ? [...events].filter((e) => e.type === 'pump' && !e.deleted && e.start).sort((a, b) => (a.start < b.start ? 1 : a.start > b.start ? -1 : 0))[0] : undefined;
-  const askMl = lastPump && parsePump(lastPump.detail)?.ml === null ? lastPump.id : null;
+  // (owner, 17 Dec) the "+ מ״ל" waits on every pump in the recent list until its amount is added (no reminder, nothing else):
+  // a right and a left pumped one after the other each get their amount (it was on the newest pump only)
+  const askMl = (e: BabyEvent) => pump && e.type === 'pump' && parsePump(e.detail)?.ml === null;
   const feeding = feedingOf(settings);
   const bottleKinds = bottleKindsOn(feeding);
   // (F18) the feed tile shows the last feeding of any kind; (F30) the next side comes from nursing or a one-sided pump
@@ -440,7 +440,7 @@ export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onOpenTummy,
           </li>
         )}
         {recent.map(({ key, e, at, icon, v, tone, label, ml, who }) => (
-          <li key={key}>
+          <li key={key} class="ritem">
             <button type="button" class={`rrow ${isNew(e.id) ? 'new' : seen.current.added.has(key) ? 'in' : ''}`} data-testid="recent-row" onClick={() => onEdit(e, key.endsWith(':e') ? 'end' : key.endsWith(':s') ? 'start' : undefined)}>
               <span class="ri emo">
                 <span class={`dot t-${tone}`}>
@@ -452,8 +452,8 @@ export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onOpenTummy,
                   <span class="rlt">{label}</span>
                   {/* (owner, F30, 6A) the amount quieter: grey, regular weight */}
                   {ml !== undefined && <span class="mlv" data-testid="pump-ml">· {ml} מ״ל</span>}
-                  {/* (owner, F30, 4B) a soft "+ מ״ל" on the newest pump until its amount is added; a span: the row is a button */}
-                  {key === askMl && (
+                  {/* (owner, F30, 4B; 17 Dec: on every pump) a soft "+ מ״ל" until its amount is added; a span: the row is a button */}
+                  {askMl(e) && (
                     <span
                       class="addml"
                       role="button"

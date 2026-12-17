@@ -2,7 +2,8 @@ import { type Page, expect, test } from '@playwright/test';
 import { api, install, nowLocal, openSettings, resetServer, seed, serverEvents } from './helpers';
 
 // (owner, F30, 15 Dec 2026) pumping with a side: off until turned on; a window of left / right / both that logs at once;
-// the side pumped moves the next nursing side; the amount added later from "+ מ״ל" on the newest pump, an empty field.
+// the side pumped moves the next nursing side; the amount added later from "+ מ״ל" on its row, an empty field
+// (17 Dec: on every pump in the recent list that has none, not only the newest).
 
 const FEEDING = { breast: true, expressed: false, formula: false, expressedMl: 60, formulaMl: 90 };
 const pumpOnServer = (request: Parameters<typeof api>[0]) => api(request, { action: 'settings', set: { feeding: { ...FEEDING, pump: true } } });
@@ -56,7 +57,7 @@ test('a side logs at once with the usual toast; "הבא" marks the side whose tu
   await expect(page.getByTestId('btn-feed_right')).toHaveClass(/next/);
 });
 
-test('"+ מ״ל" on the newest pump: an empty field (no number suggested), saved into the entry, shown quietly in the row', async ({ page, request }) => {
+test('"+ מ״ל" on each pump without an amount: an empty field (no number suggested), saved into the entry, shown quietly in the row', async ({ page, request }) => {
   await resetServer(request);
   await pumpOnServer(request);
   await seed(request, [
@@ -64,9 +65,9 @@ test('"+ מ״ל" on the newest pump: an empty field (no number suggested), saved
     { id: 'new', type: 'pump', detail: 'right', start: nowLocal(-20), user: 'Parent One' },
   ]);
   await install(page);
-  // only the newest pump asks
-  await expect(page.getByTestId('add-ml')).toHaveCount(1);
-  await page.getByTestId('add-ml').click();
+  // (owner, 17 Dec, replacing F30's "the newest pump only") both pumps ask; the list is newest first
+  await expect(page.getByTestId('add-ml')).toHaveCount(2);
+  await page.getByTestId('add-ml').first().click();
   await expect(page.getByTestId('pump-ml-window')).toBeVisible();
   await expect(page.getByTestId('event-form')).toHaveCount(0); // the chip, not the row
   await expect(page.getByTestId('pump-ml-input')).toHaveValue('');
@@ -78,13 +79,39 @@ test('"+ מ״ל" on the newest pump: an empty field (no number suggested), saved
   await expect(page.getByTestId('toast-text')).toContainText('שאיבה ימין · 120 מ״ל');
   await expect.poll(async () => (await serverEvents(request)).find((e) => e.id === 'new')!.detail).toBe('right:120');
   await expect(page.getByTestId('pump-ml')).toHaveText('· 120 מ״ל');
-  // the newest pump has its amount: nothing asks any more (the older one never did)
-  await expect(page.getByTestId('add-ml')).toHaveCount(0);
+  // the newest pump has its amount: only the older one still asks
+  await expect(page.getByTestId('add-ml')).toHaveCount(1);
   // "בטל" takes the amount back
   await page.getByTestId('toast-undo').click();
   await expect.poll(async () => (await serverEvents(request)).find((e) => e.id === 'new')!.detail).toBe('right');
-  await expect(page.getByTestId('add-ml')).toHaveCount(1);
+  await expect(page.getByTestId('add-ml')).toHaveCount(2);
 });
+
+// (owner, 17 Dec, a screenshot from the phone) a right then a left pump five minutes apart: only the newest offered "+ מ״ל",
+// and its label was cut ("שאיבה שמ…") by a name column wider than the parents' names
+for (const width of [393, 360]) {
+  test(`a right then a left pump: both offer "+ מ״ל" and both labels show whole (width ${width})`, async ({ page, request }) => {
+    await resetServer(request);
+    await pumpOnServer(request);
+    await page.setViewportSize({ width, height: 852 });
+    await install(page);
+    await api(request, { action: 'settings', set: { parents: ['Parent One', 'Ann'] } });
+    await seed(request, [
+      { id: 'r', type: 'pump', detail: 'right', start: nowLocal(-10), user: 'Ann' },
+      { id: 'l', type: 'pump', detail: 'left', start: nowLocal(-5), user: 'Ann' },
+    ]);
+    await page.reload();
+    const rows = page.getByTestId('recent-row');
+    await expect(rows).toHaveCount(2);
+    for (const i of [0, 1]) await expect(rows.nth(i).getByTestId('add-ml')).toBeVisible();
+    // no label cut with "…": the whole text fits its box
+    const cut = await page.locator('.rlt').evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent));
+    expect(cut).toEqual([]);
+    // the time stays lined up in every row
+    const xs = await page.locator('.rrow .rt').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().right)));
+    expect(new Set(xs).size).toBe(1);
+  });
+}
 
 test('the edit form: a pump’s side and its optional amount; History and Summary show it', async ({ page, request }) => {
   await resetServer(request);

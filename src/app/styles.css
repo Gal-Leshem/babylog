@@ -245,7 +245,12 @@ button.tile { font: inherit; color: inherit; width: 100%; cursor: pointer; }
   list-style: none;
   margin: 0;
   padding: 0;
-  display: block;
+  /* (17 Dec) the rows share one grid (subgrid): the name column is as wide as the longest name in the list, up to 76px, so
+     the time stays lined up in every row and a pump's label with its "+ מ״ל" is not cut by a column the names do not use */
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 48px fit-content(76px);
+  column-gap: 6px;
+  align-content: start;
   flex: 0 0 auto;
   /* about three and a half rows: the half row hints that the list scrolls */
   max-height: 128px;
@@ -257,10 +262,10 @@ button.tile { font: inherit; color: inherit; width: 100%; cursor: pointer; }
 .rrow {
   width: 100%;
   display: grid;
-  /* the icon column fits two icons ("💧💩") on one line; the time and the name have fixed widths so the time never moves with
-     the length of a name (a long name is cut with "…"); the label takes what is left */
-  grid-template-columns: 40px minmax(0, 1fr) 48px 76px;
-  gap: 6px;
+  /* the icon column fits two icons ("💧💩") on one line; the time has a fixed width and the name column is shared by every row
+     (the list's grid, up to 76px; a longer name is cut with "…"), so the time lines up in every row; the label takes what is left */
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: center;
   background: none;
   border: none;
@@ -269,6 +274,8 @@ button.tile { font: inherit; color: inherit; width: 100%; cursor: pointer; }
   text-align: start;
   font-size: 14px;
 }
+.recent > li { grid-column: 1 / -1; min-width: 0; }
+.recent > li.ritem { display: grid; grid-template-columns: subgrid; }
 .rt { font-variant-numeric: tabular-nums; }
 /* icons: one line, centred in their column, so one icon and two icons look balanced */
 .ri, .hi { white-space: nowrap; text-align: center; letter-spacing: -1px; }
@@ -951,7 +958,8 @@ html:not([data-look='old']) .lrow .pic { display: inline-flex; align-items: cent
 .ri .dot { display: inline-flex; align-items: center; justify-content: center; height: 28px; }
 html:not([data-look='old']) .recent { background: var(--surface); border-radius: 22px; box-shadow: var(--soft-shadow); padding: 0 12px; }
 /* (owner, 7 Dec) the "💧💩" pill is wider than 40px and touched its label: a column that holds it and a clear gap after it */
-html:not([data-look='old']) .rrow { grid-template-columns: 48px minmax(0, 1fr) 48px 76px; column-gap: 10px; border-bottom-color: var(--row-line); padding: 4px 0; font-size: 15px; }
+html:not([data-look='old']) .recent { grid-template-columns: 48px minmax(0, 1fr) 48px fit-content(76px); column-gap: 10px; }
+html:not([data-look='old']) .rrow { border-bottom-color: var(--row-line); padding: 4px 0; font-size: 15px; }
 html:not([data-look='old']) .recent li:last-child .rrow { border-bottom-color: transparent; }
 html:not([data-look='old']) .rl { font-weight: 500; }
 html:not([data-look='old']) .ri .dot { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; padding: 0 5px; border-radius: 999px; background: var(--d, transparent); font-size: 14px; letter-spacing: -1px; }
