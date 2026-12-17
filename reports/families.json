@@ -1,10 +1,10 @@
 {
   "job": "families",
   "status": "success",
-  "sha": "38d5e3e",
+  "sha": "db27591",
   "ref": "main",
-  "at": "2026-12-15T16:08:05.563Z",
-  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/49584092946",
+  "at": "2026-12-17T18:16:35.729Z",
+  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/50123085408",
   "logs": {
     "deploy-families": [
       "+ npx tsx scripts/deploy-families.ts",
@@ -21,7 +21,7 @@
       "family-r6swjd5e server deployed (unchanged since 90748ae)",
       "FAMILY r6swjd5e: unchanged, answers from build 90748ae",
       "all 1 family servers deployed",
-      "took 5s"
+      "took 7s"
     ],
     "install": [
       "+ npm ci",
@@ -29,7 +29,7 @@
       "npm warn deprecated glob@11.1.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting [email]",
       "npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting [email]",
       "",
-      "added 657 packages, and audited 658 packages in 4s",
+      "added 657 packages, and audited 658 packages in 7s",
       "",
       "210 packages are looking for funding",
       "  run `npm fund` for details",
@@ -43,7 +43,7 @@
       "  npm audit fix --force",
       "",
       "Run `npm audit` for details.",
-      "took 4s"
+      "took 7s"
     ]
   }
 }
