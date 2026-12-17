@@ -206,6 +206,12 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   terms part (private, free, family use; no availability promise; the code is the family's to keep; no medical advice;
   a reasonable limit of liability, not a full exemption). Draft the page with F28 way A in mind (the owner's wish), shown
   only where it is true. Icons for the summary screen: the owner can make them.
+  **(owner, 17 Dec, more):** contact = "through the feedback screen, or whoever sent you the code" (no phone or e-mail in
+  the code); the page goes live only after F28 way A is live: write both versions of "where / who sees / deletion" now,
+  ship the one that is true; the consent step is part of the F27 onboarding flow, beside its details (baby's date of
+  birth and sex); F13 out of scope; the next opening is to people the owner picks one by one (not the public): no
+  "friends only" wording, "by personal invitation" instead. "What is stored" lists the parents' questions for the
+  visit (F17, the sheet's visit tab), which may be about a parent's own health.
   Earlier (27 Nov, on hold for research). Proposed: an explicit "קראתי
   ומסכים/ה" to the privacy and terms page at install, required before "התחברות", with the date and page version saved in the
   family's sheet (the privacy law since Amendment 13 may treat consent taken only from use as doubtful); and a lawyer's reading
