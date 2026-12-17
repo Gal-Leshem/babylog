@@ -198,6 +198,14 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
 - **Consent at install: research done (15 Dec); the owner agrees in general (17 Dec)**, decisions 5-7 being clarified. **(owner,
   17 Dec)** The page: a short summary screen with icons and headings first, the full text behind it as a document; every
   ship of this feature waits for the owner's explicit yes; every feature checks whether the page needs updating (`CLAUDE.md`).
+  **(owner, 17 Dec) Decisions:** all the research's recommendations agreed: a box for each parent and permanent caregiver,
+  a notice and "המשך" for a babysitter, usage counts as a separate optional box with a switch in Settings, one agreement
+  from everyone already joined, consent again on a material change, a lawyer before a wide opening; the controller is the
+  owner by name, written in the page's code (the owner's exception to the no-names rule, like `LICENSE`; the privacy guard
+  needs a matching skip); deletion within 30 days; 60 days' notice before the service closes, with an export; a short
+  terms part (private, free, family use; no availability promise; the code is the family's to keep; no medical advice;
+  a reasonable limit of liability, not a full exemption). Draft the page with F28 way A in mind (the owner's wish), shown
+  only where it is true. Icons for the summary screen: the owner can make them.
   Earlier (27 Nov, on hold for research). Proposed: an explicit "קראתי
   ומסכים/ה" to the privacy and terms page at install, required before "התחברות", with the date and page version saved in the
   family's sheet (the privacy law since Amendment 13 may treat consent taken only from use as doubtful); and a lawyer's reading
