@@ -142,7 +142,7 @@ is reviewed against every skill that owns the file.
   (`formula`); counts take every bottle, ml figures measured ones only ("180 (ועוד 2 ללא מדידה)"). Pumping is its own type (F30).
 - Pumping (F30, 15 Dec): type `pump`, detail `left|right|both[:5-500]` (`src/shared/pump.ts`); off until `feeding.pump`
   (sheet `feedPump`); a one-side pump moves `nextSide` (shared with Siri), "both" never; never a feeding (not in
-  `feedGroups`, the feed tile or the next-feed estimate). ml later from "+ מ״ל" on the newest pump: an EMPTY field, never a
+  `feedGroups`, the feed tile or the next-feed estimate). ml later from "+ מ״ל" on every pump without an amount in the recent list (owner, 17 Dec; was the newest only): an EMPTY field, never a
   suggested number (owner: nothing that reads as a norm); no timers or targets. Icon per phone (a/b/c, `prefs.pumpIcon`);
   a babysitter sees no pumping (server: `sitterView` drops pumps, `sitterNoPump` refuses). A new event type needs a
   babysitter decision; a sitter visibility rule covers every answer's `event`, and its test the list, full and delta sync and ops.
@@ -209,6 +209,9 @@ is reviewed against every skill that owns the file.
   stand-in for an undrawn icon is a variant of a drawn emoji (as `supplements`, `carers`), never a ZWJ emoji such as 🧑‍🍼:
   `splitIcons` would draw its 🍼 part as the bottle and leave the rest as text.
 
+- (17 Dec) A pump label was cut beside its "+ מ״ל" by a fixed 76px name column holding three-letter names -> the recent
+  rows share one grid (`subgrid`, names `fit-content(76px)`); a new column or pill in a row is measured at 393 and 360 wide.
+
 ## Verify
 `npm test`, `npm run typecheck`, `npm run build && npx playwright test --trace off` (one Playwright run at a time), and for layout
 or timing also `MOCK_DELAY=250` and the three heights. Screenshots of the change to the owner: day, night, 560.
@@ -225,4 +228,4 @@ or timing also `MOCK_DELAY=250` and the three heights. Screenshots of the change
 - F21b: built 13 Dec; the monthly check runs on the 3rd (`.github/workflows/sources.yml`, report `sources` on ci-status). A
   failed run is a task: read the page, propose the new quote (or dropping it) to the owner, then update it and `CHECKED`.
 
-Last reviewed: 15 December 2026 (F30 pumping). Before: 14 Dec, the caregivers' heading and its icon. Before: F21b, the sources file and the monthly check. Before: F29 stage 2, the babysitter.
+Last reviewed: 17 December 2026 ("+ מ״ל" on every pump, the recent list's shared grid). Before: 15 Dec, F30 pumping. Before: 14 Dec, the caregivers' heading and its icon. Before: F21b, the sources file and the monthly check. Before: F29 stage 2, the babysitter.

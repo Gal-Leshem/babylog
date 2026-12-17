@@ -357,7 +357,7 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   **Owner, 15 Dec (third round, after mockups on an iPhone-size screen):** Home bottom row, RTL: pumping on the RIGHT,
   medicines in the middle, tummy time on the LEFT (swapped from the first mockup). The window's text: „הבא" מסמן את הצד
   שהגיע תורו, כדי ששני הצדדים יתרוקנו באותה מידה. / את הכמות אפשר להוסיף אחר כך, בהקשה על השאיבה ברשימה. ml later:
-  a soft "+ מ״ל" pill (4B: pump colour, no border, small) on the newest pump without an amount in the recent list; its window
+  a soft "+ מ״ל" pill (4B: pump colour, no border, small) on the newest pump without an amount in the recent list (owner, 17 Dec: on every pump without one); its window
   opens EMPTY with the number pad, never a suggested number (no last amount, no average: nothing that reads as a norm). The
   amount shows grey, regular weight, after a "·" (6A). Haakaa: not now. Three drawn icons (batch 9 a, b, c); Settings lets
   each phone pick one (default a), so the pumping mother feels at ease. Defaults (Claude, owner did not object): the switch

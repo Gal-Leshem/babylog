@@ -1810,3 +1810,15 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   every ship of it (the first and each later one) waits for the owner's explicit yes (`docs/PROGRESS.md`, resume prompt).
 - The consent research was redone from the primary sources (15 Dec, kept as a document in the project); the owner agrees
   with its recommendations in general and asked for a short summary screen with icons before the full text. Docs only.
+
+## 17 December 2026: "+ מ״ל" on every pump without an amount; the pump label no longer cut (owner)
+- **(owner)** A screenshot from the phone: a right then a left pump five minutes apart, only the newest offered "+ מ״ל" (F30's
+  4B put it on the newest pump only) and that row's label was cut ("שאיבה שמ…"). Now every pump in the recent list without an
+  amount offers it (`askMl(e)` in `Home.tsx`; the list holds the last 10 entries, so old pumps drop out by themselves).
+- The cut: the name column was a fixed 76px while the parents' names take about a third of it. The recent rows now share one
+  grid (`.recent` is the grid, `li.ritem` and `.rrow` use `subgrid`), the name column `fit-content(76px)`: as wide as the
+  longest name in the list, so the time still lines up in every row and the label gets the rest. With names as long as
+  "Parent One" a 360-wide phone can still cut the label; the parents' own names fit at 360.
+- Tests: `e2e/pump.spec.ts` "a right then a left pump..." (393 and 360 wide: both pills, no label cut, one time line) failed
+  with the code change reverted and, separately, with the CSS reverted; the ml test now expects a pill on both pumps. Visual QA
+  (`home`, `pump-window`, `pump-ml-window`, `pump-form`; day, night, 700, 560): no new findings. Privacy page: unchanged.
