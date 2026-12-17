@@ -75,6 +75,9 @@ is reviewed against every skill that owns the file.
   made "90 ml", a bottle nobody gave).
 
 ## Owner decisions in force (newest first; history in `docs/CHANGELOG.md`, F15-F18 rounds in `docs/BACKLOG.md`)
+- (owner, 17 Dec) Every feature checks whether "פרטיות ותנאים" still holds (`CLAUDE.md`, privacy page check). The consent
+  feature: a short summary screen with icons and headings first, the full text as a document behind it; it ships only
+  with the owner's explicit yes, each time (`docs/PROGRESS.md`).
 - (owner, 14 Dec) The caregivers' section in "אני והמשפחה" is titled "מטפלים ובייביסיטר" (not "בני המשפחה": it manages the
   helpers, not the family), plain masculine plural as elsewhere; its icon is the changing bag (`Emo s="👶" v="carers"`).
   A caregiver's windows say first that it stays until removed; the 24 hours appear only once the code exists, as

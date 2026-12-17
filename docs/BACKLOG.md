@@ -195,7 +195,10 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   phone and day in each family's "שימוש" tab; every family's sheet is in the owner's Drive). **Option B built (owner, 27 Nov 2026)**: the owner's phone copies every
   server's usage of the last 14 days at once ("העתקת נתוני שימוש" under "משפחות נוספות"; action `usageDays`, the admin code on
   a family's server), parents as "הורה 1" / "הורה 2" and phones as numbers, never names.
-- **Consent at install: on hold (owner, 27 Nov 2026: needs more legal research first).** Proposed: an explicit "קראתי
+- **Consent at install: research done (15 Dec); the owner agrees in general (17 Dec)**, decisions 5-7 being clarified. **(owner,
+  17 Dec)** The page: a short summary screen with icons and headings first, the full text behind it as a document; every
+  ship of this feature waits for the owner's explicit yes; every feature checks whether the page needs updating (`CLAUDE.md`).
+  Earlier (27 Nov, on hold for research). Proposed: an explicit "קראתי
   ומסכים/ה" to the privacy and terms page at install, required before "התחברות", with the date and page version saved in the
   family's sheet (the privacy law since Amendment 13 may treat consent taken only from use as doubtful); and a lawyer's reading
   of the page before a wider opening. "בלי התחייבות" was removed by the owner; back if the app goes commercial.

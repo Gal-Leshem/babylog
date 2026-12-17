@@ -45,8 +45,10 @@ experts' design standards (`visual-qa` skill, `standards.md`).
    accepts; a docs push and a "[redeploy test]" push; what the new owner sees; whose account writes; the new owner removes the
    owner (a push, expected to fail), shares again, a push; transfer back. No ship while the test server is away. Results
    into `docs/BACKLOG.md` F28.
-2. **Consent at install** (families): on hold for the owner's legal research (`docs/BACKLOG.md`); more relevant now that
-   the privacy page names caregivers.
+2. **Consent at install** (families): the research is done (15 Dec, a Claude Doc in the project, not in the repository);
+   the owner agrees with its recommendations in general (17 Dec) and is clarifying decisions 5-7 (the controller's name,
+   response times, terms of use). Owner, 17 Dec: the page opens as a short, friendly summary with icons and headings; the full
+   text behind it reads as a document. **Every ship of this feature waits for the owner's explicit yes** (resume prompt).
 3. **F30 pumping with a side**: live 15 Dec (`34e2483`), off until a parent turns it on. A babysitter sees no pumps (owner, 15 Dec). Open: how the ml pill is used in practice. **F31** the medicines window closing by itself: proposal waiting.
 3b. **Next feature**: the owner picks from `docs/BACKLOG.md` "Summary". F21b is built (13 Dec): its monthly check runs on the
    3rd (`scripts/read-ci.sh sources`); a failed run is a task: update the quote and CHECKED with the owner's yes, or drop it.
@@ -185,6 +187,7 @@ Feedback: do not ask for it. I may paste the feedback list from the app (Setting
 Open topics are listed in PROGRESS.md "Where we are". Usually I come with feedback from daily use (bugs, ideas, the feedback list, a sync log, Siri results); handle what I bring, and for anything new propose first.
 
 Standing approvals: push to dev and main, deploy to GitHub Pages, deploy the Apps Script servers through GitHub Actions with the stored credential.
+Exception (owner, 17 Dec 2026): the consent and privacy feature (consent at install, the new "פרטיות ותנאים") ships only with the owner's explicit yes, asked before the first ship and again before every later ship of it; push to dev is fine, push to main and `ship.sh` wait for that yes.
 Not approved: force-push or rewriting history; changing repository settings, secrets or collaborators.
 
 Hard rules: CLAUDE.md ("Rules for every task", "The routine for every change") and the skill of the area ("Rules that must not break"); they are not repeated here. Also: when I send a screenshot or a screen recording, study it (extract frames from video) before changing layout code, and show me screenshots of what you changed (day, night, and at 560).

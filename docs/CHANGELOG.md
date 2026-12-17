@@ -1802,3 +1802,11 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   (`text-wrap: balance`). Checked by the visual QA (`pump-window`, day, night, 700, 560: no findings) and the pump tests.
 - Shipped `38d5e3e`. The first `dev` run failed before any test: one part's browser install hit a 403 from the runner's
   Microsoft apt repository ("Failed to install browser dependencies"); a re-run of the failed jobs passed (no code change).
+
+## 17 December 2026: privacy page check for every feature; consent ships only with the owner's yes (owner)
+- **(owner)** Every feature and change now asks whether "פרטיות ותנאים" is still true, and the report says so in one line
+  (rule in `CLAUDE.md`, step 5b of `close-task`).
+- **(owner)** The consent and privacy feature is an exception to the standing approval to ship: push to `dev` is fine, but
+  every ship of it (the first and each later one) waits for the owner's explicit yes (`docs/PROGRESS.md`, resume prompt).
+- The consent research was redone from the primary sources (15 Dec, kept as a document in the project); the owner agrees
+  with its recommendations in general and asked for a short summary screen with icons before the full text. Docs only.
