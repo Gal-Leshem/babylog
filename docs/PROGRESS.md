@@ -49,9 +49,12 @@ experts' design standards (`visual-qa` skill, `standards.md`).
    the owner agrees with its recommendations in general (17 Dec) and is clarifying decisions 5-7 (the controller's name,
    response times, terms of use). Owner, 17 Dec: the page opens as a short, friendly summary with icons and headings; the full
    text behind it reads as a document. **Every ship of this feature waits for the owner's explicit yes** (resume prompt).
-   Decisions all taken 17 Dec (`docs/BACKLOG.md`, consent entry). **Next: build** in its own conversation, after or with
-   F28 way A and F27 onboarding: a proposal with screenshots (summary screen, consent step in onboarding) and the full
-   text in two versions (sheet with the owner / with the family) for the owner's yes, then the build.
+   Decisions all taken 17 Dec (`docs/BACKLOG.md`, consent entry). **Proposal sent 17 Dec, waiting for the owner:**
+   a Claude Doc in the project (full text in two versions, 7 small decisions: the name's spelling, two new commitments,
+   usage box off by default, no "not now" for those connected, the liability wording, two icons) and screenshots of a
+   working prototype (summary screen, document view, consent part of onboarding, second parent, one-time window). The
+   prototype is a patch in the project's files (`consent/prototype.patch`, not in the repository: it holds the owner's
+   name before the privacy guard's exception exists). Next: the owner's answers, then build from the patch with tests.
 3. **F30 pumping with a side**: live 15 Dec (`34e2483`), off until a parent turns it on. A babysitter sees no pumps (owner, 15 Dec). Open: how the ml pill is used in practice. **F31** the medicines window closing by itself: proposal waiting.
 3b. **Next feature**: the owner picks from `docs/BACKLOG.md` "Summary". F21b is built (13 Dec): its monthly check runs on the
    3rd (`scripts/read-ci.sh sources`); a failed run is a task: update the quote and CHECKED with the owner's yes, or drop it.
