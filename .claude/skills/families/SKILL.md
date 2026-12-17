@@ -72,6 +72,11 @@ Shared: in `src/server/core.ts` / `src/server/gas.ts` this skill means `familySe
   for feedback reading; the admin key may not touch `people*` (not in `ADMIN_ACTIONS`). Stage 2 (API 0.7.0): babysitters
   too, the same on every family server; a babysitter's feedback is signed "<name> (בייביסיטר)" and send-only.
 
+- (owner, 17 Dec) A change to what a family's server stores, who can read it (admin key, caregivers, babysitters) or where it
+  lives (F28) is checked against "פרטיות ותנאים" (the features skill, step 1): the proposal gives the new wording, and the page
+  changes only with the owner's explicit yes. The page has two versions of "where / who sees / deletion" (sheet with the
+  owner, sheet with the family after F28 way A): a family server shows the one that is true for it.
+
 ## Waiting for the owner (ask, do not build)
 - An explicit "קראתי ומסכים/ה" at install for a new family: on hold until the owner's legal research; a lawyer's reading of the
   privacy page before a wider opening.

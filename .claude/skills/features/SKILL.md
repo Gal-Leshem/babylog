@@ -32,6 +32,11 @@ is reviewed against every skill that owns the file.
 ## How a feature is made (owner's rule)
 1. Research, then a proposal; for anything visual, mockups as screenshots of the real app (day, night, 360 x 560).
    Before any screenshot reaches the owner, the `visual-qa` skill's measuring run and eye pass go over the views it shows.
+   **Privacy page check in every proposal (owner, 17 Dec):** read the current "פרטיות ותנאים" (`src/app/screens/Privacy.tsx`
+   and its full text) against the feature: what is stored, where, who sees it, what the app's maker receives, what it is used
+   for, who joins. The proposal says "פרטיות ותנאים: ללא שינוי", or gives the new wording and whether it is material (a
+   material change raises the page's version and asks everyone to agree again). The page changes only with the owner's
+   explicit yes to that wording, and its ship waits for the owner's yes like every ship of the consent feature.
 2. Wait for the owner's decisions; write them in `docs/BACKLOG.md` marked **(owner)** before building.
 3. Build in small steps, each with a regression test proven to fail without it (see the routine in `CLAUDE.md`).
 4. A fix from daily use goes before any feature (Track 1 in `docs/BACKLOG.md`).

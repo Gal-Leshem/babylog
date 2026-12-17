@@ -24,6 +24,9 @@ Work:
    names; any export is analysed in the scratchpad and never committed) and what result would make the idea work or fail.
 5. **Draft proposal**: the smallest version worth building, then what could come later; for each, the decisions the owner must
    take, each with two or three options and a recommendation.
+   Include a **privacy page check**: does the feature change anything "פרטיות ותנאים" (`src/app/screens/Privacy.tsx`) says
+   (what is stored, where, who sees it, what the app's maker receives, its purpose, who joins)? If so, draft the new wording
+   and say whether it is material; the owner decides it explicitly.
 
 Rules: change no files; never write names, addresses, keys or ids; separate source, estimate and guess; prefer fewer, better
 sources over many weak ones; say plainly when evidence is thin.
