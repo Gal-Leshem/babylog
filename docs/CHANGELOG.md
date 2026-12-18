@@ -1846,3 +1846,13 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   categories (failed when a category chose its first option). Full e2e 385 passed, the changed areas also at `MOCK_DELAY=250`;
   visual QA (home, pump windows, pump form, event form, history; day, night, 700, 560): no new findings; `change-reviewer`:
   no break found. Privacy page: unchanged (one more number inside an entry already stored).
+
+## 18 December 2026: the edit form no longer scrolls sideways on an iPhone (owner)
+- The owner: the edit window scrolled sideways on a regular iPhone. The F32 option row kept each option on one line
+  (`white-space: nowrap`, at least half a row): a medicine with a long name (Settings allow 30 letters), or "שני הצדדים"
+  three to a row with iOS's wider glyphs, pushed past the window. Options now shrink and wrap inside their own button;
+  pumping's options sit as in its window (left and right, then both sides on their own row); every window (`.sheet`) also
+  has `overflow-x: hidden`, so no window can be panned sideways.
+- Test: `e2e/addlate.spec.ts` "the edit form never reaches past the window" (360 and 393, every category with options, a
+  29-letter medicine): failed without the CSS (the medicine's name and its button outside the window). Visual QA (event
+  form, pump form, medicines and pumping windows): no new findings. Privacy page: unchanged.

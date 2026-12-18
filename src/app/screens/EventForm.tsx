@@ -321,8 +321,9 @@ export function EventForm({ mode, event, focus, wake, onClose }: Props) {
             </button>
           ))}
         </div>
+        {/* three in a row; pumping as its window: left and right, then both sides on a row of its own */}
         {cat && options.length > 1 && (
-          <div class={`seg catopts t-${cat.tone} ${options.length === 3 ? 'n3' : ''}`} role="radiogroup" aria-label={cat.label} data-testid="cat-options">
+          <div class={`seg catopts t-${cat.tone} ${options.length === 3 && cat.id !== 'pump' ? 'n3' : ''}`} role="radiogroup" aria-label={cat.label} data-testid="cat-options">
             {options.map((v) => (
               <button type="button" key={v} role="radio" aria-checked={v === sel} class={v === sel ? 'on' : ''} data-testid={optionTestId(v)} onClick={() => setSel(v)}>
                 {optionView(v)}

@@ -346,7 +346,7 @@ input, textarea, select {
 .actions .primary, .install .primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 700; }
 .danger { color: var(--danger); border-color: var(--danger) !important; }
 .sheet-backdrop { position: fixed; inset: 0; overscroll-behavior: contain; background: rgba(0, 0, 0, 0.55); display: flex; align-items: flex-end; z-index: 50; }
-.sheet { background: var(--surface); width: 100%; max-height: 92%; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; border-radius: 20px 20px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); }
+.sheet { background: var(--surface); width: 100%; max-height: 92%; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; border-radius: 20px 20px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); }
 .sheet h2 { margin-top: 0; }
 /* the form's buttons stay at the bottom of the sheet, visible without scrolling on any screen (owner: "ביטול" always there) */
 .sheet > .actions { position: sticky; bottom: calc(-16px - env(safe-area-inset-bottom)); z-index: 1; margin: 14px -16px calc(-16px - env(safe-area-inset-bottom)); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line); }
@@ -1205,7 +1205,11 @@ html:not([data-look='old']) :is(.tl-axis, .bar .bn, .bar .bd, .ring bdi, .dots e
 .catpick .cat.on { box-shadow: inset 0 0 0 2px var(--k); }
 .catpick .cat .cl { line-height: 1.2; text-align: center; }
 .seg.catopts { flex-wrap: wrap; }
-.seg.catopts button { min-width: calc(50% - 4px); white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: 500; font-size: 14px; }
+/* (F32, owner 18 Dec: the window scrolled sideways on an iPhone) an option never grows past its row: two a row (three for
+   three), a long name (a medicine's 30 letters, or wider iOS glyphs) wraps inside its button instead of pushing the window */
+.seg.catopts button { flex: 1 1 calc(50% - 4px); min-width: 0; white-space: normal; text-wrap: balance; line-height: 1.25; padding: 6px 8px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: 500; font-size: 14px; }
+.seg.catopts button .emo { flex: none; }
+.seg.catopts button bdi { min-width: 0; overflow-wrap: anywhere; }
 .seg.catopts button.on { font-weight: 600; box-shadow: inset 0 0 0 2px var(--k), 0 1px 4px rgba(46, 42, 61, 0.1); }
 html[data-theme='night'] .catpick .cat { background: var(--field); }
-.seg.catopts.n3 button { min-width: calc(33.3% - 4px); }
+.seg.catopts.n3 button { flex-basis: calc(33.3% - 4px); }

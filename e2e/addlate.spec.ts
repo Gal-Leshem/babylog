@@ -501,3 +501,35 @@ test("editing opens on the entry's category and options: fixing the side is one 
   await page.getByTestId('save').click();
   await expect.poll(async () => (await serverEvents(request)).find((e) => e.id === 'f')!.detail).toBe('right');
 });
+
+// (owner, 18 Dec: "the edit window scrolls sideways on a regular iPhone") a long medicine name (the 30 letters Settings allow)
+// pushed its option past the window; every option now wraps inside its own button
+for (const width of [360, 393]) {
+  test(`the edit form never reaches past the window: long options wrap inside their buttons (width ${width})`, async ({ page, request }) => {
+    await resetServer(request);
+    await page.setViewportSize({ width, height: 852 });
+    await api(request, { action: 'settings', set: { medicines: [{ id: 'vitamin_d', name: 'ויטמין D', icon: '☀️', schedule: 'daily' }, { id: 'm1', name: 'טיפות ברזל פעמיים ביום אחרי ה', icon: '💊', schedule: 'daily' }] } });
+    await api(request, { action: 'settings', set: { feeding: { breast: true, expressed: true, formula: true, expressedMl: 60, formulaMl: 90, pump: true } } });
+    await install(page);
+    await page.getByTestId('add-late').click();
+    for (const cat of ['feed', 'diaper', 'pump', 'meds']) {
+      await page.getByTestId(`cat-${cat}`).click();
+      await expect(page.getByTestId('cat-options')).toBeVisible();
+      const out = await page.locator('.sheet').evaluate((sheet) => {
+        const s = sheet.getBoundingClientRect();
+        const bad: string[] = [];
+        // the ink of every text in the window lies inside it
+        const walk = document.createTreeWalker(sheet, NodeFilter.SHOW_TEXT);
+        for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+          if (!n.textContent!.trim()) continue;
+          const r = document.createRange();
+          r.selectNodeContents(n);
+          for (const b of r.getClientRects()) if (b.width > 0 && (b.left < s.left - 0.5 || b.right > s.right + 0.5)) bad.push(n.textContent!.trim());
+        }
+        for (const b of sheet.querySelectorAll('.catopts button')) if (b.scrollWidth > b.clientWidth + 1) bad.push(`button ${b.textContent}`);
+        return bad;
+      });
+      expect(out, cat).toEqual([]);
+    }
+  });
+}
