@@ -533,3 +533,28 @@ for (const width of [360, 393]) {
     }
   });
 }
+
+// (owner, 18 Dec: after adding a pump after the fact the whole app stayed zoomed in, cut on the right) iOS zooms the page into
+// any field under 16px when it is tapped and keeps the zoom after the window closes: every field of the form, in every
+// category and option, is at least 16px
+test('every field of the add form is at least 16px, so an iPhone never zooms into it', async ({ page, request }) => {
+  await api(request, { action: 'settings', set: { feeding: { breast: true, expressed: true, formula: true, expressedMl: 60, formulaMl: 90, pump: true } } });
+  await install(page);
+  await page.getByTestId('add-late').click();
+  const small: string[] = [];
+  for (const cat of ['feed', 'diaper', 'pump', 'meds', 'sleep', 'tummy']) {
+    const c = page.getByTestId(`cat-${cat}`);
+    if (!(await c.count())) continue;
+    await c.click();
+    const opts = page.getByTestId('cat-options').locator('button');
+    const n = await opts.count();
+    for (let i = 0; i < Math.max(1, n); i++) {
+      if (n) await opts.nth(i).click();
+      small.push(...(await page.locator('.sheet').evaluate((s, where) =>
+        [...s.querySelectorAll('input:not([type=checkbox]):not([type=radio]), select, textarea')]
+          .filter((e) => parseFloat(getComputedStyle(e).fontSize) < 16)
+          .map((e) => `${where} ${(e as HTMLElement).dataset.testid ?? e.tagName} ${getComputedStyle(e).fontSize}`), `${cat}${i}`)));
+    }
+  }
+  expect(small).toEqual([]);
+});

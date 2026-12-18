@@ -1195,8 +1195,10 @@ html:not([data-look='old']) :is(.tl-axis, .bar .bn, .bar .bd, .ring bdi, .dots e
 @container (max-height: 92px) { html:not([data-look='old']) .feedrow .big .nexttag { padding: 0 5px; } } /* 12 px above the icon at 560 */
 .mlfield.form { justify-content: flex-start; margin: 4px 0; }
 /* (F32) in the edit form the fields look like the form's own (date and time) */
-.mlfield.form input { min-height: 46px; text-align: start; font-size: inherit; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); padding: 10px; }
-.mlfield.form input::placeholder { font-size: inherit; }
+/* (owner, 18 Dec) 16px at least: iOS zooms the whole app into any field under 16px when it is tapped, and the zoom stays
+   after the window closes (the home screen was left cut on the right) */
+.mlfield.form input { min-height: 46px; text-align: start; font-size: 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); padding: 10px; }
+.mlfield.form input::placeholder { font-size: 16px; }
 
 /* (F32, owner 17 Dec) the edit form's kind in two steps: category tiles in Home's tones, then the options of the one chosen */
 .catpick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 10px; }
