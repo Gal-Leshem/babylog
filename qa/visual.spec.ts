@@ -108,7 +108,7 @@ test('visual QA', async ({ page, request }) => {
     { type: 'medicine', detail: 'm1', start: nowLocal(-120) },
     { type: 'activity', detail: 'tummy:5', start: nowLocal(-90) },
     { type: 'pump', detail: 'right', start: nowLocal(-60) },
-    { type: 'pump', detail: 'both:180', start: nowLocal(-500) },
+    { type: 'pump', detail: 'both:180:20', start: nowLocal(-500) },
     { type: 'feed', detail: 'left', start: nowLocal(-1600), end: nowLocal(-1590), note: 'הערה קצרה' },
   ]);
   await install(page);

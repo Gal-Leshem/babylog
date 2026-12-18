@@ -1,7 +1,7 @@
 import { type Bottle, type BottleKind, eaten, parseBottle } from '../shared/bottle';
 import type { IconVariant } from './icons';
 import { DEFAULT_TUMMY_ICON, TUMMY_ICONS, activityDetail, minutesText, parseActivity } from '../shared/activity';
-import { DEFAULT_PUMP_ICON, PUMP_ICONS, type PumpSide, parsePump } from '../shared/pump';
+import { DEFAULT_PUMP_ICON, PUMP_ICONS, type PumpSide, parsePump, pumpAmountText } from '../shared/pump';
 import { eventTime } from '../shared/domain';
 import { addDays, formatLocal, parseLocal } from '../shared/tz';
 import { type Medicine, VITAMIN_D_ID } from '../shared/medicines';
@@ -173,7 +173,7 @@ export const eventLabel = (e: BabyEvent, meds: readonly Medicine[] = []): string
   const a = e.type === 'activity' ? parseActivity(e.detail) : null;
   if (a) return `${KIND_LABEL.tummy} · ${minutesText(a.minutes)}`;
   const p = e.type === 'pump' ? parsePump(e.detail) : null;
-  if (p) return p.ml === null ? KIND_LABEL[kindOf(e)] : `${KIND_LABEL[kindOf(e)]} · ${p.ml} מ״ל`;
+  if (p) return pumpAmountText(p) ? `${KIND_LABEL[kindOf(e)]} · ${pumpAmountText(p)}` : KIND_LABEL[kindOf(e)];
   // (F22) a bottle without an amount: its kind alone ("בקבוק תמ״ל")
   return b ? (b.given === null ? KIND_LABEL[kindOf(e)] : `${KIND_LABEL[kindOf(e)]} · ${bottleAmountText(b)}`) : (medicineOf(e, meds)?.name ?? KIND_LABEL[kindOf(e)]);
 };

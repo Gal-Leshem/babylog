@@ -6,7 +6,7 @@ import { openSleep } from '../shared/domain';
 import { formatLocal, parseLocal } from '../shared/tz';
 import type { BabyEvent } from '../shared/types';
 import { KIND_LABEL, errorText, fromKind, hm, kindOf, kindOfBottle, nowLocal, pumpKind, timeOf, type Kind } from './labels';
-import { type PumpSide, parsePump, pumpDetail } from '../shared/pump';
+import { type PumpSide, parsePump, pumpAmountText, pumpDetail } from '../shared/pump';
 import { type Suggest, type Toast, count, currentToast, declineDefault, engine, getPrefs as prefs, isToastGone, showToast, updateToast } from './state';
 import { doubleOf, doubleText, keptText } from './double';
 import { babyWords } from './words';
@@ -235,7 +235,7 @@ export function logTummy(minutes: number): void {
 
 /**
  * (owner, F30) A pump, logged at its start from the pumping window: one tap on a side logs it now, with the toast's
- * "היה לפני" and "בטל" like every one-tap log. Its amount comes later ("+ מ״ל" on its row, `setPumpMl`).
+ * "היה לפני" and "בטל" like every one-tap log. Its amount comes later ("+ פרטים" on its row, `setPumpMl`).
  */
 export function logPump(side: PumpSide): void {
   const start = nowLocal();
@@ -251,16 +251,20 @@ export function logPump(side: PumpSide): void {
   watchDouble(id);
 }
 
-/** (owner, F30) The amount of a pump, added after it ("+ מ״ל" on its row): the toast says so and offers "בטל" only. */
-export function setPumpMl(e: BabyEvent, ml: number): void {
+/**
+ * (owner, F30) The amount of a pump, added after it ("+ פרטים" on its row), and (F32) how many minutes it lasted: either or
+ * both. The toast says so and offers "בטל" only.
+ */
+export function setPumpMl(e: BabyEvent, ml: number | null, min: number | null = null): void {
   const p = parsePump(e.detail);
   if (!p) return;
-  const detail = pumpDetail({ side: p.side, ml });
+  const next = { side: p.side, ml, min };
+  const detail = pumpDetail(next);
   const res = engine.dispatch({ action: 'update', id: e.id, patch: { detail } });
   if (!res.ok) return fail(res.error, res.detail);
   count('pump.ml');
   const offline = engine.getState().status === 'offline';
-  const text = `${offline ? 'ממתין לסנכרון' : 'נשמר'}: ${KIND_LABEL[pumpKind(p.side)]} · ${ml} מ״ל`;
+  const text = `${offline ? 'ממתין לסנכרון' : 'נשמר'}: ${KIND_LABEL[pumpKind(p.side)]} · ${pumpAmountText(next)}`;
   showToast({ text, undo: () => undoOp(res.opId, { action: 'update', id: e.id, patch: { detail: e.detail } }) }, TAP_TOAST_MS);
 }
 

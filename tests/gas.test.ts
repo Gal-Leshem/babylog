@@ -617,6 +617,10 @@ describe('built Apps Script bundle against a fake Google runtime', () => {
     expect(post({ key, action: 'settings' }).settings.feeding).toEqual(f);
     expect(post({ key, action: 'log', id: 'p1', type: 'pump', detail: 'right', start: '2026-11-14 11:00', user: 'P', source: 'app' }).ok).toBe(true);
     expect(post({ key, action: 'update', id: 'p1', patch: { detail: 'right:110' } }).ok).toBe(true);
+    // (F32) the minutes it lasted, with the ml or alone; out of range refused
+    expect(post({ key, action: 'update', id: 'p1', patch: { detail: 'right:110:15' } }).ok).toBe(true);
+    expect(post({ key, action: 'log', id: 'p2', type: 'pump', detail: 'left::20', start: '2026-11-14 12:00', user: 'P', source: 'app' }).ok).toBe(true);
+    expect(post({ key, action: 'update', id: 'p2', patch: { detail: 'left::181' } })).toMatchObject({ ok: false, error: 'invalid_event' });
   });
 
   it('(F21) tummy time on / off and its goal are rows of the Settings sheet; broken by hand: off or no goal', () => {

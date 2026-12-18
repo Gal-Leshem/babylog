@@ -205,3 +205,17 @@ export async function forgetBabyName(page: Page, request: APIRequestContext): Pr
   await expect(page.getByTestId('home')).toBeVisible();
   await expect(page.getByTestId('banner-sync')).toBeHidden();
 }
+
+/** (F32) the edit form's category of each kind; a medicine (`vitamin_d`, `med-<id>`) is under 'meds' */
+const KIND_CAT: Record<string, string> = { feed_left: 'feed', feed_right: 'feed', bottle_expressed: 'feed', bottle_formula: 'feed', wet: 'diaper', poop: 'diaper', both: 'diaper', sleep: 'sleep', pump_left: 'pump', pump_right: 'pump', pump_both: 'pump', tummy: 'tummy' };
+/** categories with one option: the tile itself chooses it (no `kind-<kind>` button) */
+const SINGLE = ['sleep', 'tummy'];
+
+/** (F32) Chooses a kind in the edit form: its category tile (when another is on), then its option (`kind-<kind>`). */
+export async function pickKind(page: Page, kind: string): Promise<void> {
+  const cat = KIND_CAT[kind] ?? 'meds';
+  const tile = page.getByTestId(`cat-${cat}`);
+  if ((await tile.getAttribute('aria-checked')) !== 'true') await tile.click();
+  await expect(tile).toHaveAttribute('aria-checked', 'true');
+  if (!SINGLE.includes(cat)) await page.getByTestId(`kind-${kind}`).click();
+}

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { addDaysLocal, api, install, pinPageDay, pointsRight, resetServer, seed, serverEvents, todayLocal, openSettings } from './helpers';
+import { addDaysLocal, api, install, pinPageDay, pointsRight, resetServer, seed, serverEvents, todayLocal, openSettings, pickKind } from './helpers';
 
 // (owner, F21, 30 Nov 2026) Tummy time: off until the parents turn it on (shared), a quiet link on Home (F24, 5 Dec: a button of the grid), a window where one tap on
 // about how long it was logs it now (no timer), the parents' own goal as dots, a Summary row, the sources by age, an icon per phone.
@@ -15,7 +15,8 @@ test('off by default: nothing new on Home, in Summary, in History or in the add 
   await expect(page.getByTestId('open-tummy')).toHaveCount(0);
   await page.getByTestId('add-late').click();
   await expect(page.getByTestId('event-form')).toBeVisible();
-  await expect(page.getByTestId('kind-tummy')).toHaveCount(0);
+  await expect(page.getByTestId('cat-feed')).toBeVisible();
+  await expect(page.getByTestId('cat-tummy')).toHaveCount(0);
   await page.getByTestId('cancel').click();
   await page.getByTestId('tab-summary').click();
   await expect(page.getByTestId('day-summary')).toBeVisible();
@@ -91,7 +92,7 @@ test('an entry is fixed in the form: its minutes are chips; a new one asks for t
   await expect.poll(async () => (await serverEvents(request)).map((e) => e.detail)).toEqual(['tummy:5']);
 
   await page.getByTestId('add-late').click();
-  await page.getByTestId('kind-tummy').click();
+  await pickKind(page, 'tummy');
   await page.getByTestId('save').click();
   await expect(page.getByTestId('form-error')).toHaveText('כמה זמן היה, בערך?');
   await page.getByTestId('form-tummy-10').click();

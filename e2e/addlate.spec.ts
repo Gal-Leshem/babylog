@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { addDaysLocal, allServerRows, api, install, pickDate, pinPageDay, pinnedDay, resetServer, seed, todayLocal } from './helpers';
+import { addDaysLocal, allServerRows, api, install, pickDate, pinPageDay, pinnedDay, resetServer, seed, todayLocal, pickKind, nowLocal, serverEvents } from './helpers';
 import { parseLocal } from '../src/shared/tz';
 
 test.beforeEach(async ({ request }) => {
@@ -9,7 +9,7 @@ test.beforeEach(async ({ request }) => {
 test('add after the fact: "an hour ago" chip records the earlier time', async ({ page, request }) => {
   await install(page);
   await page.getByTestId('add-late').click();
-  await page.getByTestId('kind-both').click();
+  await pickKind(page, 'both');
   await page.getByTestId('back-60').click();
   await page.getByTestId('save').click();
   await expect(page.getByTestId('toast-text')).toContainText('נוסף: פיפי + קקי');
@@ -27,7 +27,7 @@ test('the quick buttons offer "10 minutes ago" and no "now" button', async ({ pa
   await expect(page.getByTestId('back-10')).toHaveText('לפני 10 דק׳');
   await expect(page.getByTestId('back-0')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'עכשיו', exact: true })).toHaveCount(0);
-  await page.getByTestId('kind-wet').click();
+  await pickKind(page, 'wet');
   await page.getByTestId('back-10').click();
   await page.getByTestId('save').click();
   await expect.poll(async () => (await allServerRows(request)).length).toBe(1);
@@ -41,7 +41,7 @@ test('add a finished sleep with start and end', async ({ page, request }) => {
   await install(page);
   const yesterday = addDaysLocal(todayLocal(), -1);
   await page.getByTestId('add-late').click();
-  await page.getByTestId('kind-sleep').click();
+  await pickKind(page, 'sleep');
   await pickDate(page, 'start-date', yesterday);
   await page.getByTestId('start-time').fill('22:00');
   await page.getByTestId('moment-end').click();
@@ -57,7 +57,7 @@ test('refuses a sleep that ends before it starts and keeps the form open', async
   await install(page);
   const yesterday = addDaysLocal(todayLocal(), -1);
   await page.getByTestId('add-late').click();
-  await page.getByTestId('kind-sleep').click();
+  await pickKind(page, 'sleep');
   await pickDate(page, 'start-date', yesterday);
   await page.getByTestId('start-time').fill('22:00');
   await page.getByTestId('moment-end').click();
@@ -83,7 +83,7 @@ test('refuses a time in the future', async ({ page }) => {
 test('"still asleep" records an open sleep and flips the home button', async ({ page, request }) => {
   await install(page);
   await page.getByTestId('add-late').click();
-  await page.getByTestId('kind-sleep').click();
+  await pickKind(page, 'sleep');
   await page.getByTestId('back-30').click();
   await page.getByTestId('moment-end').click(); // the wake-up side of the sleep
   await page.getByTestId('still-asleep').check();
@@ -98,7 +98,7 @@ test('"still asleep" records an open sleep and flips the home button', async ({ 
 test('a sleep added after the fact is "still asleep" by default and flips the home button', async ({ page, request }) => {
   await install(page);
   await page.getByTestId('add-late').click();
-  await page.getByTestId('kind-sleep').click();
+  await pickKind(page, 'sleep');
   await expect(page.getByTestId('moment-end-value')).toHaveText('עדיין ישן');
   await expect(page.getByTestId('end-time')).toHaveCount(0);
   await page.getByTestId('back-15').click();
@@ -113,7 +113,7 @@ test('while the baby is already asleep, a sleep added after the fact asks for it
   await page.getByTestId('btn-sleep').click();
   await expect(page.getByTestId('btn-sleep')).toContainText('התעורר');
   await page.getByTestId('add-late').click();
-  await page.getByTestId('kind-sleep').click();
+  await pickKind(page, 'sleep');
   await expect(page.getByTestId('moment-end-value')).not.toHaveText('עדיין ישן'); // it asks for a wake-up time
   await page.getByTestId('moment-end').click();
   await expect(page.getByTestId('still-asleep')).not.toBeChecked();
@@ -190,7 +190,7 @@ test.describe('the date is in Hebrew', () => {
   test('choosing another day updates the Hebrew label and is saved with that date', async ({ page, request }) => {
     await install(page);
     await page.getByTestId('add-late').click();
-    await page.getByTestId('kind-wet').click();
+    await pickKind(page, 'wet');
     await pickDate(page, 'start-date', '2026-10-31');
     await expect(page.getByTestId('start-date-label')).toHaveText('31 באוקטובר 2026');
     await page.getByTestId('start-time').fill('23:30');
@@ -233,6 +233,9 @@ test('the diaper buttons use the everyday words', async ({ page }) => {
   await expect(page.getByTestId('btn-both').locator('.lbl')).toHaveText('פיפי + קקי');
   await expect(page.getByTestId('btn-both')).toContainText('פיפי + קקי');
   await page.getByTestId('add-late').click();
+  // (F32) the category says it in the same words
+  await expect(page.getByTestId('cat-diaper').locator('.cl')).toHaveText('פיפי וקקי');
+  await page.getByTestId('cat-diaper').click();
   await expect(page.getByTestId('kind-wet')).toContainText('פיפי');
   await expect(page.getByTestId('kind-wet')).not.toContainText('חיתול');
   await expect(page.getByTestId('kind-poop')).toContainText('קקי');
@@ -328,7 +331,7 @@ test.describe('taking back an edit', () => {
     await seed(request, [{ id: 'f1', type: 'feed', detail: 'left', start: `${d} 00:10`, note: 'שקט' }]);
     await install(page);
     await page.getByTestId('recent-row').click();
-    await page.getByTestId('kind-feed_right').click();
+    await pickKind(page, 'feed_right');
     await page.getByTestId('start-time').fill('00:30');
     await page.getByTestId('save').click();
     await expect(page.getByTestId('toast-text')).toHaveText('השינויים נשמרו');
@@ -372,7 +375,7 @@ test('a sleep that overlaps another asks first; a second tap saves; changing the
   await seed(request, [{ id: 'a', type: 'sleep', start: `${d} 00:10`, end: `${d} 00:50` }]);
   await install(page);
   await page.getByTestId('add-late').click();
-  await page.getByTestId('kind-sleep').click();
+  await pickKind(page, 'sleep');
   await pickDate(page, 'start-date', d);
   await page.getByTestId('start-time').fill('00:30');
   await page.getByTestId('moment-end').click();
@@ -442,7 +445,7 @@ for (const kind of ['add', 'edit'] as const) {
     await install(page);
     if (kind === 'add') {
       await page.getByTestId('add-late').click();
-      await page.getByTestId('kind-poop').click();
+      await pickKind(page, 'poop');
       await page.getByTestId('back-10').click();
     } else {
       await page.getByTestId('recent-row').click();
@@ -460,3 +463,41 @@ for (const kind of ['add', 'edit'] as const) {
     await expect(page.getByTestId('toast')).toHaveCount(0);
   });
 }
+
+// (owner, F32, 17 Dec 2026: "too many events to choose from") the kind in two steps: a category, then its options
+test('the form picks a category, then its options; a category with several chooses none until one is tapped', async ({ page, request }) => {
+  await resetServer(request);
+  await install(page);
+  await page.getByTestId('add-late').click();
+  // the categories the family uses; the options of the chosen one only, its word not repeated
+  await expect(page.getByTestId('cat-feed')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByTestId('cat-pump')).toHaveCount(0); // pumping is off
+  await expect(page.getByTestId('kind-feed_left').locator('bdi')).toHaveText('שמאל');
+  await expect(page.getByTestId('kind-wet')).toHaveCount(0);
+  // sleep is one choice: the tile chooses it, no second row
+  await page.getByTestId('cat-sleep').click();
+  await expect(page.getByTestId('cat-options')).toHaveCount(0);
+  await expect(page.getByTestId('moment-start')).toBeVisible();
+  // a category with several options: none chosen, and save asks for one
+  await page.getByTestId('cat-diaper').click();
+  await expect(page.getByTestId('cat-options').locator('[aria-checked="true"]')).toHaveCount(0);
+  await page.getByTestId('save').click();
+  await expect(page.getByTestId('event-form')).toBeVisible();
+  await expect(page.getByTestId('form-error')).toContainText('נשאר לבחור: פיפי / קקי / פיפי + קקי');
+  expect((await serverEvents(request)).length).toBe(0);
+  await page.getByTestId('kind-poop').click();
+  await page.getByTestId('save').click();
+  await expect.poll(async () => (await serverEvents(request)).map((e) => `${e.type}:${e.detail}`)).toEqual(['diaper:poop']);
+});
+
+test("editing opens on the entry's category and options: fixing the side is one tap", async ({ page, request }) => {
+  await resetServer(request);
+  await seed(request, [{ id: 'f', type: 'feed', detail: 'left', start: nowLocal(-30), user: 'Parent One' }]);
+  await install(page);
+  await page.getByTestId('recent-row').first().click();
+  await expect(page.getByTestId('cat-feed')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByTestId('kind-feed_left')).toHaveAttribute('aria-checked', 'true');
+  await page.getByTestId('kind-feed_right').click();
+  await page.getByTestId('save').click();
+  await expect.poll(async () => (await serverEvents(request)).find((e) => e.id === 'f')!.detail).toBe('right');
+});

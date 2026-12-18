@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { nextSide } from '../src/shared/domain';
-import { parsePump, pumpDay, pumpDetail, pumpedSide, pumpOn } from '../src/shared/pump';
+import { parsePump, pumpAmountText, pumpDay, pumpDetail, pumpedSide, pumpOn } from '../src/shared/pump';
 import { eventLabel, kindOf, kindVariant, setPumpIcon, KIND_ICON } from '../src/app/labels';
 import { iconOf } from '../src/app/icons';
 import { QUESTIONS } from '../src/app/questions';
@@ -11,11 +11,29 @@ import { ev } from './helpers';
 
 describe('the pump detail', () => {
   it('is the side, and later the ml (5-500); anything else is not a pump', () => {
-    expect(parsePump('left')).toEqual({ side: 'left', ml: null });
-    expect(parsePump('both:120')).toEqual({ side: 'both', ml: 120 });
-    for (const bad of ['', 'middle', 'left:', 'left:4', 'left:501', 'left:12:3', 'right:1.5', 'LEFT']) expect(parsePump(bad), bad).toBeNull();
+    expect(parsePump('left')).toEqual({ side: 'left', ml: null, min: null });
+    expect(parsePump('both:120')).toEqual({ side: 'both', ml: 120, min: null });
+    for (const bad of ['', 'middle', 'left:', 'left:4', 'left:501', 'right:1.5', 'LEFT']) expect(parsePump(bad), bad).toBeNull();
     expect(pumpDetail({ side: 'right', ml: null })).toBe('right');
     expect(pumpDetail({ side: 'right', ml: 90 })).toBe('right:90');
+  });
+
+  it('(F32) and the minutes it lasted (1-180), with the ml or alone (the ml left empty)', () => {
+    expect(parsePump('left:120:15')).toEqual({ side: 'left', ml: 120, min: 15 });
+    expect(parsePump('right::20')).toEqual({ side: 'right', ml: null, min: 20 });
+    expect(parsePump('both::180')).toEqual({ side: 'both', ml: null, min: 180 });
+    for (const bad of ['left::', 'left::0', 'left::181', 'left:120:', 'left:4:10', 'left:12:3:1', 'left::1.5', ':15']) expect(parsePump(bad), bad).toBeNull();
+    // a pump written before F32 stays as it was; the minutes are written only when there are some
+    expect(pumpDetail({ side: 'left', ml: 120, min: null })).toBe('left:120');
+    expect(pumpDetail({ side: 'left', ml: 120, min: 15 })).toBe('left:120:15');
+    expect(pumpDetail({ side: 'left', ml: null, min: 15 })).toBe('left::15');
+    for (const d of ['left', 'left:120', 'left:120:15', 'left::15']) expect(pumpDetail(parsePump(d)!), d).toBe(d);
+    expect(pumpAmountText({ side: 'left', ml: 120, min: 15 })).toBe('120 מ״ל · 15 דק׳');
+    expect(pumpAmountText({ side: 'left', ml: null, min: 15 })).toBe('15 דק׳');
+    expect(pumpAmountText({ side: 'left', ml: null, min: null })).toBe('');
+    // the next side and the day's count read a pump with minutes as any other
+    expect(pumpedSide({ type: 'pump', detail: 'right::20' })).toBe('right');
+    expect(pumpDay([ev({ type: 'pump', detail: 'left::20', start: '2026-11-14 08:00' }), ev({ type: 'pump', detail: 'left:90:10', start: '2026-11-14 09:00' })], '2026-11-14')).toEqual({ times: 2, ml: 90, measured: 1 });
   });
 
   it('is off until the parents turn it on', () => {
@@ -77,6 +95,8 @@ describe('labels and drawings', () => {
     expect(kindOf(r)).toBe('pump_right');
     expect(eventLabel(r)).toBe('שאיבה ימין · 120 מ״ל');
     expect(eventLabel(ev({ type: 'pump', detail: 'both', start: '2026-11-14 08:00' }))).toBe('שאיבה משני הצדדים');
+    expect(eventLabel(ev({ type: 'pump', detail: 'right:120:15', start: '2026-11-14 08:00' }))).toBe('שאיבה ימין · 120 מ״ל · 15 דק׳');
+    expect(eventLabel(ev({ type: 'pump', detail: 'left::15', start: '2026-11-14 08:00' }))).toBe('שאיבה שמאל · 15 דק׳');
     expect(kindVariant('pump_right')).toBe('right');
     expect(kindVariant('pump_both')).toBe('pair');
     expect(iconOf(KIND_ICON.pump_left)!.mirror).toBe(false);

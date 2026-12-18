@@ -1,5 +1,5 @@
 import { type APIRequestContext, expect, test } from '@playwright/test';
-import { api, install, nowLocal, pinPageDay, resetServer, seed, serverEvents, openSettings } from './helpers';
+import { api, install, nowLocal, pinPageDay, resetServer, seed, serverEvents, openSettings, pickKind } from './helpers';
 
 // F18 (owner): bottles of expressed milk and formula, next to breastfeeding or instead of it.
 
@@ -16,6 +16,7 @@ test('families that only breastfeed see no change: two nursing buttons, no bottl
   await expect(page.locator('.feedrow .big')).toHaveCount(2);
   await expect(page.getByTestId('btn-bottle')).toHaveCount(0);
   await page.getByTestId('add-late').click();
+  await expect(page.getByTestId('kind-feed_left')).toBeVisible(); // the feeding options are shown
   await expect(page.getByTestId('kind-bottle_formula')).toHaveCount(0);
 });
 
@@ -133,7 +134,7 @@ test('adding a bottle after the fact starts from the default of its kind', async
   await feeding(request, { expressed: true });
   await install(page);
   await page.getByTestId('add-late').click();
-  await page.getByTestId('kind-bottle_expressed').click();
+  await pickKind(page, 'bottle_expressed');
   await expect(page.getByTestId('given-value')).toHaveText('60 מ״ל');
   await page.getByTestId('back-30').click();
   await page.getByTestId('save').click();

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { formatLocal } from '../src/shared/tz';
-import { addDaysLocal, allServerRows, api, install, pinPageDay, pinnedDay, pointsRight, resetServer, seed } from './helpers';
+import { addDaysLocal, allServerRows, api, install, pinPageDay, pinnedDay, pointsRight, resetServer, seed, pickKind } from './helpers';
 
 // The page's today is yesterday, from 12:00 (see pinPageDay): the times seeded below (00:01 to 00:55) are then always in the past.
 const today = pinnedDay().day;
@@ -71,7 +71,7 @@ test('editing an event changes it everywhere and keeps its creation time', async
   await page.getByTestId('filter-diaper').click();
   await page.getByTestId('history-row').click();
   await expect(page.getByTestId('event-form')).toBeVisible();
-  await page.getByTestId('kind-poop').click();
+  await pickKind(page, 'poop');
   await page.getByTestId('note').fill('בדיקה');
   await page.getByTestId('save').click();
   await expect(page.getByTestId('event-form')).toBeHidden();

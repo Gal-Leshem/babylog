@@ -246,7 +246,7 @@ button.tile { font: inherit; color: inherit; width: 100%; cursor: pointer; }
   margin: 0;
   padding: 0;
   /* (17 Dec) the rows share one grid (subgrid): the name column is as wide as the longest name in the list, up to 76px, so
-     the time stays lined up in every row and a pump's label with its "+ מ״ל" is not cut by a column the names do not use */
+     the time stays lined up in every row and a pump's label with its "+ פרטים" is not cut by a column the names do not use */
   display: grid;
   grid-template-columns: 40px minmax(0, 1fr) 48px fit-content(76px);
   column-gap: 6px;
@@ -937,14 +937,23 @@ html:not([data-look='old']) .row1:has(.t-tummy .tcount) :is(.t-meds:not(.done), 
 .mlhead .ico { font-size: 28px; line-height: 1; display: inline-flex; gap: 2px; }
 .mlwhen { margin-top: 2px; }
 .mlfield { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 14px 0 6px; }
-.mlfield input { width: 140px; height: 56px; font-size: 24px; text-align: center; border-radius: 14px; border: 1.5px solid var(--k, var(--accent)); background: var(--surface); color: inherit; }
-.mlfield input::placeholder { color: var(--muted); font-size: 18px; }
-.mlfield span { font-size: 18px; color: var(--muted); }
-.mlboth { text-align: center; }
-/* the recent list: the pump's amount quieter (6A), a soft "+ מ״ל" (4B) whose tap area is taller than the pill (the time beside it still opens the row) */
+.mlfield:has(.mlpart) { gap: 12px; }
+.mlfield .mlpart { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; }
+/* (F32, owner 17 Dec: one look with the other windows) the soft field of the app's windows (as the name field), not a big outlined box */
+.mlfield input { flex: 1; min-width: 0; width: 100%; box-sizing: border-box; min-height: 48px; font-size: 18px; text-align: center; border-radius: 14px; border: none; background: var(--field); color: inherit; padding: 0 10px; }
+.mlfield input:focus { outline: 2px solid var(--k, var(--accent)); outline-offset: -2px; }
+.mlfield input::placeholder { color: var(--muted); font-size: 16px; }
+.mlfield > span, .mlfield .mlpart > span { font-size: 15px; color: var(--muted); white-space: nowrap; }
+.mlboth { text-align: center; text-wrap: balance; }
+/* the recent list: the pump's amount quieter (6A), a soft "+ פרטים" (4B, F32) whose tap area is taller than the pill (the time beside it still opens the row) */
 .rl.pumprl { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .rl.pumprl .rlt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .rl.pumprl .mlv { color: var(--muted); font-weight: 400; white-space: nowrap; }
+/* (F32, owner 18 Dec: every row one line and the same height) the amount and the minutes follow the label and give way first:
+   cut with "…", and when not even the first number fits they wrap onto a second line that is clipped (never a lone "· …") */
+.rl.pumprl.hasml { flex-wrap: wrap; height: 1.25em; line-height: 1.25em; overflow: hidden; row-gap: 0; }
+.rl.pumprl.hasml .rlt { flex: none; max-width: 100%; }
+.rl.pumprl.hasml .mlv { flex: 0 1 auto; min-width: 4.6em; overflow: hidden; text-overflow: ellipsis; }
 .rrow .addml { position: relative; flex: none; margin-inline-start: 2px; font-size: 12px; font-weight: 600; line-height: 1; white-space: nowrap; color: var(--k, var(--accent)); background: var(--d, var(--line)); padding: 6px 10px; border-radius: 999px; }
 .rrow .addml::after { content: ''; position: absolute; inset: -8px -4px; }
 html[data-theme='night'] .rrow .addml { color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
@@ -1185,3 +1194,18 @@ html:not([data-look='old']) :is(.tl-axis, .bar .bn, .bar .bd, .ring bdi, .dots e
 @container (max-height: 112px) { html:not([data-look='old']) .feedrow .big .nexttag { font-size: 11px; line-height: 1; } }
 @container (max-height: 92px) { html:not([data-look='old']) .feedrow .big .nexttag { padding: 0 5px; } } /* 12 px above the icon at 560 */
 .mlfield.form { justify-content: flex-start; margin: 4px 0; }
+/* (F32) in the edit form the fields look like the form's own (date and time) */
+.mlfield.form input { min-height: 46px; text-align: start; font-size: inherit; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); padding: 10px; }
+.mlfield.form input::placeholder { font-size: inherit; }
+
+/* (F32, owner 17 Dec) the edit form's kind in two steps: category tiles in Home's tones, then the options of the one chosen */
+.catpick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 10px; }
+.catpick .cat { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 64px; padding: 8px 4px; border: none; border-radius: 16px; background: var(--t, var(--field)); color: var(--fg); font-size: 13px; font-weight: 600; }
+.catpick .cat .ico { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: var(--c); font-size: 18px; line-height: 1; }
+.catpick .cat.on { box-shadow: inset 0 0 0 2px var(--k); }
+.catpick .cat .cl { line-height: 1.2; text-align: center; }
+.seg.catopts { flex-wrap: wrap; }
+.seg.catopts button { min-width: calc(50% - 4px); white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: 500; font-size: 14px; }
+.seg.catopts button.on { font-weight: 600; box-shadow: inset 0 0 0 2px var(--k), 0 1px 4px rgba(46, 42, 61, 0.1); }
+html[data-theme='night'] .catpick .cat { background: var(--field); }
+.seg.catopts.n3 button { min-width: calc(33.3% - 4px); }

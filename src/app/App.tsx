@@ -419,7 +419,7 @@ export function App() {
     if (open) hideToast();
     setTummyState(open);
   };
-  // (owner, F30) the pumping window, and the amount of one pump ("+ מ״ל" on its row)
+  // (owner, F30) the pumping window, and the amount of one pump ("+ פרטים" on its row)
   const [pumpOpen, setPumpState] = useState(false);
   const setPumpOpen = (open: boolean) => {
     if (open) hideToast();

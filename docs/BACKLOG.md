@@ -365,6 +365,20 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   (owner, 15 Dec: no button, no rows; the server filters and refuses). Siri's "which side next" follows pumps too (`nextSide` is shared).
   Built: type `pump`, detail `left|right|both[:5-500]` (`src/shared/pump.ts`), sheet row `feedPump`, `PumpWindow.tsx`,
   the rule also in the side-balance card's "מה זה אומר?" when pumping is on.
+- **F32 Pumping minutes, and the edit form by category (owner, feedback #22, 17-18 Dec 2026): building**: #22 asked to mark
+  how many minutes a pump lasted. **Owner, 17-18 Dec (after screenshots of the real app):** the minutes are optional, typed
+  in an EMPTY field like the ml (no number suggested, no timer, no target), in the same window as the ml ("כמה נשאב, ובכמה
+  זמן?", either field alone is enough) and in the edit form; the pill on a pump without either is **"+ פרטים"** (chosen from
+  six wordings shown at 393 and 360 wide: "מ״ל ודקות", "כמות וזמן" and "פרטי שאיבה" ran into the time at 360); it goes once
+  either is added. **Every recent row stays one line and the same height** (owner: critical, no row "lost"): the amount and the
+  minutes follow the label after "·" and give way first ("…" when there is no room; the whole entry in History and on tap).
+  The amount fields look like the app's other fields (the soft name field in the window, the date and time fields in the
+  form), not big outlined boxes. Summary unchanged (pumps and ml). Detail `side[:ml[:min]]`, ml empty when only minutes:
+  `left:90:15`, `left::15` (minutes 1-180). **The edit form picks the kind in two steps** (owner, 17 Dec: "too many events to
+  choose from"): six category tiles in Home's tones (האכלה, חיתול, שינה, שאיבה, תוספים ותרופות, זמן בטן; only those the
+  family uses or the entry is), then the options of the one chosen in a segmented row, without repeating the category's
+  word (שמאל / ימין / בקבוק חלב שאוב / בקבוק תמ״ל); a category with one option has no second row. Switching to a category
+  with several options chooses none of them (no wrong side saved by mistake): save asks for one. Privacy page: unchanged.
 - **F31 The medicines window closes by itself (owner, 15 Dec 2026): proposal, waiting for the owner**: after two once-a-day
   supplements are marked, "סיום" is one tap too many. Proposed rule: after a mark (or "לרשום בכל זאת"), the window stays
   open only while another medicine, not marked in this window, is still owed now (`medicineToday().missing`: once a day not

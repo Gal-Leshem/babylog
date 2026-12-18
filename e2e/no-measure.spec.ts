@@ -1,5 +1,5 @@
 import { type APIRequestContext, expect, test } from '@playwright/test';
-import { api, install, nowLocal, pinPageDay, resetServer, seed, serverEvents, openSettings } from './helpers';
+import { api, install, nowLocal, pinPageDay, resetServer, seed, serverEvents, openSettings, pickKind } from './helpers';
 
 // F22 (owner, feedback #12): a bottle without a measured amount ("ללא מדידה"), the default for a kind turned on from now;
 // a kind already on keeps measuring; each bottle can still get an amount (or lose it).
@@ -86,7 +86,7 @@ test('the edit form: a bottle without an amount can get one, and lose it again; 
   await page.getByTestId('save').click();
   await expect.poll(async () => (await bottles(request)).map((e) => e.detail)).toEqual(['formula']);
   await page.getByTestId('add-late').click();
-  await page.getByTestId('kind-bottle_formula').click();
+  await pickKind(page, 'bottle_formula');
   await expect(page.getByTestId('form-measure-none')).toHaveAttribute('aria-checked', 'true');
 });
 

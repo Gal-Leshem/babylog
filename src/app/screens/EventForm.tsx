@@ -5,14 +5,15 @@ import { type BabyEvent, type EventCore, coreOf, previousOf } from '../../shared
 import { deleteEvent, deleteWake } from '../actions';
 import { VITAMIN_D_ID } from '../../shared/medicines';
 import { TUMMY_MINUTES, activityDetail, minutesText, parseActivity, tummyOf } from '../../shared/activity';
-import { KINDS, KIND_ICON, KIND_LABEL, type Kind, kindVariant, bottleAmountText, bottleKindOf, dayName, errorText, eventLabel, fromKind, kindOf, kindOfBottle, nowLocal, pumpSideOf, timeOf } from '../labels';
-import { parsePump, pumpDetail, pumpOn } from '../../shared/pump';
+import { KIND_ICON, KIND_LABEL, type Kind, type Tone, kindVariant, bottleAmountText, bottleKindOf, dayName, errorText, eventLabel, fromKind, kindOf, kindOfBottle, nowLocal, pumpSideOf, timeOf } from '../labels';
+import { PUMP_MAX_MINUTES, PUMP_MIN_MINUTES, parsePump, pumpAmountText, pumpDetail, pumpOn } from '../../shared/pump';
 import { BOTTLE_MAX_ML, BOTTLE_MIN_ML, BOTTLE_STEP_ML, bottleDetail, bottleKindsOn, defaultMl, feedingOf, measures, parseBottle } from '../../shared/bottle';
 import { amountStepper, measureChoice } from './Amount';
 import { count, engine, showToast, useEngine } from '../state';
 import { DateField } from './DateField';
 import { babyWords } from '../words';
 import { Emo } from '../Emo';
+import type { IconVariant } from '../icons';
 
 const uid = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`);
 // (owner) no "today" / "yesterday" buttons: another day is chosen in the date field; these are the quick ones
@@ -47,6 +48,32 @@ interface Props {
   onClose: () => void;
 }
 
+/**
+ * (F32, owner 17-18 Dec 2026) The edit form picks the kind in two steps: a category (tiles in Home's order and tones), then the
+ * options of the one chosen ("too many events to choose from"). A category with one option has no second row; switching to a
+ * category with several chooses none of them (`cat:<id>`), so no wrong side is saved by mistake: save asks for one.
+ */
+interface Cat {
+  id: 'feed' | 'diaper' | 'sleep' | 'pump' | 'meds' | 'tummy';
+  label: string;
+  tone: Tone;
+  /** its kinds; the medicines' options are the family's medicines */
+  kinds: readonly Kind[];
+}
+const CATS: readonly Cat[] = [
+  { id: 'feed', label: 'האכלה', tone: 'feed', kinds: ['feed_left', 'feed_right', 'bottle_expressed', 'bottle_formula'] },
+  { id: 'diaper', label: 'פיפי וקקי', tone: 'wet', kinds: ['wet', 'poop', 'both'] },
+  { id: 'sleep', label: 'שינה', tone: 'sleep', kinds: ['sleep'] },
+  { id: 'pump', label: 'שאיבה', tone: 'pump', kinds: ['pump_left', 'pump_right', 'pump_both'] },
+  { id: 'meds', label: 'תוספים ותרופות', tone: 'meds', kinds: [] },
+  { id: 'tummy', label: 'זמן בטן', tone: 'tummy', kinds: ['tummy'] },
+];
+/** the category's icon: its first kind's (the drawings a phone picked for pumping and tummy time follow) */
+const catIcon = (c: Cat): { s: string; v?: IconVariant } =>
+  c.id === 'meds' ? { s: '💊', v: 'supplements' } : c.id === 'diaper' ? { s: KIND_ICON.wet } : { s: KIND_ICON[c.kinds[0]!] };
+/** inside a category its word is not repeated */
+const SHORT: Partial<Record<Kind, string>> = { feed_left: 'שמאל', feed_right: 'ימין', pump_left: 'שמאל', pump_right: 'ימין', pump_both: 'שני הצדדים' };
+
 export function EventForm({ mode, event, focus, wake, onClose }: Props) {
   const { events, settings } = useEngine();
   const w = babyWords(settings.babySex);
@@ -69,6 +96,8 @@ export function EventForm({ mode, event, focus, wake, onClose }: Props) {
   // (owner, F30) a pump's amount: optional, an empty field (no number suggested)
   const wasPump = event?.type === 'pump' ? parsePump(event.detail) : null;
   const [pumpMl, setPumpMl] = useState(wasPump?.ml ? String(wasPump.ml) : '');
+  // (F32) and how many minutes it lasted, optional the same way
+  const [pumpMin, setPumpMin] = useState(wasPump?.min ? String(wasPump.min) : '');
   const setSel = (next: string) => {
     const b = bottleKindOf(next as Kind);
     // every bottle starts from the default of its kind (the entry's own amount when it is that kind already)
@@ -81,7 +110,9 @@ export function EventForm({ mode, event, focus, wake, onClose }: Props) {
     setSelState(next);
   };
   const medId = sel.startsWith('med:') ? sel.slice(4) : null;
-  const kind: Kind = medId === null ? (sel as Kind) : medId === VITAMIN_D_ID ? 'vitamin_d' : 'medicine';
+  // (F32) a category chosen, its option not yet
+  const pending = sel.startsWith('cat:') ? sel.slice(4) : null;
+  const kind: Kind = pending !== null ? 'other' : medId === null ? (sel as Kind) : medId === VITAMIN_D_ID ? 'vitamin_d' : 'medicine';
   // active medicines, plus the one this entry belongs to even if it was archived since
   const medChoices = settings.medicines.filter((m) => m.status === 'active' || m.id === medId);
   const [sDate, setSDate] = useState(initStart.slice(0, 10));
@@ -116,6 +147,26 @@ export function EventForm({ mode, event, focus, wake, onClose }: Props) {
     const b = bottleKindOf(k);
     return b ? feeding[b] : true;
   };
+
+  // (F32) the categories this family uses (or this entry is), each with its options; the chosen one shows them
+  const optionsOf = (c: Cat): string[] => (c.id === 'meds' ? medChoices.map((m) => `med:${m.id}`) : c.kinds.filter((k) => offered(k) || k === sel));
+  const cats = CATS.filter((c) => optionsOf(c).length > 0);
+  const cat = pending !== null ? cats.find((c) => c.id === pending) : cats.find((c) => optionsOf(c).includes(sel));
+  const options = cat ? optionsOf(cat) : [];
+  const pickCat = (c: Cat) => {
+    if (c === cat) return;
+    const o = optionsOf(c);
+    setSel(o.length === 1 ? o[0]! : `cat:${c.id}`);
+  };
+  const medOf = (v: string) => medChoices.find((m) => `med:${m.id}` === v);
+  const optionText = (v: string) => (v.startsWith('med:') ? (medOf(v)?.name ?? KIND_LABEL.medicine) : (SHORT[v as Kind] ?? KIND_LABEL[v as Kind]));
+  // the test ids stay those of the one-step chips (`kind-feed_left`, `kind-vitamin_d`, `kind-med-<id>`)
+  const optionTestId = (v: string) => (v === `med:${VITAMIN_D_ID}` ? 'kind-vitamin_d' : v.startsWith('med:') ? `kind-med-${v.slice(4)}` : `kind-${v}`);
+  const optionView = (v: string) => (
+    <>
+      <span class="emo">{v.startsWith('med:') ? <Emo s={medOf(v)?.icon ?? '💊'} /> : <Emo s={KIND_ICON[v as Kind]} v={kindVariant(v as Kind)} />}</span> <bdi>{optionText(v)}</bdi>
+    </>
+  );
 
   const setBack = (m: Moment, mins: number) => {
     const t = nowLocal(Date.now() - mins * 60_000);
@@ -182,6 +233,7 @@ export function EventForm({ mode, event, focus, wake, onClose }: Props) {
   };
 
   const save = () => {
+    if (pending !== null) return setError(`נשאר לבחור: ${options.map(optionText).join(' / ')}`);
     const start = isSleep && unknownStart ? '' : `${sDate} ${sTime}`;
     const end = isSleep && !stillAsleep ? `${eDate} ${eTime}` : '';
     if (Number.isNaN(parseLocal(start || end))) return setError('תאריך או שעה לא תקינים');
@@ -201,7 +253,9 @@ export function EventForm({ mode, event, focus, wake, onClose }: Props) {
     const side = pumpSideOf(kind);
     const ml = pumpMl.trim() === '' ? null : Number(pumpMl.trim());
     if (side && ml !== null && !(Number.isInteger(ml) && ml >= BOTTLE_MIN_ML && ml <= BOTTLE_MAX_ML)) return setError(`כמות בין ${BOTTLE_MIN_ML} ל-${BOTTLE_MAX_ML} מ״ל`);
-    const pump = side ? { side, ml } : null;
+    const min = pumpMin.trim() === '' ? null : Number(pumpMin.trim());
+    if (side && min !== null && !(Number.isInteger(min) && min >= PUMP_MIN_MINUTES && min <= PUMP_MAX_MINUTES)) return setError(`משך בין ${PUMP_MIN_MINUTES} ל-${PUMP_MAX_MINUTES} דקות`);
+    const pump = side ? { side, ml, min } : null;
     const { type, detail: kindDetail } = fromKind(kind);
     const bk = bottleKindOf(kind);
     const bottle = bk ? (measured ? { kind: bk, given, left: Math.min(left, given) } : { kind: bk, given: null, left: 0 }) : null;
@@ -216,8 +270,8 @@ export function EventForm({ mode, event, focus, wake, onClose }: Props) {
             : `${KIND_LABEL[kind]} · ${bottleAmountText(bottle)}`
           : tummy
             ? `${KIND_LABEL[kind]} · ${minutesText(tummy.minutes)}`
-            : pump?.ml
-              ? `${KIND_LABEL[kind]} · ${pump.ml} מ״ל`
+            : pump && pumpAmountText(pump)
+              ? `${KIND_LABEL[kind]} · ${pumpAmountText(pump)}`
               : KIND_LABEL[kind];
     const me = engine.getConfig()?.me ?? '?';
     // (feedback #4) a sleep's detail is who marked its wake-up: closing an open sleep here names this parent when it is the other
@@ -257,19 +311,25 @@ export function EventForm({ mode, event, focus, wake, onClose }: Props) {
       <div class="sheet" role="dialog" aria-modal="true" aria-label={mode === 'add' ? 'הוספה בדיעבד' : 'עריכת אירוע'}>
         <h2>{mode === 'add' ? 'הוספה בדיעבד' : 'עריכת אירוע'}</h2>
 
-        <div class="chips" role="radiogroup" aria-label="סוג">
-          {KINDS.filter((k) => k !== 'vitamin_d' && (offered(k) || k === sel)).map((k) => (
-            <button type="button" key={k} class={`chip ${k === sel ? 'on' : ''}`} data-testid={`kind-${k}`} onClick={() => setSel(k)}>
-              <span class="emo"><Emo s={KIND_ICON[k]} v={kindVariant(k)} /></span> {KIND_LABEL[k]}
-            </button>
-          ))}
-          {/* every medicine is its own choice (no warnings here: this is something that already happened) */}
-          {medChoices.map((m) => (
-            <button type="button" key={m.id} class={`chip ${sel === `med:${m.id}` ? 'on' : ''}`} data-testid={m.id === VITAMIN_D_ID ? 'kind-vitamin_d' : `kind-med-${m.id}`} onClick={() => setSel(`med:${m.id}`)}>
-              <span class="emo"><Emo s={m.icon} /></span> <bdi>{m.name}</bdi>
+        <div class="catpick" role="radiogroup" aria-label="סוג">
+          {cats.map((c) => (
+            <button type="button" key={c.id} role="radio" aria-checked={c === cat} class={`cat t-${c.tone} ${c === cat ? 'on' : ''}`} data-testid={`cat-${c.id}`} onClick={() => pickCat(c)}>
+              <span class="ico emo">
+                <Emo s={catIcon(c).s} v={catIcon(c).v} />
+              </span>
+              <span class="cl">{c.label}</span>
             </button>
           ))}
         </div>
+        {cat && options.length > 1 && (
+          <div class={`seg catopts t-${cat.tone} ${options.length === 3 ? 'n3' : ''}`} role="radiogroup" aria-label={cat.label} data-testid="cat-options">
+            {options.map((v) => (
+              <button type="button" key={v} role="radio" aria-checked={v === sel} class={v === sel ? 'on' : ''} data-testid={optionTestId(v)} onClick={() => setSel(v)}>
+                {optionView(v)}
+              </button>
+            ))}
+          </div>
+        )}
 
         {bottleKindOf(kind) && (
           <>
@@ -306,21 +366,38 @@ export function EventForm({ mode, event, focus, wake, onClose }: Props) {
         {pumpSideOf(kind) && (
           <>
             <label class="fl" for="form-pump-ml">
-              כמה נשאב? (לא חובה)
+              כמה נשאב, ובכמה זמן? (לא חובה)
             </label>
             <div class="mlfield form">
-              <input
-                id="form-pump-ml"
-                type="text"
-                inputMode="numeric"
-                pattern="[0-9]*"
-                maxLength={3}
-                placeholder="כמות"
-                data-testid="form-pump-ml"
-                value={pumpMl}
-                onInput={(e) => setPumpMl((e.target as HTMLInputElement).value.replace(/\D/g, ''))}
-              />
-              <span>מ״ל</span>
+              <span class="mlpart">
+                <input
+                  id="form-pump-ml"
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  maxLength={3}
+                  placeholder="כמות"
+                  aria-label="כמות במ״ל"
+                  data-testid="form-pump-ml"
+                  value={pumpMl}
+                  onInput={(e) => setPumpMl((e.target as HTMLInputElement).value.replace(/\D/g, ''))}
+                />
+                <span>מ״ל</span>
+              </span>
+              <span class="mlpart">
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  maxLength={3}
+                  placeholder="משך"
+                  aria-label="משך בדקות"
+                  data-testid="form-pump-min"
+                  value={pumpMin}
+                  onInput={(e) => setPumpMin((e.target as HTMLInputElement).value.replace(/\D/g, ''))}
+                />
+                <span>דק׳</span>
+              </span>
             </div>
           </>
         )}

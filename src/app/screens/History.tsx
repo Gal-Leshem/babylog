@@ -5,7 +5,7 @@ import { formatLocal, localDate } from '../../shared/tz';
 import type { BabyEvent } from '../../shared/types';
 import { bottleKindsOn, feedingOf } from '../../shared/bottle';
 import { tummyOf } from '../../shared/activity';
-import { parsePump, pumpOn } from '../../shared/pump';
+import { parsePump, pumpAmountText, pumpOn } from '../../shared/pump';
 import { FILTERS, KIND_LABEL, type FilterId, dayName, eventIcon, eventLabel, eventTimeText, inFilter, isBackfilled, kindOf, kindVariant, sleepDurationText, toneOf, toggleFilter } from '../labels';
 import { count, engine, setHistoryView, useEngine, useNow, usePrefs } from '../state';
 import { DayNav } from './DayNav';
@@ -26,7 +26,7 @@ function historyRow(e: BabyEvent, settings: ReturnType<typeof useEngine>['settin
         <span class="hl">
           {e.type === 'pump' ? KIND_LABEL[kindOf(e)] : eventLabel(e, settings.medicines)}
           {/* (owner, F30, 6A) a pump's amount quieter, like a sleep's length */}
-          {e.type === 'pump' && parsePump(e.detail)?.ml && <small data-testid="history-pump-ml"> · {parsePump(e.detail)!.ml} מ״ל</small>}
+          {e.type === 'pump' && parsePump(e.detail) && pumpAmountText(parsePump(e.detail)!) && <small data-testid="history-pump-ml"> · {pumpAmountText(parsePump(e.detail)!)}</small>}
           {e.type === 'sleep' && sleepDurationText(e) && <small> · {sleepDurationText(e)}</small>}
           {e.type === 'sleep' && e.start && !e.end && <small> · {babyWords(settings.babySex).sleepingNow}</small>}
           {e.note && <small class="note"> · {e.note}</small>}

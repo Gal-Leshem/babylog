@@ -1,5 +1,5 @@
 import { type Page, expect, test } from '@playwright/test';
-import { api, install, nowLocal, openSettings, resetServer, seed, serverEvents } from './helpers';
+import { api, install, nowLocal, openSettings, resetServer, seed, serverEvents, pickKind } from './helpers';
 
 // (owner, F30, 15 Dec 2026) pumping with a side: off until turned on; a window of left / right / both that logs at once;
 // the side pumped moves the next nursing side; the amount added later from "+ מ״ל" on its row, an empty field
@@ -123,7 +123,7 @@ test('the edit form: a pump’s side and its optional amount; History and Summar
   await expect(page.getByTestId('event-form')).toBeVisible();
   await expect(page.getByTestId('kind-pump_left')).toHaveClass(/on/);
   await expect(page.getByTestId('form-pump-ml')).toHaveValue('');
-  await page.getByTestId('kind-pump_both').click();
+  await pickKind(page, 'pump_both');
   await page.getByTestId('form-pump-ml').fill('200');
   await page.getByTestId('save').click();
   await expect.poll(async () => (await serverEvents(request)).find((e) => e.id === 'p')!.detail).toBe('both:200');
@@ -133,6 +133,86 @@ test('the edit form: a pump’s side and its optional amount; History and Summar
   await expect(page.getByTestId('sum-pump')).toContainText('פעם אחת');
   await expect(page.getByTestId('sum-pump')).toContainText('200 מ״ל');
 });
+
+// (owner, F32, feedback #22, 17-18 Dec 2026) the minutes a pump lasted: typed like the ml, in the same window; "+ פרטים"
+test('"+ פרטים" asks for the ml and the minutes: either alone is enough, both empty fields; the row shows what was added', async ({ page, request }) => {
+  await resetServer(request);
+  await pumpOnServer(request);
+  await seed(request, [{ id: 'p', type: 'pump', detail: 'right', start: nowLocal(-20), user: 'Parent One' }]);
+  await install(page);
+  await expect(page.getByTestId('add-ml')).toHaveText('+ פרטים');
+  await page.getByTestId('add-ml').click();
+  await expect(page.getByTestId('pump-ml-input')).toHaveValue('');
+  await expect(page.getByTestId('pump-min-input')).toHaveValue('');
+  await expect(page.getByTestId('pump-ml-save')).toBeDisabled();
+  for (const bad of ['0', '181']) {
+    await page.getByTestId('pump-min-input').fill(bad);
+    await expect(page.getByTestId('pump-ml-save'), bad).toBeDisabled();
+  }
+  await page.getByTestId('pump-min-input').fill('15');
+  await page.getByTestId('pump-ml-save').click();
+  await expect(page.getByTestId('toast-text')).toContainText('שאיבה ימין · 15 דק׳');
+  await expect.poll(async () => (await serverEvents(request)).find((e) => e.id === 'p')!.detail).toBe('right::15');
+  await expect(page.getByTestId('pump-ml')).toHaveText('· 15 דק׳');
+  await expect(page.getByTestId('add-ml')).toHaveCount(0); // the minutes alone are enough: nothing more is asked
+  // the edit form adds the ml beside them
+  await page.getByTestId('recent-row').first().locator('.rt').click();
+  await expect(page.getByTestId('form-pump-min')).toHaveValue('15');
+  await page.getByTestId('form-pump-ml').fill('90');
+  await page.getByTestId('save').click();
+  await expect.poll(async () => (await serverEvents(request)).find((e) => e.id === 'p')!.detail).toBe('right:90:15');
+  await expect(page.getByTestId('pump-ml')).toHaveText('· 90 מ״ל · 15 דק׳');
+  await page.getByTestId('tab-history').click();
+  await expect(page.getByTestId('history-pump-ml')).toHaveText(' · 90 מ״ל · 15 דק׳');
+});
+
+// (owner, 18 Dec: "critical that every row is the same size, no row lost") a pump's details never make a row taller
+for (const width of [393, 360]) {
+  test(`every recent row is one line of the same height, whatever a pump holds (width ${width})`, async ({ page, request }) => {
+    await resetServer(request);
+    await pumpOnServer(request);
+    await page.setViewportSize({ width, height: 852 });
+    await install(page);
+    // a parent's name of everyday length, as in the test above
+    await api(request, { action: 'settings', set: { parents: ['Parent One', 'Ann'] } });
+    await seed(request, [
+      { type: 'pump', detail: 'both:180:25', start: nowLocal(-300), user: 'Ann' },
+      { type: 'pump', detail: 'right:120:20', start: nowLocal(-250), user: 'Ann' },
+      { type: 'pump', detail: 'left::15', start: nowLocal(-200), user: 'Ann' },
+      { type: 'feed', detail: 'right', start: nowLocal(-150), user: 'Ann' },
+      { type: 'diaper', detail: 'both', start: nowLocal(-100), user: 'Ann' },
+      { type: 'pump', detail: 'left', start: nowLocal(-10), user: 'Ann' },
+    ]);
+    await page.reload();
+    await expect(page.getByTestId('add-ml')).toHaveCount(1);
+    const rows = await page.getByTestId('recent-row').evaluateAll((els) =>
+      els.map((r) => {
+        const box = r.getBoundingClientRect();
+        const rl = r.querySelector('.rl')!.getBoundingClientRect();
+        const rt = r.querySelector('.rt')!.getBoundingClientRect();
+        const mlv = r.querySelector('.mlv') as HTMLElement | null;
+        const m = mlv?.getBoundingClientRect();
+        const pill = r.querySelector('.addml')?.getBoundingClientRect();
+        const label = r.querySelector('.rlt') as HTMLElement | null;
+        return {
+          h: Math.round(box.height),
+          labelCut: label ? label.scrollWidth > label.clientWidth : false,
+          // shown on the label's line (then wide enough for a number), or wrapped out of sight: never a lone "· …"
+          mlv: m ? (m.top - rl.top < 2 ? (m.width >= 40 ? 'shown' : 'lone') : m.top >= rl.bottom - 1 ? 'hidden' : 'half') : null,
+          pillOverTime: pill ? pill.left < rt.right : false,
+          // the details never spill out of the label's column onto the time
+          mlvOver: m ? m.top - rl.top < 2 && m.left < rl.left - 1 : false,
+        };
+      }),
+    );
+    expect(new Set(rows.map((r) => r.h)).size, JSON.stringify(rows)).toBe(1);
+    expect(rows.filter((r) => r.labelCut || r.pillOverTime || r.mlvOver || r.mlv === 'lone' || r.mlv === 'half'), JSON.stringify(rows)).toEqual([]);
+    // the details give way rather than squeeze: at 360 the both-sides label leaves too little room, and they are hidden
+    if (width === 360) expect(rows[5]!.mlv, JSON.stringify(rows)).toBe('hidden');
+    // at the usual width a right pump's ml and minutes show whole
+    if (width === 393) await expect(page.getByTestId('pump-ml').filter({ hasText: '120' })).toHaveText('· 120 מ״ל · 20 דק׳');
+  });
+}
 
 test('each phone picks its own drawing (a by default)', async ({ page, request }) => {
   await resetServer(request);

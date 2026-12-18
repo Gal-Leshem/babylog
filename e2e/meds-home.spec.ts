@@ -1,6 +1,6 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { formatLocal, parseLocal } from '../src/shared/tz';
-import { allServerRows, api, install, pinPageDay, resetServer, seed, openSettings } from './helpers';
+import { allServerRows, api, install, pinPageDay, resetServer, seed, openSettings, pickKind } from './helpers';
 
 // F7 stage 2: the Home button and tile follow the active medicines; several open a window where doses are marked.
 test.beforeEach(async ({ request }) => {
@@ -312,9 +312,10 @@ test('add after the fact: a medicine is its own choice; no confirmation for some
   await row(page, 'm1').click(); // given today already
   await page.getByTestId('meds-done').click();
   await page.getByTestId('add-late').click();
+  await page.getByTestId('cat-meds').click();
   await expect(page.getByTestId('kind-vitamin_d')).toContainText('ויטמין D');
   await expect(page.getByTestId('kind-med-m2')).toHaveCount(0); // archived medicines are not offered for new entries
-  await page.getByTestId('kind-med-m1').click();
+  await pickKind(page, 'med-m1');
   await page.getByTestId('back-30').click();
   await page.getByTestId('save').click();
   await expect(page.getByTestId('confirm-dose')).toHaveCount(0);
@@ -330,7 +331,7 @@ test('edit: a vitamin D entry can become another medicine and back; an archived 
   await page.getByTestId('meds-done').click();
   await page.getByTestId('recent-row').first().click();
   await expect(page.getByTestId('kind-vitamin_d')).toHaveClass(/\bon\b/);
-  await page.getByTestId('kind-med-m1').click();
+  await pickKind(page, 'med-m1');
   await page.getByTestId('save').click();
   await expect.poll(() => doses(request)).toEqual(['m1']);
   await setMeds(request, [{ id: 'm1', name: 'ברזל', icon: '🍓', schedule: 'daily', status: 'archived' }]);
@@ -338,7 +339,7 @@ test('edit: a vitamin D entry can become another medicine and back; an archived 
   await expect(page.getByTestId('btn-vitamin_d')).toBeVisible(); // only vitamin D is active now
   await page.getByTestId('recent-row').first().click();
   await expect(page.getByTestId('kind-med-m1')).toHaveClass(/\bon\b/);
-  await page.getByTestId('kind-vitamin_d').click();
+  await pickKind(page, 'vitamin_d');
   await page.getByTestId('save').click();
   await expect.poll(() => doses(request)).toEqual(['vitamin_d']);
 });
