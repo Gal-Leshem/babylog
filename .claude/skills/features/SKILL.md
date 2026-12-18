@@ -212,6 +212,8 @@ is reviewed against every skill that owns the file.
 - (F32, 18 Dec) Details moved to a second line under a recent row's label made that row taller; the owner: every row one
   height -> extras stay on the label's line and give way (`flex-wrap` + a one-line clipped box hides what does not fit);
   measure every row's height at 393 and 360 with a parent's everyday name ("Parent One" fills the name column).
+- (18 Dec) The F32 pump fields inherited 15px; tapping one made iOS zoom the whole app, and the zoom stayed after the window
+  closed (Home cut on the right) -> every input, select and textarea is at least 16px (`e2e/addlate.spec.ts` checks the add form).
 - (F32, 18 Dec) The option row kept labels on one line; a 30-letter medicine (and iOS's wider glyphs) pushed the edit window
   sideways on the owner's iPhone, while the first measure (element boxes) saw nothing -> a row of user-named options wraps
   inside each button (`min-width: 0`), test it with the longest name Settings allow and measure text ink with a Range.

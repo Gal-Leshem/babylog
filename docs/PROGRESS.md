@@ -55,7 +55,7 @@ experts' design standards (`visual-qa` skill, `standards.md`).
    working prototype (summary screen, document view, consent part of onboarding, second parent, one-time window). The
    prototype is a patch in the project's files (`consent/prototype.patch`, not in the repository: it holds the owner's
    name before the privacy guard's exception exists). Next: the owner's answers, then build from the patch with tests.
-3. **F30 pumping with a side**: live 15 Dec (`34e2483`), off until a parent turns it on. A babysitter sees no pumps (owner, 15 Dec). "+ מ״ל" on every pump without an amount and the label no longer cut (17 Dec). F32 (18 Dec): minutes per pump, the pill "+ פרטים", one-line rows, the edit form by category. Open: how the pill is used in practice. **F31** the medicines window closing by itself: proposal waiting.
+3. **F30 pumping with a side**: live 15 Dec (`34e2483`), off until a parent turns it on. A babysitter sees no pumps (owner, 15 Dec). "+ מ״ל" on every pump without an amount and the label no longer cut (17 Dec). F32 (18 Dec): minutes per pump, the pill "+ פרטים", one-line rows, the edit form by category. Fix 18 Dec: the pump fields 16px (iOS zoom stayed after adding a pump). Open: how the pill is used in practice. **F31** the medicines window closing by itself: proposal waiting.
 3b. **Next feature**: the owner picks from `docs/BACKLOG.md` "Summary". F21b is built (13 Dec): its monthly check runs on the
    3rd (`scripts/read-ci.sh sources`); a failed run is a task: update the quote and CHECKED with the owner's yes, or drop it.
 

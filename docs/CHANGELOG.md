@@ -1856,3 +1856,13 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
 - Test: `e2e/addlate.spec.ts` "the edit form never reaches past the window" (360 and 393, every category with options, a
   29-letter medicine): failed without the CSS (the medicine's name and its button outside the window). Visual QA (event
   form, pump form, medicines and pumping windows): no new findings. Privacy page: unchanged.
+
+## 18 December 2026: the app no longer stays zoomed in after adding a pump (owner)
+- The owner: after adding a pump after the fact, the whole app stayed "stuck", Home cut on the right. The amount and
+  minutes fields of the add/edit form (F32, `.mlfield.form input`, `font-size: inherit`) came out 15px; iOS zooms the page
+  into any field under 16px when it is tapped and keeps that zoom after the window closes (16/15, the 7% seen on the
+  owner's screenshot). The fields are now 16px.
+- Test: `e2e/addlate.spec.ts` "every field of the add form is at least 16px" (every category and option): failed without
+  the CSS (form-pump-ml and form-pump-min at 15px). Full e2e 388 passed, addlate and pump also at `MOCK_DELAY=250`; visual
+  QA (pump form): no new findings. Privacy page: unchanged. On the phone: if the app is still zoomed, pinch out once or
+  close and reopen it.
