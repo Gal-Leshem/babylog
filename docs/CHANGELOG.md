@@ -1822,3 +1822,27 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
 - Tests: `e2e/pump.spec.ts` "a right then a left pump..." (393 and 360 wide: both pills, no label cut, one time line) failed
   with the code change reverted and, separately, with the CSS reverted; the ml test now expects a pill on both pumps. Visual QA
   (`home`, `pump-window`, `pump-ml-window`, `pump-form`; day, night, 700, 560): no new findings. Privacy page: unchanged.
+
+## 18 December 2026: F32 pumping minutes, "+ פרטים", one-line rows; the edit form by category (owner, feedback #22)
+- **(owner)** A pump can carry how many minutes it lasted, typed like the ml in an EMPTY field (no timer, no suggested
+  number), in the same window ("כמה נשאב, ובכמה זמן?", either field alone is enough) and in the edit form. Detail
+  `side[:ml[:min]]`: `left:90:15`, `left::15` (minutes 1-180); a pump without minutes is written as before, so a phone or
+  server a version behind meets the new format only once a parent types minutes (a family's server refuses it until the
+  families job has deployed this commit). Summary unchanged.
+- **(owner)** The pill is "+ פרטים" (chosen from six wordings shown at 393 and 360: "מ״ל ודקות", "כמות וזמן" and "פרטי
+  שאיבה" ran into the time at 360); it goes once either is added. A first try put the details on a second line under the
+  label; the owner: every row must keep one height ("critical"). Now the details follow the label on its line and give way
+  first: cut with "…", and wrapped out of sight (`.rl.pumprl.hasml`) when not even a number fits, never a lone "· …".
+- **(owner)** The ml and minutes fields look like the app's own: the soft field of the windows (as the name field), and the
+  form's date and time look in the edit form (they were 56 px boxes with a coloured outline and 24 px digits).
+- **(owner)** The edit form picks the kind in two steps: six category tiles in Home's tones (האכלה, פיפי וקקי, שינה, שאיבה,
+  תוספים ותרופות, זמן בטן; only those the family uses or the entry is), then the options of the one chosen in a segmented
+  row, the category's word not repeated; one-option categories have no second row; switching to a category with several
+  options chooses none (`cat:<id>`), and save says "נשאר לבחור: ...". The diaper category says "פיפי וקקי" (the add form
+  never says "חיתול", an older owner rule kept by its test). Tests choose a kind through `pickKind` (`e2e/helpers.ts`).
+- Tests: `tests/pump.test.ts` (the format, round trip, labels), `tests/gas.test.ts` (the server takes minutes, refuses 181);
+  `e2e/pump.spec.ts` "+ פרטים" (minutes alone, then ml in the form, History) and "every recent row is one line of the same
+  height" at 393 and 360 (failed with the wrap rule removed: details spilled onto the time); `e2e/addlate.spec.ts` the
+  categories (failed when a category chose its first option). Full e2e 385 passed, the changed areas also at `MOCK_DELAY=250`;
+  visual QA (home, pump windows, pump form, event form, history; day, night, 700, 560): no new findings; `change-reviewer`:
+  no break found. Privacy page: unchanged (one more number inside an entry already stored).

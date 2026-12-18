@@ -365,7 +365,7 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   (owner, 15 Dec: no button, no rows; the server filters and refuses). Siri's "which side next" follows pumps too (`nextSide` is shared).
   Built: type `pump`, detail `left|right|both[:5-500]` (`src/shared/pump.ts`), sheet row `feedPump`, `PumpWindow.tsx`,
   the rule also in the side-balance card's "מה זה אומר?" when pumping is on.
-- **F32 Pumping minutes, and the edit form by category (owner, feedback #22, 17-18 Dec 2026): building**: #22 asked to mark
+- **F32 Pumping minutes, and the edit form by category (owner, feedback #22, 17-18 Dec 2026): built 18 Dec**: #22 asked to mark
   how many minutes a pump lasted. **Owner, 17-18 Dec (after screenshots of the real app):** the minutes are optional, typed
   in an EMPTY field like the ml (no number suggested, no timer, no target), in the same window as the ml ("כמה נשאב, ובכמה
   זמן?", either field alone is enough) and in the edit form; the pill on a pump without either is **"+ פרטים"** (chosen from

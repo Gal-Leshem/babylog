@@ -80,6 +80,11 @@ is reviewed against every skill that owns the file.
   made "90 ml", a bottle nobody gave).
 
 ## Owner decisions in force (newest first; history in `docs/CHANGELOG.md`, F15-F18 rounds in `docs/BACKLOG.md`)
+- F32 (owner, 17-18 Dec, feedback #22): a pump's minutes are typed like its ml (empty field, never a timer or a suggested
+  number), in the same window and the edit form; the pill is "+ פרטים" until either is added. **Every recent row on Home is
+  one line of one height** (owner: critical): extra details follow the label and give way ("…", or hidden), never a second
+  line (`e2e/pump.spec.ts` "every recent row..."). The edit form picks a kind by category tile, then its options; a
+  category with several options chooses none until tapped. Typed amount fields use the app's field look, not big boxes.
 - (owner, 17 Dec) Every feature checks whether "פרטיות ותנאים" still holds (`CLAUDE.md`, privacy page check). The consent
   feature: a short summary screen with icons and headings first, the full text as a document behind it; it ships only
   with the owner's explicit yes, each time (`docs/PROGRESS.md`).
@@ -140,9 +145,9 @@ is reviewed against every skill that owns the file.
   medicines screen; the tab starts over at the list. Parents rarely open Settings.
 - Bottle without an amount (F22, 4 Dec): per kind "ללא מדידה" or a default amount; missing = measured; detail = the kind alone
   (`formula`); counts take every bottle, ml figures measured ones only ("180 (ועוד 2 ללא מדידה)"). Pumping is its own type (F30).
-- Pumping (F30, 15 Dec): type `pump`, detail `left|right|both[:5-500]` (`src/shared/pump.ts`); off until `feeding.pump`
+- Pumping (F30, 15 Dec): type `pump`, detail `left|right|both[:5-500[:1-180 min]]`, ml empty with minutes alone (F32; `src/shared/pump.ts`); off until `feeding.pump`
   (sheet `feedPump`); a one-side pump moves `nextSide` (shared with Siri), "both" never; never a feeding (not in
-  `feedGroups`, the feed tile or the next-feed estimate). ml later from "+ מ״ל" on every pump without an amount in the recent list (owner, 17 Dec; was the newest only): an EMPTY field, never a
+  `feedGroups`, the feed tile or the next-feed estimate). ml (F32: and minutes) later from "+ פרטים" (was "+ מ״ל") on every pump without either in the recent list (owner, 17 Dec; was the newest only): an EMPTY field, never a
   suggested number (owner: nothing that reads as a norm); no timers or targets. Icon per phone (a/b/c, `prefs.pumpIcon`);
   a babysitter sees no pumping (server: `sitterView` drops pumps, `sitterNoPump` refuses). A new event type needs a
   babysitter decision; a sitter visibility rule covers every answer's `event`, and its test the list, full and delta sync and ops.
@@ -204,6 +209,11 @@ is reviewed against every skill that owns the file.
 - (F21b review) Three tries of 40 s for each of 12 pages could outlast the job's 15 minutes and lose the "blocked" state ->
   a scheduled job that fetches other sites has its own deadline inside the job's limit and writes its state before it ends.
 
+- (F32, 18 Dec) Details moved to a second line under a recent row's label made that row taller; the owner: every row one
+  height -> extras stay on the label's line and give way (`flex-wrap` + a one-line clipped box hides what does not fit);
+  measure every row's height at 393 and 360 with a parent's everyday name ("Parent One" fills the name column).
+- (F32) Two-step choosers hide the `kind-*` buttons of other categories: tests pick a kind with `pickKind` (`e2e/helpers.ts`),
+  and a category label must keep the area's wording rules (the add form never says "חיתול": "פיפי וקקי").
 - (14 Dec) An icon choice judged on the sheet misleads: in the 22 px heading a hand holding a hand blurred and a bag's contents
   became dots -> put each option into the real screen (swap the `img` src in a scratchpad spec) before the owner picks. A
   stand-in for an undrawn icon is a variant of a drawn emoji (as `supplements`, `carers`), never a ZWJ emoji such as 🧑‍🍼:
@@ -228,4 +238,4 @@ or timing also `MOCK_DELAY=250` and the three heights. Screenshots of the change
 - F21b: built 13 Dec; the monthly check runs on the 3rd (`.github/workflows/sources.yml`, report `sources` on ci-status). A
   failed run is a task: read the page, propose the new quote (or dropping it) to the owner, then update it and `CHECKED`.
 
-Last reviewed: 17 December 2026 ("+ מ״ל" on every pump, the recent list's shared grid). Before: 15 Dec, F30 pumping. Before: 14 Dec, the caregivers' heading and its icon. Before: F21b, the sources file and the monthly check. Before: F29 stage 2, the babysitter.
+Last reviewed: 18 December 2026 (F32 pumping minutes, one-line rows, the edit form by category). Before: 17 Dec, "+ מ״ל" on every pump. Before: 15 Dec, F30 pumping. Before: 14 Dec, the caregivers' heading and its icon. Before: F21b, the sources file and the monthly check. Before: F29 stage 2, the babysitter.
