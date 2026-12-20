@@ -51,7 +51,7 @@ experts' design standards (`visual-qa` skill, `standards.md`).
    the full text (`src/app/privacyDoc.ts`, `DOC_VERSION` 1), a required box at install / for a joining parent / before a
    caregiver joins, a one-time window on every connected phone (no "not now"), a babysitter notice, usage counts only with
    the box (Settings switch), the "הסכמות" tab. Icons batch 10 in (20 Dec); `privacy_medical` (a stethoscope) does not read
-   at 24 px: the owner has a head mirror drawn (prompt given 20 Dec), then `scripts/icons-build.ts`. Next: the owner's yes
+   at 24 px: replaced by a head mirror the same day. Next: the owner's yes
    to ship (screenshots in the project's `consent/` folder), then `ship.sh`, then `close-task`.
 3. **F30 pumping with a side**: live 15 Dec (`34e2483`), off until a parent turns it on. A babysitter sees no pumps (owner, 15 Dec). "+ מ״ל" on every pump without an amount and the label no longer cut (17 Dec). F32 (18 Dec): minutes per pump, the pill "+ פרטים", one-line rows, the edit form by category. Fix 18 Dec: the pump fields 16px (iOS zoom stayed after adding a pump). Open: how the pill is used in practice. **F31** the medicines window closing by itself: proposal waiting.
 3b. **Next feature**: the owner picks from `docs/BACKLOG.md` "Summary". F21b is built (13 Dec): its monthly check runs on the
