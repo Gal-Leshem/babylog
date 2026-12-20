@@ -401,7 +401,7 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   to the widget are made in the Claude app (the artifact's own change button), not in this repository. **Later, not
   decided:** log buttons through an "inbox" tab the server moves into Events under the lock (a server change: security and
   performance review); other families (each parent needs Claude, iOS 26.4 and access to the family's sheet: after F28).
-- **F31 The medicines window closes by itself (owner, 15 Dec 2026): proposal, waiting for the owner**: after two once-a-day
+- **F31 The medicines window closes by itself (owner, 15 Dec 2026): built 20 Dec on `dev`, waits for the ship**: after two once-a-day
   supplements are marked, "סיום" is one tap too many. Proposed rule: after a mark (or "לרשום בכל זאת"), the window stays
   open only while another medicine, not marked in this window, is still owed now (`medicineToday().missing`: once a day not
   given; X a day below X and not too early; every X hours and due); as-needed, too-early, done-for-today medicines never

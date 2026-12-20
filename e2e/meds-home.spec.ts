@@ -57,20 +57,18 @@ test('several medicines: their icons on "תרופות"; the window marks several
   await expect(page.getByTestId('meds-row')).toHaveCount(2);
   await expect(row(page, 'm1')).toContainText('ברזל · 10 טיפות');
   await expect(row(page, 'm1')).toContainText('עוד לא ניתן');
+  await expect(page.getByTestId('meds-cancel')).toBeDisabled();
   await row(page, 'vitamin_d').click();
-  await row(page, 'm1').click();
   await expect(row(page, 'vitamin_d').getByTestId('meds-status')).toContainText('✓ סומן עכשיו');
-  await expect(row(page, 'm1').getByTestId('meds-status')).toContainText('ניתן היום');
-  await expect.poll(async () => (await doses(request)).sort()).toEqual(['m1', 'vitamin_d']);
+  await expect.poll(() => doses(request)).toEqual(['vitamin_d']);
   await page.getByTestId('meds-cancel').click(); // changed our minds: take back everything marked in this window
   await expect(page.getByTestId('meds-window')).toBeHidden();
   await expect.poll(() => doses(request)).toEqual([]);
 
+  // (F31, owner 15 Dec: replaces "סיום" after the last one) the window closes by itself once nothing else is owed now
   await page.getByTestId('btn-meds').click();
-  await expect(page.getByTestId('meds-cancel')).toBeDisabled();
   await row(page, 'vitamin_d').click();
   await row(page, 'm1').click();
-  await page.getByTestId('meds-done').click();
   await expect(page.getByTestId('meds-window')).toBeHidden();
   // (owner, 9 Dec) was "הכל ניתן": the star and "קיבל הכל" / "קיבלה הכל"
   await expect(page.getByTestId('tile-vitamin')).toContainText(/קיבלה? הכל/);
@@ -128,8 +126,8 @@ test('several medicines: the button turns quiet only when every medicine with a 
   const btn = page.getByTestId('btn-meds');
   await btn.click();
   await row(page, 'vitamin_d').click();
-  await row(page, 'm1').click();
-  await page.getByTestId('meds-done').click();
+  await row(page, 'm1').click(); // (F31) marked in this window: it does not hold it open, the window closes by itself
+  await expect(page.getByTestId('meds-window')).toBeHidden();
   await expect(btn).not.toHaveAttribute('data-done', '1'); // בפנטן: one of two
   // (owner) a medicine done for today fades on the button and shows a ✓ instead of its icon in the window; the title stays
   await expect(btn.locator('.ico')).toHaveText('☀️🍓🧸');
@@ -154,7 +152,8 @@ test('several medicines: the button turns quiet only when every medicine with a 
 
 // Owner: after marking a medicine in the window, the same "it was earlier" and undo as the toast after a tap, in its own row.
 test('window: a marked medicine can be moved earlier or taken back from its row; the window stays open for the others', async ({ page, request }) => {
-  await setMeds(request, [VIT, { id: 'm1', name: 'בפנטן', icon: '🍓', schedule: 'daily' }]);
+  // (F31) a third medicine still owed keeps the window open after the second is marked
+  await setMeds(request, [VIT, { id: 'm1', name: 'בפנטן', icon: '🍓', schedule: 'daily' }, { id: 'm2', name: 'ברזל', icon: '🧸', schedule: 'daily' }]);
   await install(page);
   await page.getByTestId('btn-meds').click();
   await expect(row(page, 'vitamin_d').locator('..').getByTestId('meds-earlier')).toHaveCount(0);
@@ -445,4 +444,83 @@ test('vitamin D on Home: the dose on the last day of its course offers the archi
   await page.getByTestId('toast-offer-yes').click();
   await expect(page.getByTestId('toast-text')).toHaveText('הועבר לארכיון: ויטמין D');
   await expect.poll(() => statusOf(request, 'vitamin_d')).toBe('archived');
+});
+
+// F31 (owner, 15 Dec 2026): the window stays open only while another medicine, not marked in it, is still owed now; after the
+// last one it closes by itself and the toast takes over its lines: "היה לפני" and "בטל" act on everything marked in it.
+test('F31: after the last medicine owed the window closes; the toast moves and takes back every dose marked', async ({ page, request }) => {
+  await setMeds(request, [VIT, { id: 'm1', name: 'ברזל', icon: '🍓', schedule: 'daily' }]);
+  await install(page);
+  await page.getByTestId('btn-meds').click();
+  await row(page, 'vitamin_d').click();
+  await expect(page.getByTestId('meds-window')).toBeVisible(); // iron is still owed
+  await expect(page.getByTestId('toast')).toHaveCount(0);
+  await row(page, 'm1').click();
+  await expect(page.getByTestId('meds-window')).toBeHidden();
+  await expect(page.getByTestId('toast-text')).toContainText('ויטמין D');
+  await expect(page.getByTestId('toast-text')).toContainText('ו\u2068ברזל');
+  await expect.poll(async () => (await doses(request)).sort()).toEqual(['m1', 'vitamin_d']);
+  const starts = async () => (await allServerRows(request)).filter((e) => !e.deleted && (e.type === 'vitamin_d' || e.type === 'medicine')).map((e) => [e.type === 'vitamin_d' ? 'vitamin_d' : e.detail, e.start] as const);
+  const before = Object.fromEntries(await starts());
+  await page.getByTestId('toast-back-10').click();
+  for (const id of ['vitamin_d', 'm1'])
+    await expect.poll(async () => Object.fromEntries(await starts())[id]).toBe(formatLocal(parseLocal(before[id]!) - 10 * 60_000));
+  await page.getByTestId('btn-meds').click();
+  await page.getByTestId('meds-done').click(); // opened just to look: "סיום" closes it
+  await expect(page.getByTestId('meds-window')).toBeHidden();
+  await expect(page.getByTestId('banner-rejected')).toHaveCount(0);
+});
+
+test('F31: "בטל" in the toast takes back every dose marked in the window, a move made in the window included', async ({ page, request }) => {
+  await setMeds(request, [VIT, { id: 'm1', name: 'ברזל', icon: '🍓', schedule: 'daily' }]);
+  await install(page);
+  await page.getByTestId('btn-meds').click();
+  await row(page, 'vitamin_d').click();
+  await row(page, 'vitamin_d').locator('..').getByTestId('meds-back-30').click();
+  await row(page, 'm1').click();
+  await expect(page.getByTestId('meds-window')).toBeHidden();
+  await expect.poll(async () => (await doses(request)).sort()).toEqual(['m1', 'vitamin_d']);
+  await page.getByTestId('toast-undo').click();
+  await expect.poll(() => doses(request)).toEqual([]);
+  await expect(page.getByTestId('banner-rejected')).toHaveCount(0);
+});
+
+test('F31: as needed and too early never hold the window open; opened with nothing owed, the first tap closes it', async ({ page, request }) => {
+  const d = await pinPageDay(page);
+  const now = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Jerusalem' }).slice(11, 16);
+  await setMeds(request, [VIT, { id: 'm1', name: 'אנטיביוטיקה', icon: '🧸', schedule: 'interval', everyHours: 8 }, { id: 'm2', name: 'אקמול', icon: '🍓', schedule: 'prn' }]);
+  await seed(request, [{ type: 'medicine', detail: 'm1', start: `${d} ${now}` }]); // just given: too early for the next
+  await install(page);
+  await page.getByTestId('btn-meds').click();
+  await row(page, 'vitamin_d').click();
+  await expect(page.getByTestId('meds-window')).toBeHidden();
+  await expect(page.getByTestId('toast-text')).toContainText('ויטמין D');
+
+  // nothing owed now: the window opens to look ("סיום" is there), and a dose given as needed closes it
+  await page.getByTestId('btn-meds').click();
+  await expect(page.getByTestId('meds-done')).toBeVisible();
+  await row(page, 'm2').click();
+  await expect(page.getByTestId('meds-window')).toBeHidden();
+  await expect(page.getByTestId('toast-text')).toContainText('אקמול');
+  await expect.poll(async () => (await doses(request)).sort()).toEqual(['m1', 'm2', 'vitamin_d']);
+  // the same through the confirmation: vitamin D again asks first, and "לרשום בכל זאת" closes the window
+  await page.getByTestId('btn-meds').click();
+  await row(page, 'vitamin_d').click();
+  await page.getByTestId('confirm-yes').click();
+  await expect(page.getByTestId('meds-window')).toBeHidden();
+  await expect.poll(async () => (await doses(request)).filter((x) => x === 'vitamin_d').length).toBe(2);
+});
+
+test('F31: the dose that ends a course closes the window and the toast offers the archive', async ({ page, request }) => {
+  await setMeds(request, [VIT, { ...IRON, courseCount: 1 }]);
+  await install(page);
+  await page.getByTestId('btn-meds').click();
+  await row(page, 'm1').click(); // as needed, its last dose; vitamin D is still owed
+  await expect(page.getByTestId('meds-last')).toBeVisible();
+  await row(page, 'vitamin_d').click();
+  await expect(page.getByTestId('meds-window')).toBeHidden();
+  await expect(page.getByTestId('toast-offer-text')).toHaveText('זו הייתה המנה האחרונה של \u2068ברזל\u2069');
+  await page.getByTestId('toast-offer-yes').click();
+  await expect(page.getByTestId('toast-text')).toHaveText('הועבר לארכיון: ברזל');
+  await expect.poll(() => statusOf(request, 'm1')).toBe('archived');
 });

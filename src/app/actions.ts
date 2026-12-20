@@ -339,6 +339,9 @@ export interface Mark {
   unmove?: () => void;
   /** the minutes picked last, if any */
   chosen?: number;
+  /** (F31) the medicine's name and the time it was marked (the toast after the window closes by itself says them) */
+  name?: string;
+  at?: string;
 }
 
 /**
@@ -361,7 +364,61 @@ export function logMedicine(m: Medicine, toast = false): Mark | null {
   const mv = earlierFor(id, 'start', start, (t) => savedText(m.name, timeOf(t), offline));
   const offer = toast ? lastDoseOffer(m, start) : undefined;
   if (toast) showToast({ text: savedText(m.name, timeOf(start), offline), earlier: mv.earlier, undo: () => (mv.unmove(), undoOp(res.opId, { action: 'delete', id })), ...(offer ? { offer } : {}) }, offer ? OFFER_TOAST_MS : TAP_TOAST_MS);
-  return { opId: res.opId, id, medicineId: m.id, pick: mv.earlier.pick, unmove: mv.unmove };
+  return { opId: res.opId, id, medicineId: m.id, pick: mv.earlier.pick, unmove: mv.unmove, name: m.name, at: start };
+}
+
+/** "A", "A ו-B", "A, B ו-C"; each name isolated (a Latin "D" must not reorder the sentence). */
+const listOf = (names: readonly string[]): string => {
+  const iso = names.map((n) => `\u2068${n}\u2069`);
+  return iso.length < 2 ? (iso[0] ?? '') : `${iso.slice(0, -1).join(', ')} ו${iso[iso.length - 1]}`;
+};
+
+/**
+ * (owner, F31, 15 Dec 2026) The medicines window closed by itself after the last medicine owed now was marked: the toast takes
+ * over its per-row lines. "היה לפני" moves every dose marked in the window (each counted from its own marked time), "בטל"
+ * takes them all back, and a course that ended with one of them offers "העברה לארכיון". `meds`: the window's medicines (with
+ * their older doses, so a long course is counted as in the window).
+ */
+export function marksToast(marks: readonly Mark[], meds: readonly Medicine[]): void {
+  if (marks.length === 0) return;
+  const offline = engine.getState().status === 'offline';
+  const names = [...new Set(marks.map((k) => k.name ?? ''))].filter(Boolean);
+  const latest = marks[marks.length - 1]!;
+  const text = (mins: number) => {
+    const at = latest.at ? formatLocal(parseLocal(latest.at) - mins * 60_000) : nowLocal();
+    return savedText(listOf(names), timeOf(at), offline);
+  };
+  const chosen = marks.every((k) => k.chosen === latest.chosen) ? latest.chosen : undefined;
+  const { allEvents } = engine.getState();
+  const now = Date.now();
+  const ended = meds.filter((m) => marks.some((k) => k.medicineId === m.id) && endsCourse(m, allEvents, now));
+  const offer: Toast['offer'] | undefined = ended.length
+    ? {
+        text: marks.length === 1 && ended.length === 1 ? 'זו הייתה המנה האחרונה' : ended.length === 1 ? `זו הייתה המנה האחרונה של ${listOf([ended[0]!.name])}` : `אלו היו המנות האחרונות של ${listOf(ended.map((m) => m.name))}`,
+        label: 'העברה לארכיון',
+        act: () => {
+          if (ended.length === 1) return void archiveMedicine(ended[0]!);
+          const undos = ended.map((m) => archiveMedicine(m, false)).filter((u): u is () => void => u !== null);
+          if (undos.length) showToast({ text: `הועברו לארכיון: ${listOf(ended.map((m) => m.name))}`, undo: () => undos.reverse().forEach((u) => u()) });
+        },
+      }
+    : undefined;
+  showToast(
+    {
+      text: text(latest.chosen ?? 0),
+      earlier: {
+        pick: (mins: number) => {
+          for (const k of marks) if (k.pick?.(mins) === null) return null;
+          for (const k of marks) k.chosen = mins;
+          return text(mins);
+        },
+        ...(chosen !== undefined ? { chosen } : {}),
+      },
+      undo: () => undoMarks(marks),
+      ...(offer ? { offer } : {}),
+    },
+    offer ? OFFER_TOAST_MS : TAP_TOAST_MS,
+  );
 }
 
 /**

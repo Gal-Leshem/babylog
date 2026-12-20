@@ -82,6 +82,9 @@ is reviewed against every skill that owns the file.
   made "90 ml", a bottle nobody gave).
 
 ## Owner decisions in force (newest first; history in `docs/CHANGELOG.md`, F15-F18 rounds in `docs/BACKLOG.md`)
+- F31 (owner, 15 Dec; built 20 Dec): the medicines window stays open only while another medicine, not marked in it, is
+  owed now (`missing`); then it closes and the toast (`marksToast`) carries "היה לפני" / "בטל" for every mark and the
+  archive offer; "סיום" stays for looking. A test that marks in the window and expects it open needs a third medicine owed.
 - Consent and "פרטיות ותנאים" (owner, 17 and 20 Dec; on `dev`, **every ship waits for the owner's explicit yes**): the text
   lives in `src/app/privacyDoc.ts` (a material change raises `DOC_VERSION`, everyone agrees again); a summary in six cards,
   each with its own drawing (no icon reused, batch 10), the full text as a document; the usage box checked by default; no
@@ -257,4 +260,4 @@ or timing also `MOCK_DELAY=250` and the three heights. Screenshots of the change
 - F21b: built 13 Dec; the monthly check runs on the 3rd (`.github/workflows/sources.yml`, report `sources` on ci-status). A
   failed run is a task: read the page, propose the new quote (or dropping it) to the owner, then update it and `CHECKED`.
 
-Last reviewed: 18 December 2026 (F32 pumping minutes, one-line rows, the edit form by category). Before: 17 Dec, "+ מ״ל" on every pump. Before: 15 Dec, F30 pumping. Before: 14 Dec, the caregivers' heading and its icon. Before: F21b, the sources file and the monthly check. Before: F29 stage 2, the babysitter.
+Last reviewed: 20 December 2026 (F31 the medicines window closes by itself). Before: 18 Dec, F32 pumping minutes, one-line rows, the edit form by category. Before: 17 Dec, "+ מ״ל" on every pump. Before: 15 Dec, F30 pumping. Before: 14 Dec, the caregivers' heading and its icon. Before: F21b, the sources file and the monthly check. Before: F29 stage 2, the babysitter.

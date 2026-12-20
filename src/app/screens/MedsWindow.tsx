@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { type Medicine, doneToday, doseText, doseWarnings, dosesPerDay, endsCourse, medicineToday, todayText } from '../../shared/medicines';
 import { localDate } from '../../shared/tz';
-import { EARLIER_MIN, type Mark, archiveMedicine, logMedicine, undoMarks } from '../actions';
+import { EARLIER_MIN, type Mark, archiveMedicine, logMedicine, marksToast, undoMarks } from '../actions';
 import { dayName, timeOf } from '../labels';
 import { count, engine, useEngine, useNow, useOlderDoses, withOlderDoses } from '../state';
 import { ConfirmDose } from './ConfirmDose';
@@ -36,7 +36,9 @@ const joined = (parts: string[]) =>
 
 /**
  * The medicines window (Home button "תרופות" when more than one medicine is active): a big row per active medicine; a tap logs a
- * dose now. It stays open to mark several; "ביטול" takes back everything marked in it; it refreshes from the server when opened.
+ * dose now. It stays open only while another medicine, not marked in it, is still owed now (F31, owner 15 Dec 2026: after the
+ * last one it closes by itself and the toast offers "היה לפני" / "בטל" for everything marked); "סיום" closes it when it was
+ * opened just to look; "ביטול" takes back everything marked in it; it refreshes from the server when opened.
  */
 export function MedsWindow({ onClose }: { onClose: () => void }) {
   const { events, settings } = useEngine();
@@ -53,7 +55,17 @@ export function MedsWindow({ onClose }: { onClose: () => void }) {
   };
   const give = (m: Medicine) => {
     const r = logMedicine(m);
-    if (r) setMarks([...marks, r]);
+    if (!r) return;
+    const next = [...marks, r];
+    setMarks(next);
+    // (F31) still owed now (once a day not given, X a day below X and not too early, every X hours and due) and not marked
+    // here: the window stays for it; as needed, too early and done for today never hold it open
+    const at = Date.now();
+    const { events: evs } = engine.getState();
+    const owed = meds.some((x) => !next.some((k) => k.medicineId === x.id) && medicineToday(x, evs, at).missing);
+    if (owed) return;
+    onClose();
+    marksToast(next, meds);
   };
   useEffect(() => {
     void engine.resume(); // the other parent may have just given something (one small request)

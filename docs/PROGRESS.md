@@ -53,7 +53,7 @@ experts' design standards (`visual-qa` skill, `standards.md`).
    the box (Settings switch), the "הסכמות" tab. Icons batch 10 in (20 Dec); `privacy_medical` (a stethoscope) does not read
    at 24 px: replaced by a head mirror the same day. Next: the owner's yes
    to ship (screenshots in the project's `consent/` folder), then `ship.sh`, then `close-task`.
-3. **F30 pumping with a side**: live 15 Dec (`34e2483`), off until a parent turns it on. A babysitter sees no pumps (owner, 15 Dec). "+ מ״ל" on every pump without an amount and the label no longer cut (17 Dec). F32 (18 Dec): minutes per pump, the pill "+ פרטים", one-line rows, the edit form by category. Fix 18 Dec: the pump fields 16px (iOS zoom stayed after adding a pump). Open: how the pill is used in practice. **F31** the medicines window closing by itself: proposal waiting.
+3. **F30 pumping with a side**: live 15 Dec (`34e2483`), off until a parent turns it on. A babysitter sees no pumps (owner, 15 Dec). "+ מ״ל" on every pump without an amount and the label no longer cut (17 Dec). F32 (18 Dec): minutes per pump, the pill "+ פרטים", one-line rows, the edit form by category. Fix 18 Dec: the pump fields 16px (iOS zoom stayed after adding a pump). Open: how the pill is used in practice. **F31** the medicines window closing by itself: built 20 Dec on `dev`, NOT shipped (shipping now would also ship the consent feature, which waits for the owner's yes): the owner's yes to ship, then `ship.sh`.
 3b. **Next feature**: the owner picks from `docs/BACKLOG.md` "Summary". F21b is built (13 Dec): its monthly check runs on the
    3rd (`scripts/read-ci.sh sources`); a failed run is a task: update the quote and CHECKED with the owner's yes, or drop it.
 

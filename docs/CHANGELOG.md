@@ -1891,3 +1891,17 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   with only the optional usage box below the fold and "אישור" in view (told to the owner). Icons: the cloud first showed
   as the iOS emoji (☁️ had no drawing of its own), now mapped and tested. Privacy page: this is the page itself (version 1).
 
+
+## 20 December 2026: F31, the medicines window closes by itself (owner; on `dev`, waits for the owner's yes)
+- **(owner, 15 Dec)** After two once-a-day supplements were marked, "סיום" was one tap too many. The window now stays open
+  only while another medicine, not marked in it, is still owed now (`medicineToday().missing`); as-needed, too-early and
+  done-for-today medicines never hold it open, so a window opened with nothing owed closes on the first tap (the confirm's
+  "לרשום בכל זאת" included). On closing, the toast takes over the window's per-row lines (`marksToast` in `actions.ts`):
+  "נשמר: A, B ו-C <time>", "היה לפני" moves every dose marked in the window (each from its own marked time), "בטל" takes
+  them all back (moves first), and a course ended by one of them offers "העברה לארכיון" ("...של <name>" when the toast
+  covers several marks). "סיום" and "ביטול הסימונים" stay for a window opened just to look.
+- Tests: four new in `e2e/meds-home.spec.ts` (closing and the toast's moves; "בטל" with a move made in the window; as
+  needed / too early / nothing owed / the confirm; the course's last dose), all four failed with the window kept open.
+  Three older tests encoded the old rule (the window stays until "סיום") and were moved to it. Unit 677, e2e 396 passed,
+  the medicines spec at `MOCK_DELAY=250`; visual QA (Home, the window): no new findings; the toast at 360 x 560 unclipped.
+- Privacy page: no change (nothing new stored, sent or counted).
