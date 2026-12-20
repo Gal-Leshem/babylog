@@ -1866,3 +1866,28 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   the CSS (form-pump-ml and form-pump-min at 15px). Full e2e 388 passed, addlate and pump also at `MOCK_DELAY=250`; visual
   QA (pump form): no new findings. Privacy page: unchanged. On the phone: if the app is still zoomed, pinch out once or
   close and reopen it.
+
+## 20 December 2026: "פרטיות ותנאים" and the agreement on every phone (owner; on `dev`, waits for the owner's yes)
+- The owner (17 and 20 Dec): a short, friendly summary with drawn icons and headings, the full text behind it as a document;
+  agreement part of the first-run screen; the usage counts box checked by default; full no-liability ("the use and its
+  results are each family's own"); no icon reused from elsewhere in the app. Every ship of this feature waits for an
+  explicit yes from the owner.
+- Server (API 0.8.0): action `consent` (id, version, usage box, the phone's install id) appends a row to a new "הסכמות"
+  tab: time, who, parent or caregiver (set by the server; a caregiver's name is stamped), phone, version, usage. A retry with
+  the same id stores nothing; a babysitter and the admin key are refused. Review fixes: id and install only letters, digits
+  and `-`; the name kept as text (a formula cannot start a cell); at most 2000 rows.
+- Phones: a required box before "סיום" (a new family and a joining parent) and before a caregiver joins (`carer-consent`,
+  the code is used only after it); every phone already connected gets a one-time window with no way around it; a
+  babysitter gets a notice and the summary. The agreement is kept on the phone (`bl.consent.v1`, matched by server so a
+  renamed person is not asked again; held in memory where storage is blocked) and sent through `engine.ask` until taken
+  (sync ops carry writes only). Usage counts go only with the box: off, the day's counts are dropped. Settings has a
+  "פרטיות ותנאים" row (last) with the switch; the old button inside "מתקדם" is gone.
+- Privacy guard: one exception for the controller's name, the single marked line in `src/app/privacyDoc.ts` and that exact
+  value in the build; the value must be letters in up to four words, and is replaced by a mark (never deleted) in `dist`.
+- Tests: `tests/consent.test.ts`, `tests/consent-phone.test.ts`, `tests/gas.test.ts`, `tests/icons.test.ts`,
+  `tests/privacy.test.ts`; `e2e/consent.spec.ts` (each proven to fail without its part) and the onboarding, caregiver,
+  babysitter, settings and feedback specs moved to the new steps. Unit 676 and e2e 392 passed, changed specs also at
+  `MOCK_DELAY=250`. Visual QA (privacy, its full text, the window, Settings): one finding, the window scrolls at 560 high
+  with only the optional usage box below the fold and "אישור" in view (told to the owner). Icons: the cloud first showed
+  as the iOS emoji (☁️ had no drawing of its own), now mapped and tested. Privacy page: this is the page itself (version 1).
+

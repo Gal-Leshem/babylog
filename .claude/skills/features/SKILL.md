@@ -80,6 +80,11 @@ is reviewed against every skill that owns the file.
   made "90 ml", a bottle nobody gave).
 
 ## Owner decisions in force (newest first; history in `docs/CHANGELOG.md`, F15-F18 rounds in `docs/BACKLOG.md`)
+- Consent and "פרטיות ותנאים" (owner, 17 and 20 Dec; on `dev`, **every ship waits for the owner's explicit yes**): the text
+  lives in `src/app/privacyDoc.ts` (a material change raises `DOC_VERSION`, everyone agrees again); a summary in six cards,
+  each with its own drawing (no icon reused, batch 10), the full text as a document; the usage box checked by default; no
+  "not now" in the window for phones already connected; Settings row "פרטיות ותנאים" last. Every feature asks whether the
+  page is still true (step 1 above).
 - F32 (owner, 17-18 Dec, feedback #22): a pump's minutes are typed like its ml (empty field, never a timer or a suggested
   number), in the same window and the edit form; the pill is "+ פרטים" until either is added. **Every recent row on Home is
   one line of one height** (owner: critical): extra details follow the label and give way ("…", or hidden), never a second
@@ -226,6 +231,13 @@ is reviewed against every skill that owns the file.
 
 - (17 Dec) A pump label was cut beside its "+ מ״ל" by a fixed 76px name column holding three-letter names -> the recent
   rows share one grid (`subgrid`, names `fit-content(76px)`); a new column or pill in a row is measured at 393 and 360 wide.
+
+- (consent) An emoji with no drawing of its own (☁️) showed as the iOS emoji even with a variant: `Emo` draws only the emoji
+  `splitIcons` knows -> a variant's drawing also needs its emoji in `EMOJI_ICON` (tested in `tests/icons.test.ts`).
+- (consent) Matching the phone's agreement by person asked a renamed parent again (the engine follows renames) -> it is
+  matched by server only; every way of connecting another person records a new one.
+- (consent) The owner's real name went into a new test as a sample once (caught before commit) -> tests use made-up names
+  only; the guard's exception covers the one marked line of `privacyDoc.ts`, nothing else.
 
 ## Verify
 `npm test`, `npm run typecheck`, `npm run build && npx playwright test --trace off` (one Playwright run at a time), and for layout

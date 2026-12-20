@@ -45,16 +45,14 @@ experts' design standards (`visual-qa` skill, `standards.md`).
    accepts; a docs push and a "[redeploy test]" push; what the new owner sees; whose account writes; the new owner removes the
    owner (a push, expected to fail), shares again, a push; transfer back. No ship while the test server is away. Results
    into `docs/BACKLOG.md` F28.
-2. **Consent at install** (families): the research is done (15 Dec, a Claude Doc in the project, not in the repository);
-   the owner agrees with its recommendations in general (17 Dec) and is clarifying decisions 5-7 (the controller's name,
-   response times, terms of use). Owner, 17 Dec: the page opens as a short, friendly summary with icons and headings; the full
-   text behind it reads as a document. **Every ship of this feature waits for the owner's explicit yes** (resume prompt).
-   Decisions all taken 17 Dec (`docs/BACKLOG.md`, consent entry). **Proposal sent 17 Dec, waiting for the owner:**
-   a Claude Doc in the project (full text in two versions, 7 small decisions: the name's spelling, two new commitments,
-   usage box off by default, no "not now" for those connected, the liability wording, two icons) and screenshots of a
-   working prototype (summary screen, document view, consent part of onboarding, second parent, one-time window). The
-   prototype is a patch in the project's files (`consent/prototype.patch`, not in the repository: it holds the owner's
-   name before the privacy guard's exception exists). Next: the owner's answers, then build from the patch with tests.
+2. **Consent at install** (families): built 20 Dec on `dev` (`48af0be` server, API 0.8.0; `3bbaf6d` phones), **NOT shipped:
+   every ship of this feature waits for the owner's explicit yes** (resume prompt). The owner's 20 Dec answers are in
+   `docs/BACKLOG.md` (usage box checked by default, full no-liability, no reused icons). Built: the summary in six cards and
+   the full text (`src/app/privacyDoc.ts`, `DOC_VERSION` 1), a required box at install / for a joining parent / before a
+   caregiver joins, a one-time window on every connected phone (no "not now"), a babysitter notice, usage counts only with
+   the box (Settings switch), the "הסכמות" tab. Icons batch 10 in (20 Dec); `privacy_medical` (a stethoscope) does not read
+   at 24 px: the owner has a head mirror drawn (prompt given 20 Dec), then `scripts/icons-build.ts`. Next: the owner's yes
+   to ship (screenshots in the project's `consent/` folder), then `ship.sh`, then `close-task`.
 3. **F30 pumping with a side**: live 15 Dec (`34e2483`), off until a parent turns it on. A babysitter sees no pumps (owner, 15 Dec). "+ מ״ל" on every pump without an amount and the label no longer cut (17 Dec). F32 (18 Dec): minutes per pump, the pill "+ פרטים", one-line rows, the edit form by category. Fix 18 Dec: the pump fields 16px (iOS zoom stayed after adding a pump). Open: how the pill is used in practice. **F31** the medicines window closing by itself: proposal waiting.
 3b. **Next feature**: the owner picks from `docs/BACKLOG.md` "Summary". F21b is built (13 Dec): its monthly check runs on the
    3rd (`scripts/read-ci.sh sources`); a failed run is a task: update the quote and CHECKED with the owner's yes, or drop it.

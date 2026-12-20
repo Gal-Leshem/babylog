@@ -63,7 +63,9 @@ Shared: in `src/server/core.ts` / `src/server/gas.ts` this skill means `familySe
   Settings > מתקדם > סנכרון, shown only when the server sent its sheet link, i.e. the owner's; mock: `__control?sheet=1`), and the
   "עומס על השרתים" block as shown (its own "העתקה", 27 Nov).
   The usage copy (a `ClipboardItem` filled by a promise) worked on the owner's iPhone on the first try (27 Nov).
-- Consent checkbox at install: on hold, needs more legal research first (owner, 27 Nov; `docs/BACKLOG.md`).
+- Consent (owner, 17 and 20 Dec): built on `dev`, every ship waits for the owner's explicit yes. Every parent and caregiver
+  agrees on its own phone (install, joining, one-time window); a babysitter gets a notice; the usage box is checked by default
+  and gates usage counts; rows in each family's own "הסכמות" tab; the admin key may not write one (not in `ADMIN_ACTIONS`).
 - "Move the sheet to my Drive": not now, only when a family asks (owner, 27 Nov).
 - No family test server: the owner skipped a test family; behaviour is proven by tests, the real creation by the first family.
 - Siri for families later (Siri itself is not yet tried on the owner's phones).
@@ -78,8 +80,7 @@ Shared: in `src/server/core.ts` / `src/server/gas.ts` this skill means `familySe
   owner, sheet with the family after F28 way A): a family server shows the one that is true for it.
 
 ## Waiting for the owner (ask, do not build)
-- An explicit "קראתי ומסכים/ה" at install for a new family: on hold until the owner's legal research; a lawyer's reading of the
-  privacy page before a wider opening.
+- The owner's yes to ship the consent feature; a lawyer's reading of the privacy page before a wider opening.
 - A "disabled" state (the pipeline switches a family's server off without deleting its data): offered, not wanted for 2 to 3 families.
 
 ## Adding a family, end to end (and where it fails)
@@ -127,6 +128,12 @@ Removing: drop the id from `families.json` (no more deploys), the owner deletes 
   reader that stops early (`grep -q`, `head`) where the exit code counts.
 - (F30) a new `feeding` field (`pump`) is dropped by a family server a version behind until the `families` job updates it
   (the switch reverts, a pump log is refused) -> a new setting or event type ships off by default, and the changelog says so.
+
+- (consent, review) A new action appended phone-sent strings raw to a tab: a cell starting with `=` became a formula, and
+  its duplicate check then never matched -> every cell a phone fills goes through `asText` (read back with `fromText`), ids
+  are limited to letters, digits and `-`, and a tab that grows by appends has a bound (`CONSENT_MAX`).
+- (consent) A reply a server a version behind does not know (`unknown_action`) must not block the phone: the agreement is
+  kept on the phone and sent again at the next opening.
 
 ## Verify
 `tests/families.test.ts`, `tests/quota.test.ts`, the built `--family` bundle in `tests/gas.test.ts`, `e2e/families.spec.ts`.
