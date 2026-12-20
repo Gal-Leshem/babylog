@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
-import { EXEMPT_COMMITS, compileDenylist, exemptLines, findLines, isExemptCommit, matches, parseDenylist } from '../scripts/privacy-lib';
+import { EXEMPT_COMMITS, OWNER_NAME_FILE, compileDenylist, exemptLines, findLines, isExemptCommit, matches, ownerName, parseDenylist, withoutOwnerName } from '../scripts/privacy-lib';
 
 const p = (...w: string[]) => compileDenylist(w);
 
@@ -137,3 +137,31 @@ describe('privacy check script', () => {
     expect(r.out.toLowerCase().includes('revealing')).toBe(false);
   });
 });
+
+// (owner, 17 Dec 2026) the privacy page names the owner as responsible: one declared line, and that exact value in the build
+describe('the controller name on the privacy page', () => {
+  const line = "export const CONTROLLER = 'Zorblax Quint'; // privacy-guard: owner-name (owner)";
+  const text = ['// Zorblax wrote this', line, "const x = 'Zorblax Quint';", line].join('\n');
+  const p = compileDenylist(['Zorblax', 'Quint']);
+  it('only the first declared line of that one file is skipped', () => {
+    expect([...exemptLines(OWNER_NAME_FILE, text)]).toEqual([2]);
+    expect(findLines(text, p, exemptLines(OWNER_NAME_FILE, text))).toEqual([1, 3, 4]);
+    expect(exemptLines('src/app/other.ts', text).size).toBe(0);
+    expect(exemptLines(OWNER_NAME_FILE, "export const CONTROLLER = 'Zorblax Quint';").size).toBe(0); // no marker, no skip
+  });
+  it('in the build only the exact declared value is taken out', () => {
+    expect(ownerName(text)).toBe('Zorblax Quint');
+    const built = 'a="Zorblax Quint";b="לZorblax Quint";c="Zorblax";d="Quint Zorblax"';
+    expect(findLines(withoutOwnerName(built, ownerName(text)), p)).toEqual([1]); // c and d are still found
+    expect(findLines(withoutOwnerName('a="Zorblax Quint"', ownerName(text)), p)).toEqual([]);
+    expect(withoutOwnerName(built, null)).toBe(built);
+    // (review) taking the name out never joins its neighbours into a word on the list
+    expect(findLines(withoutOwnerName('Zorb"Zorblax Quint"lax', ownerName(text)), compileDenylist(['Zorblax']))).toEqual([]);
+  });
+  it('the declared value must look like a name: an address, a key or digits are not exempt', () => {
+    for (const v of ['someone@example.com', 'AKfycbx-123', 'ab12', 'x', "a'b"])
+      expect(ownerName(`export const CONTROLLER = '${v}'; // privacy-guard: owner-name`), v).toBeNull();
+    expect(ownerName("export const CONTROLLER = 'זורבלקס קווינט'; // privacy-guard: owner-name")).toBe('זורבלקס קווינט');
+  });
+});
+

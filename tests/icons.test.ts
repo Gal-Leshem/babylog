@@ -30,7 +30,7 @@ describe('own icons (F25)', () => {
     const files = readdirSync('src/app/icons').map((f) => f.replace(/\.webp$/, ''));
     const ids = new Set([...Object.values(EMOJI_ICON), 'wake', 'formula']);
     for (const id of ids) expect(files, id).toContain(id);
-    for (const f of files) expect(ids.has(f) || f === 'supplements' || f === 'carers', f).toBe(true); // the variants' drawings
+    for (const f of files) expect(ids.has(f) || f === 'supplements' || f === 'carers' || f.startsWith('privacy'), f).toBe(true); // the variants' drawings
     for (const e of Object.keys(EMOJI_ICON)) expect(iconOf(e)?.url, e).toBeTruthy();
   });
 
@@ -85,5 +85,15 @@ describe('own icons (F25)', () => {
     expect(splitIcons('💧💩')).toEqual(['', '💧', '', '💩', '']);
     expect(splitIcons('⚙️ הגדרות')).toEqual(['', '⚙️', ' הגדרות']);
     expect(splitIcons('🦒 ברוכים הבאים')).toEqual(['🦒 ברוכים הבאים']);
+  });
+});
+
+// (consent, batch 10) every privacy card draws its own icon, the cloud included (☁️ has no drawing of its own)
+import { CARDS } from '../src/app/privacyDoc';
+describe('privacy icons', () => {
+  it('each card and the heading resolve to their own drawing', () => {
+    for (const c of CARDS) expect(iconOf(c.emo, c.v)?.id, c.title).toBe(c.v);
+    expect(iconOf('📋', 'privacy')?.id).toBe('privacy');
+    expect(iconOf('📋')?.id).toBe('tab_history'); // the History tab keeps its own
   });
 });

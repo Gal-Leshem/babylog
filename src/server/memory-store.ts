@@ -124,8 +124,8 @@ export class MemoryStore implements Store {
   feedbackClear(ids?: readonly string[]): void {
     this.feedback = ids ? this.feedback.filter((f) => !ids.includes(f.id)) : [];
   }
-  consentHas(id: string): boolean {
-    return this.consents.some((c) => c.id === id);
+  consentIds(): string[] {
+    return this.consents.map((c) => c.id);
   }
   consentAdd(c: ConsentRecord): void {
     this.consents.push({ ...c });

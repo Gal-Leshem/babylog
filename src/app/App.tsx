@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { localHour } from '../shared/tz';
 import { POLL_IDLE_MS } from './engine';
 import type { BabyEvent } from '../shared/types';
@@ -6,6 +6,8 @@ import { EventForm, type Moment } from './screens/EventForm';
 import { History } from './screens/History';
 import { Home } from './screens/Home';
 import { Install, storageBlocked } from './screens/Install';
+import { ConsentAgain } from './screens/Consent';
+import { agree, agreedNow, newConsentId, sendConsent } from './consent';
 import { storageWorks } from './storage';
 import { Settings, openSettingsCat, restoreSettingsCat } from './screens/Settings';
 import { MedsWindow } from './screens/MedsWindow';
@@ -16,7 +18,7 @@ import { Summary } from './screens/Summary';
 import { isNight } from './theme';
 import { type Nav, followTheme, takeNav } from './statusbar';
 import { BOTTLE_TOAST_MS, DOUBLE_DONE_MS, EARLIER_MIN, TOAST_ML } from './actions';
-import { type Toast, TOAST_DONE_MS, count, engine, hideToast, holdToast, isToastGone, releaseToast, updateToast, useEngine, useNow, usePrefs, useToast } from './state';
+import { type Toast, TOAST_DONE_MS, count, engine, usage, hideToast, holdToast, isToastGone, releaseToast, updateToast, useEngine, useNow, usePrefs, useToast } from './state';
 import { Emo } from './Emo';
 import { babyCalled } from './words';
 import { decodeSitterLink } from './config';
@@ -448,12 +450,19 @@ export function App() {
   const [welcome, setWelcome] = useState(false);
   const cfg = engine.getConfig();
   const ends = sitterEnds(cfg);
-  const [, tick] = useState(0);
+  const [ticks, tick] = useState(0);
   useEffect(() => {
     if (!(ends > Date.now())) return;
     const t = setTimeout(() => tick((v) => v + 1), Math.min(ends - Date.now() + 500, 2 ** 31 - 1));
     return () => clearTimeout(t);
   }, [ends]);
+  // (consent) an agreement this phone kept but could not send yet goes now (and at every opening until the server took it)
+  const who = cfg ? { url: cfg.url, me: cfg.me } : null;
+  useEffect(() => {
+    if (who && cfg?.role !== 'sitter') void sendConsent(who, usage.installId(), (req) => engine.ask(req));
+  }, [who?.url, who?.me]);
+  // read once per person and after an agreement (tick), not on every render of the app (review)
+  const agreed = useMemo(() => agreedNow(who), [who?.url, who?.me, ticks]);
 
   if (joining) return <SitterJoin link={joining} onJoined={() => (setJoining(null), setWelcome(true))} />;
   if (!st.configured) return <Install />;
@@ -496,6 +505,8 @@ export function App() {
       {tummyOpen && <TummyWindow onClose={() => setTummyOpen(false)} />}
       {pumpOpen && <PumpWindow onClose={() => setPumpOpen(false)} />}
       {pumpMl && <PumpMlWindow event={pumpMl} onClose={() => setPumpMl(null)} />}
+      {/* (consent, owner 17-20 Dec) everyone already connected agrees once on each phone; a babysitter gets a notice instead */}
+      {!sitter && !agreed && <ConsentAgain onDone={(u) => (agree(who!, u, newConsentId), tick((v) => v + 1), void sendConsent(who, usage.installId(), (req) => engine.ask(req)))} />}
       {form && <EventForm mode={form.mode} event={form.event} focus={form.focus} wake={form.wake} onClose={() => setForm(null)} />}
     </>
   );

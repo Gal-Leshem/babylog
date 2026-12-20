@@ -50,6 +50,20 @@ export class Usage {
     return this.saved;
   }
 
+  /** (consent) This phone's random id, as the usage rows carry it. */
+  installId(): string {
+    return this.data().install;
+  }
+
+  /** (consent) Usage counts are off on this phone: what was counted is dropped, never sent later. */
+  forget(): void {
+    const s = this.data();
+    if (!Object.keys(s.days).length && !s.states) return;
+    s.days = {};
+    delete s.states;
+    this.dirty = true;
+  }
+
   count(name: UsageName): void {
     const days = this.data().days;
     const d = (days[localDate(this.now())] ??= {});

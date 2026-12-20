@@ -1,7 +1,7 @@
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { NightMode, NightTint } from '../config';
-import { count, engine, setNightMode, setMotion, setNightTint, setPumpIconPref, setTummyIconPref, useEngine, usePrefs } from '../state';
+import { count, engine, usage, setNightMode, setMotion, setNightTint, setPumpIconPref, setTummyIconPref, useEngine, usePrefs } from '../state';
 import { TUMMY_GOALS, TUMMY_ICONS, tummyOf } from '../../shared/activity';
 import { PUMP_ICONS, pumpOn } from '../../shared/pump';
 import { KIND_ICON } from '../labels';
@@ -13,6 +13,7 @@ import { ageText } from '../labels';
 import { localDate, parseLocal } from '../../shared/tz';
 import { Feedback, copyUsage } from './Feedback';
 import { Privacy } from './Privacy';
+import { agree, newConsentId, sendConsent, usageAllowed } from '../consent';
 import { SyncLog } from './SyncLog';
 import { Emo } from '../Emo';
 import type { IconVariant } from '../icons';
@@ -85,6 +86,8 @@ export function Settings() {
   const carer = engine.getConfig()?.role === 'carer';
   // (F29 stage 2, owner 12 Dec) a babysitter: "הגישה שלי", "תצוגה והתנהגות", "משוב" (send only), "פרטיות ותנאים"
   const sitter = engine.getConfig()?.role === 'sitter';
+  const cfgNow = engine.getConfig();
+  const cfgWho = cfgNow ? { url: cfgNow.url, me: cfgNow.me } : null;
   const ends = engine.getConfig()?.ends ?? '';
   const [baby, setBaby] = useState(st.settings.babyName);
   const [p1, setP1] = useState(st.settings.parents[0]);
@@ -155,7 +158,7 @@ export function Settings() {
   if (privacyOpen) {
     return (
       <section class="page" data-testid="settings">
-        <Privacy onBack={() => setPrivacyOpen(false)} />
+        <Privacy onBack={() => setPrivacyOpen(false)} usage={sitter || !cfgWho ? undefined : { on: usageAllowed(cfgWho), set: (on) => (agree(cfgWho, on, newConsentId), void sendConsent(cfgWho, usage.installId(), (req) => engine.ask(req))) }} />
       </section>
     );
   }
@@ -211,20 +214,19 @@ export function Settings() {
             {catRow('behaviour', '🌙', 'תצוגה והתנהגות', `מצב לילה: ${NIGHT.find(([id]) => id === prefs.nightMode)?.[1] ?? ''} · ${TINT.find(([id]) => id === prefs.nightTint)?.[1] ?? ''} · תנועות ${(prefs.motion ?? 'on') === 'on' ? 'פועלות' : 'כבויות'}`, setCat)}
             {catRow('feedback', '🐞', 'משוב', 'באג, רעיון או שאלה', openFeedback)}
             {!sitter && catRow('advanced', '🛠️', 'מתקדם', 'סנכרון, יומן סנכרון, ניתוק', setCat)}
-            {sitter && (
-              <button type="button" class="srow t-other" data-testid="set-privacy" onClick={() => setPrivacyOpen(true)}>
-                <span class="sic emo">
-                  <Emo s="🛠️" />
-                </span>
-                <span class="stx">
-                  <b>פרטיות ותנאים</b>
-                  <small>איפה הנתונים ומי רואה אותם</small>
-                </span>
-                <span class="sch" aria-hidden="true">
-                  ‹
-                </span>
-              </button>
-            )}
+            {/* (consent, owner 17-20 Dec) for everyone; the usage counts' switch is inside (not for a babysitter) */}
+            <button type="button" class="srow t-other" data-testid="set-privacy" onClick={() => setPrivacyOpen(true)}>
+              <span class="sic emo">
+                <Emo s="📋" v="privacy" />
+              </span>
+              <span class="stx">
+                <b>פרטיות ותנאים</b>
+                <small>{sitter ? 'איפה הנתונים ומי רואה אותם' : `איפה הנתונים, מי רואה · ספירות שימוש ${usageAllowed(cfgWho) ? 'פועלות' : 'כבויות'}`}</small>
+              </span>
+              <span class="sch" aria-hidden="true">
+                ‹
+              </span>
+            </button>
           </div>
         </>
       ) : (
@@ -551,9 +553,6 @@ export function Settings() {
             }}
           >
             {confirmReset ? 'לחצו שוב לאישור — ינתק ויימחק מהמכשיר' : 'ניתוק מהחשבון'}
-          </button>
-          <button type="button" data-testid="open-privacy" onClick={() => setPrivacyOpen(true)}>
-            פרטיות ותנאים
           </button>
         </div>,
         <p class="muted" key="v">

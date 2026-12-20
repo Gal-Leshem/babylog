@@ -713,6 +713,11 @@ describe('built Apps Script bundle against a fake Google runtime', () => {
       ['P', 'הורה', 'phone-1', 1, 'כן', 'a'],
       ['P', 'הורה', 'phone-1', 1, 'לא', 'b'],
     ]);
+    // (review) a parent's name the phone sent stays text, never a formula; its retry is still found
+    const f = () => b.post({ key, action: 'consent', id: 'c', user: '=1+1', install: 'phone-1', version: 1, usage: true });
+    expect(f().ok).toBe(true);
+    expect(tab[3]![1]).toBe("'=1+1");
+    expect(f().duplicate).toBe(true);
   });
 
   // (owner, F17, 7 Dec 2026) the parents' questions for the visit: a readable tab of their own, made by the first question;

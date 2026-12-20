@@ -40,6 +40,15 @@ const VIEWS: [string, (page: Page) => Promise<unknown>][] = [
   ),
   ['people-add', async (p) => { await openSettings(p, 'family'); await p.getByTestId('people-add-open').click(); }],
   ['sitter-add', async (p) => { await openSettings(p, 'family'); await p.getByTestId('sitter-add-open').click(); }],
+  // (consent) "פרטיות ותנאים": the summary with the usage switch, the full text, and the one-time window (agreement taken
+  // away for the view, given back by home())
+  ['privacy', async (p) => { await p.getByTestId('tab-settings').click(); await p.getByTestId('set-privacy').click(); }],
+  ['privacy-doc', async (p) => { await p.getByTestId('tab-settings').click(); await p.getByTestId('set-privacy').click(); await p.getByTestId('privacy-full').click(); }],
+  ['consent-again', async (p) => {
+    await p.evaluate(() => { localStorage.setItem('bl.qa.consent', localStorage.getItem('bl.consent.v1') ?? ''); localStorage.removeItem('bl.consent.v1'); });
+    await p.reload();
+    await p.getByTestId('consent-again').waitFor();
+  }],
 ];
 
 const PASSES = [
@@ -51,6 +60,13 @@ const PASSES = [
 
 async function home(page: Page) {
   await page.goto('/');
+  const gaveBack = await page.evaluate(() => {
+    const c = localStorage.getItem('bl.qa.consent');
+    if (c) localStorage.setItem('bl.consent.v1', c);
+    localStorage.removeItem('bl.qa.consent');
+    return Boolean(c);
+  });
+  if (gaveBack) await page.reload();
   await page.getByTestId('tab-home').click();
   await page.getByTestId('home').waitFor();
 }

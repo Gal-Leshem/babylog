@@ -361,16 +361,16 @@ class SheetStore implements Store {
     made.getRange(2, 1, made.getMaxRows() - 1, 1).setNumberFormat(DATE_FORMAT);
     return made;
   }
-  consentHas(id: string): boolean {
+  consentIds(): string[] {
     const sh = this.consentSheet(false);
     const last = sh ? sh.getLastRow() : 0;
-    if (!sh || last < 2) return false;
-    return timed('read', () => sh.getRange(2, CONSENT_HEADER.length, last - 1, 1).getValues()).some((r) => String(r[0] ?? '') === id);
+    if (!sh || last < 2) return [];
+    return timed('read', () => sh.getRange(2, CONSENT_HEADER.length, last - 1, 1).getValues()).map((r) => fromText(r[0]));
   }
   consentAdd(c: ConsentRecord): void {
     const sh = this.consentSheet(true)!;
     timed('write', () => {
-      sh.appendRow([toCell(c.created), c.user, c.role === 'carer' ? 'מטפל' : 'הורה', c.install, c.version, c.usage ? 'כן' : 'לא', c.id]);
+      sh.appendRow([toCell(c.created), asText(c.user), c.role === 'carer' ? 'מטפל' : 'הורה', asText(c.install), c.version, c.usage ? 'כן' : 'לא', asText(c.id)]);
       SpreadsheetApp.flush();
     });
   }

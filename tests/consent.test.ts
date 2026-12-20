@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { type Deps, handle } from '../src/server/core';
+import { CONSENT_MAX, type Deps, handle } from '../src/server/core';
 import { MemoryStore } from '../src/server/memory-store';
 import type { ApiOk, ApiResponse } from '../src/shared/protocol';
 import { T } from './helpers';
@@ -56,8 +56,15 @@ describe('consent', () => {
     expect(store.consents).toEqual([]);
   });
 
+  it('the tab is bounded: past the limit a new agreement is refused, a retried one still answers', () => {
+    for (let i = 0; i < CONSENT_MAX; i++) store.consentAdd({ id: `x${i}`, created: '2026-12-20 20:00:00', user: 'אמא', role: 'parent', install: 'p1', version: 1, usage: true });
+    expect(agree({ id: 'new' })).toMatchObject({ ok: false, error: 'too_many' });
+    expect(ok(agree({ id: 'x5' })).duplicate).toBe(true);
+    expect(store.consents).toHaveLength(CONSENT_MAX);
+  });
+
   it('checks what it stores', () => {
-    for (const bad of [{ version: 0 }, { version: 1.5 }, { version: '1' }, { usage: 'yes' }, { usage: undefined }, { install: '' }, { id: '' }])
+    for (const bad of [{ version: 0 }, { version: 1.5 }, { version: '1' }, { usage: 'yes' }, { usage: undefined }, { install: '' }, { id: '' }, { id: '=HYPERLINK("x")' }, { install: '+1' }, { id: '-a' }, { install: 'a b' }])
       expect(agree(bad)).toMatchObject({ ok: false, error: 'bad_request' });
     expect(store.consents).toEqual([]);
   });

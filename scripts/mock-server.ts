@@ -88,6 +88,9 @@ export function startMockServer(port = 8787, key = 'test-key', adminKey = 'admin
     if (req.url?.startsWith('/__usage')) {
       return void res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(store.usageAll()));
     }
+    if (req.url?.startsWith('/__consents')) {
+      return void res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(store.consents));
+    }
     if (req.url?.startsWith('/__calls')) {
       return void res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(kinds));
     }

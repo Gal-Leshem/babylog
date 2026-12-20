@@ -71,8 +71,8 @@ export interface Store {
   visitDelete(ids: readonly string[]): void;
   /** (owner, 7 Dec) A question's new text and when it was edited; false when no question has this id. */
   visitEdit(id: string, text: string, edited: string): boolean;
-  /** (consent) Whether an agreement with this id is stored already (a retried send writes nothing). */
-  consentHas(id: string): boolean;
+  /** (consent) The ids of the agreements stored (a retried send writes nothing; the tab is bounded by their count). */
+  consentIds(): string[];
   /** (consent) Appends one agreement to the "הסכמות" tab (call under the lock). */
   consentAdd(c: ConsentRecord): void;
 }
@@ -961,14 +961,22 @@ function addFeedback(o: Obj, store: Store, now: number): ApiResponse {
 }
 
 /** (consent) Stores one agreement: who (stamped for a caregiver), the phone, the page's version and the usage box. */
+/** (consent, review) The "הסכמות" tab's bound: a phone records one agreement, and one more per change of the usage switch. */
+export const CONSENT_MAX = 2000;
+const SAFE_ID = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
+
 function addConsent(o: Obj, store: Store, now: number, role: ConsentRecord['role']): ApiResponse {
   const id = reqString(o, 'id', 64);
   const user = reqString(o, 'user', 20);
   const install = reqString(o, 'install', 40);
+  // (review) ids the phone makes (a UUID, the install's own) only: nothing a sheet could take as a formula
+  if (!SAFE_ID.test(id) || !SAFE_ID.test(install)) return fail('bad_request', 'id and install: letters, digits and - only');
   const version = o.version;
   if (typeof version !== 'number' || !Number.isInteger(version) || version < 1 || version > 999) return fail('bad_request', 'version must be 1-999');
   if (typeof o.usage !== 'boolean') return fail('bad_request', 'usage must be true or false');
-  if (store.consentHas(id)) return { ok: true, duplicate: true };
+  const ids = store.consentIds();
+  if (ids.includes(id)) return { ok: true, duplicate: true };
+  if (ids.length >= CONSENT_MAX) return fail('too_many', `at most ${CONSENT_MAX} agreements`);
   store.consentAdd({ id, created: stamp(now), user, role, install, version, usage: o.usage });
   return { ok: true };
 }

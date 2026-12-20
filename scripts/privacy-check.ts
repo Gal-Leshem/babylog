@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { compileDenylist, exemptLines, findLines, isExemptCommit, matches, parseDenylist } from './privacy-lib';
+import { OWNER_NAME_FILE, compileDenylist, exemptLines, findLines, isExemptCommit, matches, ownerName, parseDenylist, withoutOwnerName } from './privacy-lib';
 
 /**
  * Fails (exit 1) if any forbidden word appears in tracked files, file names, the built site,
@@ -17,7 +17,11 @@ const problems: string[] = [];
 
 const git = (...args: string[]) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
 
-function scanFile(path: string, label = path): void {
+// (owner, 17 Dec 2026) the controller's name on the privacy page: its one source line, and that exact value in the build
+const noExempt = process.env.PRIVACY_NO_EXEMPT === '1';
+const owner = noExempt || !existsSync(OWNER_NAME_FILE) ? null : ownerName(readFileSync(OWNER_NAME_FILE, 'utf8'));
+
+function scanFile(path: string, label = path, built = false): void {
   if (matches(path, patterns)) problems.push(`${label}: file name`);
   let buf: Buffer;
   try {
@@ -26,9 +30,9 @@ function scanFile(path: string, label = path): void {
     return;
   }
   if (buf.includes(0)) return; // binary
-  const text = buf.toString('utf8');
+  const text = built ? withoutOwnerName(buf.toString('utf8'), owner) : buf.toString('utf8');
   // (owner, 13 Dec 2026) the copyright line of LICENSE may name the owner (privacy-lib.ts); PRIVACY_NO_EXEMPT=1 for tests
-  const skip = process.env.PRIVACY_NO_EXEMPT === '1' ? new Set<number>() : exemptLines(label, text);
+  const skip = noExempt ? new Set<number>() : exemptLines(label, text);
   for (const line of findLines(text, patterns, skip)) problems.push(`${label}:${line}`);
 }
 
@@ -42,7 +46,7 @@ function walk(dir: string): string[] {
     return statSync(p).isDirectory() ? walk(p) : [p];
   });
 }
-if (existsSync('dist')) for (const f of walk('dist')) scanFile(f);
+if (existsSync('dist')) for (const f of walk('dist')) scanFile(f, f, true);
 
 // 3. Git history: identities and messages of every commit on every ref
 try {

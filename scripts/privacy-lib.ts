@@ -40,10 +40,35 @@ export function findLines(text: string, patterns: RegExp[], skip: ReadonlySet<nu
  */
 const COPYRIGHT_LINE = /^Copyright \(c\) \d{4}(-\d{4})? [^.\n]+\. All rights reserved\.$/;
 export function exemptLines(path: string, text: string): Set<number> {
+  if (path === OWNER_NAME_FILE) {
+    const i = text.split('\n').findIndex((l) => OWNER_NAME_LINE.test(l));
+    return i < 0 ? new Set() : new Set([i + 1]);
+  }
   if (path !== 'LICENSE') return new Set();
   const i = text.split('\n').findIndex((l) => COPYRIGHT_LINE.test(l));
   return i < 0 ? new Set() : new Set([i + 1]);
 }
+
+/**
+ * (owner, 17 Dec 2026) "פרטיות ותנאים" names the owner as the one responsible (the law asks for the controller's name). Exempt:
+ * the FIRST line of `src/app/privacyDoc.ts` that declares exactly `export const CONTROLLER = '<name>'; // privacy-guard:
+ * owner-name`, and in the built site only that exact value (the bundle inlines it). Every other line of that file, every
+ * other file, any other word in the build and the history are still checked. PRIVACY_NO_EXEMPT=1 turns it off for tests.
+ */
+export const OWNER_NAME_FILE = 'src/app/privacyDoc.ts';
+// (review) a person's name only: letters (Hebrew or Latin) in up to four words, never an address, a key or a number
+const OWNER_NAME_LINE = /^export const CONTROLLER = '(\p{L}{2,20}(?: \p{L}{1,20}){0,3})'; \/\/ privacy-guard: owner-name\b/u;
+/** The name declared on the exempt line, or null. */
+export function ownerName(text: string): string | null {
+  for (const l of text.split('\n')) {
+    const m = OWNER_NAME_LINE.exec(l);
+    if (m) return m[1]!;
+  }
+  return null;
+}
+/** A built file with the declared name taken out, so only that exact value is exempt there. */
+// (review) replaced by a mark that is no letter, never deleted: its neighbours are not joined into a new word
+export const withoutOwnerName = (text: string, name: string | null): string => (name ? text.split(name).join('\u0000') : text);
 
 export const matches = (text: string, patterns: RegExp[]): boolean => patterns.some((p) => p.test(text));
 

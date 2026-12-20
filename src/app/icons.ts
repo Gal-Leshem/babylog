@@ -23,6 +23,7 @@ export const EMOJI_ICON: Readonly<Record<string, string>> = {
   // batch 2: tabs and screens
   '🏠': 'tab_home',
   '📋': 'tab_history',
+  '☁': 'privacy_where', // (consent, batch 10) only the privacy page's cloud card
   '📊': 'tab_summary',
   '⚙': 'tab_settings',
   '👤': 'family',
@@ -78,7 +79,12 @@ export const EMOJI_ICON: Readonly<Record<string, string>> = {
  * category shows the capsule. (owner, 14 Dec) 'carers': the heading "מטפלים ובייביסיטר" a changing bag with a bottle and a
  * pacifier, batch 8's b2); without `carers.webp` it would show the swaddled baby.
  */
-export type IconVariant = 'wake' | 'formula' | 'right' | 'supplements' | 'carers' | 'pair';
+export type IconVariant = 'wake' | 'formula' | 'right' | 'supplements' | 'carers' | 'pair' | PrivacyIcon;
+/**
+ * (consent, owner 20 Dec) the privacy page's own drawings (batch 10, none reusing an icon the app shows elsewhere): each
+ * stands in as its emoji until its file is drawn.
+ */
+export type PrivacyIcon = 'privacy' | 'privacy_purpose' | 'privacy_where' | 'privacy_who' | 'privacy_maker' | 'privacy_rights' | 'privacy_medical';
 
 /** (F30) the drawings shown mirrored for the right side: nursing, and every pumping drawing */
 const MIRRORED = (id: string) => id === 'nursing_left' || id.startsWith('pump_');
@@ -94,6 +100,7 @@ export function iconOf(emoji: string, v?: IconVariant): { id: string; url: strin
   const key = iconKey(emoji);
   let id = EMOJI_ICON[key];
   if (!id) return null;
+  if (v?.startsWith('privacy') && iconUrl(v)) id = v; // (consent) a privacy card's own drawing
   if (v === 'wake' && id === 'vitamin_d') id = 'wake';
   if (v === 'formula' && id === 'bottle') id = 'formula';
   if (v === 'supplements' && id === 'medicine' && iconUrl('supplements')) id = 'supplements';

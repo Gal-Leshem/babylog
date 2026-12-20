@@ -1,3 +1,4 @@
+import { usageAllowed } from './consent';
 import { useSyncExternalStore } from 'preact/compat';
 import { useEffect, useState } from 'preact/hooks';
 import { DEFAULT_PREFS, type NightMode, type NightTint, type Prefs, type SummaryView, type HistoryView, type Layer } from './config';
@@ -49,7 +50,16 @@ function questionStates(): Record<string, QuestionStateName> {
   return out;
 }
 /** The app is being left: keep the counts (and the questions' state) and send whole past days in the background. */
-export const leaveUsage = (): void => usage.leave((req) => engine.sendAway(req), engine.getConfig()?.me, typeof __APP_COMMIT__ === 'string' ? __APP_COMMIT__ : '', questionStates);
+export const leaveUsage = (): void => {
+  const cfg = engine.getConfig();
+  // (consent, owner 17-20 Dec) counts go out only with an agreement whose usage box is on (never a babysitter's): otherwise
+  // what was counted is dropped, so switching them on later never sends days counted while they were off
+  if (!usageAllowed(cfg)) {
+    usage.forget();
+    return usage.leave(() => false, undefined, '');
+  }
+  usage.leave((req) => engine.sendAway(req), cfg?.me, typeof __APP_COMMIT__ === 'string' ? __APP_COMMIT__ : '', questionStates);
+};
 
 export const useEngine = () => useSyncExternalStore(engine.subscribe, engine.getState);
 

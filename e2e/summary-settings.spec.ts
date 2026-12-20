@@ -162,13 +162,14 @@ test('settings: shows sync state and offers the sheet link when the server provi
 // Owner: settings split into sections, each with its own icon and title, so it is easy to find your way.
 // (F24, owner 6 Dec) the sections are now a list of categories, each opening its own page with the same icon and title.
 // (owner, 7 Dec) and "משוב" a category of its own above "מתקדם", opening the feedback screen itself
-test('settings: seven sections with an icon and a title each, in order', async ({ page }) => {
+test('settings: eight sections with an icon and a title each, in order', async ({ page }) => {
   await install(page);
   await page.getByTestId('tab-settings').click();
   // (F18) feeding: the kinds of feeding and the default bottle amounts
   // (owner, F21) activity: tummy time on or off, its goal and this phone's icon (the section's icon)
-  await expect(page.locator('.srow .sic')).toHaveText(['👤', '🍼', '🦭', '💊', '🌙', '🐞', '🛠️']);
-  await expect(page.locator('.srow b')).toHaveText(['אני והמשפחה', 'האכלה', 'פעילות', 'תוספים ותרופות', 'תצוגה והתנהגות', 'משוב', 'מתקדם']);
+  // (consent, owner 17 Dec) "פרטיות ותנאים" last, a row of its own (it was a button inside "מתקדם")
+  await expect(page.locator('.srow .sic')).toHaveText(['👤', '🍼', '🦭', '💊', '🌙', '🐞', '🛠️', '📋']);
+  await expect(page.locator('.srow b')).toHaveText(['אני והמשפחה', 'האכלה', 'פעילות', 'תוספים ותרופות', 'תצוגה והתנהגות', 'משוב', 'מתקדם', 'פרטיות ותנאים']);
   // (owner, 6 Dec) "תרופות" opens the medicines screen itself, with no page of its own in between
   await page.getByTestId('set-medicines').click();
   await expect(page.getByTestId('medicines')).toBeVisible();
@@ -238,12 +239,13 @@ test('settings: "יומן סנכרון" opens the log of the last syncs; back re
 });
 
 // Owner (family servers): a privacy and terms page, from the install screen and from Settings; the install screen speaks to any family.
+// (consent, owner 17 and 20 Dec) a short summary in cards, the full text as a document, a Settings row of its own.
 test('privacy and terms: on the install screen before connecting, and in Settings with a way back', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByTestId('install')).toContainText('הדביקו כאן את קוד ההתקנה שקיבלתם');
   await expect(page.getByTestId('privacy-text')).toHaveCount(0);
   await page.getByTestId('install-privacy').click();
-  await expect(page.getByTestId('privacy-text')).toContainText('בלי ייעוץ רפואי');
+  await expect(page.getByTestId('privacy-text')).toContainText('לא ייעוץ רפואי');
   // (owner, 8 Dec) a window rising from below, drawn over the screen (not inside it), with a purple "סגירה" always in view
   const sheet = page.getByTestId('privacy-sheet');
   await expect(sheet.getByRole('dialog', { name: 'פרטיות ותנאים' })).toBeVisible();
@@ -254,6 +256,9 @@ test('privacy and terms: on the install screen before connecting, and in Setting
   const box = (await close.boundingBox())!;
   const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   expect(await page.evaluate(({ x, y }) => (document.elementFromPoint(x, y) as HTMLElement | null)?.dataset.testid, at)).toBe('privacy-close');
+  // the summary's button opens the full text in the same window
+  await sheet.getByTestId('privacy-full').click();
+  await expect(sheet.getByTestId('privacy-doc')).toContainText('היא אינה מכשיר רפואי, אינה מאבחנת, אינה ממליצה על טיפול');
   await close.click();
   await expect(sheet).toHaveCount(0);
   // a tap on the dimmed screen above it closes it too, back to the code as it was
@@ -264,24 +269,28 @@ test('privacy and terms: on the install screen before connecting, and in Setting
   await expect(page.getByTestId('setup-code')).toHaveValue('BL1.abc');
   await page.getByTestId('setup-code').fill('');
   await install(page);
-  await openSettings(page, 'advanced');
-  await page.getByTestId('open-privacy').click();
-  await expect(page.getByTestId('privacy')).toContainText('מי יכול לראות');
-  // (owner, F15) the usage counts are told, without a switch
-  await expect(page.getByTestId('privacy')).toContainText('סטטיסטיקת שימוש');
-  await expect(page.getByTestId('privacy')).toContainText('מספרים בלבד, בלי תוכן הרישומים');
-  await expect(page.getByTestId('privacy')).not.toContainText('אין מעקב');
-  await expect(page.getByTestId('privacy')).toContainText('נאספת אוטומטית, כחלק מהשימוש באפליקציה');
-  // (owner) the medical part doubles as a legal disclaimer; "בלי התחייבות" was taken out (back if the app goes commercial)
-  await expect(page.getByTestId('privacy')).toContainText('היא אינה מכשיר רפואי, אינה מאבחנת, אינה ממליצה על טיפול');
-  await expect(page.getByTestId('privacy')).toContainText('ובמצב חירום חייגו 101');
-  await expect(page.getByTestId('privacy')).not.toContainText('בלי התחייבות');
+  await page.getByTestId('tab-settings').click();
+  await page.getByTestId('set-privacy').click();
+  const p = page.getByTestId('privacy');
+  // six cards, each with a drawn icon and a heading
+  await expect(p.locator('.pcard')).toHaveCount(6);
+  await expect(p).toContainText('מי רואה');
+  await expect(p).toContainText('מספרים בלבד, בלי תוכן הרישומים');
+  await expect(p).toContainText('ובמצב חירום חייגו 101');
+  await expect(page.getByTestId('privacy-updated')).toContainText('גרסה 1');
+  await expect(page.getByTestId('usage-switch')).toHaveAttribute('aria-checked', 'true'); // (owner, 20 Dec) on by default
+  await page.getByTestId('privacy-full').click();
+  const doc = page.getByTestId('privacy-doc');
   // (F29, owner 13 Dec) the permanent caregivers are named
-  await expect(page.getByTestId('privacy')).toContainText('המטפלים הקבועים שההורים הוסיפו');
-  await expect(page.getByTestId('privacy')).not.toContainText('שני ההורים');
-  await expect(page.getByTestId('privacy-updated')).toHaveText('עודכן: דצמבר 2026');
+  await expect(doc).toContainText('מטפלים קבועים שההורים הוסיפו');
+  // (owner, 20 Dec) the use and its results are each family's own
+  await expect(doc).toContainText('באחריותה הבלעדית של כל משפחה');
+  await expect(doc).toContainText('על המסמך חל הדין הישראלי');
+  // back goes to the summary first, then to Settings
   await page.getByTestId('privacy-back').click();
-  await expect(page.getByTestId('sect-advanced')).toBeVisible();
+  await expect(page.getByTestId('privacy-text')).toBeVisible();
+  await page.getByTestId('privacy-back').click();
+  await expect(page.getByTestId('settings-menu')).toBeVisible();
 });
 
 // (owner) the baby's date of birth in Settings > family: saved at once in the sheet (both phones), with the age under it.
@@ -370,8 +379,8 @@ test('settings: a list of categories, each with what is set, each opening its ow
   await install(page);
   await page.getByTestId('tab-settings').click();
   const rows = page.locator('[data-testid="settings-menu"] .srow');
-  await expect(rows).toHaveCount(7); // (owner, 7 Dec) "משוב" joined, above "מתקדם"
-  expect(await rows.locator('b').allTextContents()).toEqual(['אני והמשפחה', 'האכלה', 'פעילות', 'תוספים ותרופות', 'תצוגה והתנהגות', 'משוב', 'מתקדם']);
+  await expect(rows).toHaveCount(8); // (owner, 7 Dec) "משוב" joined, above "מתקדם"; (consent) "פרטיות ותנאים" last
+  expect(await rows.locator('b').allTextContents()).toEqual(['אני והמשפחה', 'האכלה', 'פעילות', 'תוספים ותרופות', 'תצוגה והתנהגות', 'משוב', 'מתקדם', 'פרטיות ותנאים']);
   await expect(page.getByTestId('set-family')).toContainText('Parent One · Baby');
   await expect(page.getByTestId('set-feeding')).toContainText('הנקה');
   await expect(page.getByTestId('set-activity')).toContainText('זמן בטן · מטרה 4 ביום');

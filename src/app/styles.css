@@ -1215,3 +1215,34 @@ html:not([data-look='old']) :is(.tl-axis, .bar .bn, .bar .bd, .ring bdi, .dots e
 .seg.catopts button.on { font-weight: 600; box-shadow: inset 0 0 0 2px var(--k), 0 1px 4px rgba(46, 42, 61, 0.1); }
 html[data-theme='night'] .catpick .cat { background: var(--field); }
 .seg.catopts.n3 button { flex-basis: calc(33.3% - 4px); }
+
+/* Privacy and terms (consent, owner 17 and 20 Dec): the privacy summary cards and the full text as a document */
+.plead { margin: 4px 0 10px; color: var(--muted); font-size: 14px; }
+.psum .pcard { display: flex; align-items: flex-start; gap: 12px; background: var(--surface); border-radius: 16px; padding: 12px 14px; margin: 8px 0; box-shadow: 0 1px 3px rgba(60, 40, 90, 0.06); }
+.psum .pic { width: 40px; height: 40px; flex: none; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 21px; background: var(--c); }
+.psum .ptx { flex: 1; min-width: 0; padding-top: 1px; }
+.psum .ptx b { display: block; font-size: 16px; font-weight: 600; margin-bottom: 2px; }
+.psum .ptx span { display: block; font-size: 14px; line-height: 1.45; }
+.psum .pfull { width: 100%; display: flex; align-items: center; justify-content: space-between; min-height: 52px; margin: 14px 0 6px; padding: 0 16px; background: var(--surface); border: none; border-radius: 16px; color: var(--accent); font: inherit; font-size: 16px; font-weight: 600; box-shadow: 0 1px 3px rgba(60, 40, 90, 0.06); }
+.psum .pfull .sch { color: var(--chev); font-size: 22px; }
+.psum .pwho { line-height: 1.5; margin-top: 10px; }
+.pdoc { background: var(--surface); border-radius: 16px; padding: 6px 18px 18px; }
+.pdoc .ppart { font-size: 18px; margin: 22px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
+.pdoc section:first-of-type .ppart { border-top: none; margin-top: 6px; padding-top: 0; }
+.pdoc h3 { font-size: 15.5px; margin: 16px 0 4px; }
+.pdoc p, .pdoc li { font-size: 15px; line-height: 1.6; margin: 4px 0; }
+.pdoc ul { margin: 4px 0; padding-inline-start: 20px; }
+.consent .ck { display: flex; align-items: center; gap: 12px; padding: 12px 2px; border-bottom: 1px solid var(--line); min-height: 44px; }
+.consent .ck:last-of-type { border-bottom: none; }
+.consent .ck { cursor: pointer; }
+html .consent .ck input { width: 28px; height: 28px; min-height: 0; padding: 0; flex: none; margin: 0; accent-color: var(--accent); }
+.consent .ck > span { flex: 1; font-size: 15px; line-height: 1.45; }
+.consent .ck b { display: block; font-weight: 600; }
+.consent .ck small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+.consent .need { outline: 2px solid var(--err, #c0392b); outline-offset: 2px; border-radius: 8px; }
+.consent .plinks { display: flex; gap: 8px; margin: 4px 0 6px; }
+.consent .plinks button { flex: 1; min-height: 44px; background: var(--field); border: none; border-radius: 12px; color: var(--accent); font: inherit; font-size: 14px; font-weight: 600; }
+.consent .pbul { margin: 6px 0 8px; padding-inline-start: 18px; }
+.consent .pbul li { font-size: 14px; line-height: 1.5; margin: 2px 0; }
+
+.sheet .consent-ok { width: 100%; min-height: 52px; }

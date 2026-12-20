@@ -69,6 +69,11 @@ export async function usageRows(request: APIRequestContext): Promise<{ date: str
   return (await request.get(`${MOCK}/__usage`)).json();
 }
 
+/** (consent) The agreements the phones recorded on this worker's mock server ("הסכמות" tab). */
+export async function consentRows(request: APIRequestContext): Promise<{ id: string; user: string; role: string; install: string; version: number; usage: boolean }[]> {
+  return (await request.get(`${MOCK}/__consents`)).json();
+}
+
 /** All (non-deleted) events on the server for the last two days. */
 export async function serverEvents(request: APIRequestContext): Promise<BabyEvent[]> {
   const r = await api(request, { action: 'list', from: localDate(Date.now() - 2 * 86_400_000), to: todayLocal() });
@@ -100,6 +105,7 @@ export async function install(page: Page, who: 1 | 2 = 1): Promise<void> {
   await page.getByTestId('name-baby').fill('Baby');
   await page.getByTestId('ob-sex-boy').click(); // (F27) required for a new family
   await page.getByTestId(`me-${who}`).click();
+  await page.getByTestId('consent-agree').check(); // (consent, owner 17 Dec) required before "סיום"
   await page.getByTestId('finish').click();
   await expect(page.getByTestId('home')).toBeVisible();
   await firstSyncDone(page); // first-run syncing is done
@@ -112,6 +118,7 @@ export async function installExisting(page: Page, who: 1 | 2 = 2): Promise<void>
   await page.getByTestId('connect').click();
   await expect(page.getByTestId('install-step2')).toBeVisible();
   await page.getByTestId(`me-${who}`).click();
+  await page.getByTestId('consent-agree').check(); // (consent, owner 17 Dec) required before "סיום"
   await page.getByTestId('finish').click();
   await expect(page.getByTestId('home')).toBeVisible();
   await firstSyncDone(page);

@@ -203,6 +203,8 @@ test("a phone set up again for another server never shows the first server's que
     await page.evaluate((url) => {
       const c = JSON.parse(localStorage.getItem('bl.config.v1')!);
       localStorage.setItem('bl.config.v1', JSON.stringify({ ...c, url }));
+      const k = JSON.parse(localStorage.getItem('bl.consent.v1')!); // (consent) agreed on that server too
+      localStorage.setItem('bl.consent.v1', JSON.stringify({ ...k, url }));
     }, `http://127.0.0.1:${other.port()}/`);
     await page.route('**/*', (route) => ((route.request().postData() ?? '').includes('"visitList"') ? undefined : route.continue()));
     await page.reload();
