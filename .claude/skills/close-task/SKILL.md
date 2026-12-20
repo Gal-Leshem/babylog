@@ -38,7 +38,8 @@ trap worth a "Learned" line, or used an agent. Read only the parts of a skill yo
 5. **What agents brought:** every finding kept from an agent's report (its "Learned" lines, numbers, causes) was checked by you
    first: rerun the command, read the lines it cites, or reproduce. Unchecked findings are dropped or written as "not verified".
    If an agent's brief or report was missing something, improve the agent's file in `.claude/agents/`.
-5b. **Privacy page check** (rule in `CLAUDE.md`, owner 17 Dec 2026): is "פרטיות ותנאים" still true after this task? If not,
+5b. **Privacy page check** (rule in `CLAUDE.md`, owner 17 and 20 Dec 2026): `skills-check` prints "PRIVACY PAGE"; for every
+   file it lists, read `src/app/privacyDoc.ts` against the change. Is "פרטיות ותנאים" still true after this task? If not,
    it was updated with the owner's yes, or the report says what is missing. The report always carries one line on it.
 6. **`docs/PROGRESS.md`:** "Where we are" says the state after this task (what is live, what waits for the owner, what is next),
    so a new or compacted conversation can continue from the files alone. Remove what is finished. Update `docs/BACKLOG.md` when

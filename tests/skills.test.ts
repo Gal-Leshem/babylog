@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { deadRefs, domainSkill, domainSkills, pathRefs, readGuides, skillsFor } from '../scripts/skills-lib';
+import { deadRefs, domainSkill, domainSkills, pathRefs, privacySensitive, readGuides, skillsFor } from '../scripts/skills-lib';
 
 describe('guides for Claude (CLAUDE.md, .claude/skills, .claude/agents)', () => {
   it('name only paths that exist (a renamed file must be renamed in the guides too)', () => {
@@ -69,5 +69,13 @@ describe('skills-lib', () => {
       f: ['src/server/core.ts'],
       x: ['src/app/screens/Home.tsx', 'scripts/ship.sh'],
     });
+  });
+});
+
+// (owner, 20 Dec 2026) a change that may make "פרטיות ותנאים" untrue is caught by the closing check, not by memory
+describe('privacy page check', () => {
+  it('flags what is stored, sent, shown to others or who joins; leaves the look alone', () => {
+    expect(privacySensitive(['src/server/gas.ts', 'src/shared/protocol.ts', 'src/app/usage.ts', 'src/app/screens/People.tsx', 'package.json', 'families.json'])).toHaveLength(6);
+    expect(privacySensitive(['src/app/styles.css', 'src/app/screens/Home.tsx', 'docs/CHANGELOG.md', 'e2e/home.spec.ts'])).toEqual([]);
   });
 });

@@ -103,3 +103,20 @@ export function skillsFor(files: string[], skills: DomainSkill[]): Map<string, s
   }
   return bySkill;
 }
+
+/**
+ * (owner, 20 Dec 2026) Files whose change can make "פרטיות ותנאים" (`src/app/privacyDoc.ts`) untrue: what is stored or sent,
+ * who sees it, where it goes, who joins. A task that touches one checks the page and tells the owner on its own.
+ */
+const PRIVACY_SENSITIVE: RegExp[] = [
+  /^src\/shared\/(protocol|types|usage|people)\.ts$/,
+  /^src\/server\//,
+  /^src\/app\/(usage|api|engine|storage|consent|privacyDoc|families|config)\.ts$/,
+  /^src\/app\/screens\/(Feedback|People|Sitter|Install|Consent|Privacy|Visit)\.tsx$/,
+  /^index\.html$/,
+  /^package\.json$/,
+  /^families\.json$/,
+  /^scripts\/(families|deploy-server|deploy-families|build-server)\.ts$/,
+];
+export const privacySensitive = (files: string[]): string[] => files.filter((f) => PRIVACY_SENSITIVE.some((r) => r.test(f)));
+

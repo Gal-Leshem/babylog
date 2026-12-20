@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { deadRefs, domainSkills, readGuides, skillsFor } from './skills-lib';
+import { deadRefs, domainSkills, privacySensitive, readGuides, skillsFor } from './skills-lib';
 
 /**
  * Closing a task (.claude/skills/close-task):  npx tsx scripts/skills-check.ts [base]
@@ -31,5 +31,12 @@ if (changed.length > 0) {
   const guideEdits = changed.filter((f) => f === 'CLAUDE.md' || f.startsWith('.claude/'));
   console.log(guideEdits.length ? `Guides edited: ${guideEdits.join(', ')}` : 'Guides edited: none (is nothing worth keeping?)');
   console.log(changed.includes('docs/CHANGELOG.md') ? 'CHANGELOG: edited' : 'CHANGELOG: NOT edited');
+  // (owner, 20 Dec 2026) caught on its own, told to the owner on its own
+  const priv = privacySensitive(changed);
+  console.log(
+    priv.length
+      ? `PRIVACY PAGE: CHECK. These can change what "פרטיות ותנאים" says: ${priv.join(', ')}\n  -> read src/app/privacyDoc.ts against the change; the report tells the owner "ללא שינוי" or the change, and a change waits for the owner's yes`
+      : 'PRIVACY PAGE: no file that can change it',
+  );
 }
 process.exit(dead.length > 0 ? 1 : 0);
