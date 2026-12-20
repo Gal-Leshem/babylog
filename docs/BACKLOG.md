@@ -18,6 +18,7 @@ By how ready each item is. The owner sets the order; the proposed order is below
 | Live, waits for time | F21b keeping sources current | Built 13 Dec; the first monthly run on the 3rd; a failed run is a task. | - |
 | Needs research or a decision | F11 Siri | Signed, the test on the phones on hold; F29 wants Siri for caregivers later. | - |
 | Needs research or a decision | Script cache stage 1 | Not now; again when a family is added or a day goes above about 20% of the quota. | S |
+| Live, waits for daily use | F33 a Home Screen widget (Claude's iPhone widgets) | Built 20 Dec as the owner's private Claude widget, read only; the owner connects it to the sheet from the iPhone. Log buttons and other families wait. | - |
 | Needs research or a decision | F13 a real app (push, widgets) | Very low priority; deep research before any proposal. | L |
 | Needs research or a decision | Deletes on one phone (about 1 in 10 entries) | The owner checks whether they are mistaken taps; not urgent. | - |
 | Upkeep | Old session branches (about 20) | Delete only with the owner's yes. | - |
@@ -386,6 +387,20 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   family uses or the entry is), then the options of the one chosen in a segmented row, without repeating the category's
   word (שמאל / ימין / בקבוק חלב שאוב / בקבוק תמ״ל); a category with one option has no second row. Switching to a category
   with several options chooses none of them (no wrong side saved by mistake): save asks for one. Privacy page: unchanged.
+- **F33 A Home Screen widget, made with Claude's iPhone widgets (owner, 15-20 Dec 2026): built 20 Dec, read only, for the
+  owner only**: no change to the app, the server or the repository. The widget is a private artifact in the owner's Claude
+  account (its ids are not written here), drawn by the Claude app on the iPhone; it reads the sheet through the Google Sheets
+  connector of the owner's Claude account (the Apps Script server is out: it needs the key, and a widget may hold no key).
+  **Owner, 20 Dec:** the app's own look, day and night; large and medium = Home's three status tiles (last feed with its side
+  and the next side, awake or asleep, supplements with the star) and the latest entries under them (pages with arrows: a
+  widget cannot scroll); small = the three tiles as rows, the awake/asleep one larger; the app's drawn icons are a must
+  (refreshing once an hour to load them as pictures was declined). How: a widget that uses a connector may load no picture,
+  so the 13 icons are traced into vector paths inside the widget's code (packed to fit its 64 KB); its times run as live
+  timers with seconds (a picture per minute is too heavy with the drawings). The rules (next side, sleep state, the
+  medicines tile) are copied from `domain.ts`, `medicines.ts` and `Home.tsx`; a medicine's course is not followed. Changes
+  to the widget are made in the Claude app (the artifact's own change button), not in this repository. **Later, not
+  decided:** log buttons through an "inbox" tab the server moves into Events under the lock (a server change: security and
+  performance review); other families (each parent needs Claude, iOS 26.4 and access to the family's sheet: after F28).
 - **F31 The medicines window closes by itself (owner, 15 Dec 2026): proposal, waiting for the owner**: after two once-a-day
   supplements are marked, "סיום" is one tap too many. Proposed rule: after a mark (or "לרשום בכל זאת"), the window stays
   open only while another medicine, not marked in this window, is still owed now (`medicineToday().missing`: once a day not
@@ -886,7 +901,7 @@ Research only; nothing decided or built. Sources mostly store pages and aggregat
 ### Not possible or not wanted
 - F10 growth (weight, length, head against WHO tables) **(owner, 9 Dec 2026)**: removed from the backlog.
 - Home-screen / lock-screen widgets, Live Activities, Apple Watch app, haptic feedback, local scheduled reminders: not available to
-  iPhone web apps (a real app would open them: F13).
+  iPhone web apps (a real app would open them: F13). A read-only widget exists outside the app through Claude's widgets (F33).
 - F3 today's counts on Home **(owner, 3 Dec 2026)**: not wanted: none of the four mockups (a line under the tiles, counts
   in the feed tile and on the diaper buttons, on the "+ הוספה בדיעבד" line, a line atop the recent list) adds more than it
   takes from Home; "כמה האכלות היום, לעומת יום רגיל?" in "תובנות" already answers "is it enough today?".
