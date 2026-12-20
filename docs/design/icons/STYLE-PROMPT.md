@@ -281,3 +281,35 @@ digital thermometer).
    Draw a sheet of three variations labelled a / b / c (a: the funnel large and the bottle small below it; b: a manual pump
    with a small lever handle; c: a hands-free cup, a round dome with a drop, for the smallest sizes), so the owner chooses.
    Upload the chosen one as `pump.png` in `design/icons/inbox/<date>-batch9/` (section 9).
+
+**Batch 10: privacy and terms** (owner, 20 Dec 2026: seven icons, none a copy of one already in the app)
+The screen "פרטיות ותנאים" opens with six cards, each an icon in its own coloured circle beside a heading and two lines; the
+seventh icon heads the consent part of the first-run screen and the Settings row. The icons must reassure a parent, never
+look like a warning, a lock screen or a legal seal. No padlocks with keyholes, no shields with ticks, no gavels or scales.
+Every one must be told apart at a glance from the icons already drawn (master sheet; especially `note` 📝, `tab_history`
+📋, `tab_summary` 📊, `parents` 👥, `trash` 🗑️, `thermometer` 🌡️, `info` ℹ️, `settings` ⚙️) and from each other.
+1. `privacy_purpose` — "רק יומן, ולא יותר" (what is written is used only to run the family's log; no ads, nothing sold).
+   A small closed baby-book / diary with a soft ribbon bookmark and a tiny heart on its cover, kawaii face on the cover.
+   Not the notepad and pencil of `note`. Family: sleep (lilac, circle #d6cdf8, deep #5b4fc4).
+2. `privacy_where` ☁️ — "איפה זה נשמר" (in a Google sheet, on Google's servers, a copy on the phone). A plump smiling cloud
+   with a small rounded sheet of paper (two lines on it) tucked against it. Family: pee (blue, circle #c3def8, deep
+   #2f7fc4); the cloud off-white and opaque with a blue outline.
+3. `privacy_who` — "מי רואה" (the parents, the caregivers they added, a babysitter for 48 hours). A pair of friendly round
+   eyes peeking over a small open book, or a soft magnifying glass with a smiling face: NOT people (`parents` and `family`
+   are people). Family: lilac (circle #e6def7, deep #7a5fd0).
+4. `privacy_maker` — "מה מגיע ליוצר האפליקציה" (feedback the parents write, and usage counts: numbers only). A small
+   envelope with a speech-bubble heart peeking out, kawaii face. Not a chart (that is `tab_summary`). Family: medicines
+   (yellow, circle #f6e396, deep #a07a0a); the envelope warm cream with a yellow-gold outline.
+5. `privacy_rights` — "הנתונים שלכם" (see everything, fix it, delete it within 30 days). A small rounded folder held in two
+   little hands (or with a heart on its tab), friendly face: "it belongs to you". Not a bin (that is `trash`). Family:
+   feeding (apricot, circle #fdcba6, deep #c0612a).
+6. `privacy_medical` — "לא ייעוץ רפואי" (a log only; ask the doctor or Tipat Halav). A friendly stethoscope curled into a
+   soft heart shape. Not a thermometer (a medicine choice) and not a medical cross. Family: tummy (teal, circle #bfe8e2,
+   deep #2f8f84).
+7. `privacy` 📋 — "פרטיות ותנאים", the heading of the consent part in the first-run screen and its row in Settings. A
+   soft document page with a rounded corner folded and a small heart-shaped seal (a heart, not a stamp or a tick).
+   Not the clipboard of `tab_history`. Family: other (slate / lilac, circle #dbe2ea, deep #55657a).
+Draw them on one sheet of up to 9 (3 x 3), in this order, each at the size and weight of the master sheet. Readable at
+24 px by day and on the dark night circle. Upload as `privacy_*.png` and `privacy.png` in
+`design/icons/inbox/<date>-batch10/` (section 9).
+

@@ -212,6 +212,13 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   birth and sex); F13 out of scope; the next opening is to people the owner picks one by one (not the public): no
   "friends only" wording, "by personal invitation" instead. "What is stored" lists the parents' questions for the
   visit (F17, the sheet's visit tab), which may be about a parent's own health.
+  **(owner, 20 Dec) On the proposal of 17 Dec (a Claude Doc in the project, prototype patch in its files):** the
+  controller's name as proposed; keep "he does not open the sheet except to handle a fault or your request"; keep "if the
+  family's data is exposed you are told promptly"; the usage box **checked by default** (not the research's unchecked
+  opt-in: the owner's choice; it can be unticked at install and switched off in Settings); no "not now" in the one-time
+  window for those connected; liability: **no liability at all**, the use and its results are each family's own
+  responsibility (the owner knows a court may strike it); icons: new ones for every summary card and the consent heading,
+  none reusing an icon the app already shows (brief: `docs/design/icons/STYLE-PROMPT.md` batch 10).
   Earlier (27 Nov, on hold for research). Proposed: an explicit "קראתי
   ומסכים/ה" to the privacy and terms page at install, required before "התחברות", with the date and page version saved in the
   family's sheet (the privacy law since Amendment 13 may treat consent taken only from use as doubtful); and a lawyer's reading
