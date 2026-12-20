@@ -2,7 +2,7 @@
 import { BOTTLE_MAX_ML, BOTTLE_MIN_ML, DEFAULT_FEEDING, type Feeding } from '../shared/bottle';
 import { TUMMY_GOAL_MAX, type TummySettings } from '../shared/activity';
 import { type Medicine, normalizeMedicine } from '../shared/medicines';
-import { API_VERSION, type FeedbackItem, type FeedbackKind, type UsageTotal, type VisitQuestion } from '../shared/protocol';
+import { API_VERSION, type ConsentRecord, type FeedbackItem, type FeedbackKind, type UsageTotal, type VisitQuestion } from '../shared/protocol';
 import { QUESTION_STATES, USAGE_LABELS, USAGE_QUESTIONS, type UsageDay, questionColumn } from '../shared/usage';
 import { TZ_NAME, formatLocal, parseLocal } from '../shared/tz';
 import { type BabyEvent, DEFAULT_SETTINGS, type EventType, type Settings, type Source } from '../shared/types';
@@ -44,6 +44,9 @@ const FB_KIND: Record<FeedbackKind, string> = { bug: 'באג', idea: 'רעיון
 const VISIT = 'שאלות לביקור';
 // (owner, 7 Dec) 'נערך' added at the end: a tab made before it gets the title with its first edit
 const VISIT_HEADER = ['נוצר', 'מי', 'שאלה', 'id', 'נערך'];
+/** (consent, owner 17 Dec) who agreed to "פרטיות ותנאים", when, on which phone, which version; the usage counts box */
+const CONSENT = 'הסכמות';
+const CONSENT_HEADER = ['נוצר', 'מי', 'תפקיד', 'טלפון', 'גרסה', 'ספירות שימוש', 'id'];
 /** A cell that starts with = + - or @ would be taken as a formula: an apostrophe in front keeps it text (Sheets hides it). */
 // (owner, F15) usage counts: one row per day, parent and phone; a column per counter (new counters get a column at the end)
 const USAGE = 'שימוש';
@@ -348,6 +351,28 @@ class SheetStore implements Store {
     timed('props', () => props().setProperties({ REV: next, JOURNAL: journal }));
     P().REV = next;
     P().JOURNAL = journal;
+  }
+  private consentSheet(create: boolean): GoogleAppsScript.Spreadsheet.Sheet | null {
+    const sh = this.ss.getSheetByName(CONSENT);
+    if (sh || !create) return sh;
+    const made = this.ss.insertSheet(CONSENT);
+    made.getRange(1, 1, 1, CONSENT_HEADER.length).setValues([CONSENT_HEADER]).setFontWeight('bold');
+    made.setFrozenRows(1);
+    made.getRange(2, 1, made.getMaxRows() - 1, 1).setNumberFormat(DATE_FORMAT);
+    return made;
+  }
+  consentHas(id: string): boolean {
+    const sh = this.consentSheet(false);
+    const last = sh ? sh.getLastRow() : 0;
+    if (!sh || last < 2) return false;
+    return timed('read', () => sh.getRange(2, CONSENT_HEADER.length, last - 1, 1).getValues()).some((r) => String(r[0] ?? '') === id);
+  }
+  consentAdd(c: ConsentRecord): void {
+    const sh = this.consentSheet(true)!;
+    timed('write', () => {
+      sh.appendRow([toCell(c.created), c.user, c.role === 'carer' ? 'מטפל' : 'הורה', c.install, c.version, c.usage ? 'כן' : 'לא', c.id]);
+      SpreadsheetApp.flush();
+    });
   }
   private visitSheet(create: boolean): GoogleAppsScript.Spreadsheet.Sheet | null {
     const sh = this.ss.getSheetByName(VISIT);

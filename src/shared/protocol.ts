@@ -2,7 +2,7 @@ import type { MedicineChange } from './medicines';
 import type { BabyEvent, EventType, Settings, Source } from './types';
 import type { PersonRow, Role } from './people';
 
-export const API_VERSION = '0.7.0';
+export const API_VERSION = '0.8.0';
 
 export interface EventPatch {
   type?: EventType;
@@ -87,6 +87,8 @@ export type ApiRequest =
    * the parents as "הורה 1" / "הורה 2" (never their names) and the phones as numbers. Same keys as `usageTotals`.
    */
   | { action: 'usageDays'; days?: number }
+  /** (consent, owner 17-20 Dec) one person on one phone agreed to "פרטיות ותנאים" of this version; `usage`: the usage counts box */
+  | { action: 'consent'; id: string; user: string; install: string; version: number; usage: boolean }
   | { action: 'usage'; user: string; install: string; version?: string; days: { date: string; counts: Record<string, number>; states?: Record<string, string> }[] }
   /** `ids`: only these items (the ones the owner has seen); without it, all of them. */
   | { action: 'feedbackClear'; ids?: string[] }
@@ -141,6 +143,17 @@ export interface VisitQuestion {
   text: string;
   /** (owner, 7 Dec) when its text was last edited (local time); shown as "· נערכה" */
   edited?: string;
+}
+
+/** (consent) One agreement as stored in the sheet's "הסכמות" tab: who, on which phone, which version of the page. */
+export interface ConsentRecord {
+  id: string;
+  created: string;
+  user: string;
+  role: 'parent' | 'carer';
+  install: string;
+  version: number;
+  usage: boolean;
 }
 
 /** One feedback item as stored: `no` is the server's number (#N), `created` local time "YYYY-MM-DD HH:mm". */

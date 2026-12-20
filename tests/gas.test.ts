@@ -697,6 +697,24 @@ describe('built Apps Script bundle against a fake Google runtime', () => {
     expect(b.post({ key, action: 'feedbackList' }).feedback.map((f: { no: number }) => f.no)).toEqual([3]);
   });
 
+  // (consent, owner 17 Dec 2026) every agreement to "פרטיות ותנאים" as a readable row: who, when, phone, version, usage box
+  it('consent: a readable "הסכמות" tab made by the first agreement; a retry stored once', () => {
+    const b = boot();
+    b.g.setup!();
+    const key = b.rt.props.get('API_KEY')!;
+    const send = (id: string, usage: boolean) => b.post({ key, action: 'consent', id, user: 'P', install: 'phone-1', version: 1, usage });
+    expect(b.rt.sheets.has('הסכמות')).toBe(false);
+    expect(send('a', true).ok).toBe(true);
+    expect(send('a', true).duplicate).toBe(true);
+    expect(send('b', false).ok).toBe(true);
+    const tab = b.rt.sheets.get('הסכמות')!;
+    expect(tab[0]).toEqual(['נוצר', 'מי', 'תפקיד', 'טלפון', 'גרסה', 'ספירות שימוש', 'id']);
+    expect(tab.slice(1).map((r) => r.slice(1))).toEqual([
+      ['P', 'הורה', 'phone-1', 1, 'כן', 'a'],
+      ['P', 'הורה', 'phone-1', 1, 'לא', 'b'],
+    ]);
+  });
+
   // (owner, F17, 7 Dec 2026) the parents' questions for the visit: a readable tab of their own, made by the first question;
   // a deleted question's row is emptied (the titles stay) and skipped; the log's revision does not move
   it('questions for the visit: a "שאלות לביקור" tab, a retry stored once, a delete empties only its own row', () => {

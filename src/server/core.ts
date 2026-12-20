@@ -2,7 +2,7 @@ import { byTimeAsc, eventTime, lastBottle, lastFeed, live, nextSide, openSleep, 
 import type { Change, Since } from './journal';
 import { type Actor, type Crypto, type People, type PersonSecret, actorOf, carersFull, inviteOf, inviteUntil, rejoinOf, rowsOf, sitterEnds, sittersFull, usedLinkOf, withDevice, withPerson, withoutOldSitters } from './people';
 import { NAME_MAX, SITTER_EDIT_HOURS, SITTER_HISTORY_HOURS, cleanName, currentName, sitterSigned, withRename } from '../shared/people';
-import { FEEDBACK_KINDS, FEEDBACK_LOG_MAX, FEEDBACK_TEXT_MAX, type FeedbackItem, type FeedbackKind, VISIT_MAX, VISIT_TEXT_MAX, type VisitQuestion } from '../shared/protocol';
+import { type ConsentRecord, FEEDBACK_KINDS, FEEDBACK_LOG_MAX, FEEDBACK_TEXT_MAX, type FeedbackItem, type FeedbackKind, VISIT_MAX, VISIT_TEXT_MAX, type VisitQuestion } from '../shared/protocol';
 import { type Medicine, VITAMIN_D_ID, normalizeMedicine, withVitaminD, withVitaminDYear } from '../shared/medicines';
 import { API_VERSION, type ApiOk, type ApiResponse, type EventPatch, type UsageDayRow, type UsageTotal } from '../shared/protocol';
 import { type Voice, voiceFor } from '../shared/speech';
@@ -71,6 +71,10 @@ export interface Store {
   visitDelete(ids: readonly string[]): void;
   /** (owner, 7 Dec) A question's new text and when it was edited; false when no question has this id. */
   visitEdit(id: string, text: string, edited: string): boolean;
+  /** (consent) Whether an agreement with this id is stored already (a retried send writes nothing). */
+  consentHas(id: string): boolean;
+  /** (consent) Appends one agreement to the "הסכמות" tab (call under the lock). */
+  consentAdd(c: ConsentRecord): void;
 }
 
 export interface Deps {
@@ -99,7 +103,7 @@ const CARER_FORBIDDEN = new Set(['peopleCancelCode', 'peopleRename', 'usageTotal
 /** (F29 stage 2, spec 3.4) All a babysitter may do; `settings` only to read. Feedback: send only. */
 const SITTER_ALLOWED = new Set(['ping', 'poll', 'list', 'sync', 'log', 'asleep', 'awake', 'update', 'delete', 'restore', 'settings', 'doseCount', 'usage', 'feedback']);
 /** (F29) Actions whose `user` the server sets from a caregiver's key, whatever the phone sent. */
-const STAMPED = new Set(['log', 'asleep', 'awake', 'feedback', 'usage', 'visitAdd']);
+const STAMPED = new Set(['log', 'asleep', 'awake', 'feedback', 'usage', 'visitAdd', 'consent']);
 
 /**
  * (F29) The request with the caregiver's name as `user` in itself and in every operation of a `sync`; a sleep it logs
@@ -542,6 +546,9 @@ function dispatch(o: Obj, deps: Deps): ApiResponse {
     // (owner, F15) not log data and nobody waits for it: no lock (each phone writes only its own rows), no revision
     case 'usage':
       return saveUsage(o, store, now);
+    // (consent, owner 17 Dec) the record that this person agreed on this phone; a babysitter gets a notice, not this
+    case 'consent':
+      return deps.withLock(() => addConsent(o, store, now, deps.actor ? 'carer' : 'parent'));
     // (owner, 28 Nov 2026) the doses of a long course that are older than what the phone holds; read only
     case 'doseCount': {
       const id = str(o.medicine);
@@ -951,6 +958,19 @@ function addFeedback(o: Obj, store: Store, now: number): ApiResponse {
   const version = typeof o.version === 'string' ? o.version.slice(0, 40) : '';
   const log = typeof o.log === 'string' ? o.log.slice(0, FEEDBACK_LOG_MAX) : '';
   return { ok: true, item: store.feedbackAdd({ id, created: stamp(now), user, kind, text, version, log }) };
+}
+
+/** (consent) Stores one agreement: who (stamped for a caregiver), the phone, the page's version and the usage box. */
+function addConsent(o: Obj, store: Store, now: number, role: ConsentRecord['role']): ApiResponse {
+  const id = reqString(o, 'id', 64);
+  const user = reqString(o, 'user', 20);
+  const install = reqString(o, 'install', 40);
+  const version = o.version;
+  if (typeof version !== 'number' || !Number.isInteger(version) || version < 1 || version > 999) return fail('bad_request', 'version must be 1-999');
+  if (typeof o.usage !== 'boolean') return fail('bad_request', 'usage must be true or false');
+  if (store.consentHas(id)) return { ok: true, duplicate: true };
+  store.consentAdd({ id, created: stamp(now), user, role, install, version, usage: o.usage });
+  return { ok: true };
 }
 
 /** (owner, F17) One question for the visit: checked, stored once (a retried send with the same id writes nothing). */

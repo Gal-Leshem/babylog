@@ -1,4 +1,4 @@
-import type { FeedbackItem, UsageTotal, VisitQuestion } from '../shared/protocol';
+import type { ConsentRecord, FeedbackItem, UsageTotal, VisitQuestion } from '../shared/protocol';
 import { DEFAULT_SETTINGS, type BabyEvent, type Settings } from '../shared/types';
 import type { Store, UsageStored } from './core';
 import { type People, NO_PEOPLE } from './people';
@@ -30,6 +30,8 @@ export class MemoryStore implements Store {
   private feedback: FeedbackItem[] = [];
   private feedbackSeq = 0;
   private visit: VisitQuestion[] = [];
+  /** (consent) the agreements, oldest first */
+  readonly consents: ConsentRecord[] = [];
   private usage: UsageRow[] = [];
   private peopleState: People = NO_PEOPLE;
 
@@ -121,6 +123,12 @@ export class MemoryStore implements Store {
   }
   feedbackClear(ids?: readonly string[]): void {
     this.feedback = ids ? this.feedback.filter((f) => !ids.includes(f.id)) : [];
+  }
+  consentHas(id: string): boolean {
+    return this.consents.some((c) => c.id === id);
+  }
+  consentAdd(c: ConsentRecord): void {
+    this.consents.push({ ...c });
   }
   visitAll(): VisitQuestion[] {
     return this.visit.map((q) => ({ ...q }));
