@@ -65,7 +65,7 @@ test('a phone connected before the page existed agrees once in a window with no 
   await page.reload();
   const win = page.getByTestId('consent-again');
   await expect(win).toBeVisible();
-  await expect(win).toContainText('עדכנו את הפרטיות והתנאים');
+  await expect(win).toContainText('הפרטיות והתנאים עודכנו');
   await expect(win.getByText('לא עכשיו')).toHaveCount(0); // (owner, 20 Dec) no "not now"
   await win.click({ position: { x: 20, y: 20 } }); // the dimmed screen does not close it
   await expect(win).toBeVisible();

@@ -643,8 +643,8 @@ export function Insights() {
       return;
     }
     if (marks.length >= WIDGET_MAX) {
-      // (owner, 21 Dec: the wording is the owner's)
-      showToast({ text: `בווידג׳ט יש מקום לעד ${WIDGET_MAX} תובנות. כדי להוסיף את התובנה לווידג׳ט יש להסיר את הסימון מאחת התובנות המסומנות` }, 6_000);
+      // (owner, 21 Dec: the owner's wording; "אפשר להסיר" by the copy review, owner's yes)
+      showToast({ text: `בווידג׳ט יש מקום לעד ${WIDGET_MAX} תובנות. כדי להוסיף את התובנה לווידג׳ט, אפשר להסיר את הסימון מאחת התובנות המסומנות` }, 6_000);
       return;
     }
     count('questions.widget');

@@ -100,7 +100,7 @@ const LABELS = {
   'visit.edit': 'לביקור: שאלה נערכה',
   'visit.copy': 'לביקור: הדו״ח והשאלות הועתקו',
   // (F33) an insight marked for the iPhone widget
-  'questions.widget': 'תובנות: סומנה לווידג׳ט',
+  'questions.widget': 'תובנות: סימון לווידג׳ט',
 } as const;
 
 export type UsageName = keyof typeof LABELS;

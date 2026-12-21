@@ -101,7 +101,7 @@ export function Privacy({ onBack, usage }: { onBack: () => void; usage?: UsageSw
             <button type="button" class="prow pusage" role="switch" aria-checked={usageOn} data-testid="usage-switch" onClick={() => (usage.set(!usageOn), setUsageOn(!usageOn))}>
               <span class="t">
                 <b>ספירות שימוש</b>
-                <small>כמה פעמים נפתח כל מסך ונעשתה כל פעולה, מספרים בלבד, נשלחות ל{CONTROLLER} כדי לשפר את האפליקציה.</small>
+                <small>מספרים בלבד: כמה פעמים נפתח כל מסך ונעשתה כל פעולה. הם נשלחים ל{CONTROLLER} כדי לשפר את האפליקציה.</small>
               </span>
               <span class={`sw ${usageOn ? 'on' : ''}`} />
             </button>

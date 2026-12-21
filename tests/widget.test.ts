@@ -168,6 +168,8 @@ describe('the short lines', () => {
     const gaps = widgetLine(qs.find((q) => q.id === 'gaps')!, data(events, s), now)!;
     expect(gaps.q).toBe('רווח רגיל בין האכלות');
     expect(gaps.until).toBeUndefined();
+    // (owner, 21 Dec, copy review) a length always carries its unit: "4:10" alone reads as a time of day
+    expect(gaps.v).toMatch(/^ביום \S+ (שעות|דק׳) · בלילה \S+ (שעות|דק׳)$/);
   });
 
   it('every question gives a line within the server`s limits, or none', () => {

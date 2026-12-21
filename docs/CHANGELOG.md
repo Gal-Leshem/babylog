@@ -1970,3 +1970,13 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   legacy texts: 6 generic errors ("שגיאה לא צפויה", "משהו השתבש"), 8 slash forms (among them the consent box "מסכים/ה"),
   "סנכרן עכשיו" (masculine) twice.
 - Privacy page: no change (a developer tool; nothing stored, sent or shown changes).
+- Sweep stage 1 (owner, 21 Dec, one card a finding): the 104 texts on `dev` and not yet live (F33, F31, consent) reviewed.
+  **(owner)** changed: the consent box "קראתי ואישרתי את הפרטיות והתנאים" (no slash form); the update window's title
+  "הפרטיות והתנאים עודכנו" ("עדכנו" also reads as an order); the join line "...ליומן המשותף של המשפחה" (no "התינוק/ת");
+  the usage switch's line in "פרטיות ותנאים" (subject and verb agree); the usage label "תובנות: סימון לווידג׳ט"; the third-mark
+  toast "...אפשר להסיר..." (owner wording, "אפשר ל" by the principles); widget lengths carry their unit ("4:10 שעות", "45
+  דק׳"; `tests/widget.test.ts` failed without it); consent's usage box says "ונעשתה כל פעולה" and "who sees" names the
+  babysitter for 48 hours, as the summary card already did (privacy: accuracy, not a material change). Kept by the owner:
+  "כתבנו מחדש..." and the picker's ״בווידג׳ט״ (ledger `owner`). `copy-check.ts --mark ... --texts <file>` marks a sweep's texts.
+  Visual QA: `consent-again` at 560 high already scrolled 99 px, now 118 px (the two added phrases); the box and the button
+  stay in view. Unit 706, e2e 399, the touched specs at `MOCK_DELAY=250`.

@@ -39,13 +39,13 @@ export function widgetLine(q: Question, a: AllData, now: number): WidgetLine | n
     case 'gaps': {
       const g = r.feedGaps;
       if (!g) return null;
-      return line('רווח רגיל בין האכלות', g.day && g.night ? `ביום ${hm(g.day.median)} · בלילה ${hm(g.night.median)}` : `${withUnit(g.all.median)} בדרך כלל`);
+      return line('רווח רגיל בין האכלות', g.day && g.night ? `ביום ${withUnit(g.day.median)} · בלילה ${withUnit(g.night.median)}` : `${withUnit(g.all.median)} בדרך כלל`);
     }
     case 'night': {
       const n = r.nightSleep;
       if (!n) return null;
       const from = n.startLow === n.startHigh ? `מ-${clockOf(n.startLow)}` : `מתחיל בין ${clockOf(n.startLow)} ל-${clockOf(n.startHigh)}`;
-      return line('הרצף הארוך בלילה', `בדרך כלל ${hm(n.longest.median)}, ${from}`);
+      return line('הרצף הארוך בלילה', `בדרך כלל ${withUnit(n.longest.median)}, ${from}`);
     }
     case 'poop':
       return line('קקי אחרי האכלה', r.poopAfterFeed ? `כ-${r.poopAfterFeed.lagMin} דק׳ אחרי תחילתה` : 'אין קשר ברור');
