@@ -18,8 +18,8 @@ By how ready each item is. The owner sets the order; the proposed order is below
 | Live, waits for time | F21b keeping sources current | Built 13 Dec; the first monthly run on the 3rd; a failed run is a task. | - |
 | Needs research or a decision | F11 Siri | Signed, the test on the phones on hold; F29 wants Siri for caregivers later. | - |
 | Needs research or a decision | Script cache stage 1 | Not now; again when a family is added or a day goes above about 20% of the quota. | S |
-| Live, waits for daily use | F33 a Home Screen widget (Claude's iPhone widgets) | Built 20 Dec as the owner's private Claude widget, read only; the owner connects it to the sheet from the iPhone. Log buttons and other families wait. 21 Dec: up to 2 insights marked "בווידג׳ט" in the large widget (on `dev`, waits for the ship). | - |
-| Needs research or a decision | F13 a real app (push, widgets) | Very low priority; deep research before any proposal. | L |
+| Live, waits for daily use | F33 a Home Screen widget (Claude's iPhone widgets) | Built 20 Dec as the owner's private Claude widget, read only; the owner connects it to the sheet from the iPhone. Log buttons and other families moved into F13 (owner, 22 Dec). 21 Dec: up to 2 insights marked "בווידג׳ט" in the large widget (on `dev`, waits for the ship). | - |
+| Needs research or a decision | F13 a real app (push, widgets, F33's log buttons) | Very low priority, not planned until the owner shows it is feasible (22 Dec); deep research before any proposal. | L |
 | Needs research or a decision | Deletes on one phone (about 1 in 10 entries) | The owner checks whether they are mistaken taps; not urgent. | - |
 | Upkeep | Old session branches (about 20) | Delete only with the owner's yes. | - |
 
@@ -191,6 +191,9 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   but someone must send it (a small extra server with signing keys, `docs/REFACTOR_PLAN.md`). To research when it comes up:
   the ways there (a wrapper around the web app or a native app), the App Store and its developer account and review, what
   changes for updates (today every push to `main` reaches the phones), the cost, and what it means for other families.
+  **Owner, 22 Dec 2026:** F33's next steps (log buttons from the widget, the widget for other families or the other parent)
+  are part of F13, with notifications and the other abilities of a real app. Not planned: nothing is built until the owner
+  shows it is feasible, which is far off today.
 
 ### From the owner's ideas (feedback #2, November 2026)
 - **F15 Usage measurement (owner: wanted, with conditions)**: per parent (not per family); no cost to the app's speed (if there
