@@ -167,8 +167,8 @@ test('the owner copies the usage days of his server and each family\'s at once, 
     await page.getByTestId('usage-copy').click();
     await expect(page.getByTestId('usage-msg')).toHaveText('נתוני השימוש הועתקו (14 ימים)');
     const copied = await page.evaluate(() => navigator.clipboard.readText());
-    expect(copied).toContain(`== שלנו ==\n${today} · הורה 1 · טלפון 1 · גרסה v9\nרישום: הנקה שמאל 2`);
-    expect(copied).toContain(`== משפחה א ==\n${today} · הורה 2 · טלפון 1 · גרסה v9\nרישום: פיפי 4\nשאלות: כל כמה זמן מאכילים: כובתה ידנית`);
+    expect(copied).toContain(`== שלנו ==\n${today} · הורה 1 · מכשיר 1 · גרסה v9\nרישום: הנקה שמאל 2`);
+    expect(copied).toContain(`== משפחה א ==\n${today} · הורה 2 · מכשיר 1 · גרסה v9\nרישום: פיפי 4\nשאלות: כל כמה זמן מאכילים: כובתה ידנית`);
     expect(copied).not.toMatch(/Parent A|Parent B|Parent One|a-phone|o-phone/);
   } finally {
     await a.server.close();

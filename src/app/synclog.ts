@@ -9,7 +9,7 @@ const WHY: Record<SyncWhy, string> = {
   full: 'רענון מלא',
   retry: 'ניסיון חוזר',
   online: 'חזרת רשת',
-  manual: 'סנכרן עכשיו',
+  manual: 'סנכרון עכשיו',
   touch: 'נגיעה במסך',
 };
 const RESULT: Record<Exclude<SyncLogEntry['result'], 'ok'>, string> = { offline: 'אין חיבור', timeout: 'פג הזמן', error: 'שגיאת שרת', auth: 'מפתח לא תקין',

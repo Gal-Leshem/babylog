@@ -26,8 +26,8 @@ export const CARDS: { emo: string; v: PrivacyIcon; tone: string; title: string; 
     tone: 't-wet',
     title: 'איפה זה נשמר',
     body: {
-      owner: `בגיליון Google נפרד למשפחה שלכם, בחשבון של ${CONTROLLER}, ובשרתים של Google (גם מחוץ לישראל). עותק נשמר בטלפון.`,
-      family: 'בגיליון Google שלכם, ב-Drive שלכם, ובשרתים של Google (גם מחוץ לישראל). עותק נשמר בטלפון.',
+      owner: `בגיליון Google נפרד למשפחה שלכם, בחשבון של ${CONTROLLER}, ובשרתים של Google (גם מחוץ לישראל). עותק נשמר במכשיר.`,
+      family: 'בגיליון Google שלכם, ב-Drive שלכם, ובשרתים של Google (גם מחוץ לישראל). עותק נשמר במכשיר.',
     },
   },
   {

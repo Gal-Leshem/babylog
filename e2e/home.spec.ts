@@ -890,12 +890,12 @@ test.describe('sleep on Home', () => {
     await expect(page.getByTestId('tile-sleep-sub')).not.toContainText('נרדם ב');
   });
 
-  test('a sleep open much longer than usual asks "שכחתם התעוררות?"; a tap opens it on waking up, ready to record it', async ({ page, request }) => {
+  test('a sleep open much longer than usual asks "לסמן התעוררות?"; a tap opens it on waking up, ready to record it', async ({ page, request }) => {
     await seed(request, [{ id: 'long', type: 'sleep', start: nowLocal(-7 * 60) }]);
     await install(page);
     const tile = page.getByTestId('tile-sleep');
     await expect(tile).toHaveClass(/\bwarn\b/);
-    await expect(page.getByTestId('tile-sleep-sub')).toHaveText('שכחתם התעוררות?');
+    await expect(page.getByTestId('tile-sleep-sub')).toHaveText('לסמן התעוררות?');
     await tile.click();
     await expect(page.getByTestId('moment-end')).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByTestId('still-asleep')).not.toBeChecked();

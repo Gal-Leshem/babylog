@@ -750,7 +750,7 @@ describe('built Apps Script bundle against a fake Google runtime', () => {
     expect(send('a', true).duplicate).toBe(true);
     expect(send('b', false).ok).toBe(true);
     const tab = b.rt.sheets.get('הסכמות')!;
-    expect(tab[0]).toEqual(['נוצר', 'מי', 'תפקיד', 'טלפון', 'גרסה', 'ספירות שימוש', 'id']);
+    expect(tab[0]).toEqual(['נוצר', 'מי', 'תפקיד', 'מכשיר', 'גרסה', 'ספירות שימוש', 'id']);
     expect(tab.slice(1).map((r) => r.slice(1))).toEqual([
       ['P', 'הורה', 'phone-1', 1, 'כן', 'a'],
       ['P', 'הורה', 'phone-1', 1, 'לא', 'b'],

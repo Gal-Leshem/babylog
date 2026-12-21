@@ -40,6 +40,8 @@ cut at 560 high). The features skill's "Owner decisions in force" win over any f
   more telling). A parent never meets "מפתח": the code is "קוד", a phone cut off is "הטלפון הזה כבר לא מחובר ליומן". A
   button that takes an action back is "ביטול" (verbal noun), like every other button. An error tells only the cases a
   parent can meet (owner: "or a former name of the other parent" was too rare to say).
+- (21 Dec, stage 3) "מכשיר" everywhere, never "טלפון" (the app may run on any device; rule `term`). "הכל" stays (not
+  "הכול"). A second-press confirmation reads "ללחוץ שוב כדי ...".
 - (21 Dec) Siri phrases are reviewed but changed only with the owner's yes: a changed phrase breaks shortcuts already
   installed on the phones.
 
@@ -100,6 +102,9 @@ Reviews are done in the main conversation (the texts are short and need the conv
 `npx vitest run tests/copy.test.ts` (rules and the ledger), `npx tsx scripts/copy-check.ts` (0 unreviewed).
 
 ## Learned
+- A text that shows a server's code ("(invalid_event: ...)") is a text too: the script reads only literals, so look at
+  every `{...}` a parent sees and ask what it can hold.
+- Marking a whole file reviewed: only the files actually read in the sweep (`/tmp` lists by file), never by default.
 - A prefix and a fallback joined: the toast adds "לא נשמר:" and `errorText` fell back to "לא נשמר", so an unknown refusal read
   "לא נשמר: לא נשמר" -> read a text together with what is put before it (`tests/labels.test.ts`).
 - An error under a title: the sitter's "אין חיבור" title also stood over a non-network failure -> check the title against
@@ -109,8 +114,9 @@ Reviews are done in the main conversation (the texts are short and need the conv
 - TypeScript 7 (the Go compiler) has no JavaScript API: the texts are read with `@babel/parser` (a pinned dev dependency).
 
 ## Open
-- The sweep: stages 1 and 2 done (21 Dec); stage 3 (screen by screen) next. Left from stage 2 for stage 3: the families
-  screen's "השרת סירב" (`Feedback.tsx`), the dev-address error in `Install.tsx` (owner-only), "נשאר רק לבחור מי אתם".
+- The sweep: stages 1 to 3 done (21 Dec). Still legacy (511 texts): `labels.ts`, the questions' help texts
+  (`questions.ts`), `sources.ts`, the privacy cards and page, the server's sheet texts, Siri phrases (change only with the
+  owner's yes: a changed phrase breaks installed shortcuts), the families screen's "השרת סירב", `PrivacyOld.tsx`'s "פנו".
 - `src/app/styles.css` holds Hebrew in CSS `content`; not read by the script yet.
 
 Last reviewed: 21 Dec 2026 (the skill built after the owner accepted the research).

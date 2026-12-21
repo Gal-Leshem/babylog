@@ -47,7 +47,7 @@ const VISIT = 'שאלות לביקור';
 const VISIT_HEADER = ['נוצר', 'מי', 'שאלה', 'id', 'נערך'];
 /** (consent, owner 17 Dec) who agreed to "פרטיות ותנאים", when, on which phone, which version; the usage counts box */
 const CONSENT = 'הסכמות';
-const CONSENT_HEADER = ['נוצר', 'מי', 'תפקיד', 'טלפון', 'גרסה', 'ספירות שימוש', 'id'];
+const CONSENT_HEADER = ['נוצר', 'מי', 'תפקיד', 'מכשיר', 'גרסה', 'ספירות שימוש', 'id'];
 /**
  * (F33) the insights the parents' iPhone widgets show (they read this tab through Google Sheets): the first parent's 2 rows,
  * then the second's (column `parent` = 1 or 2); a phone replaces only its parent's rows

@@ -38,7 +38,7 @@ export function usageText(groups: readonly UsageGroup[]): string {
   const order = Object.keys(USAGE_LABELS);
   const rank = (k: string) => (order.includes(k) ? order.indexOf(k) : order.length);
   const day = (r: UsageDayRow): string => {
-    const head = [r.date, r.parent, `טלפון ${r.phone}`, r.version ? `גרסה ${r.version}` : ''].filter(Boolean).join(' · ');
+    const head = [r.date, r.parent, `מכשיר ${r.phone}`, r.version ? `גרסה ${r.version}` : ''].filter(Boolean).join(' · ');
     const counts = Object.entries(r.counts)
       .filter(([, n]) => n > 0)
       .sort(([a], [b]) => rank(a) - rank(b))

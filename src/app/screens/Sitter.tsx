@@ -75,7 +75,7 @@ export function SitterJoin({ link, onJoined }: { link: { url: string; secret: st
           engine.configure({ url: link.url, key: res.token!, me: res.name!, role: 'sitter', link: linkMark(link.secret), ...(res.ends ? { ends: res.ends } : {}) }, res.settings);
           void engine.refresh();
           onJoined();
-        } else if (res.error === 'link_used') setError({ title: 'הקישור כבר נפתח', text: 'הקישור כבר נפתח בטלפון אחר. כדי לקבל גישה, צריך לבקש מההורים קישור חדש.', retry: false });
+        } else if (res.error === 'link_used') setError({ title: 'הקישור כבר נפתח', text: 'הקישור כבר נפתח במכשיר אחר. כדי לקבל גישה, צריך לבקש מההורים קישור חדש.', retry: false });
         else if (res.error === 'invite_invalid') setError({ title: 'הקישור כבר לא בתוקף', text: 'כדי לקבל גישה, צריך לבקש מההורים קישור חדש.', retry: false });
         else setError({ title: 'הקישור לא נפתח', text: 'השרת לא קיבל את הקישור. אפשר לנסות שוב בעוד רגע.', retry: true });
       },
@@ -136,7 +136,7 @@ export function SitterWelcome({ onStart }: { onStart: () => void }) {
           הגישה בתוקף עד {untilText(cfg.ends, localDate(now))} ({hoursLeftText(ends, now)})
         </p>
       )}
-      <p class="muted">אין צורך להתקין שום דבר. כדי לחזור לכאן, פותחים שוב את אותו הקישור בטלפון הזה.</p>
+      <p class="muted">אין צורך להתקין שום דבר. כדי לחזור לכאן, פותחים שוב את אותו הקישור במכשיר הזה.</p>
       {/* (consent, owner 17 Dec) a babysitter: a short notice and "התחלה", no boxes; nothing of it is counted */}
       {consentOn() && <p class="muted" data-testid="sitter-privacy">
         השם שלך והרישומים נשמרים ביומן של המשפחה, בגיליון Google בחשבון של {CONTROLLER}, גם בשרתים מחוץ לישראל.{' '}

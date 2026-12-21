@@ -390,7 +390,7 @@ export function Settings() {
           </span>
           <span class={`sw ${pump ? 'on' : ''}`} />
         </button>,
-        pump && <h3 key="h-pump-icon">אייקון (בטלפון הזה)</h3>,
+        pump && <h3 key="h-pump-icon">אייקון (במכשיר הזה)</h3>,
         pump && (
           <div class="chips icons" role="radiogroup" aria-label="אייקון לשאיבה" key="pump-icon">
             {PUMP_ICONS.map((i) => (
@@ -457,7 +457,7 @@ export function Settings() {
             פעמים ביום. רק מה שאתם בוחרים, ואפשר לשנות בכל עת.
           </p>
         ),
-        tummy.on && <h3 key="h3">אייקון (בטלפון הזה)</h3>,
+        tummy.on && <h3 key="h3">אייקון (במכשיר הזה)</h3>,
         tummy.on && (
           <div class="chips icons" role="radiogroup" aria-label="אייקון" key="icon">
             {TUMMY_ICONS.map((i) => (
@@ -524,7 +524,7 @@ export function Settings() {
         ),
         <div class="actions" key="a1">
           <button type="button" data-testid="sync-now" onClick={() => void engine.refresh()}>
-            סנכרן עכשיו
+            סנכרון עכשיו
           </button>
           {st.sheetUrl && (
             <a class="btnlike" href={st.sheetUrl} target="_blank" rel="noopener noreferrer" data-testid="sheet-link">
@@ -559,7 +559,7 @@ export function Settings() {
               engine.reset();
             }}
           >
-            {confirmReset ? 'לחצו שוב לאישור — ינתק ויימחק מהמכשיר' : 'ניתוק מהחשבון'}
+            {confirmReset ? 'ללחוץ שוב כדי לנתק — הנתונים יימחקו מהמכשיר הזה' : 'ניתוק מהחשבון'}
           </button>
           {!on && (
             <button type="button" data-testid="open-privacy" onClick={() => setPrivacyOpen(true)}>

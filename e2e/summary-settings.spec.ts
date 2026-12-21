@@ -144,7 +144,7 @@ test('settings: the connection can be removed, after a confirmation tap', async 
   await install(page);
   await openSettings(page, 'advanced');
   await page.getByTestId('reset').click();
-  await expect(page.getByTestId('reset')).toContainText('לחצו שוב');
+  await expect(page.getByTestId('reset')).toContainText('ללחוץ שוב');
   await expect(page.getByTestId('install')).toBeHidden();
   await page.getByTestId('reset').click();
   await expect(page.getByTestId('install')).toBeVisible();
@@ -240,7 +240,7 @@ test('settings: "יומן סנכרון" opens the log of the last syncs; back re
 // Owner (family servers): a privacy and terms page, from the install screen and from Settings; the install screen speaks to any family.
 test('privacy and terms: on the install screen before connecting, and in Settings with a way back', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByTestId('install')).toContainText('הדביקו כאן את קוד ההתקנה שקיבלתם');
+  await expect(page.getByTestId('install')).toContainText('כאן מדביקים את קוד ההתקנה');
   await expect(page.getByTestId('privacy-text')).toHaveCount(0);
   await page.getByTestId('install-privacy').click();
   await expect(page.getByTestId('privacy-text')).toContainText('בלי ייעוץ רפואי');
@@ -309,7 +309,7 @@ test("settings: the baby's date of birth is saved for both phones and shows the 
 // only in the browser, which keeps its own storage; and a phone that blocks saving forgets silently. Both are said now.
 test('the install screen says the home-screen app needs the code itself; not shown inside the installed app', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByTestId('install-hint')).toContainText('פתחו אותה מהאייקון והזינו את הקוד שם');
+  await expect(page.getByTestId('install-hint')).toContainText('כדאי לפתוח אותה מהאייקון ולהזין את הקוד שם');
   await expect(page.getByTestId('install-storage')).toHaveCount(0);
   await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
   await page.reload();

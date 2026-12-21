@@ -60,7 +60,7 @@ const LABELS = {
   'form.delete': 'מחיקה',
   'form.deleteWake': 'מחיקת התעוררות',
   'form.restore': 'החזרת עריכה',
-  'sleep.forgotWake': 'שכחתם התעוררות',
+  'sleep.forgotWake': 'אריח שינה: לסמן התעוררות?',
   'settings.syncLog': 'יומן סנכרון',
   'settings.feedback': 'מסך משוב',
   'feedback.sent': 'משוב: נשלח',

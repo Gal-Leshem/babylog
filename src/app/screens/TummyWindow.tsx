@@ -84,7 +84,7 @@ export function TummySources({ onClose }: { onClose: () => void }) {
           </div>
         ))}
         <p class="muted small">
-          המידע מובא כפי שפורסם ואינו ייעוץ רפואי. אם משהו מדאיג, טיפת חלב או רופא/ת הילדים יכולים לעזור. המקורות נבדקו: {CHECKED}.
+          המידע מובא כפי שפורסם ואינו ייעוץ רפואי. אם משהו מדאיג, אפשר לפנות לטיפת חלב או לרופא הילדים. המקורות נבדקו: {CHECKED}.
         </p>
         <div class="actions">
           <button type="button" data-testid="tummy-sources-close" onClick={onClose}>

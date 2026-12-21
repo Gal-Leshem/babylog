@@ -19,7 +19,7 @@ async function addCarer(page: Page): Promise<string> {
   await page.getByTestId('people-add-open').click();
   await expect(page.getByTestId('people-name')).toHaveValue('מטפל/ת 1');
   // (owner, 14 Dec) the window says the caregiver stays; the 24 hours are said only once the code exists, as a time to join by
-  await expect(page.getByTestId('people-add')).toContainText('ונשאר מחובר עד שתסירו אותו');
+  await expect(page.getByTestId('people-add')).toContainText('ונשאר מחובר עד שמסירים אותו');
   await expect(page.getByTestId('people-add')).not.toContainText('24');
   await expect(page.getByTestId('sect-people')).toContainText('ונשארים מחוברים עד שמסירים אותם');
   await expect(page.getByTestId('sect-people')).not.toContainText('קוד אישי, שבתוקף');
@@ -35,7 +35,7 @@ async function addCarer(page: Page): Promise<string> {
   await expect(page.getByTestId('people-copied')).toBeVisible();
   const message = await page.evaluate(() => navigator.clipboard.readText());
   expect(message).toContain(code);
-  expect(message).toMatch(/\(הקוד יפוג מחר ב-\d\d:\d\d\. אם לא הספקתם להתחבר עד אז, בקשו מההורים קוד חדש\. אחרי שמתחברים, החיבור קבוע\.\)$/);
+  expect(message).toMatch(/\(הקוד יפוג מחר ב-\d\d:\d\d\. אם החיבור לא הושלם עד אז, אפשר לבקש מההורים קוד חדש\. אחרי שמתחברים, החיבור קבוע\.\)$/);
   await page.getByTestId('people-close').click();
   return code;
 }
@@ -124,7 +124,7 @@ test('renaming a caregiver shows the new name on its entries and on its phone; r
   await page.getByTestId('people-remove-yes').click();
   await expect(page.getByTestId('sect-people')).toContainText('עדיין אין מטפלים קבועים');
   await expect(carer.getByTestId('disconnected')).toBeVisible({ timeout: 20_000 });
-  await expect(carer.getByTestId('disconnected')).toContainText('המכשיר נותק מהיומן של Baby');
+  await expect(carer.getByTestId('disconnected')).toContainText('המכשיר הזה נותק מהיומן של Baby');
   await carer.getByTestId('disconnected-new-code').click();
   await expect(carer.getByTestId('setup-code')).toBeVisible();
   await carer.context().close();

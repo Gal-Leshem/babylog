@@ -23,7 +23,7 @@ import { sourceLink } from './TummyWindow';
 export function storageBlocked(): JSX.Element {
   return (
     <>
-      הטלפון לא שומר את החיבור, ולכן האפליקציה תבקש את הקוד שוב בכל פתיחה. לתיקון: הגדרות ← אפליקציות ← <bdi>Safari</bdi> ← לכבות ״חסום את כל
+      המכשיר לא שומר את החיבור, ולכן האפליקציה תבקש את הקוד שוב בכל פתיחה. לתיקון: הגדרות ← אפליקציות ← <bdi>Safari</bdi> ← לכבות ״חסום את כל
       העוגיות״, ואז לפתוח שוב את האפליקציה ולהזין את הקוד.
     </>
   );
@@ -90,7 +90,7 @@ export function Install() {
       parsed = { ...decoded, url: override };
     } else if (isEditorTestUrl(decoded.url)) {
       setNeedExec(true);
-      return setError('הקוד מכיל כתובת בדיקה (שמסתיימת ב-/dev) שעובדת רק בתוך עורך הסקריפט ולא מהטלפון. הריצו שוב את rotateKey אחרי שהגרסה החדשה נפרסה, או הדביקו למטה את כתובת ה-Web app (שמסתיימת ב-/exec) מתוך Deploy ← Manage deployments.');
+      return setError('הקוד מכיל כתובת בדיקה (שמסתיימת ב-/dev) שעובדת רק בתוך עורך הסקריפט ולא מהמכשיר. הריצו שוב את rotateKey אחרי שהגרסה החדשה נפרסה, או הדביקו למטה את כתובת ה-Web app (שמסתיימת ב-/exec) מתוך Deploy ← Manage deployments.');
     }
     setBusy(true);
     try {
@@ -116,7 +116,7 @@ export function Install() {
     const [a, b] = [names[0].trim(), names[1].trim()];
     if (!a || !b || a === b || !baby.trim()) return setError('צריך למלא שני שמות שונים להורים ושם לתינוק');
     const fresh = isNewFamily(conn.settings);
-    if (!me) return setError('נשאר לבחור של מי הטלפון הזה');
+    if (!me) return setError('נשאר לבחור של מי המכשיר הזה');
     if (fresh && !sex) {
       document.querySelector('[data-testid="sex-pick"]')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
       return setNeedSex(true);
@@ -170,11 +170,11 @@ export function Install() {
         <div class="welcome">
           <span class="wlogo emo"><Emo s="👶" /></span>
           <h1>ברוכים הבאים</h1>
-          <p>יומן משותף לשני ההורים: האכלות, חיתולים, שינה ותרופות, בלחיצה אחת מכל טלפון.</p>
+          <p>יומן משותף לשני ההורים: האכלות, חיתולים, שינה ותרופות, בלחיצה אחת מכל מכשיר.</p>
         </div>
         <p class="steps">שלב 1 מתוך 2 · חיבור</p>
         <p>
-          הדביקו כאן את קוד ההתקנה שקיבלתם (מתחיל ב-<bdi>BL1</bdi>).
+          כאן מדביקים את קוד ההתקנה (מתחיל ב-<bdi>BL1</bdi>).
         </p>
         {!storageWorks() && (
           <p class="err" role="alert" data-testid="install-storage">
@@ -184,7 +184,7 @@ export function Install() {
         {/* (owner) a family entered the code only in the browser: the home-screen app keeps its own, separate storage */}
         {!installedApp() && (
           <p class="muted" data-testid="install-hint">
-            הוספתם את האפליקציה למסך הבית? פתחו אותה מהאייקון והזינו את הקוד שם: היא שומרת את החיבור בנפרד מהדפדפן.
+            האפליקציה כבר במסך הבית? כדאי לפתוח אותה מהאייקון ולהזין את הקוד שם: היא שומרת את החיבור בנפרד מהדפדפן.
           </p>
         )}
         <textarea data-testid="setup-code" rows={5} value={code} placeholder="BL1...." onInput={(e) => setCode((e.target as HTMLTextAreaElement).value)} />
@@ -240,18 +240,18 @@ export function Install() {
   if (!isNewFamily(conn.settings)) {
     return (
       <main class="install" data-testid="install-step2">
-        <p class="steps">שלב 2 מתוך 2 · מי אתם</p>
+        <p class="steps">שלב 2 מתוך 2 · מי אני</p>
         <div class="welcome">
           <span class="wlogo emo"><Emo s="👋" /></span>
           <h1>ברוכים הבאים</h1>
           <p>
-            <bdi>{conn.settings.babyName}</bdi> כבר ביומן: ההורה השני הגדיר את המשפחה. נשאר רק לבחור מי אתם.
+            <bdi>{conn.settings.babyName}</bdi> כבר ביומן: ההורה השני הגדיר את המשפחה. נשאר רק לבחור של מי המכשיר הזה.
           </p>
         </div>
         <div class="sect t-fam">
           <div class="sect-h">
             <span class="emo"><Emo s="👤" /></span>
-            <span>מי אני בטלפון הזה?</span>
+            <span>מי אני במכשיר הזה?</span>
           </div>
           {meChips}
         </div>
@@ -297,14 +297,14 @@ export function Install() {
         <input data-testid="name-1" value={names[0]} maxLength={20} placeholder="שם" onInput={(e) => setNames([(e.target as HTMLInputElement).value, names[1]])} />
         <label class="fl">הורה 2</label>
         <input data-testid="name-2" value={names[1]} maxLength={20} placeholder="שם" onInput={(e) => setNames([names[0], (e.target as HTMLInputElement).value])} />
-        <label class="fl">מי אני בטלפון הזה?</label>
+        <label class="fl">מי אני במכשיר הזה?</label>
         {meChips}
       </div>
 
       <div class="sect t-sleep">
         <div class="sect-h">
           <span class="emo"><Emo s="👶" /></span>
-          <span>התינוק/ת</span>
+          <span>התינוק</span>
         </div>
         <label class="fl">שם</label>
         <input data-testid="name-baby" value={baby} maxLength={40} placeholder="שם או כינוי" onInput={(e) => setBaby((e.target as HTMLInputElement).value)} />
@@ -365,7 +365,7 @@ export function Install() {
           <span class="emo"><Emo s="🦭" /></span>
           <span>זמן בטן ופעילות</span>
         </div>
-        <p class="note">רוצים לעקוב גם אחרי זמן הבטן והפעילות של התינוק/ת? אפשר להפעיל את זה בכל שלב בהגדרות, תחת ״פעילות״.</p>
+        <p class="note">רוצים לעקוב גם אחרי זמן בטן ופעילות? אפשר להפעיל את זה בכל שלב בהגדרות, תחת ״פעילות״.</p>
       </div>
 
       {on && consent.view('כדי להתחיל צריך לאשר את הפרטיות והתנאים.')}

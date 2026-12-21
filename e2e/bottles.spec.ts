@@ -385,7 +385,7 @@ test('an unsuitable question turned on never answers from data of another kind o
   for (const id of ['cluster', 'bottleShare']) await page.getByTestId(`pick-${id}-switch`).click();
   await page.getByTestId('pick-back').click();
   for (const id of ['cluster', 'bottleShare']) {
-    await expect(page.getByTestId(`q-${id}-wait`)).toContainText('לא בסוגי ההאכלה שבהגדרות');
+    await expect(page.getByTestId(`q-${id}-wait`)).toContainText('על סוג האכלה שלא נבחר בהגדרות');
     await expect(page.getByTestId(`q-${id}`)).not.toContainText('מתוך');
   }
   await expect(page.getByTestId('q-cluster-days')).toHaveCount(0);

@@ -410,7 +410,7 @@ function VisitNumbers({ from, questions }: { from: string | undefined; questions
         : 'לקראת הביקור';
     // (review) the list not loaded yet (no copy on this phone, no answer yet): the report goes, and the message says so
     const text = visitCopyText({ title, report, sections, questions: questions ?? [] });
-    if (!navigator.clipboard) return say('לא ניתן להעתיק בטלפון הזה');
+    if (!navigator.clipboard) return say('לא ניתן להעתיק במכשיר הזה');
     navigator.clipboard.writeText(text).then(
       () => {
         say(questions ? 'הועתק. אפשר להדביק בפתק או בהודעה.' : 'הועתק בלי השאלות: הרשימה עוד לא נטענה.');

@@ -2006,3 +2006,12 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   Settings' name error says what the server checks (the other parent or a permanent carer; sitters may share a name).
   Privacy page: no change. Unit 710, e2e 403, six touched specs at `MOCK_DELAY=250`; visual QA (home, meds-window) no new
   finding.
+- **(owner)** Sweep stage 3, screen by screen (23 cards, 21 Dec; 21 changed, 2 kept): the refused-change banner says the
+  reason in Hebrew (`rejectedText`, it showed the server's code in English; `tests/labels.test.ts`); "עריכת רישום", "אין
+  רישומים...", "החזרה", "סנכרון עכשיו"; the sleep tile "לסמן התעוררות?"; no plural address left in install, people,
+  feedback and the sheet's guide; no slash forms ("רופא/ת", "התינוק/ת"); the second-press confirmations "ללחוץ שוב כדי...".
+  Kept by the owner: "הכל" (not "הכול"). **(owner)** One word for the device everywhere: "מכשיר" (the app can run on
+  any device); 29 texts with "טלפון" changed, the consent tab's column too; rule `term` now fails on "טלפון". Ledger:
+  723 legacy texts of the swept screens marked reviewed; 511 left legacy (labels, questions' help texts, sources, the
+  privacy page, the server, Siri phrases). Privacy page: "עותק נשמר במכשיר" (a word, not a material change). Unit 711,
+  e2e 403, nine touched specs at `MOCK_DELAY=250`; visual QA (14 views) no new finding.

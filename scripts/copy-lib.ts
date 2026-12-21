@@ -130,10 +130,11 @@ export const BANNED_TERMS: { bad: RegExp; use: string }[] = [
   { bad: word(['שמרטף', 'שמרטפית', 'בייבי סיטר', 'בייבי-סיטר'], '[בהוכלמש]{0,2}'), use: 'בייביסיטר' },
   { bad: word(['סינכרון'], '[בהוכלמש]{0,2}'), use: 'סנכרון' },
   { bad: word(['יישומון'], '[בהוכלמש]{0,2}'), use: 'ווידג׳ט' },
+  // (owner, 21 Dec) the app may run on any device: "מכשיר" everywhere ("האייפון" only where an iPhone setting is meant)
+  { bad: word(['טלפון', 'טלפונים'], '[בהוכלמש]{0,2}'), use: 'מכשיר' },
 ];
 export const DOUBTFUL_TERMS: { bad: RegExp; use: string }[] = [
   { bad: word(['משתמש', 'משתמשת', 'משתמשים'], '[בהוכלמש]{0,2}'), use: 'הורה / מטפל (who exactly?)' },
-  { bad: word(['מכשיר', 'מכשירים'], '[בהוכלמש]{0,2}'), use: 'טלפון (unless any device is meant)' },
   { bad: word(['אירוע', 'אירועים'], '[בהוכלמש]{0,2}'), use: 'רישום' },
 ];
 

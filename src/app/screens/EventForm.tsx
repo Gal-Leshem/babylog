@@ -308,8 +308,8 @@ export function EventForm({ mode, event, focus, wake, onClose }: Props) {
 
   return (
     <div class="sheet-backdrop" data-testid="event-form" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div class="sheet" role="dialog" aria-modal="true" aria-label={mode === 'add' ? 'הוספה בדיעבד' : 'עריכת אירוע'}>
-        <h2>{mode === 'add' ? 'הוספה בדיעבד' : 'עריכת אירוע'}</h2>
+      <div class="sheet" role="dialog" aria-modal="true" aria-label={mode === 'add' ? 'הוספה בדיעבד' : 'עריכת רישום'}>
+        <h2>{mode === 'add' ? 'הוספה בדיעבד' : 'עריכת רישום'}</h2>
 
         <div class="catpick" role="radiogroup" aria-label="סוג">
           {cats.map((c) => (
@@ -448,7 +448,7 @@ export function EventForm({ mode, event, focus, wake, onClose }: Props) {
               לפני העריכה האחרונה: <bdi>{describe(before)}</bdi>
             </span>
             <button type="button" data-testid="restore-prev" onClick={restore}>
-              החזר
+              החזרה
             </button>
           </div>
         )}

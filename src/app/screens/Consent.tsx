@@ -107,7 +107,7 @@ export function ConsentAgain({ onDone }: { onDone: (usage: boolean) => void }) {
     <div class="sheet-backdrop" data-testid="consent-again">
       <div class="sheet" role="dialog" aria-modal="true" aria-label="פרטיות ותנאים">
         <h2>הפרטיות והתנאים עודכנו</h2>
-        <p class="note">כתבנו מחדש איפה נשמר היומן, מי רואה אותו ומה הזכויות שלכם. נשאר רק לאשר פעם אחת, בכל טלפון.</p>
+        <p class="note">כתבנו מחדש איפה נשמר היומן, מי רואה אותו ומה הזכויות שלכם. נשאר רק לאשר פעם אחת, בכל מכשיר.</p>
         {f.view('כדי להמשיך צריך לאשר את הפרטיות והתנאים.')}
         <div class="actions">
           <button type="button" class="primary consent-ok" data-testid="consent-ok" onClick={() => f.check() && onDone(f.usage)}>

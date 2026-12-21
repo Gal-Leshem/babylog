@@ -558,7 +558,7 @@ function waiting(q: Question, a: AllData): JSX.Element {
       )}
       <div class="t">
         עוד אין מספיק נתונים
-        <small data-testid={`q-${q.id}-wait-why`}>{unfit ? 'השאלה הזו לא בסוגי ההאכלה שבהגדרות (הגדרות > האכלה), ולכן אין לה נתונים מתאימים.' : (gate ?? q.wait(p))}</small>
+        <small data-testid={`q-${q.id}-wait-why`}>{unfit ? 'השאלה הזו על סוג האכלה שלא נבחר בהגדרות, תחת ״האכלה״, ולכן אין לה נתונים מתאימים.' : (gate ?? q.wait(p))}</small>
       </div>
     </div>
   );
@@ -575,7 +575,7 @@ const disclaimer = (testId: string) => (
 
 const suggestButton = (onClick: () => void) => (
   <button type="button" class="suggest" data-testid="q-suggest" onClick={onClick}>
-    <span class="emo"><Emo s="💡" /></span> חסרה לכם שאלה? הציעו אותה<small>נשלח אלינו דרך המשוב</small>
+    <span class="emo"><Emo s="💡" /></span> חסרה לכם שאלה? אפשר להציע אותה<small>נשלח אלינו דרך המשוב</small>
   </button>
 );
 
@@ -660,7 +660,7 @@ export function Insights() {
           </button>
         </div>
         <h2>בחירת שאלות</h2>
-        <p class="muted">הבחירה נשמרת בטלפון הזה בלבד: להורה השני יש בחירה משלו. שאלה שעוד אין לה מספיק נתונים תופיע לבד כשיהיו.</p>
+        <p class="muted">הבחירה נשמרת במכשיר הזה בלבד: להורה השני יש בחירה משלו. שאלה שעוד אין לה מספיק נתונים תופיע לבד כשיהיו.</p>
         {widgetOk && (
           <p class="muted" data-testid="pick-widget-note">
             ״בווידג׳ט״: עד {WIDGET_MAX} תובנות שיופיעו בווידג׳ט הגדול שלך. להורה השני יש סימון משלו.

@@ -192,7 +192,7 @@ function FamiliesFeedback() {
   const add = () => {
     const decoded = decodeAdminCode(code);
     const name = label.trim();
-    if (!name) return setMsg('צריך לתת שם (נשמר רק בטלפון הזה)');
+    if (!name) return setMsg('צריך לתת שם (נשמר רק במכשיר הזה)');
     if (!decoded) return setMsg('קוד מנהל לא תקין (מתחיל ב-BLA)');
     if (list.some((f) => f.url === decoded.url)) return setMsg('המשפחה הזאת כבר ברשימה');
     const f = { label: name, ...decoded };
@@ -263,10 +263,10 @@ function FamiliesFeedback() {
             </ul>
             <div class="actions">
               <button type="button" class="danger" data-testid="fam-clear" disabled={!l?.items?.length} onClick={() => void clear(f)}>
-                {confirm === `clear:${f.url}` ? 'לחצו שוב לניקוי' : 'ניקוי'}
+                {confirm === `clear:${f.url}` ? 'ללחוץ שוב כדי לנקות' : 'ניקוי'}
               </button>
               <button type="button" data-testid="fam-remove" onClick={() => remove(f)}>
-                {confirm === `remove:${f.url}` ? 'לחצו שוב להסרה מהטלפון' : 'הסרה מהרשימה'}
+                {confirm === `remove:${f.url}` ? 'ללחוץ שוב כדי להסיר מהמכשיר' : 'הסרה מהרשימה'}
               </button>
             </div>
           </div>
@@ -274,7 +274,7 @@ function FamiliesFeedback() {
       })}
       {adding ? (
         <div class="famadd">
-          <label class="fl">שם (רק בטלפון הזה)</label>
+          <label class="fl">שם (רק במכשיר הזה)</label>
           <input data-testid="fam-label" value={label} maxLength={30} onInput={(e) => setLabel((e.target as HTMLInputElement).value)} />
           <label class="fl">קוד מנהל (מתחיל ב-<bdi>BLA</bdi>)</label>
           <textarea data-testid="fam-code" rows={3} dir="ltr" value={code} onInput={(e) => setCode((e.target as HTMLTextAreaElement).value)} />
@@ -457,7 +457,7 @@ export function Feedback({ onBack, start, backLabel = 'חזרה להגדרות',
         data-testid="fb-text"
         rows={5}
         maxLength={FEEDBACK_TEXT_MAX}
-        placeholder={kind === 'bug' ? 'מה קרה? מה ציפיתם שיקרה?' : kind === 'idea' ? 'מה היה עוזר?' : 'מה תרצו לכתוב?'}
+        placeholder={kind === 'bug' ? 'מה קרה, ומה היה אמור לקרות?' : kind === 'idea' ? 'מה היה עוזר?' : 'מה רוצים לכתוב?'}
         value={text}
         onInput={(e) => setText((e.target as HTMLTextAreaElement).value)}
       />
@@ -501,7 +501,7 @@ export function Feedback({ onBack, start, backLabel = 'חזרה להגדרות',
               העתקה
             </button>
             <button type="button" class="danger" data-testid="fb-clear" disabled={!items?.length} onClick={() => void clear()}>
-              {confirmClear ? 'לחצו שוב לניקוי כל הרשימה' : 'ניקוי הרשימה'}
+              {confirmClear ? 'ללחוץ שוב כדי לנקות את כל הרשימה' : 'ניקוי הרשימה'}
             </button>
           </div>
           {items !== null && <FamiliesFeedback />}

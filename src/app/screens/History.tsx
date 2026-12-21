@@ -162,7 +162,7 @@ export function History({ onEdit }: { onEdit: (e: BabyEvent) => void }) {
       {loading && <p class="muted">טוען…</p>}
       <ul class="list" data-testid="history-list">
         {items}
-        {!loading && rows.length === 0 && <li class="empty">{view === 'day' ? 'אין אירועים ביום הזה' : sitter ? 'אין אירועים ב-48 השעות האחרונות' : 'אין אירועים ב-24 השעות האחרונות'}</li>}
+        {!loading && rows.length === 0 && <li class="empty">{view === 'day' ? 'אין רישומים ביום הזה' : sitter ? 'אין רישומים ב-48 השעות האחרונות' : 'אין רישומים ב-24 השעות האחרונות'}</li>}
       </ul>
     </section>
   );

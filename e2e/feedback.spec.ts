@@ -92,7 +92,7 @@ test('the other phone sees the same list; copy gives the whole list as text; cle
   expect(copied).toMatch(/^#2 · 💡 רעיון · היום \d\d:\d\d · Parent Two · גרסה \S+\nרעיון מהטלפון השני\n\n#1 · 🐞 באג · היום \d\d:\d\d · Parent One · גרסה \S+\nשורה ראשונה\nשורה שנייה\nיומן סנכרון:\n/);
 
   await page.getByTestId('fb-clear').click();
-  await expect(page.getByTestId('fb-clear')).toHaveText('לחצו שוב לניקוי כל הרשימה');
+  await expect(page.getByTestId('fb-clear')).toHaveText('ללחוץ שוב כדי לנקות את כל הרשימה');
   await expect(page.getByTestId('fb-item')).toHaveCount(2); // nothing cleared yet
   await page.getByTestId('fb-clear').click();
   await expect(page.getByTestId('fb-item')).toHaveCount(0);
@@ -216,7 +216,7 @@ test("the owner adds a family with its admin code, reads its feedback, clears wh
     // sent after the owner looked: clearing takes only what was shown
     await post({ action: 'feedback', id: 'q3', kind: 'other', text: 'תודה', user: 'Mom' });
     await page.getByTestId('fam-clear').click();
-    await expect(page.getByTestId('fam-clear')).toHaveText('לחצו שוב לניקוי');
+    await expect(page.getByTestId('fam-clear')).toHaveText('ללחוץ שוב כדי לנקות');
     await page.getByTestId('fam-clear').click();
     await expect(items).toHaveCount(1);
     await expect(items.nth(0)).toContainText('#3');

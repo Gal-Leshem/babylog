@@ -318,10 +318,10 @@ export const nowLocal = (now = Date.now()): string => formatLocal(now);
 
 const ERRORS: Record<string, string> = {
   invalid_event: 'משהו ברישום לא תקין. אפשר לפתוח אותו ולבדוק.',
-  not_found: 'הרישום לא נמצא, אולי נמחק בטלפון השני',
+  not_found: 'הרישום לא נמצא, אולי נמחק במכשיר השני',
   sleep_already_open: 'כבר יש שינה פתוחה, צריך לסגור אותה קודם',
   bad_request: 'משהו ברישום לא תקין. אפשר לפתוח אותו ולבדוק.',
-  unauthorized: 'הטלפון הזה כבר לא מחובר ליומן',
+  unauthorized: 'המכשיר הזה כבר לא מחובר ליומן',
 };
 
 const DETAILS: [RegExp, string][] = [
@@ -331,6 +331,13 @@ const DETAILS: [RegExp, string][] = [
   [/not a valid time/, 'השעה לא קיימת'],
   [/note too long/, 'ההערה ארוכה מדי'],
 ];
+
+/** (owner, copy stage 3) The banner of a change the server refused for good: the engine keeps "<error>: <detail>"; a parent reads Hebrew. */
+export function rejectedText(lastError: string): string {
+  const at = lastError.indexOf(': ');
+  const t = at < 0 ? errorText(lastError) : errorText(lastError.slice(0, at), lastError.slice(at + 2));
+  return `שינוי אחד לא נשמר: ${t}${t.endsWith('.') ? '' : '.'}`;
+}
 
 export function errorText(error: string, detail?: string): string {
   const hit = detail ? DETAILS.find(([re]) => re.test(detail)) : undefined;

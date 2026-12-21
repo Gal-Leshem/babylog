@@ -3,7 +3,7 @@ export const README_ROWS: string[][] = [
   ['BabyLog data guide / מדריך לנתונים'],
   [''],
   ['This spreadsheet is the single source of truth of a shared baby log. Do not edit it by hand unless you know what you are doing.'],
-  ['הגיליון הזה הוא מקור הנתונים היחיד ליומן תינוק משותף. אל תערכו אותו ידנית אלא אם אתם יודעים מה אתם עושים.'],
+  ['הגיליון הזה הוא מקור הנתונים היחיד ליומן תינוק משותף. לא כדאי לערוך אותו ידנית, אלא אם יודעים בדיוק מה עושים.'],
   [''],
   ['Sheet "Events": one row per event / שורה לכל אירוע'],
   ['id', 'Unique id created on the phone. Prevents duplicates when a request is retried.'],

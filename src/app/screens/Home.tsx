@@ -333,7 +333,7 @@ export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onOpenTummy,
               </span>
             </div>
             <div class="tv">{sleepValue}</div>
-            <div class="ts" data-testid="tile-sleep-sub">שכחתם התעוררות?</div>
+            <div class="ts" data-testid="tile-sleep-sub">לסמן התעוררות?</div>
           </button>
         ) : (
           <div class="tile" data-testid="tile-sleep">

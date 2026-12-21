@@ -18,6 +18,7 @@ import { TummyWindow } from './screens/TummyWindow';
 import { PumpMlWindow, PumpWindow } from './screens/PumpWindow';
 import { Summary } from './screens/Summary';
 import { isNight } from './theme';
+import { rejectedText } from './labels';
 import { type Nav, followTheme, takeNav } from './statusbar';
 import { BOTTLE_TOAST_MS, DOUBLE_DONE_MS, EARLIER_MIN, TOAST_ML } from './actions';
 import { type Toast, TOAST_DONE_MS, count, engine, usage, hideToast, holdToast, isToastGone, releaseToast, updateToast, useEngine, useNow, usePrefs, useToast } from './state';
@@ -56,7 +57,7 @@ function Disconnected() {
     <main class="install" data-testid="disconnected">
       <h1>המכשיר נותק</h1>
       <p>
-        המכשיר נותק מהיומן של <bdi>{babyCalled(st.settings.babyName, st.settings.babySex)}</bdi>. כדי להתחבר שוב, צריך לבקש מההורים קוד חדש.
+        המכשיר הזה נותק מהיומן של <bdi>{babyCalled(st.settings.babyName, st.settings.babySex)}</bdi>. כדי להתחבר שוב, צריך לבקש מההורים קוד חדש.
       </p>
       <button type="button" class="primary" data-testid="disconnected-new-code" onClick={() => engine.reset()}>
         הזנת קוד חדש
@@ -70,7 +71,7 @@ function Banner() {
   if (st.status === 'auth') {
     return (
       <div class="banner err" role="alert" data-testid="banner-auth">
-        הטלפון הזה כבר לא מחובר ליומן. ב״הגדרות״ אפשר להתנתק ולהתחבר מחדש עם קוד חדש.
+        המכשיר הזה כבר לא מחובר ליומן. ב״הגדרות״ אפשר להתנתק ולהתחבר מחדש עם קוד חדש.
       </div>
     );
   }
@@ -84,7 +85,7 @@ function Banner() {
   if (st.lastError) {
     return (
       <div class="banner err" role="alert" data-testid="banner-rejected">
-        פעולה אחת נדחתה בשרת ולא נשמרה ({st.lastError}).
+        {rejectedText(st.lastError)}
         <button type="button" onClick={() => engine.clearError()}>
           הבנתי
         </button>

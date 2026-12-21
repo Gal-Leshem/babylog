@@ -93,7 +93,7 @@ test('(review) the answer to opening the link was lost: "ניסיון חוזר" 
   await expect(s.getByTestId('sitter-welcome')).toBeVisible();
   // another phone still cannot
   const other = await openLink(browser, link);
-  await expect(other.getByTestId('sitter-join-error')).toContainText('הקישור כבר נפתח בטלפון אחר');
+  await expect(other.getByTestId('sitter-join-error')).toContainText('הקישור כבר נפתח במכשיר אחר');
   await ctx.close();
   await other.context().close();
 });
@@ -104,7 +104,7 @@ test('the link works on one phone only; a second phone is told so', async ({ pag
   const first = await openLink(browser, link);
   await expect(first.getByTestId('sitter-welcome')).toBeVisible();
   const second = await openLink(browser, link);
-  await expect(second.getByTestId('sitter-join-error')).toHaveText('הקישור כבר נפתח בטלפון אחר. כדי לקבל גישה, צריך לבקש מההורים קישור חדש.');
+  await expect(second.getByTestId('sitter-join-error')).toHaveText('הקישור כבר נפתח במכשיר אחר. כדי לקבל גישה, צריך לבקש מההורים קישור חדש.');
   await expect(second.getByTestId('home')).toHaveCount(0);
   await first.context().close();
   await second.context().close();

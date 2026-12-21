@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { KINDS, KIND_ICON, KIND_LABEL, errorText, eventLabel, kindOf, mlWithUnmeasured, toneOf, toggleFilter, inFilter } from '../src/app/labels';
+import { KINDS, KIND_ICON, KIND_LABEL, errorText, rejectedText, eventLabel, kindOf, mlWithUnmeasured, toneOf, toggleFilter, inFilter } from '../src/app/labels';
 import { EVENT_TYPES, type BabyEvent, type EventType } from '../src/shared/types';
 
 const ev = (type: string, detail = ''): BabyEvent =>
@@ -72,7 +72,15 @@ describe('errorText (copy review, stage 2)', () => {
     expect(toast.match(/לא נשמר/g)).toHaveLength(1);
   });
   it('a known refusal and a known detail keep their own text', () => {
-    expect(errorText('not_found')).toBe('הרישום לא נמצא, אולי נמחק בטלפון השני');
+    expect(errorText('not_found')).toBe('הרישום לא נמצא, אולי נמחק במכשיר השני');
     expect(errorText('invalid_event', 'note too long')).toBe('ההערה ארוכה מדי');
+  });
+});
+
+describe('rejectedText (the banner of a refused change)', () => {
+  it('says the reason in Hebrew, never the server\'s code', () => {
+    expect(rejectedText('invalid_event: start is in the future')).toBe('שינוי אחד לא נשמר: השעה בעתיד.');
+    expect(rejectedText('invalid_event')).toBe('שינוי אחד לא נשמר: משהו ברישום לא תקין. אפשר לפתוח אותו ולבדוק.');
+    expect(rejectedText('weird_thing: x')).not.toMatch(/[a-z_]{3,}/);
   });
 });

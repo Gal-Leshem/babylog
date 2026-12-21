@@ -59,7 +59,7 @@ test('navigates between days', async ({ page, request }) => {
   await expect(page.getByTestId('history-row')).toHaveCount(1);
   await expect(page.getByTestId('history-row')).toContainText('קקי');
   await page.getByTestId('day-prev').click();
-  await expect(page.getByText('אין אירועים ביום הזה')).toBeVisible();
+  await expect(page.getByText('אין רישומים ביום הזה')).toBeVisible();
   await page.getByTestId('day-today').click();
   await expect(page.getByTestId('history-row')).toHaveCount(3);
 });

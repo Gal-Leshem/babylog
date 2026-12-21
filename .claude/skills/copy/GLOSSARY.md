@@ -12,7 +12,7 @@ Built 21 Dec 2026 from the words the app used then; the owner's own words win.
 | מטפל קבוע | מטפל/ת | full access like a parent; the label rephrases without a slash (sweep) |
 | בייביסיטר | שמרטף, בייבי סיטר | access for 48 hours |
 | התינוק / התינוקת | התינוק/ת | from `src/app/words.ts` (`baby`), never written in a screen |
-| טלפון | מכשיר | "מכשיר" only where any device is meant (the connected-devices list) |
+| מכשיר | טלפון | (owner, 21 Dec) the app may run on any device; "האייפון" only for an iPhone setting. Rule `term` fails on "טלפון" |
 | יומן | | "היומן המשותף" (check usage against "האפליקציה" in the sweep) |
 | גיליון | | the Google Sheet |
 
@@ -37,11 +37,12 @@ Built 21 Dec 2026 from the words the app used then; the owner's own words win.
 | שמירה, ביטול, סגירה, מחיקה, עריכה, הוספה | שמור, בטל, סגור (imperative) | buttons are verbal nouns |
 | אפשר ל..., כדי ל... | יש ל... (prefer), נא, אנא | owner wording stays |
 | אפשר לנסות שוב, ואם השגיאה חוזרת, ... | נסו שוב, ואם זה חוזר | (owner, stage 2, 21 Dec) no plural imperative left in errors |
-| קוד | מפתח | what a parent pastes or gets; a phone cut off: "הטלפון הזה כבר לא מחובר ליומן" |
+| קוד | מפתח | what a parent pastes or gets; cut off: "המכשיר הזה כבר לא מחובר ליומן" |
 
 ## Writing marks
 - (owner, 21 Dec) Geresh ׳ and gershayim ״: דק׳, מ״ל, תמ״ל, ג׳. Quotation marks are ״ too: ב״בחירת שאלות״, תחת ״האכלה״.
 - Hyphen `-` (ב-7, ל-48 שעות, יום-יום, ב-Drive); a pause ` — ` with spaces; an ellipsis `…`; a list separator ` · `.
 - Units: "45 דק׳", "2:50 שעות", "120 מ״ל"; a time of day "בסביבות השעה HH:MM".
 - Ranges in words: "בין 2 ל-4", never "2-4".
+- (owner, 21 Dec) "הכל" stays as written (not the Academy's "הכול"); the install screen's "הכול" is left as it is.
 - Latin inside Hebrew isolated (`\u2068...\u2069` in strings, `<bdi>` in markup).

@@ -104,7 +104,9 @@ describe('copy-lib: rules', () => {
     expect(rules('הוספה לוידג׳ט')).toContain('term');
     expect(rules('הוספה לווידג׳ט')).toEqual([]);
     expect(rules('קוד לשמרטף')).toContain('term');
-    expect(rules('המכשיר נותק')).toContain('term-doubt');
+    expect(rules('הטלפון נותק')).toContain('term');
+    expect(rules('נשמר רק בטלפון הזה')).toContain('term');
+    expect(rules('המכשיר נותק')).toEqual([]);
   });
 
   it('warns on "יש ל" + infinitive, plural imperative and "we", not on possession', () => {
