@@ -2035,3 +2035,13 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
 - CI stopped the first push: the consent test (a phone connected before the page existed) failed in the slow run, 8 of 24 locally.
   Two sends of the same agreement were in flight, and the later answer wrote back what the test had removed; the test now
   removes it as the next page starts (40 of 40). Test only; consent stays off.
+
+## 22 December 2026: "עומס על השרתים" shows the last counted day (owner)
+- The owner, just after midnight, saw "no data yet" for a family that uses the app daily. Most likely no fault: a phone sends a day's counts
+  only when the app is left on a later day, so right after midnight "yesterday" is empty or partial. (Read from the code and the
+  hour; the family's own counts were not seen.)
+- **(owner)** The block now asks for the last 7 whole days and shows, per server, the last one with counts, which day it is and how many
+  devices sent it (`lastCounted` in `src/shared/quota.ts`); a line explains when an older day is shown. The copied text says the
+  same. Today is never shown (still counting). No server change: `usageTotals` already took up to 14 days.
+- Tests: `tests/quota.test.ts` and `e2e/families.spec.ts` (both failed with the fallback removed). Copy: 7 texts reviewed. Privacy page: no
+  change (the same numbers, the same reader).

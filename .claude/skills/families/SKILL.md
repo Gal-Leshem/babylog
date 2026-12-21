@@ -61,7 +61,7 @@ Shared: in `src/server/core.ts` / `src/server/gas.ts` this skill means `familySe
   (every phone's counts and question states per day, F15 option B) with parents as "הורה 1" / "הורה 2" and phones as numbers;
   never names, phone ids or texts. The owner copies all servers' 14 days at once ("העתקת נתוני שימוש", since 6 Dec in
   Settings > מתקדם > סנכרון, shown only when the server sent its sheet link, i.e. the owner's; mock: `__control?sheet=1`), and the
-  "עומס על השרתים" block as shown (its own "העתקה", 27 Nov).
+  "עומס על השרתים" block as shown (since 22 Dec the last counted day of each server; its own "העתקה", 27 Nov).
   The usage copy (a `ClipboardItem` filled by a promise) worked on the owner's iPhone on the first try (27 Nov).
 - Consent (owner, 17 and 20 Dec): built on `dev`, every ship waits for the owner's explicit yes. Every parent and caregiver
   agrees on its own phone (install, joining, one-time window); a babysitter gets a notice; the usage box is checked by default
@@ -117,6 +117,9 @@ Removing: drop the id from `families.json` (no more deploys), the owner deletes 
   Ask for a screen recording first; it showed the difference at once.
 - `decodeAdminCode` / `decodeSetupCode` refuse keys shorter than 8 characters: test keys must be at least that long.
 - `usageTotals` shows numbers only from the day after the phones run the counting version (they send whole past days).
+- (22 Dec) Just after midnight a family in daily use showed "no data": a phone sends a day only when the app is left on a later
+  day -> the load block shows each server's last counted day, with its date and how many devices sent it (`lastCounted`); a
+  "yesterday" with fewer devices than usual is partial, not low use.
 - "14 days" of `usageDays` first ended today and so held 13 days of data (phones send only whole past days) -> a usage range
   read from the "שימוש" tab ends yesterday.
 - The labels the owner gives families on the phone may be real names, and they head the copied texts ("== label ==") -> never

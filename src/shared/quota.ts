@@ -18,6 +18,21 @@ export const HEAVY_FACTOR = 3;
  */
 export const propsEstimate = (t: Pick<UsageTotal, 'requests' | 'ops' | 'phones'>): number => t.requests + 2 * t.ops;
 
+/** How many days are asked for: today (still counting, never shown) and the 7 whole days before it. */
+export const LOAD_DAYS = 8;
+
+/**
+ * (owner, 22 Dec 2026) The last whole day a server has counts for, from `usageTotals` (oldest first, today last). A phone sends
+ * a day only when the app is left on a later day, so just after midnight "yesterday" is still empty on a server in daily use.
+ */
+export function lastCounted(totals: readonly UsageTotal[]): { day: UsageTotal; yesterday: boolean } | null {
+  for (let i = totals.length - 2; i >= 0; i--) {
+    const day = totals[i]!;
+    if (day.requests > 0 || day.phones > 0) return { day, yesterday: i === totals.length - 2 };
+  }
+  return null;
+}
+
 export interface Load {
   label: string;
   /** Estimated property calls for the day, or null when that server did not answer. */

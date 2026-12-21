@@ -133,12 +133,39 @@ test("the owner sees yesterday's load of his server and each family's, and a war
     await page.getByTestId('srv-load-copy').click();
     await expect(page.getByTestId('srv-load-msg')).toHaveText('הועתק');
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-      ['עומס על השרתים (אתמול)', 'שלנו: כ-960 פעולות (900 בקשות)', 'משפחה א: כ-30,200 פעולות (30,000 בקשות)', 'סך הכל: כ-31,160 מתוך 50,000 ביום (62%)'].join('\n'),
+      ['עומס על השרתים', 'שלנו: כ-960 פעולות (900 בקשות), אתמול, ממכשיר אחד', 'משפחה א: כ-30,200 פעולות (30,000 בקשות), אתמול, ממכשיר אחד', 'סך הכל: כ-31,160 מתוך 50,000 ביום (62%)'].join('\n'),
     );
     expect((await usage(a.url, a.key, { 'sync.requests': 40_000, 'sync.ops': 100 }, 'a1')).ok).toBe(true);
     await openSettings(page, 'feedback');
     await expect(page.getByTestId('srv-load-total')).toHaveClass(/err/);
     await expect(page.getByTestId('srv-load-total')).toContainText('קרוב למכסה היומית המשותפת');
+  } finally {
+    await a.server.close();
+  }
+});
+
+// Owner (22 Dec 2026): just after midnight a family in daily use showed "no data yet", because its phones had not sent yesterday.
+test('a server whose devices have not sent yesterday yet shows its last counted day, with the date and how many devices', async ({ page }) => {
+  const a = await family('a');
+  try {
+    const dayAgo = (n: number) => addDaysLocal(todayLocal(), -n);
+    const usage = (url: string, key: string, date: string, install: string, requests: number) =>
+      fetch(url, { method: 'POST', body: JSON.stringify({ key, action: 'usage', user: 'P', install, days: [{ date, counts: { 'sync.requests': requests } }] }) }).then((r) => r.json());
+    expect((await usage(a.url, a.key, dayAgo(3), 'a1', 300)).ok).toBe(true);
+    expect((await usage(a.url, a.key, dayAgo(3), 'a2', 200)).ok).toBe(true);
+    expect((await usage(`${MOCK}/`, 'test-key', dayAgo(1), 'o1', 900)).ok).toBe(true);
+    await install(page);
+    await openSettings(page, 'feedback');
+    const row = (label: string) => page.locator(`[data-testid="srv-load-row"][data-label="${label}"]`);
+    await expect(row('שלנו')).toHaveText('שלנו: כ-900 פעולות (900 בקשות), אתמול, ממכשיר אחד');
+    await expect(page.getByTestId('srv-load-older')).toHaveCount(0);
+    await page.getByTestId('fam-add-open').click();
+    await page.getByTestId('fam-label').fill('משפחה א');
+    await page.getByTestId('fam-code').fill(encodeAdminCode(a.url, a.admin));
+    await page.getByTestId('fam-add').click();
+    const [, m, d] = dayAgo(3).split('-').map(Number);
+    await expect(row('משפחה א')).toHaveText(`משפחה א: כ-500 פעולות (500 בקשות), ב-${d}.${m}, מ-2 מכשירים`);
+    await expect(page.getByTestId('srv-load-older')).toBeVisible();
   } finally {
     await a.server.close();
   }
