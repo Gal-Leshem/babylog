@@ -13,7 +13,7 @@ By how ready each item is. The owner sets the order; the proposed order is below
 | Live, waits for daily use | F29 another caregiver | Both stages live 13 Dec (`docs/F29_SPEC.md`): the owner tries a real caregiver and a babysitter link on the phones. | - |
 | In progress, waits for the owner | F28 the family owns its sheet (way A) | Tooling on `dev`; the experiment's steps need the owner's second Google account (`PROGRESS.md`). No ship while the test server is away. | M |
 | Live, waits for daily use | Sync log 7 (a second request when the first is stuck) | The owner's next sync log shows whether it helps. | - |
-| Live, waits for time or use | F12 awake time; F17 "ביקור רופא"; F22 bottle without amount; F27 onboarding; F25 icons; F16 / F8 which questions get used | F12 shows from 3 months once stable (card B, "מתי צפויה עייפות?", built 21 Dec, waits for the owner's yes); F17: a pediatrician visit (13 Dec) was not very relevant to it, the owner refines it after the טיפת חלב visit; F27 with the next family; F25's new home-screen icon after the app is added again. | - |
+| Live, waits for time or use | F12 awake time; F17 "ביקור רופא"; F22 bottle without amount; F27 onboarding; F25 icons; F16 / F8 which questions get used | F12 shows from 3 months once stable (card B, "מתי צפויה עייפות?", built and approved 21 Dec; hear in use); F17: a pediatrician visit (13 Dec) was not very relevant to it, the owner refines it after the טיפת חלב visit; F27 with the next family; F25's new home-screen icon after the app is added again. | - |
 | Built, behind a flag | F34 consent and "פרטיות ותנאים" | Built 20 Dec; ships OFF behind `CONSENT_ON` (`src/app/flags.ts`, owner 21 Dec) so other work can ship; the owner turns it on in its thread after the last changes. | S |
 | Live, waits for time | F21b keeping sources current | Built 13 Dec; the first monthly run on the 3rd; a failed run is a task. | - |
 | Needs research or a decision | F11 Siri | Signed, the test on the phones on hold; F29 wants Siri for caregivers later. | - |
@@ -177,8 +177,8 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   links the sources; off by default and shown by itself only after 3 months AND once enough stable data was logged since
   then. Built as card A only (`awake` in "תובנות"): the stability gate in the card stands in for the temporary data check
   (nothing shows until the numbers are stable); card B (an estimate) not built.
-  **Owner, 21 Dec 2026:** card B to be built now, without waiting for card A. Built on its own branch (`tired`, "מתי צפויה
-  עייפות?"; `docs/CHANGELOG.md`), waits for the owner's yes to the screens and to ship.
+  **Owner, 21 Dec 2026:** card B to be built now, without waiting for card A. Built (`tired`, "מתי צפויה
+  עייפות?"; `docs/CHANGELOG.md`); the owner approved the screens and the ship the same day.
 - F14 Other families **(live: one server per family, the first family since late November; the `families` skill and `families.json`. The text below is the original plan)**: full plan in
   `docs/MULTI_FAMILY_PLAN.md` (inventory of single-family assumptions, three directions, recommended direction B: one shared
   server with a sheet per family, data in the family's Drive or with the owner; stages; decisions for the owner). Waiting for the

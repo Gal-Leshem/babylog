@@ -113,6 +113,10 @@ Read the section of the area you are about to touch (the general traps stay in `
   ("…") rather than spill outside its box.
 
 ## Tests and mockups (moved from the skill, 9 Dec)
+- (21 Dec) Tests that seeded "half an hour ago" by the real clock failed between 00:00 and 00:30 (yesterday is not in History's
+  today), and one mixed the real hour with a pinned noon -> with `pinPageDay`, seed by the pinned day's own hours.
+- (21 Dec) A test that removed a stored key had it written back by an answer still in flight -> remove it in a one-time
+  `addInitScript` as the next page starts, not in the page that still has requests open.
 - The fake Google runtime had no 26-column limit, the real sheet has -> model real limits in `tests/gas-fake.ts` before trusting it.
 - Mock server `delay` of 10 s or more makes regular checks time out -> slow only the taps with `opsDelay`.
 - Mockups: a temporary `e2e/zz-*.spec.ts` that screenshots the real app to the scratchpad, moved out before any commit; the

@@ -64,7 +64,7 @@ experts' design standards (`visual-qa` skill, `standards.md`).
 3d. **Copy skill** (owner, 21 Dec): built on `dev` (skill `copy`, `scripts/copy-check.ts`, ledger `docs/copy/ledger.json`).
    Stage 1 (texts waiting on `dev`) done 21 Dec with the owner's answers; it ships with consent. The punctuation rule is in
    (owner's 4 answers, 21 Dec). Stage 2 (errors and toasts, 36 cards) and stage 3 (the screens, 23 cards) done 21 Dec. The sweep is finished (21 Dec): every text reviewed or the owner's; new texts go through the skill.
-   None of it is live: it ships with the next ship of `dev`, which waits for the owner (F31, F33, consent/F34).
+   All of it ships with F12 card B (21 Dec, owner's yes).
 3b. **Next feature**: the owner picks from `docs/BACKLOG.md` "Summary". F21b is built (13 Dec): its monthly check runs on the
    3rd (`scripts/read-ci.sh sources`); a failed run is a task: update the quote and CHECKED with the owner's yes, or drop it.
 
@@ -74,7 +74,7 @@ experts' design standards (`visual-qa` skill, `standards.md`).
    preconnect experiment and the cut-by-reload wording (13 Dec; `REFACTOR_PLAN.md` section 8). Script cache stage 1: not
    now (look again when a family is added or a day goes above about 20% of the quota).
 6. **F12 awake time** shows by itself from 3 months once stable: hear whether it reads right. **Card B, "מתי
-   צפויה עייפות?"** (owner, 21 Dec: build now): built on branch `claude/project-thread-rdp9gp`, not on `dev`; waits for the owner's yes to the screens, then `dev` and ship. **F17 "ביקור רופא"**: a pediatrician visit (13 Dec) was not very relevant to it; the owner
+   צפויה עייפות?"** (owner, 21 Dec: build now): approved and shipped 21 Dec with the copy sweep's stage 3; it appears with card A. Hear whether the range fits the days. **F17 "ביקור רופא"**: a pediatrician visit (13 Dec) was not very relevant to it; the owner
    refines the tab after the טיפת חלב visit. **F22** bottle without amount: hear in use.
    **F27 onboarding**: seen with the next family. **F25**: the new home-screen icon after the app is added again.
 7. **Feedback list** (Settings > מתקדם > "🐞 משוב"): the owner pastes it when they want; never ask for it.
