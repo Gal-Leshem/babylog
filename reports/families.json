@@ -1,10 +1,10 @@
 {
   "job": "families",
   "status": "success",
-  "sha": "33896a3",
+  "sha": "870244a",
   "ref": "main",
-  "at": "2026-12-18T13:40:25.777Z",
-  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/50306313504",
+  "at": "2026-12-21T17:27:08.576Z",
+  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/50856894386",
   "logs": {
     "deploy-families": [
       "+ npx tsx scripts/deploy-families.ts",
@@ -12,16 +12,19 @@
       "using existing family-r6swjd5e script",
       "::add-mask::[deployment]",
       "::add-mask::[deployment]",
-      "server bundle ready (family, 110 KB)",
-      "server unchanged since 86077a7: no new version (version 31 stays)",
+      "server bundle ready (family, 117 KB)",
+      "Pushed 2 files at 5:27:02 PM.",
+      "└─ apps-script/dist/appsscript.json",
+      "└─ apps-script/dist/Code.js",
+      "redeployed existing web app deployment (version 32)",
       "::add-mask::[deployment]",
       "deployment version=HEAD entryPoints=[WEB_APP(access=ANYONE_ANONYMOUS, executeAs=USER_DEPLOYING)]",
-      "deployment version=31 entryPoints=[WEB_APP(access=ANYONE_ANONYMOUS, executeAs=USER_DEPLOYING)]",
+      "deployment version=32 entryPoints=[WEB_APP(access=ANYONE_ANONYMOUS, executeAs=USER_DEPLOYING)]",
       "sheet access: owned by the deploying account=yes, it can edit=yes, access: owner 1, pending owner=0",
-      "family-r6swjd5e server deployed (unchanged since 86077a7)",
-      "FAMILY r6swjd5e: unchanged, answers from build 86077a7",
+      "family-r6swjd5e server deployed",
+      "FAMILY r6swjd5e: deployed, answers from this build",
       "all 1 family servers deployed",
-      "took 8s"
+      "took 13s"
     ],
     "install": [
       "+ npm ci",
@@ -29,7 +32,7 @@
       "npm warn deprecated glob@11.1.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting [email]",
       "npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting [email]",
       "",
-      "added 657 packages, and audited 658 packages in 8s",
+      "added 657 packages, and audited 658 packages in 4s",
       "",
       "210 packages are looking for funding",
       "  run `npm fund` for details",
@@ -43,7 +46,7 @@
       "  npm audit fix --force",
       "",
       "Run `npm audit` for details.",
-      "took 8s"
+      "took 5s"
     ]
   }
 }
