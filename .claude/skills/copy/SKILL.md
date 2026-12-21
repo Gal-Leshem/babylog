@@ -20,7 +20,8 @@ Shared with features (who owns what a parent sees; this skill only reviews its w
 cut at 560 high). The features skill's "Owner decisions in force" win over any finding.
 
 ## Owner decisions in force (newest first)
-- (21 Dec) Findings go to the owner one per question (a decision card each: the change, or keep), not as one long list.
+- (21 Dec) Findings go to the owner one per question, a decision card each: the question names WHERE the text appears
+  (screen, element), the option "נוסח חדש" carries the proposed text whole, "להשאיר את הקיים" the current text whole.
 - (21 Dec) Address: impersonal and gender-free, as the research recommends. Prefer "אפשר ל..." or "כדי ל..., ..." over "יש
   ל..." (correct but formal). The owner's own wording stays as it is (ledger state `owner`).
 - (21 Dec) A change to the text of an EXISTING screen is made only with the owner's yes, shown one finding a card (before / after /
