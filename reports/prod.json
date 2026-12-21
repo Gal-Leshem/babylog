@@ -1,10 +1,10 @@
 {
   "job": "prod",
   "status": "success",
-  "sha": "870244a",
+  "sha": "292abb1",
   "ref": "main",
-  "at": "2026-12-21T17:26:18.064Z",
-  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/50856894386",
+  "at": "2026-12-21T22:50:06.723Z",
+  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/50917737067",
   "logs": {
     "deploy-prod": [
       "+ npx tsx scripts/deploy-server.ts prod",
@@ -13,16 +13,16 @@
       "::add-mask::[deployment]",
       "::add-mask::[deployment]",
       "server bundle ready (production, 117 KB)",
-      "Pushed 2 files at 5:26:13 PM.",
+      "Pushed 2 files at 10:50:02 PM.",
       "└─ apps-script/dist/appsscript.json",
       "└─ apps-script/dist/Code.js",
-      "redeployed existing web app deployment (version 116)",
+      "redeployed existing web app deployment (version 117)",
       "::add-mask::[deployment]",
       "deployment version=HEAD entryPoints=[WEB_APP(access=ANYONE_ANONYMOUS, executeAs=USER_DEPLOYING)]",
-      "deployment version=115 entryPoints=[WEB_APP(access=ANYONE_ANONYMOUS, executeAs=USER_DEPLOYING)]",
+      "deployment version=117 entryPoints=[WEB_APP(access=ANYONE_ANONYMOUS, executeAs=USER_DEPLOYING)]",
       "sheet access: owned by the deploying account=yes, it can edit=yes, access: reader 1, owner 1, pending owner=0",
       "prod server deployed",
-      "took 12s"
+      "took 8s"
     ],
     "install": [
       "+ npm ci",
@@ -35,7 +35,7 @@
       "210 packages are looking for funding",
       "  run `npm fund` for details",
       "",
-      "17 vulnerabilities (14 moderate, 2 high, 1 critical)",
+      "18 vulnerabilities (14 moderate, 3 high, 1 critical)",
       "",
       "To address issues that do not require attention, run:",
       "  npm audit fix",
@@ -44,7 +44,7 @@
       "  npm audit fix --force",
       "",
       "Run `npm audit` for details.",
-      "took 8s"
+      "took 7s"
     ]
   }
 }
