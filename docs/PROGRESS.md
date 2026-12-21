@@ -55,8 +55,10 @@ experts' design standards (`visual-qa` skill, `standards.md`).
    to ship (screenshots in the project's `consent/` folder), then `ship.sh`, then `close-task`.
 3. **F30 pumping with a side**: live 15 Dec (`34e2483`), off until a parent turns it on. A babysitter sees no pumps (owner, 15 Dec). "+ מ״ל" on every pump without an amount and the label no longer cut (17 Dec). F32 (18 Dec): minutes per pump, the pill "+ פרטים", one-line rows, the edit form by category. Fix 18 Dec: the pump fields 16px (iOS zoom stayed after adding a pump). Open: how the pill is used in practice. **F31** the medicines window closing by itself: built 20 Dec on `dev`, NOT shipped (shipping now would also ship the consent feature, which waits for the owner's yes): the owner's yes to ship, then `ship.sh`.
 3c. **F33 insights in the widget**: built 21 Dec on `dev` (`374f9a5`), NOT shipped (a ship also ships consent and F31): the
-   "בווידג׳ט" mark (up to 2, shared by both parents), the `widget` action (API 0.9.0) and the sheet's "Widget" tab. The
-   widget artifact already reads the tab (empty until a phone with the new app writes it). Next: the owner's yes to ship.
+   "בווידג׳ט" mark (up to 2 for EACH parent, `widgetQs1` / `widgetQs2`), the `widget` action (API 0.9.0) and the sheet's
+   "Widget" tab (rows 2-3 parent 1, 4-5 parent 2). The widget artifact reads `Widget!A2:G5` and keeps its `PARENT`'s rows;
+   its tiles are Home's (fixed size). Next: the owner's yes to ship; which parent the owner is (the widget's `PARENT`); the
+   other parent's own widget (paid Claude plan, view access to the sheet, the files in the project's `F33/partner/`).
 3d. **Copy skill** (owner, 21 Dec): built on `dev` (skill `copy`, `scripts/copy-check.ts`, ledger `docs/copy/ledger.json`).
    Next: sweep stage 1, the texts waiting on `dev` (F33, F31, consent with its summary cards) as a before / after / why table
    for the owner; then stage 2 (errors and toasts) and stage 3 (screen by screen), each with the owner's yes.

@@ -11,7 +11,7 @@ import { addDays, dayStart, formatLocal, isDateString, parseLocal } from '../sha
 import { BOTTLE_MAX_ML, BOTTLE_MIN_ML, type Feeding, parseBottle } from '../shared/bottle';
 import { TUMMY_GOAL_MAX, parseActivity } from '../shared/activity';
 import { parsePump } from '../shared/pump';
-import { WIDGET_CATS, WIDGET_MAX, WIDGET_TEXT_MAX, WIDGET_UNTIL_MAX_MS, type WidgetCat, type WidgetLine, isQuestionId } from '../shared/widget';
+import { WIDGET_CATS, WIDGET_KEYS, WIDGET_MAX, WIDGET_TEXT_MAX, WIDGET_UNTIL_MAX_MS, type WidgetCat, type WidgetLine, isQuestionId, parentIndex } from '../shared/widget';
 import {
   type BabyEvent,
   DEFAULT_SETTINGS,
@@ -76,8 +76,8 @@ export interface Store {
   consentIds(): string[];
   /** (consent) Appends one agreement to the "הסכמות" tab (call under the lock). */
   consentAdd(c: ConsentRecord): void;
-  /** (F33) Replaces the "Widget" tab's lines (at most `WIDGET_MAX`; fewer leave the rest empty), `at` stamped by the server. */
-  widgetSave(lines: readonly WidgetLine[], at: string): void;
+  /** (F33) Replaces one parent's lines in the "Widget" tab (at most `WIDGET_MAX`; fewer leave the rest empty), `at` stamped by the server. */
+  widgetSave(parent: number, lines: readonly WidgetLine[], at: string): void;
 }
 
 export interface Deps {
@@ -339,11 +339,12 @@ function parseSettings(raw: unknown): Partial<Omit<Settings, 'medicines'>> & { m
     const p = v as string[];
     out.parents = [p[0]!.trim(), p[1]!.trim()];
   }
-  // (F33) the insights in the owner's widget: up to 2 known question ids, no repeats
-  if (raw.widgetQs !== undefined) {
-    const v = raw.widgetQs;
-    if (!Array.isArray(v) || v.length > WIDGET_MAX || !v.every(isQuestionId) || new Set(v).size !== v.length) fail('bad_request', `widgetQs must be up to ${WIDGET_MAX} question ids`);
-    out.widgetQs = [...(v as string[])];
+  // (F33) each parent's insights for their widget: up to 2 known question ids, no repeats
+  for (const k of WIDGET_KEYS) {
+    const v = raw[k];
+    if (v === undefined) continue;
+    if (!Array.isArray(v) || v.length > WIDGET_MAX || !v.every(isQuestionId) || new Set(v).size !== v.length) fail('bad_request', `${k} must be up to ${WIDGET_MAX} question ids`);
+    out[k] = [...(v as string[])];
   }
   return out;
 }
@@ -925,8 +926,11 @@ function sleepMinutes(e: BabyEvent): number | null {
  * (owner) One feedback item: checked, cut to size, stored with the next number. A send that was retried (the same `id`) gets
  * the stored item back and writes nothing. Feedback is not log data: the data revision does not move.
  */
-/** (F33) What the server takes for the widget's tab: at most 2 lines of known questions, short plain text, a near "until". */
+/** (F33) What the server takes for the widget's tab: a parent's name, at most 2 lines of known questions, short plain text, a near "until". */
 function saveWidget(o: Obj, store: Store, now: number): ApiResponse {
+  // each parent writes only their own rows; the place comes from the names now, so a rename keeps the same rows
+  const parent = parentIndex(settingsOf(store).parents, typeof o.user === 'string' ? o.user : undefined);
+  if (parent < 0) return fail('bad_request', 'user must be a parent');
   const items = o.items;
   if (!Array.isArray(items) || items.length > WIDGET_MAX) return fail('bad_request', `items must be up to ${WIDGET_MAX} lines`);
   const text = (v: unknown) => typeof v === 'string' && v.trim() !== '' && v.length <= WIDGET_TEXT_MAX && !/[\u0000-\u001f\u007f]/.test(v);
@@ -939,7 +943,7 @@ function saveWidget(o: Obj, store: Store, now: number): ApiResponse {
     if (until !== undefined && (typeof until !== 'number' || !Number.isInteger(until) || until < now - DAY || until > now + WIDGET_UNTIL_MAX_MS)) return fail('bad_request', 'until must be a time within a day');
     out.push({ id: x.id, cat: x.cat as WidgetCat, q: (x.q as string).trim(), v: (x.v as string).trim(), ...(until !== undefined ? { until: until as number } : {}) });
   }
-  store.widgetSave(out, stamp(now));
+  store.widgetSave(parent, out, stamp(now));
   return { ok: true };
 }
 

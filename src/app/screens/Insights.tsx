@@ -20,7 +20,7 @@ import type { UsageName } from '../../shared/usage';
 import { type BabyWords, insightWords } from '../words';
 import { NURSING_ESTIMATE } from '../visitRows';
 import { Emo } from '../Emo';
-import { WIDGET_MAX, widgetIds } from '../../shared/widget';
+import { WIDGET_KEYS, WIDGET_MAX, parentIndex, widgetIds } from '../../shared/widget';
 
 const shortDate = (d: string) => `${Number(d.slice(8, 10))}.${Number(d.slice(5, 7))}`;
 /** minutes after midnight (may pass 24:00) -> 'HH:MM' */
@@ -632,12 +632,14 @@ export function Insights() {
   if (mode === 'suggest') return <Feedback onBack={() => setMode('cards')} start={{ kind: 'idea', text: 'שאלה מוצעת: ' }} backLabel="חזרה לתובנות" />;
 
   const states = questions.map((q) => ({ q, ...questionState(q, a, choices[q.id]) }));
-  // (F33, owner 21 Dec) up to 2 insights in the owner's iPhone widget: only a parent of the owner's own server (the sheet link)
-  const widgetOk = !!sheetUrl && !engine.getConfig()?.role;
-  const marks = widgetIds(settings.widgetQs);
+  // (F33, owner 21 Dec) up to 2 insights in this parent's own iPhone widget: only a parent of the owner's own server (the sheet link)
+  const me = parentIndex(settings.parents, engine.getConfig()?.me);
+  const widgetOk = !!sheetUrl && !engine.getConfig()?.role && me >= 0;
+  const key = WIDGET_KEYS[me < 0 ? 0 : me]!;
+  const marks = widgetIds(settings[key]);
   const toggleWidget = (id: QuestionId) => {
     if (marks.includes(id)) {
-      engine.dispatch({ action: 'settings', set: { widgetQs: marks.filter((x) => x !== id) } });
+      engine.dispatch({ action: 'settings', set: { [key]: marks.filter((x) => x !== id) } });
       return;
     }
     if (marks.length >= WIDGET_MAX) {
@@ -646,7 +648,7 @@ export function Insights() {
       return;
     }
     count('questions.widget');
-    engine.dispatch({ action: 'settings', set: { widgetQs: [...marks, id] } });
+    engine.dispatch({ action: 'settings', set: { [key]: [...marks, id] } });
   };
 
   if (mode === 'pick') {
@@ -661,7 +663,7 @@ export function Insights() {
         <p class="muted">הבחירה נשמרת בטלפון הזה בלבד: להורה השני יש בחירה משלו. שאלה שעוד אין לה מספיק נתונים תופיע לבד כשיהיו.</p>
         {widgetOk && (
           <p class="muted" data-testid="pick-widget-note">
-            ״בווידג׳ט״: עד {WIDGET_MAX} תובנות שיופיעו בווידג׳ט הגדול. הסימון משותף לשני ההורים.
+            ״בווידג׳ט״: עד {WIDGET_MAX} תובנות שיופיעו בווידג׳ט הגדול שלך. להורה השני יש סימון משלו.
           </p>
         )}
         {CATEGORIES.map((c) => (

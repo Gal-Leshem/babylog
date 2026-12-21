@@ -34,7 +34,7 @@ export const README_ROWS: string[][] = [
   ['course / course_count / course_until / course_start', 'none; a course of course_count doses or days, counted from course_start (the day of its first dose); or until course_until (inclusive).'],
   ['status', 'active, or archived (finished; its doses stay in Events).'],
   [''],
-  ['Sheet "Widget" (owner\'s server only): up to 2 short insight lines (id, topic, question, answer, valid until, written at) that the app writes for the owner\'s iPhone widget; derived from Events, replaced at each write. Not new data: use Events for any analysis.'],
+  ['Sheet "Widget" (owner\'s server only): up to 2 short insight lines for each parent (parent 1 or 2, id, topic, question, answer, valid until, written at) that each parent\'s phone writes for that parent\'s iPhone widget; derived from Events, replaced at each write. Not new data: use Events for any analysis.'],
   [''],
   ['Sheet "שימוש": how often each parent used each screen and action of the app, per day and phone, and the state of each insight question (shown, on or off by hand, waiting for data) (counts only, for analytics). Not baby data: leave it out of any analysis of the baby.'],
 ];

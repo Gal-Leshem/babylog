@@ -15,8 +15,8 @@ import type { KV } from '../src/app/storage';
 import { formatLocal } from '../src/shared/tz';
 import { T, ev } from './helpers';
 
-// (F33, owner 21 Dec 2026) insights in the owner's iPhone widget: the marks (shared Settings), what the server takes for the
-// "Widget" tab, the short lines, and when a phone writes them.
+// (F33, owner 21 Dec 2026) insights in each parent's iPhone widget: the marks (per parent, in Settings), what the server takes
+// for the "Widget" tab, the short lines, and when a phone writes them.
 
 const KEY = 'family-key';
 let now = T('2026-12-21 12:00');
@@ -42,19 +42,28 @@ const ok = (r: ApiResponse): ApiOk => {
 };
 const line = (p: Record<string, unknown> = {}) => ({ id: 'nextFeed', cat: 'feed', q: 'ההאכלה הבאה צפויה', v: 'בסביבות 13:40', until: now + 2 * 3_600_000, ...p });
 
-describe('the marks: Settings.widgetQs', () => {
-  it('up to 2 known question ids are saved for both parents; more, unknown or repeated ones are refused', () => {
-    expect(ok(call({ action: 'settings', set: { widgetQs: ['nextFeed', 'night'] } })).settings?.widgetQs).toEqual(['nextFeed', 'night']);
-    expect(ok(call({ action: 'settings' })).settings?.widgetQs).toEqual(['nextFeed', 'night']);
-    for (const bad of [['nextFeed', 'night', 'gaps'], ['nope'], ['gaps', 'gaps'], 'gaps', [1], ['__proto__'], ['toString']])
-      expect(call({ action: 'settings', set: { widgetQs: bad } })).toMatchObject({ ok: false, error: 'bad_request' });
-    expect(ok(call({ action: 'settings', set: { widgetQs: [] } })).settings?.widgetQs).toEqual([]);
+describe('the marks: Settings.widgetQs1 / widgetQs2, one per parent', () => {
+  it('up to 2 known question ids for each parent; more, unknown or repeated ones are refused', () => {
+    expect(ok(call({ action: 'settings', set: { widgetQs1: ['nextFeed', 'night'] } })).settings?.widgetQs1).toEqual(['nextFeed', 'night']);
+    expect(ok(call({ action: 'settings' })).settings?.widgetQs1).toEqual(['nextFeed', 'night']);
+    for (const k of ['widgetQs1', 'widgetQs2'])
+      for (const bad of [['nextFeed', 'night', 'gaps'], ['nope'], ['gaps', 'gaps'], 'gaps', [1], ['__proto__'], ['toString']])
+        expect(call({ action: 'settings', set: { [k]: bad } })).toMatchObject({ ok: false, error: 'bad_request' });
+    expect(ok(call({ action: 'settings', set: { widgetQs1: [] } })).settings?.widgetQs1).toEqual([]);
+  });
+
+  it('one parent`s marks leave the other`s as they are (each phone sends only its own key)', () => {
+    ok(call({ action: 'settings', set: { widgetQs1: ['nextFeed'] } }));
+    ok(call({ action: 'settings', set: { widgetQs2: ['night', 'gaps'] } }));
+    ok(call({ action: 'settings', set: { widgetQs1: ['poop'] } }));
+    const s = ok(call({ action: 'settings' })).settings!;
+    expect([s.widgetQs1, s.widgetQs2]).toEqual([['poop'], ['night', 'gaps']]);
   });
 
   it('a caregiver cannot change them (no settings writes at all)', () => {
     const inv = ok(call({ action: 'peopleInvite', name: 'Carer' }));
     const j = ok(handle({ action: 'join', secret: inv.code }, deps));
-    expect(call({ action: 'settings', set: { widgetQs: ['gaps'] } }, j.token!)).toMatchObject({ ok: false, error: 'forbidden' });
+    expect(call({ action: 'settings', set: { widgetQs1: ['gaps'] } }, j.token!)).toMatchObject({ ok: false, error: 'forbidden' });
   });
 
   it('widgetIds keeps known ids only, once each, at most 2 (what the server reads back from a hand-edited cell)', () => {
@@ -65,15 +74,29 @@ describe('the marks: Settings.widgetQs', () => {
 });
 
 describe('the widget action: what the server takes from a phone', () => {
-  it('a parent writes up to 2 lines; the server stamps the time; no revision move', () => {
+  it('a parent writes up to 2 lines into their own rows; the server stamps the time; no revision move', () => {
     const rev = store.revision();
-    ok(call({ action: 'widget', items: [line(), line({ id: 'night', cat: 'sleep', q: 'הרצף הארוך בלילה', v: 'בדרך כלל 3:05, מ-23:30', until: undefined })] }));
-    expect(store.widget?.at).toBe(formatLocal(now));
-    expect(store.widget?.lines.map((l) => l.id)).toEqual(['nextFeed', 'night']);
-    expect(store.widget?.lines[1]).not.toHaveProperty('until');
+    ok(call({ action: 'widget', user: 'Parent One', items: [line(), line({ id: 'night', cat: 'sleep', q: 'הרצף הארוך בלילה', v: 'בדרך כלל 3:05, מ-23:30', until: undefined })] }));
+    expect(store.widget[0]?.at).toBe(formatLocal(now));
+    expect(store.widget[0]?.lines.map((l) => l.id)).toEqual(['nextFeed', 'night']);
+    expect(store.widget[0]?.lines[1]).not.toHaveProperty('until');
     expect(store.revision()).toBe(rev);
-    ok(call({ action: 'widget', items: [] }));
-    expect(store.widget?.lines).toEqual([]);
+    ok(call({ action: 'widget', user: 'Parent Two', items: [line({ id: 'gaps', q: 'רווח רגיל בין האכלות', v: '2:30 שעות' })] }));
+    expect(store.widget[1]?.lines.map((l) => l.id)).toEqual(['gaps']);
+    expect(store.widget[0]?.lines.map((l) => l.id)).toEqual(['nextFeed', 'night']); // the other parent's rows stay
+    ok(call({ action: 'widget', user: 'Parent One', items: [] }));
+    expect(store.widget[0]?.lines).toEqual([]);
+    expect(store.widget[1]?.lines).toHaveLength(1);
+  });
+
+  it('the rows follow the parent`s name now: not a parent`s name, or none, is refused; a rename keeps the place', () => {
+    for (const user of [undefined, '', 'Someone', 12, 'parent one'])
+      expect(call({ action: 'widget', user, items: [line()] })).toMatchObject({ ok: false, error: 'bad_request' });
+    expect(store.widget).toEqual([null, null]);
+    ok(call({ action: 'settings', set: { parents: ['Parent One', 'New Name'] } }));
+    ok(call({ action: 'widget', user: 'New Name', items: [line()] }));
+    expect(store.widget[1]?.lines).toHaveLength(1);
+    expect(call({ action: 'widget', user: 'Parent Two', items: [line()] })).toMatchObject({ ok: false, error: 'bad_request' });
   });
 
   it('refuses anything else: 3 lines, unknown or repeated ids, a bad topic, long or empty or control text, a far time, extra shapes', () => {
@@ -95,13 +118,13 @@ describe('the widget action: what the server takes from a phone', () => {
       'x',
       undefined,
     ];
-    for (const items of bad) expect(call({ action: 'widget', items }), JSON.stringify(items)).toMatchObject({ ok: false, error: 'bad_request' });
-    expect(store.widget).toBeNull();
+    for (const items of bad) expect(call({ action: 'widget', user: 'Parent One', items }), JSON.stringify(items)).toMatchObject({ ok: false, error: 'bad_request' });
+    expect(store.widget).toEqual([null, null]);
   });
 
   it('a formula-looking text is stored as text (the sheet escapes it), never refused by its first letter alone', () => {
-    ok(call({ action: 'widget', items: [line({ v: '=1+1' })] }));
-    expect(store.widget?.lines[0]?.v).toBe('=1+1');
+    ok(call({ action: 'widget', user: 'Parent One', items: [line({ v: '=1+1' })] }));
+    expect(store.widget[0]?.lines[0]?.v).toBe('=1+1');
   });
 
   it('only a parent of the owner`s server: a caregiver, a babysitter, a wrong key and a family`s server are refused', () => {
@@ -113,8 +136,8 @@ describe('the widget action: what the server takes from a phone', () => {
     expect(call({ action: 'widget', items: [line()] }, sitter)).toMatchObject({ ok: false, error: 'forbidden' });
     expect(call({ action: 'widget', items: [line()] }, 'wrong')).toMatchObject({ ok: false, error: 'unauthorized' });
     deps = { ...deps, familyServer: true };
-    expect(call({ action: 'widget', items: [line()] })).toMatchObject({ ok: false, error: 'forbidden' });
-    expect(store.widget).toBeNull();
+    expect(call({ action: 'widget', user: 'Parent One', items: [line()] })).toMatchObject({ ok: false, error: 'forbidden' });
+    expect(store.widget).toEqual([null, null]);
   });
 });
 
@@ -162,9 +185,10 @@ describe('the short lines', () => {
   });
 
   it('a question without enough data gives no line; the marks keep their order', () => {
-    const s = settings({ widgetQs: ['night', 'nextFeed'] });
-    expect(linesNow([], s, now)).toEqual([]);
-    expect(linesNow(nursing(9, now), s, now).map((l) => l.id)).toEqual(['nextFeed']); // no sleep logged: no night line
+    const s = settings({ widgetQs1: ['night', 'nextFeed'], widgetQs2: ['gaps'] });
+    expect(linesNow([], s, now, 0)).toEqual([]);
+    expect(linesNow(nursing(9, now), s, now, 0).map((l) => l.id)).toEqual(['nextFeed']); // no sleep logged: no night line
+    expect(linesNow(nursing(9, now), s, now, 1).map((l) => l.id)).toEqual(['gaps']); // the other parent's own marks
   });
 });
 
@@ -183,6 +207,7 @@ describe('when a phone writes', () => {
     expect(widgetDue(l, sent, 'u', now + 5 * 60_000)).toBe(false);
     expect(widgetDue([line({ v: 'בסביבות 14:00' })] as never, sent, 'u', now)).toBe(true);
     expect(widgetDue(l, sent, 'other', now)).toBe(true);
+    expect(widgetDue(l, { ...sent, parent: 0 }, 'u', now, 1)).toBe(true); // another parent on this phone: their own rows
     expect(widgetDue(l, sent, 'u', now + WIDGET_REFRESH_MS)).toBe(true);
     const stable = [line({ until: undefined })] as never;
     expect(widgetDue(stable, { ...sent, sig: widgetSig(stable) }, 'u', now + 5 * WIDGET_REFRESH_MS)).toBe(false);
@@ -191,9 +216,10 @@ describe('when a phone writes', () => {
   it('writes the marked lines through the server, remembers them, and writes nothing more while they stay the same', async () => {
     const kv = mem();
     const asked: ApiRequest[] = [];
-    const s = { ...store.getSettings(), widgetQs: ['nextFeed'] };
+    const s = { ...store.getSettings(), widgetQs2: ['nextFeed'] };
     const d = {
       url: () => 'u',
+      me: () => 'Parent Two' as string | undefined,
       state: () => ({ events: nursing(9, now), settings: s }),
       ask: async (req: ApiRequest) => (asked.push(req), call(req as never)),
       now: () => now,
@@ -201,20 +227,25 @@ describe('when a phone writes', () => {
     };
     expect(await widgetTick(d, { on: false })).toBe(true);
     expect(asked).toHaveLength(1);
-    expect(store.widget?.lines.map((l) => l.id)).toEqual(['nextFeed']);
-    expect(kv.m.get(WIDGET_KEY)).toMatchObject({ url: 'u' });
+    expect(asked[0]).toMatchObject({ action: 'widget', user: 'Parent Two' });
+    expect(store.widget[1]?.lines.map((l) => l.id)).toEqual(['nextFeed']);
+    expect(store.widget[0]).toBeNull();
+    expect(kv.m.get(WIDGET_KEY)).toMatchObject({ url: 'u', parent: 1 });
     expect(await widgetTick(d, { on: false })).toBe(false);
     expect(asked).toHaveLength(1);
     // a phone that may not write (no sheet link): nothing at all
     expect(await widgetTick({ ...d, url: () => null, store: mem() }, { on: false })).toBe(false);
+    expect(asked).toHaveLength(1);
+    // a phone whose name is not a parent's now (a rename not reached yet): nothing
+    expect(await widgetTick({ ...d, me: () => 'Someone', store: mem() }, { on: false })).toBe(false);
     expect(asked).toHaveLength(1);
   });
 
   it('no network: tried again at the next check; refused (a server a version behind): not again for an hour', async () => {
     const kv = mem();
     let asked = 0;
-    const s = { ...store.getSettings(), widgetQs: ['nextFeed'] };
-    const base = { url: () => 'u', state: () => ({ events: nursing(9, now), settings: s }), now: () => now, store: kv };
+    const s = { ...store.getSettings(), widgetQs1: ['nextFeed'] };
+    const base = { url: () => 'u', me: () => 'Parent One', state: () => ({ events: nursing(9, now), settings: s }), now: () => now, store: kv };
     const busy = { on: false };
     expect(await widgetTick({ ...base, ask: async () => { asked++; throw new Error('offline'); } }, busy)).toBe(false);
     expect(await widgetTick({ ...base, ask: async () => { asked++; throw new Error('offline'); } }, busy)).toBe(false);

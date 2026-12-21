@@ -12,7 +12,7 @@ import { type Change, type Since, parseJournal, record, since } from './journal'
 import { README_ROWS } from './readme';
 import { makeTimer } from './timing';
 import { type People, parsePeople } from './people';
-import { WIDGET_MAX, type WidgetLine, widgetIds } from '../shared/widget';
+import { WIDGET_KEYS, WIDGET_MAX, type WidgetKey, type WidgetLine, widgetIds } from '../shared/widget';
 
 /** Replaced at build time. Non-empty only in the TEST build. */
 declare const __FIXED_KEY__: string;
@@ -48,9 +48,12 @@ const VISIT_HEADER = ['נוצר', 'מי', 'שאלה', 'id', 'נערך'];
 /** (consent, owner 17 Dec) who agreed to "פרטיות ותנאים", when, on which phone, which version; the usage counts box */
 const CONSENT = 'הסכמות';
 const CONSENT_HEADER = ['נוצר', 'מי', 'תפקיד', 'טלפון', 'גרסה', 'ספירות שימוש', 'id'];
-/** (F33) the insights the owner's iPhone widget shows (it reads this tab through Google Sheets): replaced whole at each write */
+/**
+ * (F33) the insights the parents' iPhone widgets show (they read this tab through Google Sheets): the first parent's 2 rows,
+ * then the second's (column `parent` = 1 or 2); a phone replaces only its parent's rows
+ */
 const WIDGET = 'Widget';
-const WIDGET_HEADER = ['id', 'cat', 'q', 'v', 'until', 'at'];
+const WIDGET_HEADER = ['parent', 'id', 'cat', 'q', 'v', 'until', 'at'];
 /** A cell that starts with = + - or @ would be taken as a formula: an apostrophe in front keeps it text (Sheets hides it). */
 // (owner, F15) usage counts: one row per day, parent and phone; a column per counter (new counters get a column at the end)
 const USAGE = 'שימוש';
@@ -328,8 +331,9 @@ class SheetStore implements Store {
       ['carer1', asText(s.carers?.[0] ?? '')],
       ['carer2', asText(s.carers?.[1] ?? '')],
       ['renamed', s.renamed && Object.keys(s.renamed).length ? JSON.stringify(s.renamed) : ''],
-      // (F33) the insights marked for the widget, question ids joined by ","; empty = none
-      ['widgetQs', (s.widgetQs ?? []).join(',')],
+      // (F33) each parent's insights for their widget, question ids joined by ","; empty = none
+      ['widgetQs1', (s.widgetQs1 ?? []).join(',')],
+      ['widgetQs2', (s.widgetQs2 ?? []).join(',')],
     ];
     sh.getRange(1, 1, rows.length, 2).setValues(rows);
     this.writeMedicines(s.medicines);
@@ -381,22 +385,25 @@ class SheetStore implements Store {
       SpreadsheetApp.flush();
     });
   }
-  /** (F33) One write of the whole tab: always `WIDGET_MAX` rows (blank ones clear what was there), so two phones never mix. */
-  widgetSave(lines: readonly WidgetLine[], at: string): void {
+  /** (F33) One write of one parent's rows: always `WIDGET_MAX` rows (blank ones clear what was there); the other parent's stay. */
+  widgetSave(parent: number, lines: readonly WidgetLine[], at: string): void {
     let sh = this.ss.getSheetByName(WIDGET);
-    if (!sh) {
-      sh = this.ss.insertSheet(WIDGET);
+    // (review) a tab from the first, shared build (6 columns, no `parent`) gets the new header and formats once
+    const old = !!sh && sh.getLastColumn() < WIDGET_HEADER.length;
+    if (old) sh!.clear();
+    if (!sh || old) {
+      sh = sh ?? this.ss.insertSheet(WIDGET);
       sh.getRange(1, 1, 1, WIDGET_HEADER.length).setValues([WIDGET_HEADER]).setFontWeight('bold');
       sh.setFrozenRows(1);
-      sh.getRange(2, 5, WIDGET_MAX, 2).setNumberFormat(DATE_FORMAT);
+      sh.getRange(2, 6, WIDGET_MAX * 2, 2).setNumberFormat(DATE_FORMAT);
     }
     const rows = Array.from({ length: WIDGET_MAX }, (_, i) => {
       const l = lines[i];
-      return l ? [l.id, l.cat, asText(l.q), asText(l.v), l.until ? toCell(formatLocal(l.until)) : '', toCell(at)] : ['', '', '', '', '', ''];
+      return l ? [parent + 1, l.id, l.cat, asText(l.q), asText(l.v), l.until ? toCell(formatLocal(l.until)) : '', toCell(at)] : [parent + 1, '', '', '', '', '', ''];
     });
     const tab = sh;
     timed('write', () => {
-      tab.getRange(2, 1, WIDGET_MAX, WIDGET_HEADER.length).setValues(rows);
+      tab.getRange(2 + parent * WIDGET_MAX, 1, WIDGET_MAX, WIDGET_HEADER.length).setValues(rows);
       SpreadsheetApp.flush();
     });
   }
@@ -713,10 +720,14 @@ function sha256(s: string): string {
     .join('');
 }
 
-/** (F33) the insights marked for the widget, from the Settings tab: known ids only (a hand edit cannot add another) */
-function widgetFrom(map: Record<string, string>): Pick<Settings, 'widgetQs'> {
-  const ids = widgetIds((map.widgetQs ?? '').split(',').map((x) => x.trim()));
-  return ids.length ? { widgetQs: ids } : {};
+/** (F33) each parent's insights for their widget, from the Settings tab: known ids only (a hand edit cannot add another) */
+function widgetFrom(map: Record<string, string>): Pick<Settings, WidgetKey> {
+  const out: Pick<Settings, WidgetKey> = {};
+  for (const k of WIDGET_KEYS) {
+    const ids = widgetIds((map[k] ?? '').split(',').map((x) => x.trim()));
+    if (ids.length) out[k] = ids;
+  }
+  return out;
 }
 
 /** (F29) the caregivers' names and the renames from the Settings tab */

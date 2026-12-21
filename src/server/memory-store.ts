@@ -20,7 +20,8 @@ const copySettings = (s: Settings): Settings => ({
   medicines: (s.medicines ?? []).map((x) => ({ ...x })),
   ...(s.carers ? { carers: [...s.carers] } : {}),
   ...(s.renamed ? { renamed: { ...s.renamed } } : {}),
-  ...(s.widgetQs ? { widgetQs: [...s.widgetQs] } : {}),
+  ...(s.widgetQs1 ? { widgetQs1: [...s.widgetQs1] } : {}),
+  ...(s.widgetQs2 ? { widgetQs2: [...s.widgetQs2] } : {}),
 });
 
 /** In-memory Store used by tests, the mock server and the app's optimistic layer. */
@@ -133,9 +134,10 @@ export class MemoryStore implements Store {
     this.consents.push({ ...c });
   }
   /** (F33) the "Widget" tab as last written (tests and the mock server read it) */
-  widget: { lines: WidgetLine[]; at: string } | null = null;
-  widgetSave(lines: readonly WidgetLine[], at: string): void {
-    this.widget = { lines: lines.map((l) => ({ ...l })), at };
+  /** (F33) each parent's lines (index 0 and 1), as the Widget tab's rows */
+  widget: ({ lines: WidgetLine[]; at: string } | null)[] = [null, null];
+  widgetSave(parent: number, lines: readonly WidgetLine[], at: string): void {
+    this.widget[parent] = { lines: lines.map((l) => ({ ...l })), at };
   }
   visitAll(): VisitQuestion[] {
     return this.visit.map((q) => ({ ...q }));
