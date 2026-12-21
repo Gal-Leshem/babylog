@@ -20,6 +20,10 @@ Shared with features (who owns what a parent sees; this skill only reviews its w
 cut at 560 high). The features skill's "Owner decisions in force" win over any finding.
 
 ## Owner decisions in force (newest first)
+- (21 Dec) One character per punctuation mark, everywhere in the app (the full legal text too): quotation marks and
+  gershayim are ״ (ב״בחירת שאלות״, מ״ל); geresh ׳; hyphen - (ב-7, יום-יום, ב-Drive), never the maqaf ־ or an en dash; a
+  pause in a sentence is " — " with spaces; an ellipsis is the one character …. Rule `punctuation` fails on every text,
+  legacy and owner wording too. Straight quotes stay only around Latin in Latin text (the sheet's readme).
 - (21 Dec) Findings go to the owner one per question, a decision card each: the question names WHERE the text appears
   (screen, element), the option "נוסח חדש" carries the proposed text whole, "להשאיר את הקיים" the current text whole.
 - (21 Dec) Address: impersonal and gender-free, as the research recommends. Prefer "אפשר ל..." or "כדי ל..., ..." over "יש
@@ -50,7 +54,7 @@ npx tsx scripts/copy-check.ts --mark owner [file...]     # the owner's own wordi
 - `npx tsx scripts/skills-check.ts` prints `COPY: CHECK` when texts wait for review.
 - Changing one word of a text makes it a new text: it needs the review and `--mark` again; the old one drops as stale.
 
-Rules (`RULES` in `scripts/copy-lib.ts`). `fail`: masculine address ("הקש", "סנכרן עכשיו"), slash or dot gender forms
+Rules (`RULES` in `scripts/copy-lib.ts`). `fail`: punctuation (above; on every text), masculine address ("הקש", "סנכרן עכשיו"), slash or dot gender forms
 ("מסכים/ה"), "אנא" / "נא", an error that does not say what to do ("שגיאה לא צפויה", "משהו השתבש"), interjections ("אופס"),
 the Latin ' and " as a geresh or gershayim, a range with a dash, a word about the baby written in a screen, a banned glossary
 term. `warn` (the reviewer decides and says so): "יש ל..." + infinitive, plural imperative (kept in a short error: "נסו שוב"),

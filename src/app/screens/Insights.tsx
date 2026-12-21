@@ -726,7 +726,7 @@ export function Insights() {
     setMenu(null);
     count('questions.hide');
     setQuestion(id, 'off');
-    showToast({ text: 'השאלה הוסתרה. אפשר להחזיר אותה ב"בחירת שאלות"', undo: () => setQuestion(id, before) }, 4_500);
+    showToast({ text: 'השאלה הוסתרה. אפשר להחזיר אותה ב״בחירת שאלות״', undo: () => setQuestion(id, before) }, 4_500);
   };
   const howQ = questions.find((q) => q.id === how);
   const openHow = (id: QuestionId) => {
@@ -755,7 +755,7 @@ export function Insights() {
       </div>
       {shown.length === 0 && (
         <p class="empty" data-testid="ins-empty">
-          עוד אין מספיק נתונים לאף שאלה. כל שאלה תופיע כאן לבד כשיהיו לה מספיק נתונים, ואפשר גם להדליק שאלות ב"בחירת שאלות".
+          עוד אין מספיק נתונים לאף שאלה. כל שאלה תופיע כאן לבד כשיהיו לה מספיק נתונים, ואפשר גם להדליק שאלות ב״בחירת שאלות״.
         </p>
       )}
       {CATEGORIES.filter((c) => shown.some((s) => s.q.cat === c.id)).map((c) => (

@@ -28,7 +28,7 @@ async function addCarer(page: Page): Promise<string> {
   expect(code.startsWith('BL2.')).toBe(true);
   await expect(page.getByTestId('people-join-by')).toContainText('הקוד יפוג מחר ב-'); // 24 hours from now
   await expect(page.getByTestId('people-code')).toContainText('אחרי שמתחברים, החיבור קבוע. הקוד יפוג מחר ב-');
-  await expect(page.getByTestId('people-code')).toContainText("אפשר ליצור קוד חדש בהגדרות, במסך 'אני והמשפחה'.");
+  await expect(page.getByTestId('people-code')).toContainText("אפשר ליצור קוד חדש בהגדרות, במסך ״אני והמשפחה״.");
   await expect(page.getByTestId('people-code')).not.toContainText('צריך להתחבר');
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.getByTestId('people-copy').click();

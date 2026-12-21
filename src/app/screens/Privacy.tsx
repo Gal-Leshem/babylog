@@ -30,7 +30,7 @@ export function PrivacySummary({ onFull }: { onFull: () => void }) {
         </span>
       </button>
       <p class="muted pwho" data-testid="privacy-updated">
-        אחראי: {CONTROLLER}. פנייה דרך "משוב" בהגדרות, או אל מי ששלח לכם את הקוד.
+        אחראי: {CONTROLLER}. פנייה דרך ״משוב״ בהגדרות, או אל מי ששלח לכם את הקוד.
         <br />
         גרסה {DOC_VERSION} · {DOC_DATE}
       </p>

@@ -39,7 +39,8 @@ Built 21 Dec 2026 from the words the app used then; the owner's own words win.
 | נסו שוב | | the one plural imperative kept: short, in errors |
 
 ## Writing marks
-- Hebrew geresh ׳ and gershayim ״: דק׳, מ״ל, תמ״ל, ג׳. Quotation marks around a phrase stay `"..."`.
+- (owner, 21 Dec) Geresh ׳ and gershayim ״: דק׳, מ״ל, תמ״ל, ג׳. Quotation marks are ״ too: ב״בחירת שאלות״, תחת ״האכלה״.
+- Hyphen `-` (ב-7, ל-48 שעות, יום-יום, ב-Drive); a pause ` — ` with spaces; an ellipsis `…`; a list separator ` · `.
 - Units: "45 דק׳", "2:50 שעות", "120 מ״ל"; a time of day "בסביבות השעה HH:MM".
 - Ranges in words: "בין 2 ל-4", never "2-4".
 - Latin inside Hebrew isolated (`\u2068...\u2069` in strings, `<bdi>` in markup).

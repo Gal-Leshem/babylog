@@ -36,5 +36,5 @@ export const README_ROWS: string[][] = [
   [''],
   ['Sheet "Widget" (owner\'s server only): up to 2 short insight lines for each parent (parent 1 or 2, id, topic, question, answer, valid until, written at) that each parent\'s phone writes for that parent\'s iPhone widget; derived from Events, replaced at each write. Not new data: use Events for any analysis.'],
   [''],
-  ['Sheet "שימוש": how often each parent used each screen and action of the app, per day and phone, and the state of each insight question (shown, on or off by hand, waiting for data) (counts only, for analytics). Not baby data: leave it out of any analysis of the baby.'],
+  ['Sheet ״שימוש״: how often each parent used each screen and action of the app, per day and phone, and the state of each insight question (shown, on or off by hand, waiting for data) (counts only, for analytics). Not baby data: leave it out of any analysis of the baby.'],
 ];

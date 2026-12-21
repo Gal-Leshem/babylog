@@ -1980,3 +1980,8 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   "כתבנו מחדש..." and the picker's ״בווידג׳ט״ (ledger `owner`). `copy-check.ts --mark ... --texts <file>` marks a sweep's texts.
   Visual QA: `consent-again` at 560 high already scrolled 99 px, now 118 px (the two added phrases); the box and the button
   stay in view. Unit 706, e2e 399, the touched specs at `MOCK_DELAY=250`.
+- **(owner)** Punctuation, one character per mark everywhere (four cards, 21 Dec): quotation marks ״ (31 texts changed from
+  "..." and '...', the full legal text of "פרטיות ותנאים" too: punctuation only, no wording), hyphen - ("בו־זמנית" ->
+  "בו-זמנית"), a pause " — " (no change), ellipsis … ("שאלה חדשה..." -> "שאלה חדשה…"). New rule `punctuation`, the one
+  rule that fails on legacy and owner texts as well (`tests/copy.test.ts` failed with the rule weakened). Changed texts kept
+  their ledger state.

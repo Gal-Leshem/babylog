@@ -109,6 +109,8 @@ export interface Rule {
   /** What the reviewer should do, in one line (the report to the owner is written in Hebrew by the session). */
   why: string;
   test: (text: string, file: string) => boolean;
+  /** Applies to every text, legacy and owner wording too (the owner's punctuation decisions, 21 Dec 2026). */
+  always?: boolean;
 }
 
 const W = '(?<![\\u05D0-\\u05EA])'; // a Hebrew word starts here
@@ -136,6 +138,18 @@ export const DOUBTFUL_TERMS: { bad: RegExp; use: string }[] = [
 ];
 
 export const RULES: Rule[] = [
+  {
+    id: 'punctuation',
+    level: 'fail',
+    always: true,
+    why: 'one character per mark (owner, 21 Dec): quotes and gershayim ״, geresh ׳, hyphen -, a pause " — ", ellipsis …',
+    test: (t) =>
+      /"[^"]*[\u05D0-\u05EA][^"]*"|[\u05D0-\u05EA]"|"[\u05D0-\u05EA]/.test(t) || // straight double quotes around or beside Hebrew
+      /[\u05D0-\u05EA]'|'[\u05D0-\u05EA]/.test(t) || // a straight single quote beside Hebrew
+      /[\u05BE\u2013\u2212\u2018\u2019\u201C\u201D\u201E]/.test(t) || // maqaf, en dash, minus, curly quotes
+      /\.\.\./.test(t) || // three dots, not …
+      /\s-\s|\S—|—\S/.test(t), // a pause is " — " with spaces, never " - "
+  },
   { id: 'masculine', level: 'fail', why: 'addresses a man only: use a verbal noun, an infinitive, "אפשר ל..." or a multigender word', test: (t) => MASC.test(t) },
   { id: 'slash-gender', level: 'fail', why: 'slash or dot gender forms ("משתמש/ת") are heavy in a UI: rephrase without gender', test: (t) => /[\u05D0-\u05EA][/.](?:ת|ה|ית|ות|ים|יות)(?![\u05D0-\u05EA])/.test(t) },
   { id: 'please', level: 'fail', why: '"אנא" / "נא" is stiff: say what to do plainly', test: (t) => word(['אנא', 'נא']).test(t) },
@@ -192,10 +206,10 @@ export interface LedgerState {
 export function ledgerState(texts: Text[], ledger: Ledger): LedgerState {
   const inApp = new Set(texts.map((t) => t.text));
   const unreviewed = texts.filter((t) => !(t.text in ledger));
+  const always = new Set(RULES.filter((r) => r.always).map((r) => r.id));
   const failing = texts
-    .filter((t) => ledger[t.text] !== 'legacy' && ledger[t.text] !== 'owner')
     .flatMap(checkText)
-    .filter((f) => f.level === 'fail');
+    .filter((f) => f.level === 'fail' && ((ledger[f.text] !== 'legacy' && ledger[f.text] !== 'owner') || always.has(f.rule)));
   const stale = Object.keys(ledger).filter((k) => !inApp.has(k));
   return { unreviewed, failing, stale };
 }

@@ -76,8 +76,21 @@ describe('copy-lib: rules', () => {
     expect(rules('120 מ"ל')).toContain('latin-geresh');
     expect(rules("ווידג'ט")).toContain('latin-geresh');
     expect(rules('45 דק׳, 120 מ״ל')).toEqual([]);
-    expect(rules('אפשר להחזיר אותה ב"בחירת שאלות"')).toEqual([]);
-    expect(rules("במסך 'אני והמשפחה'")).toEqual([]);
+    expect(rules('אפשר להחזיר אותה ב"בחירת שאלות"')).not.toContain('latin-geresh');
+    expect(rules("במסך 'אני והמשפחה'")).not.toContain('latin-geresh');
+  });
+
+  it('keeps one character per punctuation mark, in every text, legacy too (owner, 21 Dec)', () => {
+    expect(rules('אפשר להחזיר אותה ב"בחירת שאלות"')).toContain('punctuation');
+    expect(rules("במסך 'אני והמשפחה'")).toContain('punctuation');
+    expect(rules('בו־זמנית')).toContain('punctuation');
+    expect(rules('שאלה חדשה...')).toContain('punctuation');
+    expect(rules('לחצו שוב לאישור - ינתק')).toContain('punctuation');
+    expect(rules('בין 2–4')).toContain('punctuation');
+    expect(rules('אפשר להחזיר אותה ב״בחירת שאלות״, בו-זמנית, שאלה חדשה… לחיצה נוספת לאישור — ינתק')).toEqual([]);
+    expect(rules('Sheet "Events": one row per event / שורה לכל אירוע')).not.toContain('punctuation');
+    const t = [{ file: 'src/app/screens/X.tsx', line: 1, text: 'שאלה חדשה...' }];
+    expect(ledgerState(t, { 'שאלה חדשה...': 'legacy' }).failing.map((f) => f.rule)).toEqual(['punctuation']);
   });
 
   it('fails a range with a dash and a word about the baby written in a screen', () => {

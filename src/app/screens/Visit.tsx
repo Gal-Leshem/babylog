@@ -292,7 +292,7 @@ export function Visit() {
           <input
             type="text"
             data-testid="visit-text"
-            placeholder="שאלה חדשה..."
+            placeholder="שאלה חדשה…"
             maxLength={VISIT_TEXT_MAX}
             enterKeyHint="done"
             value={text}
