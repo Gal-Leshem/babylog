@@ -24,7 +24,7 @@ test('feedback is a category above "מתקדם" that opens the screen itself; ea
   await install(page);
   await page.getByTestId('tab-settings').click();
   const ids = await page.locator('[data-testid="settings-menu"] .srow').evaluateAll((rs) => rs.map((r) => r.getAttribute('data-testid')));
-  expect(ids.slice(-3)).toEqual(['set-feedback', 'set-advanced', 'set-privacy']); // (consent) privacy last, its own row
+  expect(ids.slice(-2)).toEqual(['set-feedback', 'set-advanced']);
   await expect(page.getByTestId('set-feedback')).toContainText('משוב');
   await expect(page.getByTestId('set-feedback')).toContainText('באג, רעיון או שאלה');
   await expect(page.getByTestId('set-advanced')).not.toContainText('משוב');

@@ -1970,3 +1970,15 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   legacy texts: 6 generic errors ("שגיאה לא צפויה", "משהו השתבש"), 8 slash forms (among them the consent box "מסכים/ה"),
   "סנכרן עכשיו" (masculine) twice.
 - Privacy page: no change (a developer tool; nothing stored, sent or shown changes).
+
+## 21 December 2026: F34 consent behind a flag, off (owner)
+- The owner: the consent feature waited on `dev` for the owner's yes and held back every other ship. It now ships OFF behind
+  `CONSENT_ON` (`src/app/flags.ts`); the owner turns it on in its own thread after the last changes. Off, the app is as it
+  was: the old page (`src/app/screens/PrivacyOld.tsx`, the live text, marked owner wording in the copy ledger), its button in
+  "מתקדם", no boxes, no window, no babysitter notice, usage counts as before, nothing sent to `consent`. The server's
+  `consent` action (API 0.8.0) and the drawn icons ship too, unused.
+- Tests: the specs that were moved to the consent steps are back as they are live; `e2e/consent.spec.ts` turns the flag on
+  per browser (`consentFlag`, `localStorage['bl.flag.consent']`) and holds the moved tests (caregiver, babysitter, the page);
+  its "flag off" test failed with the flag on; `tests/flags.test.ts` keeps the shipped value off. Unit 707, e2e 403 passed.
+  The visual QA measures with the flag on. Privacy page: unchanged as shipped (the old page stays).
+

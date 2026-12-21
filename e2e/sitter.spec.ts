@@ -45,12 +45,6 @@ test('a babysitter opens the link: welcome, logs under its name, Home and Histor
   await expect(s.getByTestId('sitter-welcome')).toContainText('ברוכים הבאים ליומן של Baby');
   await expect(s.getByTestId('sitter-welcome')).toContainText('כל רישום נשמר בשם בייביסיטר 1');
   await expect(s.getByTestId('sitter-until')).toContainText('(עוד 23 שעות)');
-  // (consent, owner 17 Dec) a babysitter gets a notice and the summary a tap away, no boxes
-  await expect(s.getByTestId('sitter-privacy')).toContainText('בגיליון Google');
-  await expect(s.getByTestId('consent-agree')).toHaveCount(0);
-  await s.getByTestId('sitter-privacy-open').click();
-  await expect(s.getByTestId('privacy-sheet')).toContainText('לא ייעוץ רפואי');
-  await s.getByTestId('privacy-close').click();
   expect(s.url()).not.toContain('#j='); // a reload must not open the link again
   await s.getByTestId('sitter-start').click();
   await expect(s.getByTestId('home')).toBeVisible();
@@ -207,8 +201,6 @@ test('a caregiver may invite and revoke a babysitter; when two have access, a th
   await carer.goto('/');
   await carer.getByTestId('setup-code').fill(code);
   await carer.getByTestId('connect').click();
-  await carer.getByTestId('consent-agree').check(); // (consent) a caregiver agrees before joining
-  await carer.getByTestId('carer-join').click();
   await expect(carer.getByTestId('home')).toBeVisible();
   await inviteSitter(carer);
   await carer.getByTestId('sitter-add-open').click();

@@ -1,6 +1,6 @@
 import { type Browser, type Page, expect, test } from '@playwright/test';
 import { encodeCarerCode } from '../src/app/config';
-import { MOCK, consentRows, control, install, openSettings, resetServer, serverEvents } from './helpers';
+import { MOCK, control, install, openSettings, resetServer, serverEvents } from './helpers';
 
 /**
  * (F29 stage 1, owner 12 Dec 2026) A permanent caregiver: a parent adds one in Settings > אני והמשפחה > "מטפלים ובייביסיטר", the
@@ -47,14 +47,7 @@ async function joinPhone(browser: Browser, code: string): Promise<Page> {
   await p.goto('/');
   await p.getByTestId('setup-code').fill(code);
   await p.getByTestId('connect').click();
-  // no "מי אני": the code says who it is; (consent, owner 17 Dec) a caregiver agrees before joining
-  await expect(p.getByTestId('carer-consent')).toBeVisible();
-  await p.getByTestId('carer-join').click();
-  await expect(p.getByTestId('consent-need')).toBeVisible();
-  await expect(p.getByTestId('home')).toHaveCount(0);
-  await p.getByTestId('consent-agree').check();
-  await p.getByTestId('carer-join').click();
-  await expect(p.getByTestId('home')).toBeVisible();
+  await expect(p.getByTestId('home')).toBeVisible(); // no "מי אני": the code says who it is
   return p;
 }
 
@@ -66,8 +59,6 @@ test('a caregiver joins with a personal code, logs under its own name and sees t
   const carer = await joinPhone(browser, code);
   await carer.getByTestId('btn-feed_left').click(); // Home is the same as a parent's
   await expect.poll(async () => (await serverEvents(request)).map((e) => e.user)).toEqual(['מטפל/ת 1']);
-  // (consent) the parent's agreement and the caregiver's, each under its own name and role (the server stamps the caregiver)
-  await expect.poll(async () => (await consentRows(request)).map((c) => `${c.user}:${c.role}`).sort()).toEqual(['Parent One:parent', 'מטפל/ת 1:carer']);
   await page.getByTestId('tab-home').click();
   await expect(page.getByTestId('recent-row').first()).toContainText('מטפל/ת 1', { timeout: 20_000 });
 
@@ -149,15 +140,9 @@ test('a used-up or cancelled code is refused with the 24-hour explanation', asyn
   await p.goto('/');
   await p.getByTestId('setup-code').fill(code);
   await p.getByTestId('connect').click();
-  // (consent) the code is tried when joining, after the caregiver agreed
-  await p.getByTestId('consent-agree').check();
-  await p.getByTestId('carer-join').click();
   await expect(p.getByTestId('install-error')).toContainText('קוד אישי עובד 24 שעות');
-  await p.getByTestId('carer-back').click();
   await p.getByTestId('setup-code').fill(encodeCarerCode(`${MOCK}/`, 'not-a-real-secret-123'));
   await p.getByTestId('connect').click();
-  await p.getByTestId('consent-agree').check();
-  await p.getByTestId('carer-join').click();
   await expect(p.getByTestId('install-error')).toContainText('קוד אישי עובד 24 שעות');
   await expect(p.getByTestId('home')).toBeHidden();
   await ctx.close();

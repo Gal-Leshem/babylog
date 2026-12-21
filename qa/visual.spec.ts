@@ -10,7 +10,7 @@ import { test, type Page } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { api, control, install, nowLocal, openSettings, resetServer, seed } from '../e2e/helpers';
+import { api, consentFlag, control, install, nowLocal, openSettings, resetServer, seed } from '../e2e/helpers';
 import { measurePage, type Finding } from './measure';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -131,6 +131,7 @@ test('visual QA', async ({ page, request }) => {
     { type: 'pump', detail: 'both:180:20', start: nowLocal(-500) },
     { type: 'feed', detail: 'left', start: nowLocal(-1600), end: nowLocal(-1590), note: 'הערה קצרה' },
   ]);
+  await consentFlag(page); // (F34) measure the consent feature's screens too (it ships off)
   await install(page);
 
   const numbers: Record<string, string[]> = {}; // per view: one number for a finding in every pass

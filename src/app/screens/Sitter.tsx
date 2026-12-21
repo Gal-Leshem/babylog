@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { ConsentSheet } from './Consent';
 import { CONTROLLER } from '../privacyDoc';
+import { consentOn } from '../flags';
 import { NetworkError, callApi } from '../api';
 import { engine, useEngine } from '../state';
 import { babyCalled, babyWords } from '../words';
@@ -131,12 +132,12 @@ export function SitterWelcome({ onStart }: { onStart: () => void }) {
       )}
       <p class="muted">אין צורך להתקין שום דבר. כדי לחזור לכאן, פותחים שוב את אותו הקישור בטלפון הזה.</p>
       {/* (consent, owner 17 Dec) a babysitter: a short notice and "התחלה", no boxes; nothing of it is counted */}
-      <p class="muted" data-testid="sitter-privacy">
+      {consentOn() && <p class="muted" data-testid="sitter-privacy">
         השם שלך והרישומים נשמרים ביומן של המשפחה, בגיליון Google בחשבון של {CONTROLLER}, גם בשרתים מחוץ לישראל.{' '}
         <button type="button" class="linklike" data-testid="sitter-privacy-open" onClick={() => setSheet(true)}>
           פרטיות ותנאים
         </button>
-      </p>
+      </p>}
       {sheet && <ConsentSheet show="sum" close={() => setSheet(false)} />}
       <button type="button" class="primary" data-testid="sitter-start" onClick={onStart}>
         התחלה

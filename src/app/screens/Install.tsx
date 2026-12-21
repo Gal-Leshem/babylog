@@ -3,6 +3,9 @@ import { NetworkError, callApi } from '../api';
 import { decodeCarerCode, decodeSetupCode, isEditorTestUrl, isServerUrl } from '../config';
 import type { Settings } from '../../shared/types';
 import { ConsentSheet, useConsentForm } from './Consent';
+import { consentOn } from '../flags';
+import { privacyText } from './PrivacyOld';
+import { overlay } from '../overlay';
 import { agree, newConsentId, sendConsent } from '../consent';
 import { engine, usage } from '../state';
 import type { JSX } from 'preact';
@@ -47,6 +50,7 @@ export function Install() {
   const [feeding, setFeeding] = useState<Feeding>(DEFAULT_FEEDING);
   // (consent, owner 17 Dec) each parent and caregiver agrees on their own phone before the log opens
   const consent = useConsentForm();
+  const on = consentOn(); // (F34) off: as before the feature, no boxes
   const [carerCode, setCarerCode] = useState<{ url: string; secret: string } | null>(null);
 
   /** (F29) a permanent caregiver's personal code: the server gives this device its own key and the caregiver's name */
@@ -67,6 +71,7 @@ export function Install() {
 
   /** (consent) this phone's agreement, kept and sent (again at the next opening if there is no network now) */
   const agreed = (who: { url: string; me: string }) => {
+    if (!on) return;
     agree(who, consent.usage, newConsentId);
     void sendConsent(who, usage.installId(), (req) => engine.ask(req));
   };
@@ -75,7 +80,7 @@ export function Install() {
     setError('');
     const carer = decodeCarerCode(code);
     // (consent) a caregiver agrees first, then joins (the code is used only once it agreed)
-    if (carer) return setCarerCode(carer);
+    if (carer) return on ? setCarerCode(carer) : void joinAsCarer(carer);
     const decoded = decodeSetupCode(code);
     if (!decoded) return setError('הקוד לא תקין. העתיקו אותו שוב במלואו, כולל BL1 בהתחלה.');
     let parsed = decoded;
@@ -116,7 +121,7 @@ export function Install() {
       document.querySelector('[data-testid="sex-pick"]')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
       return setNeedSex(true);
     }
-    if (!consent.check()) return;
+    if (on && !consent.check()) return;
     // "me" follows a renamed parent
     const chosen = me === conn.settings.parents[0] ? a : me === conn.settings.parents[1] ? b : me;
     engine.configure({ url: conn.url, key: conn.key, me: chosen }, conn.settings);
@@ -200,7 +205,22 @@ export function Install() {
         <button type="button" class="linklike" data-testid="install-privacy" onClick={() => setShowPrivacy(!showPrivacy)}>
           פרטיות ותנאים
         </button>
-        {showPrivacy && <ConsentSheet show="sum" close={() => setShowPrivacy(false)} />}
+        {showPrivacy && on && <ConsentSheet show="sum" close={() => setShowPrivacy(false)} />}
+        {showPrivacy &&
+          !on &&
+          overlay(
+            <div class="sheet-backdrop" data-testid="privacy-sheet" onClick={(e) => e.target === e.currentTarget && setShowPrivacy(false)}>
+              <div class="sheet" role="dialog" aria-modal="true" aria-label="פרטיות ותנאים">
+                <h2>פרטיות ותנאים</h2>
+                {privacyText()}
+                <div class="actions">
+                  <button type="button" class="primary" data-testid="privacy-close" onClick={() => setShowPrivacy(false)}>
+                    סגירה
+                  </button>
+                </div>
+              </div>
+            </div>,
+          )}
       </main>
     );
   }
@@ -236,7 +256,7 @@ export function Install() {
           {meChips}
         </div>
         <p class="muted">שמות, האכלה ותרופות אפשר לשנות בכל שלב בהגדרות.</p>
-        {consent.view('כדי להתחיל צריך לאשר את הפרטיות והתנאים.')}
+        {on && consent.view('כדי להתחיל צריך לאשר את הפרטיות והתנאים.')}
         {errLine}
         <button type="button" class="primary" data-testid="finish" onClick={finish}>
           מתחילים
@@ -348,7 +368,7 @@ export function Install() {
         <p class="note">רוצים לעקוב גם אחרי זמן הבטן והפעילות של התינוק/ת? אפשר להפעיל את זה בכל שלב בהגדרות, תחת ״פעילות״.</p>
       </div>
 
-      {consent.view('כדי להתחיל צריך לאשר את הפרטיות והתנאים.')}
+      {on && consent.view('כדי להתחיל צריך לאשר את הפרטיות והתנאים.')}
       {errLine}
       <button type="button" class="primary" data-testid="finish" onClick={finish}>
         מתחילים
