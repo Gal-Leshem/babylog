@@ -233,7 +233,7 @@ const MORE: Question[] = [
         title: 'למה כדאי לדעת',
         text: 'הכרטיס עוזר לראות אם מדובר בדפוס שחוזר אצלכם, ולא בשינוי פתאומי. כשיודעים באילו שעות זה קורה בדרך כלל, אפשר להתכונן: לפנות את השעות האלה, להכין מראש מים ומשהו לאכול ליד מקום ההנקה, ולחלק משימות עם ההורה השני (ארוחת ערב, אמבטיה, סידורים).',
       },
-      { title: 'אם משהו מדאיג', text: 'אם משהו בדפוס ההנקות מדאיג אתכם, פנו ליועצת הנקה, לרופא או לטיפת חלב.' },
+      { title: 'אם משהו מדאיג', text: 'אם משהו בדפוס ההנקות מדאיג אתכם, אפשר לפנות ליועצת הנקה, לרופא או לטיפת חלב.' },
     ],
   },
   {
@@ -329,7 +329,7 @@ const MORE: Question[] = [
     prog: (a) => a.more.progress.awake,
     gate: (a) => {
       const g = a.more.awakeGate;
-      if (g.from === null) return `השאלה מוצגת רק מגיל ${AWAKE_FROM_MONTHS} חודשים, ולכן היא צריכה את תאריך הלידה (הגדרות > פרטים).`;
+      if (g.from === null) return `השאלה מוצגת רק מגיל ${AWAKE_FROM_MONTHS} חודשים, ולכן היא צריכה את תאריך הלידה (בהגדרות, תחת ״פרטים״).`;
       if (!g.ageOk) return `השאלה מוצגת רק מגיל ${AWAKE_FROM_MONTHS} חודשים, ונספרות בה רק שינות מאותו יום. ${AWAKE_FROM_MONTHS} חודשים: ב-${g.from.split('-').reverse().join('.')}.`;
       if (g.n >= MIN_AWAKE_GAPS && !g.stable)
         return g.days < MIN_DAYS
@@ -359,7 +359,7 @@ const MORE: Question[] = [
         title: 'למה כדאי לדעת',
         text: `כשיודעים כמה זמן ${w.baby} ${w.awake} בדרך כלל בכל חלק של היום, קל יותר לתכנן יציאה, מקלחת או זמן משחק, וגם ההורה השני יודע למה לצפות. איגוד רופאי הילדים בקנדה כותב ש${AWAKE.diary.text} (בתרגום שלנו). המספר הוא רק תיאור: לפי משרד הבריאות, ״${AWAKE.tired.text}״.`,
       },
-      { title: 'אם משהו מדאיג', text: `אם משהו בשינה מדאיג אתכם, פנו לרופא או לטיפת חלב. לפי משרד הבריאות, ${AWAKE.consultants.text}.` },
+      { title: 'אם משהו מדאיג', text: `אם משהו בשינה מדאיג אתכם, אפשר לפנות לרופא או לטיפת חלב. לפי משרד הבריאות, ${AWAKE.consultants.text}.` },
     ],
     sources: AWAKE_SOURCES,
   },
@@ -390,7 +390,7 @@ const MORE: Question[] = [
     about: () => [
       { title: 'מה זה', text: 'כמה זמן עבר מהקקי האחרון שנרשם, לצד הרווחים הרגילים אצלכם בין קקי לקקי.' },
       { title: 'למה כדאי לדעת', text: 'קשה לזכור מתי היה הקקי האחרון, במיוחד כששני ההורים מתחלפים. התדירות שונה מאוד בין תינוקות ומשתנה עם הזמן, ולכן ההשוואה כאן היא רק לרישום שלכם. זה גם דבר שהצוות שואל עליו לעיתים קרובות.' },
-      { title: 'אם משהו מדאיג', text: 'אם משהו בקקי, במראה שלו או בתדירות שלו מדאיג אתכם, פנו לרופא או לטיפת חלב.' },
+      { title: 'אם משהו מדאיג', text: 'אם משהו בקקי, במראה שלו או בתדירות שלו מדאיג אתכם, אפשר לפנות לרופא או לטיפת חלב.' },
     ],
   },
   {
@@ -429,11 +429,11 @@ const ORDER: QuestionId[] = ['feedsToday', 'nextFeed', 'gaps', 'bottlesToday', '
 export const QUESTIONS: Question[] = ORDER.map((id) => [...FIRST, ...MORE].find((q) => q.id === id)!);
 
 /** Closes every "מה זה אומר?" that has no case-specific line of its own. */
-export const IF_WORRIED = { title: 'אם משהו מדאיג', text: 'אם משהו מדאיג אתכם, פנו לרופא או לטיפת חלב.' };
+export const IF_WORRIED = { title: 'אם משהו מדאיג', text: 'אם משהו מדאיג אתכם, אפשר לפנות לרופא או לטיפת חלב.' };
 
 /** (owner) Shown under the questions and in every "איך זה מחושב?". */
 export const NOT_MEDICAL =
-  'כל ההשוואות הן רק מול מה שנרשם אצלכם עד עכשיו, לא מול נורמות או ערכים רפואיים. זו לא המלצה ולא ייעוץ רפואי: בכל שאלה או דאגה פנו לרופא או לטיפת חלב.';
+  'כל ההשוואות הן רק מול מה שנרשם אצלכם עד עכשיו, לא מול נורמות או ערכים רפואיים. זו לא המלצה ולא ייעוץ רפואי: בכל שאלה או דאגה כדאי לפנות לרופא או לטיפת חלב.';
 
 /** Whether the question has enough data, and whether it is shown (by hand, or automatically once ready, unless by hand only). */
 export function questionState(q: Question, a: AllData, choice: 'on' | 'off' | undefined): { ready: boolean; shown: boolean } {

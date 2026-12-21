@@ -63,7 +63,7 @@ experts' design standards (`visual-qa` skill, `standards.md`).
    Claude plan of her own, view access to the sheet, the files in the project's `F33/partner/`, `PARENT` 2).
 3d. **Copy skill** (owner, 21 Dec): built on `dev` (skill `copy`, `scripts/copy-check.ts`, ledger `docs/copy/ledger.json`).
    Stage 1 (texts waiting on `dev`) done 21 Dec with the owner's answers; it ships with consent. The punctuation rule is in
-   (owner's 4 answers, 21 Dec). Stage 2 (errors and toasts, 36 cards) and stage 3 (the screens, 23 cards) done 21 Dec. Left legacy: labels, questions' help texts, sources, privacy page, server, Siri phrases (511 texts).
+   (owner's 4 answers, 21 Dec). Stage 2 (errors and toasts, 36 cards) and stage 3 (the screens, 23 cards) done 21 Dec. The sweep is finished (21 Dec): every text reviewed or the owner's; new texts go through the skill.
    None of it is live: it ships with the next ship of `dev`, which waits for the owner (F31, F33, consent/F34).
 3b. **Next feature**: the owner picks from `docs/BACKLOG.md` "Summary". F21b is built (13 Dec): its monthly check runs on the
    3rd (`scripts/read-ci.sh sources`); a failed run is a task: update the quote and CHECKED with the owner's yes, or drop it.

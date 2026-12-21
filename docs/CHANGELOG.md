@@ -2015,3 +2015,8 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   723 legacy texts of the swept screens marked reviewed; 511 left legacy (labels, questions' help texts, sources, the
   privacy page, the server, Siri phrases). Privacy page: "עותק נשמר במכשיר" (a word, not a material change). Unit 711,
   e2e 403, nine touched specs at `MOCK_DELAY=250`; visual QA (14 views) no new finding.
+- **(owner)** Sweep, last round (3 cards, 21 Dec, all "new"): the questions' "...פנו לרופא" -> "אפשר לפנות"/"כדאי לפנות"
+  (five texts), "(בהגדרות, תחת ״פרטים״)", a new carer's default name "מטפל 1" (was "מטפל/ת 1"; the usage totals' label
+  too). Four "טלפונים" the device sweep missed -> "מכשירים". Every text in the app is now reviewed or the owner's (1,429);
+  5 left legacy on purpose (rule exceptions: "ער או ערה" examples). Quotes from health sources and Siri phrases kept as they
+  are. Unit 711, e2e 403, three specs at `MOCK_DELAY=250`, visual QA no new finding.

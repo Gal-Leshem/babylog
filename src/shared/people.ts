@@ -38,9 +38,9 @@ export const NAME_MAX = 20;
  */
 export const cleanName = (raw: string): string => raw.normalize('NFKC').replace(/\p{Cf}/gu, '').replace(/\s+/g, ' ').trim();
 
-/** The default name of a new caregiver (owner, 9 Dec): "מטפל/ת 1", "מטפל/ת 2", ... the first one no one has or had. */
+/** The default name of a new caregiver (owner, 9 Dec): "מטפל 1", "מטפל 2", ... the first one no one has or had. */
 export const carerDefaultName = (taken: (name: string) => boolean): string => {
-  for (let i = 1; ; i++) if (!taken(`מטפל/ת ${i}`)) return `מטפל/ת ${i}`;
+  for (let i = 1; ; i++) if (!taken(`מטפל ${i}`)) return `מטפל ${i}`;
 };
 
 /** One caregiver as the parents' and caregivers' screen shows it (no keys, no secrets). */

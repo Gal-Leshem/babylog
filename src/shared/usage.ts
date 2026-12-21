@@ -21,7 +21,7 @@ const LABELS = {
   'questions.off': 'תובנות: שאלה כובתה',
   'questions.hide': 'תובנות: לא להציג יותר',
   'questions.how': 'תובנות: איך זה מחושב',
-  'questions.suggest': 'תובנות: הציעו שאלה',
+  'questions.suggest': 'תובנות: הצעת שאלה',
   // (owner) a question's card came into view (once per visit to "תובנות"): open questions that are never seen = page not used
   'seen.feedsToday': 'נצפתה: האכלות היום',
   'seen.gaps': 'נצפתה: כל כמה זמן מאכילים',

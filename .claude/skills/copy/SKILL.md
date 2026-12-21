@@ -104,6 +104,8 @@ Reviews are done in the main conversation (the texts are short and need the conv
 ## Learned
 - A text that shows a server's code ("(invalid_event: ...)") is a text too: the script reads only literals, so look at
   every `{...}` a parent sees and ask what it can hold.
+- A sweep by regex over texts misses forms: "טלפון" was found, "הטלפונים" in JSX on other lines was not -> after a
+  replace, run `copy-check --all` for the old word.
 - Marking a whole file reviewed: only the files actually read in the sweep (`/tmp` lists by file), never by default.
 - A prefix and a fallback joined: the toast adds "לא נשמר:" and `errorText` fell back to "לא נשמר", so an unknown refusal read
   "לא נשמר: לא נשמר" -> read a text together with what is put before it (`tests/labels.test.ts`).
@@ -114,9 +116,9 @@ Reviews are done in the main conversation (the texts are short and need the conv
 - TypeScript 7 (the Go compiler) has no JavaScript API: the texts are read with `@babel/parser` (a pinned dev dependency).
 
 ## Open
-- The sweep: stages 1 to 3 done (21 Dec). Still legacy (511 texts): `labels.ts`, the questions' help texts
-  (`questions.ts`), `sources.ts`, the privacy cards and page, the server's sheet texts, Siri phrases (change only with the
-  owner's yes: a changed phrase breaks installed shortcuts), the families screen's "השרת סירב", `PrivacyOld.tsx`'s "פנו".
+- The sweep is finished (21 Dec): 1,429 texts reviewed or the owner's. Left legacy on purpose: the "ער או ערה" examples
+  (rule `baby-words` false positive). Quotes from health sources (`sources.ts`) are not reworded. Siri phrases unchanged
+  (a change breaks installed shortcuts: only with the owner's yes).
 - `src/app/styles.css` holds Hebrew in CSS `content`; not read by the script yet.
 
 Last reviewed: 21 Dec 2026 (the skill built after the owner accepted the research).

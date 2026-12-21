@@ -309,7 +309,7 @@ export function Settings() {
       {cat === 'family' && !sitter && <People />}
 
       {cat === 'feeding' && section('feeding', '🍼', 'האכלה', [
-        <h3 key="h">סוגי האכלה (לשני הטלפונים)</h3>,
+        <h3 key="h">סוגי האכלה (לשני המכשירים)</h3>,
         ...FEEDING.map(([k, label, sub]) => {
           const on = feeding[k];
           // at least one kind stays on
@@ -374,7 +374,7 @@ export function Settings() {
           </p>
         ),
         // (owner, F30) pumping: on or off for both phones (off by default), and this phone's drawing
-        <h3 key="h-pump">שאיבה (לשני הטלפונים)</h3>,
+        <h3 key="h-pump">שאיבה (לשני המכשירים)</h3>,
         <button
           type="button"
           key="pump"
@@ -418,7 +418,7 @@ export function Settings() {
 
       {/* (owner, F21) tummy time: on or off for both phones, the parents' own goal, and this phone's icon */}
       {cat === 'activity' && section('activity', tummyIcon, 'פעילות', [
-        <h3 key="h">מעקב אחר פעילות (לשני הטלפונים)</h3>,
+        <h3 key="h">מעקב אחר פעילות (לשני המכשירים)</h3>,
         <button
           type="button"
           key="on"

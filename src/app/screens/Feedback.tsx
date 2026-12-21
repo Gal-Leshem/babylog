@@ -138,7 +138,7 @@ function ServerLoad({ list }: { list: readonly FamilySource[] }) {
           )}
         </p>
       )}
-      {!anyNumber && <p class="muted">הטלפונים סופרים את הבקשות מהגרסה הנוכחית ושולחים פעם ביום: המספרים יופיעו מחר.</p>}
+      {!anyNumber && <p class="muted">המכשירים סופרים את הבקשות מהגרסה הנוכחית ושולחים פעם ביום: המספרים יופיעו מחר.</p>}
       <div class="actions">
         <button type="button" data-testid="srv-load-copy" onClick={copy}>
           העתקה

@@ -17,7 +17,7 @@ async function addCarer(page: Page): Promise<string> {
   await openSettings(page, 'family');
   await expect(page.getByTestId('sect-people')).toContainText('עדיין אין מטפלים קבועים');
   await page.getByTestId('people-add-open').click();
-  await expect(page.getByTestId('people-name')).toHaveValue('מטפל/ת 1');
+  await expect(page.getByTestId('people-name')).toHaveValue('מטפל 1');
   // (owner, 14 Dec) the window says the caregiver stays; the 24 hours are said only once the code exists, as a time to join by
   await expect(page.getByTestId('people-add')).toContainText('ונשאר מחובר עד שמסירים אותו');
   await expect(page.getByTestId('people-add')).not.toContainText('24');
@@ -58,16 +58,16 @@ test('a caregiver joins with a personal code, logs under its own name and sees t
 
   const carer = await joinPhone(browser, code);
   await carer.getByTestId('btn-feed_left').click(); // Home is the same as a parent's
-  await expect.poll(async () => (await serverEvents(request)).map((e) => e.user)).toEqual(['מטפל/ת 1']);
+  await expect.poll(async () => (await serverEvents(request)).map((e) => e.user)).toEqual(['מטפל 1']);
   await page.getByTestId('tab-home').click();
-  await expect(page.getByTestId('recent-row').first()).toContainText('מטפל/ת 1', { timeout: 20_000 });
+  await expect(page.getByTestId('recent-row').first()).toContainText('מטפל 1', { timeout: 20_000 });
 
   // the caregiver's Settings: no feeding, activity or medicines; the family's details read-only, no saving
   await carer.getByTestId('tab-settings').click();
   await expect(carer.getByTestId('set-family')).toBeVisible();
   for (const cat of ['feeding', 'activity', 'medicines']) await expect(carer.getByTestId(`set-${cat}`)).toHaveCount(0);
   await openSettings(carer, 'family');
-  await expect(carer.getByTestId('me-option')).toHaveText('מטפל/ת 1');
+  await expect(carer.getByTestId('me-option')).toHaveText('מטפל 1');
   for (const id of ['baby-name', 'baby-birth', 'parent-1', 'parent-2']) await expect(carer.getByTestId(id)).toBeDisabled(); // inside the disabled fieldset
   await expect(carer.getByTestId('baby-name')).toHaveValue('Baby');
   await expect(carer.getByTestId('save-settings')).toHaveCount(0);
@@ -104,17 +104,17 @@ test('renaming a caregiver shows the new name on its entries and on its phone; r
   await expect(page.getByTestId('person-row')).toContainText('Grandma');
 
   // the entry stays as logged on the server; every phone shows the current name
-  expect((await serverEvents(request))[0]?.user).toBe('מטפל/ת 1');
+  expect((await serverEvents(request))[0]?.user).toBe('מטפל 1');
   await page.getByTestId('tab-history').click();
   await expect(page.getByTestId('history-row').first()).toContainText('Grandma', { timeout: 20_000 });
-  await expect(page.getByTestId('history-row').first()).not.toContainText('מטפל/ת 1');
+  await expect(page.getByTestId('history-row').first()).not.toContainText('מטפל 1');
   await carer.getByTestId('tab-settings').click();
   await openSettings(carer, 'family');
   await expect(carer.getByTestId('me-option')).toHaveText('Grandma', { timeout: 20_000 });
   // a new entry from the renamed phone carries the new name
   await carer.getByTestId('tab-home').click();
   await carer.getByTestId('btn-poop').click();
-  await expect.poll(async () => (await serverEvents(request)).map((e) => e.user).sort()).toEqual(['Grandma', 'מטפל/ת 1']);
+  await expect.poll(async () => (await serverEvents(request)).map((e) => e.user).sort()).toEqual(['Grandma', 'מטפל 1']);
 
   // removal: the phone is cut off at its next check
   await page.getByTestId('tab-settings').click();

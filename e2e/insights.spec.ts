@@ -269,7 +269,7 @@ test('questions: "איך זה מחושב?" explains and says it is not medical; 
   await expect(page.getByTestId('q-pop')).toHaveCount(0);
   await expect(page.getByTestId('q-how-sheet')).toContainText('מה הרצף הארוך בלילה?');
   await expect(page.getByTestId('q-how-sheet')).toContainText('השינה הרציפה הארוכה ביותר');
-  await expect(page.getByTestId('q-how-disclaimer')).toContainText('פנו לרופא או לטיפת חלב');
+  await expect(page.getByTestId('q-how-disclaimer')).toContainText('כדאי לפנות לרופא או לטיפת חלב');
   await page.getByTestId('q-how-close').click();
   await expect(page.getByTestId('q-how-sheet')).toHaveCount(0);
   // a tap outside the menu closes it without doing anything

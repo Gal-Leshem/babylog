@@ -159,7 +159,7 @@ test('a caregiver agrees before joining; the code is used only after it; recorde
   await p.getByTestId('consent-agree').check();
   await p.getByTestId('carer-join').click();
   await expect(p.getByTestId('home')).toBeVisible();
-  await expect.poll(async () => (await consentRows(request)).map((c) => `${c.user}:${c.role}`).sort()).toEqual(['Parent One:parent', 'מטפל/ת 1:carer']);
+  await expect.poll(async () => (await consentRows(request)).map((c) => `${c.user}:${c.role}`).sort()).toEqual(['Parent One:parent', 'מטפל 1:carer']);
   await ctx.close();
 });
 

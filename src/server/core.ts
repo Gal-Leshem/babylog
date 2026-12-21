@@ -374,8 +374,8 @@ export function usageDays(rows: readonly UsageStored[], parents: readonly string
       const i = parents.indexOf(r.user);
       return {
         date: r.date,
-        // (F29) a caregiver: "מטפל/ת 1" / "מטפל/ת 2" (never its name)
-        parent: i >= 0 ? `הורה ${i + 1}` : carers.includes(r.user) ? `מטפל/ת ${carers.indexOf(r.user) + 1}` : sitters.includes(r.user) ? 'בייביסיטר' : 'הורה',
+        // (F29) a caregiver: "מטפל 1" / "מטפל 2" (never its name)
+        parent: i >= 0 ? `הורה ${i + 1}` : carers.includes(r.user) ? `מטפל ${carers.indexOf(r.user) + 1}` : sitters.includes(r.user) ? 'בייביסיטר' : 'הורה',
         phone,
         version: r.version,
         counts: { ...r.counts },
