@@ -20,13 +20,14 @@ Shared with features (who owns what a parent sees; this skill only reviews its w
 cut at 560 high). The features skill's "Owner decisions in force" win over any finding.
 
 ## Owner decisions in force (newest first)
+- (21 Dec) Findings go to the owner one per question (a decision card each: the change, or keep), not as one long list.
 - (21 Dec) Address: impersonal and gender-free, as the research recommends. Prefer "אפשר ל..." or "כדי ל..., ..." over "יש
   ל..." (correct but formal). The owner's own wording stays as it is (ledger state `owner`).
-- (21 Dec) A change to the text of an EXISTING screen is made only with the owner's yes, shown as a table (before / after /
+- (21 Dec) A change to the text of an EXISTING screen is made only with the owner's yes, shown one finding a card (before / after /
   why). A NEW feature's texts are shown to the owner only after this skill ran on them.
-- (21 Dec) The sweep of existing texts goes in stages, each a table for the owner: (1) the texts waiting on `dev` (F33, F31,
+- (21 Dec) The sweep of existing texts goes in stages, each finding its own card for the owner: (1) the texts waiting on `dev` (F33, F31,
   consent, including the privacy summary cards), (2) errors and toasts, (3) screen by screen. The owner says when they want
-  to see a stage on screen instead of a table.
+  to see a stage on screen instead of cards.
 - (21 Dec) "פרטיות ותנאים": the summary cards and the consent screen are reviewed; the full legal text (`DOC` in
   `src/app/privacyDoc.ts`) is not. A change to the cards also needs the privacy page check (`CLAUDE.md`).
 - (21 Dec) Siri phrases are reviewed but changed only with the owner's yes: a changed phrase breaks shortcuts already
@@ -80,7 +81,7 @@ different things (Yifrah).
 ## 3. Where it runs in the work
 1. **Proposal:** a new feature's proposal shows its texts (after this review) with the screenshots.
 2. **Before the commit:** the script, then the review of every new or changed text, then `--mark reviewed`. A finding on a
-   text of an existing screen goes to the owner as a table (before / after / why) and waits for the yes.
+   text of an existing screen goes to the owner as its own decision card (before / after / why) and waits for the yes.
 3. **Report:** says "מיקרו-קופי: N טקסטים נבדקו" and lists any change to an existing text the owner approved.
 4. **`close-task`:** new terms into `GLOSSARY.md`; a trap met into "Learned" below.
 Reviews are done in the main conversation (the texts are short and need the conversation's context); no agent.
