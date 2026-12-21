@@ -179,6 +179,27 @@ describe('built Apps Script bundle against a fake Google runtime', () => {
     expect(rt.sheets.get('Settings')).toContainEqual(['mergeWindowMin', 25]);
   });
 
+  it('(F33) the widget: marks in a Settings row, read back; lines in the "Widget" tab, a formula kept as text, fewer lines clear the rest', () => {
+    const { rt, g, post } = boot();
+    g.setup!();
+    const key = rt.props.get('API_KEY')!;
+    expect(post({ key, action: 'settings', set: { widgetQs: ['nextFeed', 'night'] } }).settings.widgetQs).toEqual(['nextFeed', 'night']);
+    expect(rt.sheets.get('Settings')).toContainEqual(['widgetQs', 'nextFeed,night']);
+    expect(post({ key, action: 'settings' }).settings.widgetQs).toEqual(['nextFeed', 'night']);
+    const two = [
+      { id: 'nextFeed', cat: 'feed', q: 'ההאכלה הבאה צפויה', v: '=HYPERLINK("x")', until: Date.now() + 3_600_000 },
+      { id: 'night', cat: 'sleep', q: 'הרצף הארוך בלילה', v: 'בדרך כלל 3:05' },
+    ];
+    expect(post({ key, action: 'widget', items: two }).ok).toBe(true);
+    const tab = rt.sheets.get('Widget')!;
+    expect(tab[0]).toEqual(['id', 'cat', 'q', 'v', 'until', 'at']);
+    expect(tab[1]!.slice(0, 4)).toEqual(['nextFeed', 'feed', 'ההאכלה הבאה צפויה', `'=HYPERLINK("x")`]);
+    expect(typeof (tab[1]![4] as Date).getTime).toBe('function'); // a date cell (another realm's Date)
+    expect(tab[2]!.slice(0, 5)).toEqual(['night', 'sleep', 'הרצף הארוך בלילה', 'בדרך כלל 3:05', '']);
+    expect(post({ key, action: 'widget', items: [two[1]] }).ok).toBe(true);
+    expect(rt.sheets.get('Widget')![2]).toEqual(['', '', '', '', '', '']);
+  });
+
   it('(F29) a caregiver: invited, joined with its code, logs under its own key and name; hashes in a script property; settings rows', () => {
     const { rt, g, post } = boot();
     g.setup!();

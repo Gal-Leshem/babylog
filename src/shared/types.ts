@@ -83,6 +83,8 @@ export interface Settings {
   carers?: string[];
   /** (F29, owner) old name -> new name, so entries logged under an old name show the current one (`currentName`). */
   renamed?: Record<string, string>;
+  /** (F33, owner 21 Dec 2026) the insights shown in the owner's iPhone widget: up to 2 question ids, shared by both parents; missing = none */
+  widgetQs?: string[];
 }
 
 export const DEFAULT_SETTINGS: Settings = {

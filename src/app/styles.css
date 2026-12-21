@@ -553,7 +553,10 @@ input, textarea, select {
 .disc { display: flex; gap: 8px; margin: 12px 2px 4px; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
 .pick h2 { margin: 8px 0 2px; }
 .prow { display: flex; align-items: center; gap: 12px; padding: 10px 2px; border-bottom: 1px solid var(--line); }
-.prow .t { flex: 1; min-width: 0; } .prow .t b { display: block; font-size: 15px; font-weight: 600; } .prow .t small { color: var(--muted); font-size: 12.5px; }
+.prow .t { flex: 1; min-width: 0; }
+/* (F33) the "בווידג׳ט" mark under a question in "בחירת שאלות": a quiet pill, filled when marked */
+.prow .wmark { display: flex; width: fit-content; align-items: center; min-height: 32px; margin-top: 6px; padding: 0 12px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600; border: 1px solid var(--line); background: none; color: var(--muted); }
+.prow .wmark.on { border-color: transparent; background: var(--accent); color: #fff; } .prow .t b { display: block; font-size: 15px; font-weight: 600; } .prow .t small { color: var(--muted); font-size: 12.5px; }
 .sw { position: relative; flex: none; width: 52px; height: 32px; border-radius: 999px; border: none; padding: 0; background: color-mix(in srgb, var(--muted) 30%, transparent); }
 .sw::after { content: ''; position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
 .sw.on { background: var(--accent); }

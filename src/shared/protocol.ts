@@ -1,8 +1,9 @@
 import type { MedicineChange } from './medicines';
 import type { BabyEvent, EventType, Settings, Source } from './types';
+import type { WidgetLine } from './widget';
 import type { PersonRow, Role } from './people';
 
-export const API_VERSION = '0.8.0';
+export const API_VERSION = '0.9.0';
 
 export interface EventPatch {
   type?: EventType;
@@ -89,6 +90,11 @@ export type ApiRequest =
   | { action: 'usageDays'; days?: number }
   /** (consent, owner 17-20 Dec) one person on one phone agreed to "פרטיות ותנאים" of this version; `usage`: the usage counts box */
   | { action: 'consent'; id: string; user: string; install: string; version: number; usage: boolean }
+  /**
+   * (F33, API 0.9.0) the short answers of the insights marked for the widget, written to the sheet's "Widget" tab for the
+   * owner's iPhone widget: a parent of the owner's own server only; no lock, the revision does not move (not log data)
+   */
+  | { action: 'widget'; items: WidgetLine[] }
   | { action: 'usage'; user: string; install: string; version?: string; days: { date: string; counts: Record<string, number>; states?: Record<string, string> }[] }
   /** `ids`: only these items (the ones the owner has seen); without it, all of them. */
   | { action: 'feedbackClear'; ids?: string[] }

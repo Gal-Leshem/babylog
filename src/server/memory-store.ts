@@ -3,6 +3,7 @@ import { DEFAULT_SETTINGS, type BabyEvent, type Settings } from '../shared/types
 import type { Store, UsageStored } from './core';
 import { type People, NO_PEOPLE } from './people';
 import type { UsageDay } from '../shared/usage';
+import type { WidgetLine } from '../shared/widget';
 
 /** One stored usage row (tests and the mock server read them). */
 export interface UsageRow extends UsageDay {
@@ -19,6 +20,7 @@ const copySettings = (s: Settings): Settings => ({
   medicines: (s.medicines ?? []).map((x) => ({ ...x })),
   ...(s.carers ? { carers: [...s.carers] } : {}),
   ...(s.renamed ? { renamed: { ...s.renamed } } : {}),
+  ...(s.widgetQs ? { widgetQs: [...s.widgetQs] } : {}),
 });
 
 /** In-memory Store used by tests, the mock server and the app's optimistic layer. */
@@ -129,6 +131,11 @@ export class MemoryStore implements Store {
   }
   consentAdd(c: ConsentRecord): void {
     this.consents.push({ ...c });
+  }
+  /** (F33) the "Widget" tab as last written (tests and the mock server read it) */
+  widget: { lines: WidgetLine[]; at: string } | null = null;
+  widgetSave(lines: readonly WidgetLine[], at: string): void {
+    this.widget = { lines: lines.map((l) => ({ ...l })), at };
   }
   visitAll(): VisitQuestion[] {
     return this.visit.map((q) => ({ ...q }));

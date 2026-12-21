@@ -10,7 +10,7 @@ import { test, type Page } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { api, install, nowLocal, openSettings, resetServer, seed } from '../e2e/helpers';
+import { api, control, install, nowLocal, openSettings, resetServer, seed } from '../e2e/helpers';
 import { measurePage, type Finding } from './measure';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -33,6 +33,8 @@ const VIEWS: [string, (page: Page) => Promise<unknown>][] = [
   ['history', (p) => p.getByTestId('tab-history').click()],
   ['summary-day', async (p) => { await p.getByTestId('tab-summary').click(); await p.getByTestId('view-day').click(); }],
   ['summary-insights', async (p) => { await p.getByTestId('tab-summary').click(); await p.getByTestId('view-insights').click(); }],
+  // (F33) "בחירת שאלות" with the widget marks (the owner's server: sheet link on, two insights marked)
+  ['summary-pick', async (p) => { await p.getByTestId('tab-summary').click(); await p.getByTestId('view-insights').click(); await p.getByTestId('q-pick').click(); }],
   ['summary-visit', async (p) => { await p.getByTestId('tab-summary').click(); await p.getByTestId('view-visit').click(); }],
   ['settings', (p) => p.getByTestId('tab-settings').click()],
   ...(['family', 'feeding', 'activity', 'medicines', 'behaviour', 'feedback', 'advanced'] as const).map(
@@ -105,11 +107,13 @@ const isAccepted = (view: string, f: Finding) =>
 test('visual QA', async ({ page, request }) => {
   mkdirSync(OUT, { recursive: true });
   await resetServer(request);
+  await control(request, 'sheet=1');
   await api(request, {
     action: 'settings',
     set: {
       tummy: { on: true, goal: 3 },
       babyBirth: '2026-10-01',
+      widgetQs: ['nextFeed', 'night'],
       feeding: { breast: true, expressed: true, formula: true, expressedMl: 60, formulaMl: 90, pump: true }, medicines: [{ id: 'm1', name: 'ברזל', schedule: 'daily' }, { id: 'm2', name: 'ויטמין D', schedule: 'daily' }] },
   });
   await seed(request, [

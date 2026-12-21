@@ -99,6 +99,8 @@ const LABELS = {
   'visit.clear': 'לביקור: כל השאלות נמחקו',
   'visit.edit': 'לביקור: שאלה נערכה',
   'visit.copy': 'לביקור: הדו״ח והשאלות הועתקו',
+  // (F33) an insight marked for the iPhone widget
+  'questions.widget': 'תובנות: סומנה לווידג׳ט',
 } as const;
 
 export type UsageName = keyof typeof LABELS;

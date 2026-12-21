@@ -20,6 +20,7 @@ import type { UsageName } from '../../shared/usage';
 import { type BabyWords, insightWords } from '../words';
 import { NURSING_ESTIMATE } from '../visitRows';
 import { Emo } from '../Emo';
+import { WIDGET_MAX, widgetIds } from '../../shared/widget';
 
 const shortDate = (d: string) => `${Number(d.slice(8, 10))}.${Number(d.slice(5, 7))}`;
 /** minutes after midnight (may pass 24:00) -> 'HH:MM' */
@@ -583,7 +584,7 @@ const suggestButton = (onClick: () => void) => (
  * by itself once it has enough data; each parent can hide one ("⋯") or choose them in "בחירת שאלות" (kept on this phone).
  */
 export function Insights() {
-  const { events, settings } = useEngine();
+  const { events, settings, sheetUrl } = useEngine();
   const choices = usePrefs().questions;
   const now = useNow(60_000);
   // Recomputed only when the events change or a minute passes (the engine keeps `events` the same object while nothing changed).
@@ -631,6 +632,21 @@ export function Insights() {
   if (mode === 'suggest') return <Feedback onBack={() => setMode('cards')} start={{ kind: 'idea', text: 'שאלה מוצעת: ' }} backLabel="חזרה לתובנות" />;
 
   const states = questions.map((q) => ({ q, ...questionState(q, a, choices[q.id]) }));
+  // (F33, owner 21 Dec) up to 2 insights in the owner's iPhone widget: only a parent of the owner's own server (the sheet link)
+  const widgetOk = !!sheetUrl && !engine.getConfig()?.role;
+  const marks = widgetIds(settings.widgetQs);
+  const toggleWidget = (id: QuestionId) => {
+    if (marks.includes(id)) {
+      engine.dispatch({ action: 'settings', set: { widgetQs: marks.filter((x) => x !== id) } });
+      return;
+    }
+    if (marks.length >= WIDGET_MAX) {
+      showToast({ text: `בווידג׳ט יש מקום ל-${WIDGET_MAX} תובנות. קודם מורידים את הסימון מאחת מהן` }, 4_500);
+      return;
+    }
+    count('questions.widget');
+    engine.dispatch({ action: 'settings', set: { widgetQs: [...marks, id] } });
+  };
 
   if (mode === 'pick') {
     return (
@@ -642,6 +658,11 @@ export function Insights() {
         </div>
         <h2>בחירת שאלות</h2>
         <p class="muted">הבחירה נשמרת בטלפון הזה בלבד: להורה השני יש בחירה משלו. שאלה שעוד אין לה מספיק נתונים תופיע לבד כשיהיו.</p>
+        {widgetOk && (
+          <p class="muted" data-testid="pick-widget-note">
+            ״בווידג׳ט״: עד {WIDGET_MAX} תובנות שיופיעו בווידג׳ט הגדול. הסימון משותף לשני ההורים.
+          </p>
+        )}
         {CATEGORIES.map((c) => (
           <div key={c.id} class={`isec t-${CAT_TONE[c.id]}`}>
             <div class="qsec">
@@ -662,6 +683,18 @@ export function Insights() {
                             ? (q.waitShort ?? 'תופיע לבד כשיהיו מספיק נתונים')
                             : q.desc}
                     </small>
+                    {/* (F33) offered once the question has an answer to show; a marked one can always be unmarked */}
+                    {widgetOk && ((ready && q.fits !== false) || marks.includes(q.id)) && (
+                      <button
+                        type="button"
+                        class={`wmark ${marks.includes(q.id) ? 'on' : ''}`}
+                        aria-pressed={marks.includes(q.id)}
+                        data-testid={`pick-${q.id}-widget`}
+                        onClick={() => toggleWidget(q.id)}
+                      >
+                        {marks.includes(q.id) ? '✓ בווידג׳ט' : '+ בווידג׳ט'}
+                      </button>
+                    )}
                   </div>
                   <button
                     type="button"

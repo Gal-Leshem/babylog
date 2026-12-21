@@ -11,6 +11,7 @@ import { addDays, dayStart, formatLocal, isDateString, parseLocal } from '../sha
 import { BOTTLE_MAX_ML, BOTTLE_MIN_ML, type Feeding, parseBottle } from '../shared/bottle';
 import { TUMMY_GOAL_MAX, parseActivity } from '../shared/activity';
 import { parsePump } from '../shared/pump';
+import { WIDGET_CATS, WIDGET_MAX, WIDGET_TEXT_MAX, WIDGET_UNTIL_MAX_MS, type WidgetCat, type WidgetLine, isQuestionId } from '../shared/widget';
 import {
   type BabyEvent,
   DEFAULT_SETTINGS,
@@ -75,6 +76,8 @@ export interface Store {
   consentIds(): string[];
   /** (consent) Appends one agreement to the "הסכמות" tab (call under the lock). */
   consentAdd(c: ConsentRecord): void;
+  /** (F33) Replaces the "Widget" tab's lines (at most `WIDGET_MAX`; fewer leave the rest empty), `at` stamped by the server. */
+  widgetSave(lines: readonly WidgetLine[], at: string): void;
 }
 
 export interface Deps {
@@ -99,7 +102,7 @@ export interface Deps {
  * (F29) What a permanent caregiver may not do: rename people or withdraw a caregiver's code, read the owner's usage numbers,
  * clear feedback. Inviting and removing: babysitters only (checked in `changePeople`, owner 12 Dec).
  */
-const CARER_FORBIDDEN = new Set(['peopleCancelCode', 'peopleRename', 'usageTotals', 'usageDays', 'feedbackClear']);
+const CARER_FORBIDDEN = new Set(['peopleCancelCode', 'peopleRename', 'usageTotals', 'usageDays', 'feedbackClear', 'widget']);
 /** (F29 stage 2, spec 3.4) All a babysitter may do; `settings` only to read. Feedback: send only. */
 const SITTER_ALLOWED = new Set(['ping', 'poll', 'list', 'sync', 'log', 'asleep', 'awake', 'update', 'delete', 'restore', 'settings', 'doseCount', 'usage', 'feedback']);
 /** (F29) Actions whose `user` the server sets from a caregiver's key, whatever the phone sent. */
@@ -336,6 +339,12 @@ function parseSettings(raw: unknown): Partial<Omit<Settings, 'medicines'>> & { m
     const p = v as string[];
     out.parents = [p[0]!.trim(), p[1]!.trim()];
   }
+  // (F33) the insights in the owner's widget: up to 2 known question ids, no repeats
+  if (raw.widgetQs !== undefined) {
+    const v = raw.widgetQs;
+    if (!Array.isArray(v) || v.length > WIDGET_MAX || !v.every(isQuestionId) || new Set(v).size !== v.length) fail('bad_request', `widgetQs must be up to ${WIDGET_MAX} question ids`);
+    out.widgetQs = [...(v as string[])];
+  }
   return out;
 }
 
@@ -546,6 +555,11 @@ function dispatch(o: Obj, deps: Deps): ApiResponse {
     // (owner, F15) not log data and nobody waits for it: no lock (each phone writes only its own rows), no revision
     case 'usage':
       return saveUsage(o, store, now);
+    // (F33) the widget's insight lines: only the owner's own server has the widget (it reads the owner's sheet); not log data
+    // and nobody waits for it: no lock (one write replaces the whole tab), no revision
+    case 'widget':
+      if (deps.familyServer) return fail('forbidden');
+      return saveWidget(o, deps.store, now);
     // (consent, owner 17 Dec) the record that this person agreed on this phone; a babysitter gets a notice, not this
     case 'consent':
       return deps.withLock(() => addConsent(o, store, now, deps.actor ? 'carer' : 'parent'));
@@ -911,6 +925,24 @@ function sleepMinutes(e: BabyEvent): number | null {
  * (owner) One feedback item: checked, cut to size, stored with the next number. A send that was retried (the same `id`) gets
  * the stored item back and writes nothing. Feedback is not log data: the data revision does not move.
  */
+/** (F33) What the server takes for the widget's tab: at most 2 lines of known questions, short plain text, a near "until". */
+function saveWidget(o: Obj, store: Store, now: number): ApiResponse {
+  const items = o.items;
+  if (!Array.isArray(items) || items.length > WIDGET_MAX) return fail('bad_request', `items must be up to ${WIDGET_MAX} lines`);
+  const text = (v: unknown) => typeof v === 'string' && v.trim() !== '' && v.length <= WIDGET_TEXT_MAX && !/[\u0000-\u001f\u007f]/.test(v);
+  const out: WidgetLine[] = [];
+  for (const x of items) {
+    if (!isObj(x) || !isQuestionId(x.id) || out.some((l) => l.id === x.id)) return fail('bad_request', 'a line needs a question id, once');
+    if (typeof x.cat !== 'string' || !(WIDGET_CATS as readonly string[]).includes(x.cat)) return fail('bad_request', 'bad cat');
+    if (!text(x.q) || !text(x.v)) return fail('bad_request', `q and v must be 1-${WIDGET_TEXT_MAX} characters of text`);
+    const until = x.until;
+    if (until !== undefined && (typeof until !== 'number' || !Number.isInteger(until) || until < now - DAY || until > now + WIDGET_UNTIL_MAX_MS)) return fail('bad_request', 'until must be a time within a day');
+    out.push({ id: x.id, cat: x.cat as WidgetCat, q: (x.q as string).trim(), v: (x.v as string).trim(), ...(until !== undefined ? { until: until as number } : {}) });
+  }
+  store.widgetSave(out, stamp(now));
+  return { ok: true };
+}
+
 function saveUsage(o: Obj, store: Store, now: number): ApiResponse {
   const user = reqString(o, 'user', 20);
   const install = reqString(o, 'install', 40);

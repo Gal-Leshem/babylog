@@ -12,6 +12,7 @@ import { type Change, type Since, parseJournal, record, since } from './journal'
 import { README_ROWS } from './readme';
 import { makeTimer } from './timing';
 import { type People, parsePeople } from './people';
+import { WIDGET_MAX, type WidgetLine, widgetIds } from '../shared/widget';
 
 /** Replaced at build time. Non-empty only in the TEST build. */
 declare const __FIXED_KEY__: string;
@@ -47,6 +48,9 @@ const VISIT_HEADER = ['נוצר', 'מי', 'שאלה', 'id', 'נערך'];
 /** (consent, owner 17 Dec) who agreed to "פרטיות ותנאים", when, on which phone, which version; the usage counts box */
 const CONSENT = 'הסכמות';
 const CONSENT_HEADER = ['נוצר', 'מי', 'תפקיד', 'טלפון', 'גרסה', 'ספירות שימוש', 'id'];
+/** (F33) the insights the owner's iPhone widget shows (it reads this tab through Google Sheets): replaced whole at each write */
+const WIDGET = 'Widget';
+const WIDGET_HEADER = ['id', 'cat', 'q', 'v', 'until', 'at'];
 /** A cell that starts with = + - or @ would be taken as a formula: an apostrophe in front keeps it text (Sheets hides it). */
 // (owner, F15) usage counts: one row per day, parent and phone; a column per counter (new counters get a column at the end)
 const USAGE = 'שימוש';
@@ -256,6 +260,7 @@ class SheetStore implements Store {
       parents: [map.parent1 || DEFAULT_SETTINGS.parents[0], map.parent2 || DEFAULT_SETTINGS.parents[1]],
       medicines: this.readMedicines(),
       ...carersFrom(map),
+      ...widgetFrom(map),
     };
   }
   private readMedicines(): Medicine[] {
@@ -323,6 +328,8 @@ class SheetStore implements Store {
       ['carer1', asText(s.carers?.[0] ?? '')],
       ['carer2', asText(s.carers?.[1] ?? '')],
       ['renamed', s.renamed && Object.keys(s.renamed).length ? JSON.stringify(s.renamed) : ''],
+      // (F33) the insights marked for the widget, question ids joined by ","; empty = none
+      ['widgetQs', (s.widgetQs ?? []).join(',')],
     ];
     sh.getRange(1, 1, rows.length, 2).setValues(rows);
     this.writeMedicines(s.medicines);
@@ -371,6 +378,25 @@ class SheetStore implements Store {
     const sh = this.consentSheet(true)!;
     timed('write', () => {
       sh.appendRow([toCell(c.created), asText(c.user), c.role === 'carer' ? 'מטפל' : 'הורה', asText(c.install), c.version, c.usage ? 'כן' : 'לא', asText(c.id)]);
+      SpreadsheetApp.flush();
+    });
+  }
+  /** (F33) One write of the whole tab: always `WIDGET_MAX` rows (blank ones clear what was there), so two phones never mix. */
+  widgetSave(lines: readonly WidgetLine[], at: string): void {
+    let sh = this.ss.getSheetByName(WIDGET);
+    if (!sh) {
+      sh = this.ss.insertSheet(WIDGET);
+      sh.getRange(1, 1, 1, WIDGET_HEADER.length).setValues([WIDGET_HEADER]).setFontWeight('bold');
+      sh.setFrozenRows(1);
+      sh.getRange(2, 5, WIDGET_MAX, 2).setNumberFormat(DATE_FORMAT);
+    }
+    const rows = Array.from({ length: WIDGET_MAX }, (_, i) => {
+      const l = lines[i];
+      return l ? [l.id, l.cat, asText(l.q), asText(l.v), l.until ? toCell(formatLocal(l.until)) : '', toCell(at)] : ['', '', '', '', '', ''];
+    });
+    const tab = sh;
+    timed('write', () => {
+      tab.getRange(2, 1, WIDGET_MAX, WIDGET_HEADER.length).setValues(rows);
       SpreadsheetApp.flush();
     });
   }
@@ -685,6 +711,12 @@ function sha256(s: string): string {
   return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8)
     .map((b) => ((b + 256) % 256).toString(16).padStart(2, '0'))
     .join('');
+}
+
+/** (F33) the insights marked for the widget, from the Settings tab: known ids only (a hand edit cannot add another) */
+function widgetFrom(map: Record<string, string>): Pick<Settings, 'widgetQs'> {
+  const ids = widgetIds((map.widgetQs ?? '').split(',').map((x) => x.trim()));
+  return ids.length ? { widgetQs: ids } : {};
 }
 
 /** (F29) the caregivers' names and the renames from the Settings tab */

@@ -9,6 +9,7 @@ import { Install, storageBlocked } from './screens/Install';
 import { ConsentAgain } from './screens/Consent';
 import { agree, agreedNow, newConsentId, sendConsent } from './consent';
 import { storageWorks } from './storage';
+import { startWidgetSync } from './widgetSync';
 import { Settings, openSettingsCat, restoreSettingsCat } from './screens/Settings';
 import { MedsWindow } from './screens/MedsWindow';
 import { BottleWindow } from './screens/BottleWindow';
@@ -461,6 +462,20 @@ export function App() {
   useEffect(() => {
     if (who && cfg?.role !== 'sitter') void sendConsent(who, usage.installId(), (req) => engine.ask(req));
   }, [who?.url, who?.me]);
+  // (F33) the insights marked for the widget go to the sheet from a parent's phone of the owner's server (the sheet link says so)
+  useEffect(
+    () =>
+      startWidgetSync({
+        url: () => {
+          const c = engine.getConfig();
+          return c && !c.role && engine.getState().sheetUrl ? c.url : null;
+        },
+        state: () => engine.getState(),
+        ask: (req) => engine.ask(req),
+        subscribe: engine.subscribe,
+      }),
+    [],
+  );
   // read once per person and after an agreement (tick), not on every render of the app (review)
   const agreed = useMemo(() => agreedNow(who), [who?.url, who?.me, ticks]);
 
