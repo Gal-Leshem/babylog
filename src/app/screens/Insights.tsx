@@ -641,7 +641,8 @@ export function Insights() {
       return;
     }
     if (marks.length >= WIDGET_MAX) {
-      showToast({ text: `בווידג׳ט יש מקום ל-${WIDGET_MAX} תובנות. קודם מורידים את הסימון מאחת מהן` }, 4_500);
+      // (owner, 21 Dec: the wording is the owner's)
+      showToast({ text: `בווידג׳ט יש מקום לעד ${WIDGET_MAX} תובנות. כדי להוסיף את התובנה לווידג׳ט יש להסיר את הסימון מאחת התובנות המסומנות` }, 6_000);
       return;
     }
     count('questions.widget');

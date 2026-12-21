@@ -1932,3 +1932,5 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
 - CI caught an old race once: the "tap aimed at the toast" test measured the toast while its CSS rise (real time, not the
   paused clock) was under way -> it now waits for the toast's animations to finish before measuring (box moved 746 -> 738).
 - Privacy page: no change (a line worked out from entries already in the owner's sheet, read by the same people).
+- (owner, 21 Dec, later) The toast for a third mark in the owner's wording: "בווידג׳ט יש מקום לעד 2 תובנות. כדי להוסיף את
+  התובנה לווידג׳ט יש להסיר את הסימון מאחת התובנות המסומנות" (6 s; whole at 360 x 560); the e2e test checks the whole text.
