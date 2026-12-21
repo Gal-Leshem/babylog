@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { appTexts, checkText, formatLedger, LEDGER_PATH, ledgerState, readLedger, type Status, type Text } from './copy-lib';
 
 /**
@@ -7,6 +7,8 @@ import { appTexts, checkText, formatLedger, LEDGER_PATH, ledgerState, readLedger
  *   npx tsx scripts/copy-check.ts --all [status] [file]  every text with findings (a sweep), by status and/or file
  *   npx tsx scripts/copy-check.ts --mark reviewed|owner [file...]
  *                                                        after the review: ledger the unreviewed texts, drop the stale
+ *   npx tsx scripts/copy-check.ts --mark reviewed|owner --texts <file>
+ *                                                        a sweep: these texts (one a line, as the report prints them)
  * Exit 1 when a text that is not legacy or owner wording breaks a `fail` rule, or (default mode) a text is unreviewed.
  */
 const args = process.argv.slice(2);
@@ -25,9 +27,20 @@ if (args[0] === '--mark') {
     console.log('--mark takes reviewed or owner (legacy is only the state before 21 Dec 2026)');
     process.exit(2);
   }
-  const files = args.slice(2);
+  const listAt = args.indexOf('--texts');
+  const files = args.slice(2).filter((_, i) => listAt < 0 || (i + 2 !== listAt && i + 2 !== listAt + 1));
   const { unreviewed, stale } = ledgerState(texts, ledger);
-  const pick = unreviewed.filter((t) => files.length === 0 || files.includes(t.file));
+  let pick = unreviewed.filter((t) => files.length === 0 || files.includes(t.file));
+  if (listAt >= 0) {
+    // a sweep marks texts already in the ledger (legacy) by their exact words
+    const wanted = new Set(readFileSync(args[listAt + 1] ?? '', 'utf8').split('\n').map((l) => l.trim()).filter(Boolean));
+    pick = texts.filter((t) => wanted.has(t.text));
+    const missing = [...wanted].filter((w) => !texts.some((t) => t.text === w));
+    if (missing.length) {
+      console.log(`Not in the app (check the words): ${missing.join(' | ')}`);
+      process.exit(1);
+    }
+  }
   const failing = status === 'reviewed' ? pick.filter((t) => checkText(t).some((f) => f.level === 'fail')) : [];
   if (failing.length) {
     console.log('Not marked: these break a fail rule (fix them, or mark the owner\'s own wording with --mark owner):');

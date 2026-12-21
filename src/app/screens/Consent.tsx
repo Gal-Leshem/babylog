@@ -22,7 +22,7 @@ export function ConsentSect(p: { agree: boolean; usage: boolean; need: boolean; 
       </div>
       <ul class="pbul">
         <li>{owner ? `היומן נשמר בגיליון Google בחשבון של ${CONTROLLER}, גם בשרתים מחוץ לישראל.` : 'היומן נשמר בגיליון Google שלכם, גם בשרתים מחוץ לישראל.'}</li>
-        <li>{owner ? `רואים אותו ההורים, המטפלים שנוספו, ו${CONTROLLER} כבעל החשבון.` : `רואים אותו ההורים, המטפלים שנוספו, ו${CONTROLLER}, שמפעיל את השרת.`}</li>
+        <li>{owner ? `רואים אותו ההורים, המטפלים שנוספו, בייביסיטר ל-48 שעות, ו${CONTROLLER} כבעל החשבון.` : `רואים אותו ההורים, המטפלים שנוספו, בייביסיטר ל-48 שעות, ו${CONTROLLER}, שמפעיל את השרת.`}</li>
         <li>משוב שתכתבו מגיע אליו. אין פרסומות, ושום דבר לא נמכר.</li>
       </ul>
       <div class="plinks">
@@ -36,7 +36,7 @@ export function ConsentSect(p: { agree: boolean; usage: boolean; need: boolean; 
       <label class={`ck ${p.need ? 'need' : ''}`}>
         <input type="checkbox" data-testid="consent-agree" checked={p.agree} onChange={(e) => p.setAgree((e.target as HTMLInputElement).checked)} />
         <span>
-          <b>קראתי ואני מסכים/ה לפרטיות ולתנאים</b>
+          <b>קראתי ואישרתי את הפרטיות והתנאים</b>
           <small>חובה כדי להשתמש ביומן.</small>
         </span>
       </label>
@@ -44,7 +44,7 @@ export function ConsentSect(p: { agree: boolean; usage: boolean; need: boolean; 
         <input type="checkbox" data-testid="consent-usage" checked={p.usage} onChange={(e) => p.setUsage((e.target as HTMLInputElement).checked)} />
         <span>
           <b>לשלוח ל{CONTROLLER} ספירות שימוש</b>
-          <small>כמה פעמים נפתח כל מסך, מספרים בלבד. לא חובה: אפשר להוריד את הסימון או לכבות בהגדרות.</small>
+          <small>כמה פעמים נפתח כל מסך ונעשתה כל פעולה, מספרים בלבד. לא חובה: אפשר להוריד את הסימון או לכבות בהגדרות.</small>
         </span>
       </label>
     </div>
@@ -106,7 +106,7 @@ export function ConsentAgain({ onDone }: { onDone: (usage: boolean) => void }) {
   return overlay(
     <div class="sheet-backdrop" data-testid="consent-again">
       <div class="sheet" role="dialog" aria-modal="true" aria-label="פרטיות ותנאים">
-        <h2>עדכנו את הפרטיות והתנאים</h2>
+        <h2>הפרטיות והתנאים עודכנו</h2>
         <p class="note">כתבנו מחדש איפה נשמר היומן, מי רואה אותו ומה הזכויות שלכם. נשאר רק לאשר פעם אחת, בכל טלפון.</p>
         {f.view('כדי להמשיך צריך לאשר את הפרטיות והתנאים.')}
         <div class="actions">

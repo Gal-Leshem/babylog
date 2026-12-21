@@ -60,7 +60,7 @@ test('a parent marks up to 2 insights; a third asks to unmark one first; the lin
   await expect(page.getByTestId('pick-nextFeed-widget')).toHaveAttribute('aria-pressed', 'true');
   // a third: refused with a toast, nothing changes
   await page.getByTestId('pick-gaps-widget').click();
-  await expect(page.getByTestId('toast')).toHaveText(/^בווידג׳ט יש מקום לעד 2 תובנות\. כדי להוסיף את התובנה לווידג׳ט יש להסיר את הסימון מאחת התובנות המסומנות/);
+  await expect(page.getByTestId('toast')).toHaveText(/^בווידג׳ט יש מקום לעד 2 תובנות\. כדי להוסיף את התובנה לווידג׳ט, אפשר להסיר את הסימון מאחת התובנות המסומנות/);
   await expect(page.getByTestId('pick-gaps-widget')).toHaveAttribute('aria-pressed', 'false');
   // the marks are this parent's setting on the server, in the order marked
   await expect.poll(async () => (await settingsNow(request)).widgetQs1).toEqual(['nextFeed', 'night']);
