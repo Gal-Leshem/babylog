@@ -1,5 +1,5 @@
 import { type Page, expect, test } from '@playwright/test';
-import { api, install, nowLocal, openSettings, resetServer, seed, serverEvents, pickKind } from './helpers';
+import { api, install, nowLocal, openSettings, resetServer, seed, serverEvents, pickKind, pinPageDay } from './helpers';
 
 // (owner, F30, 15 Dec 2026) pumping with a side: off until turned on; a window of left / right / both that logs at once;
 // the side pumped moves the next nursing side; the amount added later from "+ מ״ל" on its row, an empty field
@@ -115,8 +115,9 @@ for (const width of [393, 360]) {
 
 test('the edit form: a pump’s side and its optional amount; History and Summary show it', async ({ page, request }) => {
   await resetServer(request);
+  const d = await pinPageDay(page); // half an hour ago is yesterday just after midnight, and History opens on today
   await pumpOnServer(request);
-  await seed(request, [{ id: 'p', type: 'pump', detail: 'left', start: nowLocal(-30), user: 'Parent One' }]);
+  await seed(request, [{ id: 'p', type: 'pump', detail: 'left', start: `${d} 11:30`, user: 'Parent One' }]);
   await install(page);
   // the row opens the form (its time; the "+ מ״ל" beside the label opens the amount)
   await page.getByTestId('recent-row').first().locator('.rt').click();

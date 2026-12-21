@@ -2020,3 +2020,15 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   too). Four "טלפונים" the device sweep missed -> "מכשירים". Every text in the app is now reviewed or the owner's (1,429);
   5 left legacy on purpose (rule exceptions: "ער או ערה" examples). Quotes from health sources and Siri phrases kept as they
   are. Unit 711, e2e 403, three specs at `MOCK_DELAY=250`, visual QA no new finding.
+
+## 21 December 2026: F12 card B, when the baby will likely be tired (owner; on its own branch, waits for the owner's yes)
+- **(owner)** Built now, without waiting for card A to prove itself (this replaces "card B only after card A"). A new question
+  in "תובנות", first under sleep: "מתי צפויה עייפות?" -> "בין 12:15 ל-12:35": the last wake-up plus the middle half of the
+  family's own awake times after a wake-up in that part of the day (`tiredNext` in `questions-data.ts`), the first of the
+  morning after the night; a part with too few or too scattered times takes the whole day's. Same gate as the awake time
+  question (3 months, 20 awake times on 5 days, a stable pattern), so the two appear together. No age table.
+- No estimate, and the card says why: asleep now, a wake-up outside 07:00 to 19:00, a last sleep under 20 minutes, no wake-up in 6
+  hours. The explanation says the app knows when a sleep was logged, not when tiredness began, and that about half the times
+  fall outside the range. The widget can carry it ("עייפות צפויה"), until the range ends.
+- Tests: `tests/tired.test.ts` (five rules broken once and caught), `e2e/tired.spec.ts`. Two older tests failed just after midnight
+  (a pump and a dose seeded by the real clock); they pin the page's day now. Copy: 25 texts reviewed. Privacy page: no change.

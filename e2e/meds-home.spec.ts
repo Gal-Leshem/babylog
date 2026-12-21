@@ -487,9 +487,8 @@ test('F31: "ביטול" in the toast takes back every dose marked in the window,
 
 test('F31: as needed and too early never hold the window open; opened with nothing owed, the first tap closes it', async ({ page, request }) => {
   const d = await pinPageDay(page);
-  const now = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Jerusalem' }).slice(11, 16);
   await setMeds(request, [VIT, { id: 'm1', name: 'אנטיביוטיקה', icon: '🧸', schedule: 'interval', everyHours: 8 }, { id: 'm2', name: 'אקמול', icon: '🍓', schedule: 'prn' }]);
-  await seed(request, [{ type: 'medicine', detail: 'm1', start: `${d} ${now}` }]); // just given: too early for the next
+  await seed(request, [{ type: 'medicine', detail: 'm1', start: `${d} 11:30` }]); // just given (the page's clock is noon): too early for the next
   await install(page);
   await page.getByTestId('btn-meds').click();
   await row(page, 'vitamin_d').click();

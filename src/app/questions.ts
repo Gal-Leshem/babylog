@@ -19,7 +19,7 @@ export interface AllData {
  * may turn any question on or off by hand (per phone, `prefs.questions`); one turned on without enough data shows how much is
  * still missing. The words here are neutral (no "ישן" / "ישנה"): anything about the baby comes from words.ts.
  */
-export type QuestionId = 'feedsToday' | 'gaps' | 'nextFeed' | 'sides' | 'cluster' | 'night' | 'nightTrend' | 'sleepDay' | 'nightStart' | 'lastPoop' | 'diapersToday' | 'poop' | 'unusual' | 'bottlesToday' | 'bottleSize' | 'bottleShare' | 'nursingLength' | 'awake';
+export type QuestionId = 'feedsToday' | 'gaps' | 'nextFeed' | 'sides' | 'cluster' | 'night' | 'nightTrend' | 'sleepDay' | 'nightStart' | 'lastPoop' | 'diapersToday' | 'poop' | 'unusual' | 'bottlesToday' | 'bottleSize' | 'bottleShare' | 'nursingLength' | 'awake' | 'tired';
 export type Category = 'feed' | 'sleep' | 'diaper' | 'general';
 // the usage measurement knows every question by the same id (a question missing there does not compile)
 const sameIds: [QuestionId] extends [UsageQuestion] ? ([UsageQuestion] extends [QuestionId] ? true : never) : never = true;
@@ -130,6 +130,19 @@ const TODAY_HOW = (what: string, merge: number) => [
   `לכל אחד מ-7 הימים המלאים האחרונים נספרים ${what} עד אותה שעה ביום${merge ? ` (הנקות בהפרש של עד ${merge} דקות הן האכלה אחת)` : ''}. ״יום רגיל״ הוא האמצע של הימים האלה; יום שלא נרשם בו כלום לא נספר.`,
   'יותר או פחות מוצג רק כשההפרש ברור: לפחות 2, ולפחות רבע מהרגיל.',
 ];
+
+/** (owner, F12) the two awake-time questions wait for the same things: 3 months, enough awake times, a stable pattern */
+const awakeGate = (a: AllData): string | null => {
+  const g = a.more.awakeGate;
+  if (g.from === null) return `השאלה מוצגת רק מגיל ${AWAKE_FROM_MONTHS} חודשים, ולכן היא צריכה את תאריך הלידה (בהגדרות, תחת ״פרטים״).`;
+  if (!g.ageOk) return `השאלה מוצגת רק מגיל ${AWAKE_FROM_MONTHS} חודשים, ונספרות בה רק שינות מאותו יום. ${AWAKE_FROM_MONTHS} חודשים: ב-${g.from.split('-').reverse().join('.')}.`;
+  if (g.n >= MIN_AWAKE_GAPS && !g.stable)
+    return g.days < MIN_DAYS
+      ? `יש ${g.n} זמני ערות, אבל רק מ-${g.days} ימים. התשובה תופיע כשיהיו רישומים מ-${MIN_DAYS} ימים לפחות.`
+      : 'יש מספיק רישומים, אבל זמני הערות עוד משתנים מאוד מפעם לפעם. התשובה תופיע כשהדפוס יתייצב.';
+  return null;
+};
+const awakeWait = (p: Progress): string => `נספרות רק שינות מגיל ${AWAKE_FROM_MONTHS} חודשים. התשובה תופיע אחרי ${p.need} זמני ערות ביום, מ-${MIN_DAYS} ימים לפחות, כשהדפוס יציב. ${soFar(p)}`;
 
 const MORE: Question[] = [
   {
@@ -327,17 +340,8 @@ const MORE: Question[] = [
     desc: 'זמן הערות הרגיל ביום, מהתעוררות ועד השינה הבאה',
     waitShort: `תופיע לבד מגיל ${AWAKE_FROM_MONTHS} חודשים, כשיהיו מספיק נתונים והדפוס יציב`,
     prog: (a) => a.more.progress.awake,
-    gate: (a) => {
-      const g = a.more.awakeGate;
-      if (g.from === null) return `השאלה מוצגת רק מגיל ${AWAKE_FROM_MONTHS} חודשים, ולכן היא צריכה את תאריך הלידה (בהגדרות, תחת ״פרטים״).`;
-      if (!g.ageOk) return `השאלה מוצגת רק מגיל ${AWAKE_FROM_MONTHS} חודשים, ונספרות בה רק שינות מאותו יום. ${AWAKE_FROM_MONTHS} חודשים: ב-${g.from.split('-').reverse().join('.')}.`;
-      if (g.n >= MIN_AWAKE_GAPS && !g.stable)
-        return g.days < MIN_DAYS
-          ? `יש ${g.n} זמני ערות, אבל רק מ-${g.days} ימים. התשובה תופיע כשיהיו רישומים מ-${MIN_DAYS} ימים לפחות.`
-          : 'יש מספיק רישומים, אבל זמני הערות עוד משתנים מאוד מפעם לפעם. התשובה תופיע כשהדפוס יתייצב.';
-      return null;
-    },
-    wait: (p) => `נספרות רק שינות מגיל ${AWAKE_FROM_MONTHS} חודשים. התשובה תופיע אחרי ${p.need} זמני ערות ביום, מ-${MIN_DAYS} ימים לפחות, כשהדפוס יציב. ${soFar(p)}`,
+    gate: awakeGate,
+    wait: awakeWait,
     how: () => [
       `נמדד הזמן מסוף שינה אחת ועד תחילת השינה הבאה, ב-7 הימים המלאים האחרונים, ורק מהיום שבו מלאו ${AWAKE_FROM_MONTHS} חודשים (שינה שהתחילה לפני אותו יום לא נספרת).`,
       `רק ביום, לפי שעת ההתעוררות: מ-${pad(AWAKE_DAY_FROM)} עד ${pad(AWAKE_DAY_TO)}, בשלושה חלקים של 4 שעות. התעוררויות בלילה לא נספרות.`,
@@ -358,6 +362,39 @@ const MORE: Question[] = [
       {
         title: 'למה כדאי לדעת',
         text: `כשיודעים כמה זמן ${w.baby} ${w.awake} בדרך כלל בכל חלק של היום, קל יותר לתכנן יציאה, מקלחת או זמן משחק, וגם ההורה השני יודע למה לצפות. איגוד רופאי הילדים בקנדה כותב ש${AWAKE.diary.text} (בתרגום שלנו). המספר הוא רק תיאור: לפי משרד הבריאות, ״${AWAKE.tired.text}״.`,
+      },
+      { title: 'אם משהו מדאיג', text: `אם משהו בשינה מדאיג אתכם, אפשר לפנות לרופא או לטיפת חלב. לפי משרד הבריאות, ${AWAKE.consultants.text}.` },
+    ],
+    sources: AWAKE_SOURCES,
+  },
+  {
+    // (owner, F12 card B, 21 Dec 2026) an estimate from the last wake-up and this family's own awake times; same gate as `awake`
+    id: 'tired',
+    cat: 'sleep',
+    q: 'מתי צפויה עייפות?',
+    desc: 'הערכה לפי ההתעוררות האחרונה וזמן הערות הרגיל אצלכם',
+    waitShort: `תופיע לבד מגיל ${AWAKE_FROM_MONTHS} חודשים, כשיהיו מספיק נתונים והדפוס יציב`,
+    prog: (a) => a.more.progress.awake,
+    gate: awakeGate,
+    wait: awakeWait,
+    how: () => [
+      'לשעת ההתעוררות האחרונה מתווסף זמן הערות הרגיל אצלכם באותו חלק של היום, מתוך השאלה ״כמה זמן ערות בין שינה לשינה?״. אחרי שנת הלילה מתווסף זמן הערות הראשון של הבוקר.',
+      'הטווח הוא החצי האמצעי של זמני הערות שלכם. בערך בחצי מהפעמים השינה מתחילה לפניו או אחריו.',
+      'כשאין מספיק נתונים לאותו חלק של היום, או כשהם משתנים מאוד מפעם לפעם, ההערכה היא לפי כל שעות היום.',
+      `אין הערכה אחרי התעוררות בלילה (מ-${pad(AWAKE_DAY_TO)} ועד הבוקר), אחרי שינה של פחות מ-${AWAKE_MIN_SLEEP} דקות, או כשעברו יותר מ-${AWAKE_MAX_GAP / 60} שעות מההתעוררות האחרונה שנרשמה.`,
+    ],
+    about: (w) => [
+      {
+        title: 'מה זה',
+        text: `הזמן שבו ${w.baby} ${w.tiredSoon}, בהערכה לפי ההתעוררות האחרונה וזמן הערות הרגיל אצלכם בלבד. אין כאן השוואה לטבלה של זמני ערות לפי גיל. האפליקציה יודעת מתי נרשמה שינה, לא מתי התחילו סימני העייפות, ולכן הם יכולים להופיע עוד לפני הטווח.`,
+      },
+      {
+        title: `למה רק מגיל ${AWAKE_FROM_MONTHS} חודשים`,
+        text: `לפי משרד הבריאות, ״${AWAKE.noClock.text}״. לפי איגוד רופאי הילדים בקנדה, ${AWAKE.predictable.text} (בתרגום שלנו).`,
+      },
+      {
+        title: 'למה כדאי לדעת',
+        text: `כשיודעים מתי בערך צפויה עייפות, קל יותר לתכנן יציאה, או להתחיל בזמן להתכונן לשינה. ההערכה לא מחליפה את הסימנים: לפי משרד הבריאות, ״${AWAKE.tired.text}״.`,
       },
       { title: 'אם משהו מדאיג', text: `אם משהו בשינה מדאיג אתכם, אפשר לפנות לרופא או לטיפת חלב. לפי משרד הבריאות, ${AWAKE.consultants.text}.` },
     ],
@@ -424,7 +461,7 @@ const MORE: Question[] = [
   },
 ];
 
-const ORDER: QuestionId[] = ['feedsToday', 'nextFeed', 'gaps', 'bottlesToday', 'bottleSize', 'bottleShare', 'sides', 'nursingLength', 'cluster', 'night', 'nightTrend', 'sleepDay', 'nightStart', 'awake', 'lastPoop', 'diapersToday', 'poop', 'unusual'];
+const ORDER: QuestionId[] = ['feedsToday', 'nextFeed', 'gaps', 'bottlesToday', 'bottleSize', 'bottleShare', 'sides', 'nursingLength', 'cluster', 'tired', 'night', 'nightTrend', 'sleepDay', 'nightStart', 'awake', 'lastPoop', 'diapersToday', 'poop', 'unusual'];
 /** Every question, in the order they are shown inside their topic. */
 export const QUESTIONS: Question[] = ORDER.map((id) => [...FIRST, ...MORE].find((q) => q.id === id)!);
 

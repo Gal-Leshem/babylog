@@ -172,8 +172,9 @@ is reviewed against every skill that owns the file.
   babysitter decision; a sitter visibility rule covers every answer's `event`, and its test the list, full and delta sync and ops.
 - Double entry (F1, 4 Dec): the other parent's same kind up to 5 minutes before (`src/app/double.ts`; not sleep or medicines)
   -> the toast's row "👥 כבר נרשם ע״י X" with "מחיקת הרישום שלי"; only the later entry is warned; never a blocking dialog.
-- Awake time (F12, 4 Dec): question `awake` from 3 months only, shown by itself once stable; never an age table, no forecast,
-  nothing on Home. A question's `gate` blocks "ready" beyond the count and is said instead of it.
+- Awake time (F12, 4 Dec): question `awake` from 3 months only, shown by itself once stable; never an age table,
+  nothing on Home. A question's `gate` blocks "ready" beyond the count and is said instead of it. The forecast is its own question `tired` (card B, owner 21 Dec): same gate, a range from the last
+  wake-up; with nothing measured to go by it says why there is no estimate, never a guess.
 - Tummy time (F21, 30 Nov): type `activity`, detail `tummy:<minutes>`; off until the parents turn it on (shared `tummy:
   {on, goal}`); one tap logs about how long, no timer; the goal as dots, never red; icon per phone (🦭); sources only from
   authorities with link and date, only ways to encourage, never milestones or norms (`src/app/sources.ts`; F21b keeps them current).

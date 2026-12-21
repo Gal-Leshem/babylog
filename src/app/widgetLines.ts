@@ -102,6 +102,11 @@ export function widgetLine(q: Question, a: AllData, now: number): WidgetLine | n
       const w = m.awake?.all;
       return w ? line('זמן ערות ביום', `כ-${withUnit(w.median)} בדרך כלל`) : null;
     }
+    case 'tired': {
+      const t = m.tired;
+      if (!t || t.state !== 'range' || t.to <= now) return null;
+      return line('עייפות צפויה', t.from === t.to ? `בסביבות ${hhmm(t.from)}` : `בין ${hhmm(t.from)} ל-${hhmm(t.to)}`, t.to);
+    }
     case 'nightStart': {
       const n = m.nightStart;
       return n && line('שנת הלילה מתחילה', `בסביבות ${clockOf(n.median)}`);

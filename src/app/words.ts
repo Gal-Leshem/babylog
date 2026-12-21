@@ -27,6 +27,8 @@ export interface BabyWords {
   his: string;
   /** (owner, F12) "כמה זמן התינוק ער" / "התינוקת ערה" */
   awake: string;
+  /** (owner, F12 card B) "התינוק צפוי להתעייף" / "התינוקת צפויה להתעייף" */
+  tiredSoon: string;
   /** (owner, F24) the medicines tile before a dose: "עדיין לא קיבל" / "עדיין לא קיבלה" */
   notYetGot: string;
   /** (owner, 9 Dec) the medicines tile once everything due today is given: "קיבל הכל" / "קיבלה הכל" (with a star) */
@@ -49,6 +51,7 @@ const BOY: BabyWords = {
   aged: 'בן',
   his: 'שלו',
   awake: 'ער',
+  tiredSoon: 'צפוי להתעייף',
   notYetGot: 'עדיין לא קיבל',
   gotAll: 'קיבל הכל',
 };
@@ -69,6 +72,7 @@ const GIRL: BabyWords = {
   aged: 'בת',
   his: 'שלה',
   awake: 'ערה',
+  tiredSoon: 'צפויה להתעייף',
   notYetGot: 'עדיין לא קיבלה',
   gotAll: 'קיבלה הכל',
 };

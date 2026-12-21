@@ -101,6 +101,8 @@ const LABELS = {
   'visit.copy': 'לביקור: הדו״ח והשאלות הועתקו',
   // (F33) an insight marked for the iPhone widget
   'questions.widget': 'תובנות: סימון לווידג׳ט',
+  // (owner, F12 card B) when the baby will likely be tired
+  'seen.tired': 'נצפתה: מתי צפויה עייפות',
 } as const;
 
 export type UsageName = keyof typeof LABELS;
@@ -129,6 +131,7 @@ export const USAGE_QUESTIONS = {
   bottleShare: 'האכלות עם בקבוק',
   nursingLength: 'כמה זמן נמשכת הנקה',
   awake: 'זמן ערות בין שינות',
+  tired: 'מתי צפויה עייפות',
 } as const;
 export type UsageQuestion = keyof typeof USAGE_QUESTIONS;
 export const QUESTION_STATES = { shown: 'מוצגת', on: 'הודלקה ידנית', off: 'כובתה ידנית', waiting: 'ממתינה לנתונים' } as const;

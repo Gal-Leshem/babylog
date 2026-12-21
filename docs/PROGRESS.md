@@ -73,8 +73,8 @@ experts' design standards (`visual-qa` skill, `standards.md`).
 5. **The next sync log** (Settings > מתקדם > "יומן סנכרון" > "העתקה"): compare openings and returns with log 8 after the
    preconnect experiment and the cut-by-reload wording (13 Dec; `REFACTOR_PLAN.md` section 8). Script cache stage 1: not
    now (look again when a family is added or a day goes above about 20% of the quota).
-6. **F12 awake time** shows by itself from 3 months once stable: hear whether it reads right; card B (a forecast) only
-   after that. **F17 "ביקור רופא"**: a pediatrician visit (13 Dec) was not very relevant to it; the owner
+6. **F12 awake time** shows by itself from 3 months once stable: hear whether it reads right. **Card B, "מתי
+   צפויה עייפות?"** (owner, 21 Dec: build now): built on branch `claude/project-thread-rdp9gp`, not on `dev`; waits for the owner's yes to the screens, then `dev` and ship. **F17 "ביקור רופא"**: a pediatrician visit (13 Dec) was not very relevant to it; the owner
    refines the tab after the טיפת חלב visit. **F22** bottle without amount: hear in use.
    **F27 onboarding**: seen with the next family. **F25**: the new home-screen icon after the app is added again.
 7. **Feedback list** (Settings > מתקדם > "🐞 משוב"): the owner pastes it when they want; never ask for it.

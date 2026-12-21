@@ -135,7 +135,7 @@ export function awakeTimes(events: readonly BabyEvent[], nowEpoch: number, birth
       if (gap < AWAKE_MIN_GAP || gap > AWAKE_MAX_GAP) continue;
       const h = localHour(a.e);
       // the first awake time of the day: after a sleep of 2 hours or more that began at night, ending 05:00 to 10:00
-      if (isNightHour(localHour(a.s)) && a.e - a.s >= NIGHT_START_MIN_LEN * MIN && h >= 5 && h < 10) first.push(gap);
+      if (afterNight(a.s, a.e)) first.push(gap);
       else if (h >= AWAKE_DAY_FROM && h < AWAKE_DAY_TO) byPart[Math.floor((h - AWAKE_DAY_FROM) / AWAKE_PART_HOURS)]!.push(gap);
       else continue; // a night waking
       all.push(gap);
@@ -154,6 +154,51 @@ export function awakeTimes(events: readonly BabyEvent[], nowEpoch: number, birth
     days: days.size,
     stable,
   };
+}
+
+/**
+ * (owner, F12 card B, 21 Dec 2026) "מתי צפויה עייפות?": the last wake-up plus the usual awake time after a wake-up at that time of
+ * day (`awakeTimes`), as a range (the middle half), never an age table. A part with too few awake times, or whose own differ
+ * a lot, takes the whole day's (stable by the gate). No estimate is guessed where nothing was measured:
+ * 'asleep' (a sleep is open), 'night' (woke outside the hours counted), 'doze' (the last sleep was under AWAKE_MIN_SLEEP),
+ * 'none' (no wake-up in the last AWAKE_MAX_GAP).
+ */
+export type Tired =
+  | { state: 'asleep' | 'night' | 'doze' | 'none' }
+  | {
+      state: 'range';
+      wokeAt: number;
+      from: number;
+      to: number;
+      usual: Spread;
+      /** the first awake time of the morning, a part of the day (index in `Awake.parts`), or the whole day */
+      basis: 'first' | 'all' | number;
+    };
+
+const narrow = (s: Spread | null): s is Spread => s !== null && s.high - s.low <= AWAKE_MAX_SPREAD * s.median;
+
+/** When the night's sleep (2 hours or more, begun at night) ends 05:00 to 10:00, the awake time after it is the day's first. */
+const afterNight = (s: number, e: number): boolean => {
+  const h = localHour(e);
+  return isNightHour(localHour(s)) && e - s >= NIGHT_START_MIN_LEN * MIN && h >= 5 && h < 10;
+};
+
+export function tiredNext(events: readonly BabyEvent[], nowEpoch: number, a: Awake): Tired {
+  const sleeps = live(events)
+    .filter((e) => e.type === 'sleep' && e.start && parseLocal(e.start) <= nowEpoch)
+    .map((e) => ({ s: parseLocal(e.start), e: e.end ? parseLocal(e.end) : Infinity }));
+  if (sleeps.some((x) => x.e > nowEpoch)) return { state: 'asleep' };
+  const last = sleeps.reduce<{ s: number; e: number } | null>((m, x) => (!m || x.e > m.e ? x : m), null);
+  if (!last || nowEpoch - last.e > AWAKE_MAX_GAP * MIN) return { state: 'none' };
+  const h = localHour(last.e);
+  const first = afterNight(last.s, last.e);
+  if (!first && (h < AWAKE_DAY_FROM || h >= AWAKE_DAY_TO)) return { state: 'night' };
+  if (last.e - last.s < AWAKE_MIN_SLEEP * MIN) return { state: 'doze' };
+  const part = Math.floor((h - AWAKE_DAY_FROM) / AWAKE_PART_HOURS);
+  const own = first ? a.first : (a.parts[part]?.usual ?? null);
+  const usual = narrow(own) ? own : a.all;
+  if (!usual) return { state: 'none' };
+  return { state: 'range', wokeAt: last.e, from: last.e + usual.low * MIN, to: last.e + usual.high * MIN, usual, basis: usual === own ? (first ? 'first' : part) : 'all' };
 }
 
 const median = (xs: readonly number[]) => quantile([...xs].sort((a, b) => a - b), 0.5);
@@ -227,6 +272,8 @@ export interface MoreAnswers {
   /** (owner, F12) null until 3 months, enough gaps and stable numbers; the gate's state is in `awakeGate` */
   awake: Awake | null;
   awakeGate: Awake;
+  /** (owner, F12 card B) null exactly when `awake` is: the same gate */
+  tired: Tired | null;
   progress: Record<'awake' | 'feedsToday' | 'sides' | 'nursingLength' | 'cluster' | 'nextFeed' | 'sleepDay' | 'nightStart' | 'nightTrend' | 'lastPoop' | 'diapersToday' | 'unusual' | 'bottlesToday' | 'bottleSize' | 'bottleShare', Progress>;
 }
 
@@ -499,6 +546,7 @@ export function moreAnswers(events: readonly BabyEvent[], nowEpoch: number, merg
   return {
     awake: awake.ageOk && awake.stable ? awake : null,
     awakeGate: awake,
+    tired: awake.ageOk && awake.stable ? tiredNext(evs, nowEpoch, awake) : null,
     feedsToday: ft.days >= MIN_DAYS ? { today: ft.today, usualByNow: ft.usualByNow, usualDay: ft.usualDay, trend: ft.trend, withBottle: withBottleToday } : null,
     bottlesToday: bCount.days >= MIN_DAYS ? { count: bCount, ml: bMl.days >= MIN_DAYS ? bMl : null } : null,
     bottleSize,

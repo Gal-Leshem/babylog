@@ -360,7 +360,7 @@ for (const [name, f, unfit] of [
     await page.getByTestId('tab-summary').click();
     await page.getByTestId('view-insights').click();
     await page.getByTestId('q-pick').click();
-    await expect(page.locator('[data-testid^="pick-"][data-testid$="-switch"]')).toHaveCount(18); // 18 since F12 (awake time)
+    await expect(page.locator('[data-testid^="pick-"][data-testid$="-switch"]')).toHaveCount(19); // 19 since F12 card B (when tired)
     for (const id of unfit) {
       await expect(page.getByTestId(`pick-${id}-switch`)).toHaveAttribute('aria-checked', 'false');
       await expect(page.getByTestId(`pick-${id}`)).toContainText('כבויה: לא בסוגי ההאכלה שבהגדרות');

@@ -1,7 +1,7 @@
 import type { JSX } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { type Insights as InsightsData, LONG_STRETCH_MIN, type Spread, insights } from '../../shared/insights';
-import { FEED_PART_HOURS, type MoreAnswers, type Trend, moreAnswers } from '../../shared/questions-data';
+import { AWAKE_DAY_FROM, AWAKE_MAX_GAP, AWAKE_MIN_SLEEP, AWAKE_PART_HOURS, FEED_PART_HOURS, type MoreAnswers, type Trend, moreAnswers } from '../../shared/questions-data';
 import { formatLocal, localHour as localHourOf } from '../../shared/tz';
 
 /** a wall-clock time as HH:MM ("00:48", never "0:48", which reads like a duration) */
@@ -299,6 +299,44 @@ function answerMore(q: Question, m: MoreAnswers, now: number, w: BabyWords, feed
           <div class="qbasis">
             לפי {n.n} זמני ערות ב-{n.days} ימים · תיאור של הימים שלכם, לא לוח זמנים
           </div>
+        </>
+      );
+    }
+    case 'tired': {
+      // (owner, F12 card B) a range from the last wake-up; where nothing was measured it says why there is no estimate
+      const t = m.tired!;
+      if (t.state !== 'range') {
+        const why = {
+          asleep: `${w.baby} ${w.sleepingNow}. ההערכה תופיע אחרי ההתעוררות.`,
+          night: 'ההערכה היא רק לשעות היום, ותחזור אחרי ההתעוררות בבוקר.',
+          doze: `השינה האחרונה הייתה קצרה מ-${AWAKE_MIN_SLEEP} דקות, ולכן אין לפי מה להעריך.`,
+          none: `אין התעוררות רשומה ב-${AWAKE_MAX_GAP / 60} השעות האחרונות.`,
+        }[t.state];
+        return (
+          <>
+            <div class="qa small">אין הערכה כרגע</div>
+            <div class="qs">{why}</div>
+          </>
+        );
+      }
+      const when = t.basis === 'first' ? 'אחרי שנת הלילה' : t.basis === 'all' ? 'ביום' : `${AWAKE_PART_NAMES[t.basis]} (${clock(AWAKE_DAY_FROM + t.basis * AWAKE_PART_HOURS)} עד ${clock(AWAKE_DAY_FROM + (t.basis + 1) * AWAKE_PART_HOURS)})`;
+      return (
+        <>
+          <div class="qa">
+            {t.from === t.to ? 'בסביבות השעה ' : 'בין '}
+            <bdi>{hhmm(t.from)}</bdi>
+            {t.from !== t.to && (
+              <>
+                {' ל-'}
+                <bdi>{hhmm(t.to)}</bdi>
+              </>
+            )}
+          </div>
+          <div class="qs">
+            {w.baby} {w.awake} מאז <bdi>{hhmm(t.wokeAt)}</bdi> · {when} זמן הערות הוא בדרך כלל {gapRange(t.usual.low, t.usual.high)}
+          </div>
+          {t.to < now && <div class="qs">הטווח הזה כבר עבר</div>}
+          <div class="qbasis">הערכה לפי הקצב שלכם בלבד, לא המלצה</div>
         </>
       );
     }
