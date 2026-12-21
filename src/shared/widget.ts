@@ -1,8 +1,9 @@
 /**
- * (F33, owner 21 Dec 2026) Insights in the owner's iPhone widget. A parent marks up to 2 questions "בווידג׳ט" in "בחירת שאלות"
- * (shared by both parents: `Settings.widgetQs`); a phone with the app open writes their short answers to the sheet's "Widget"
- * tab (`widget` action), and the widget, which reads the sheet through Google Sheets, shows them in its large size. The tab
- * holds only a line worked out from entries already in the sheet; nobody new reads it.
+ * (F33, owner 21 Dec 2026) Insights in the parents' iPhone widgets. Each parent marks up to 2 questions "בווידג׳ט" in "בחירת
+ * שאלות" for their own widget (owner, 21 Dec: per parent; `Settings.widgetQs1` / `widgetQs2`, by the parent's place in
+ * `Settings.parents`); that parent's phone, with the app open, writes their short answers to that parent's two rows of the
+ * sheet's "Widget" tab (`widget` action), and each parent's widget, which reads the sheet through Google Sheets, shows its own
+ * rows in its large size. The tab holds only lines worked out from entries already in the sheet.
  */
 import { USAGE_QUESTIONS } from './usage';
 
@@ -24,6 +25,13 @@ export interface WidgetLine {
   /** epoch ms after which the line is no longer true (the next feed's time passed, the day ended); missing = until replaced */
   until?: number;
 }
+
+/** The Settings key of each parent's marks: the first parent's, the second's (by place in `Settings.parents`). */
+export const WIDGET_KEYS = ['widgetQs1', 'widgetQs2'] as const;
+export type WidgetKey = (typeof WIDGET_KEYS)[number];
+
+/** This parent's place (0 or 1) among the parents now, or -1 (a caregiver, or a name that is not a parent's). */
+export const parentIndex = (parents: readonly string[], me: string | undefined): number => (me ? parents.indexOf(me) : -1);
 
 /** A question id the server knows (the same list as the usage measurement, which every question must be in). */
 export const isQuestionId = (x: unknown): x is string => typeof x === 'string' && Object.prototype.hasOwnProperty.call(USAGE_QUESTIONS, x);

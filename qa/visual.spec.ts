@@ -113,7 +113,7 @@ test('visual QA', async ({ page, request }) => {
     set: {
       tummy: { on: true, goal: 3 },
       babyBirth: '2026-10-01',
-      widgetQs: ['nextFeed', 'night'],
+      widgetQs1: ['nextFeed', 'night'],
       feeding: { breast: true, expressed: true, formula: true, expressedMl: 60, formulaMl: 90, pump: true }, medicines: [{ id: 'm1', name: 'ברזל', schedule: 'daily' }, { id: 'm2', name: 'ויטמין D', schedule: 'daily' }] },
   });
   await seed(request, [

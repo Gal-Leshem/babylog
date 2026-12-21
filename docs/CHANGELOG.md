@@ -1934,3 +1934,19 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
 - Privacy page: no change (a line worked out from entries already in the owner's sheet, read by the same people).
 - (owner, 21 Dec, later) The toast for a third mark in the owner's wording: "בווידג׳ט יש מקום לעד 2 תובנות. כדי להוסיף את
   התובנה לווידג׳ט יש להסיר את הסימון מאחת התובנות המסומנות" (6 s; whole at 360 x 560); the e2e test checks the whole text.
+- **(owner, 21 Dec, later) Each parent marks for their own widget** (the owner chose a personal widget for each parent):
+  the shared `widgetQs` became `widgetQs1` / `widgetQs2` (by the parent's place in `Settings.parents`; never shipped, so no
+  migration); each phone sends only its own key, so the two parents never overwrite each other. The `widget` action carries
+  `user` (the parent's name now); the server finds the place, refuses a name that is not a parent's (`bad_request`), and
+  writes only that parent's 2 rows of "Widget", now 7 columns (`parent`, id, cat, q, v, until, at; rows 2-3 the first
+  parent, 4-5 the second). A 6-column tab from the first build gets the new header at the first write. The phone's record
+  of what it sent is per parent (`bl.widget.v2`). The note reads "״בווידג׳ט״: עד 2 תובנות שיופיעו בווידג׳ט הגדול שלך.
+  להורה השני יש סימון משלו." Accepted (review): a parent could name the other (parents are not told apart, as in logging);
+  the place follows names, so parents swapping names swap rows; the write reads Settings once (no lock, off the sync path).
+  Tests: per-parent keys, rows that stay, the name check and a rename, the old tab, two phones in e2e (each failed with the
+  fix broken). Unit 694, e2e 399 passed.
+- Widget (owner, 21 Dec): the tiles are Home's as they are, one card, equal thirds, the same fixed size (76) in medium,
+  large and extraLarge ("האכלה אחרונה" / "לפני H:MM" / "בצד X" / "הבאה: Y"; the sun or moon / "ער כבר H:MM"; the medicines
+  tile); large and extraLarge: the tiles, a one-line "היום" (feeds, diapers, sleep), this parent's insights, and the latest
+  entries in all the rest (more without insights). It reads `Widget!A2:G5` and keeps the rows of its `PARENT` constant (1 or
+  2). Medium has 10 text lines (the checker advises 9): kept, the owner asked for Home's tiles as they are.

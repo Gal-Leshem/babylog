@@ -83,7 +83,9 @@ is reviewed against every skill that owns the file.
 
 ## Owner decisions in force (newest first; history in `docs/CHANGELOG.md`, F15-F18 rounds in `docs/BACKLOG.md`)
 - F33 insights in the widget (owner, 21 Dec; on `dev`): "בווידג׳ט" under a question in "בחירת שאלות", at most 2, a third
-  asks to unmark one first; shared by both parents (`Settings.widgetQs`), shown only with the sheet link and no role. A
+  asks to unmark one first; each parent marks for their own widget (`Settings.widgetQs1` / `widgetQs2` by place in
+  `parents`; a phone sends only its own key; the server writes only that parent's rows of "Widget"), shown only with the
+  sheet link and no role. A tab's header is written only when the tab is made: a layout change upgrades an old tab. A
   question's widget line is `widgetLine` in `src/app/widgetLines.ts`: a NEW question needs its line there too (or none), within
   60 characters, and an `until` when its answer goes stale with the clock (the widget cannot work anything out).
 - F31 (owner, 15 Dec; built 20 Dec): the medicines window stays open only while another medicine, not marked in it, is
@@ -266,4 +268,4 @@ or timing also `MOCK_DELAY=250` and the three heights. Screenshots of the change
 - F21b: built 13 Dec; the monthly check runs on the 3rd (`.github/workflows/sources.yml`, report `sources` on ci-status). A
   failed run is a task: read the page, propose the new quote (or dropping it) to the owner, then update it and `CHECKED`.
 
-Last reviewed: 21 December 2026 (F33 insights in the widget). Before: 20 Dec, F31 the medicines window closes by itself. Before: 18 Dec, F32 pumping minutes, one-line rows, the edit form by category. Before: 17 Dec, "+ מ״ל" on every pump. Before: 15 Dec, F30 pumping. Before: 14 Dec, the caregivers' heading and its icon. Before: F21b, the sources file and the monthly check. Before: F29 stage 2, the babysitter.
+Last reviewed: 21 December 2026 (F33 insights in the widget, per parent). Before: 20 Dec, F31 the medicines window closes by itself. Before: 18 Dec, F32 pumping minutes, one-line rows, the edit form by category. Before: 17 Dec, "+ מ״ל" on every pump. Before: 15 Dec, F30 pumping. Before: 14 Dec, the caregivers' heading and its icon. Before: F21b, the sources file and the monthly check. Before: F29 stage 2, the babysitter.

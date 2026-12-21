@@ -91,10 +91,11 @@ export type ApiRequest =
   /** (consent, owner 17-20 Dec) one person on one phone agreed to "פרטיות ותנאים" of this version; `usage`: the usage counts box */
   | { action: 'consent'; id: string; user: string; install: string; version: number; usage: boolean }
   /**
-   * (F33, API 0.9.0) the short answers of the insights marked for the widget, written to the sheet's "Widget" tab for the
-   * owner's iPhone widget: a parent of the owner's own server only; no lock, the revision does not move (not log data)
+   * (F33, API 0.9.0) the short answers of the insights a parent marked for their widget, written to that parent's rows of the
+   * sheet's "Widget" tab (`user` = the parent's name now): a parent of the owner's own server only; no lock, the revision does
+   * not move (not log data)
    */
-  | { action: 'widget'; items: WidgetLine[] }
+  | { action: 'widget'; user: string; items: WidgetLine[] }
   | { action: 'usage'; user: string; install: string; version?: string; days: { date: string; counts: Record<string, number>; states?: Record<string, string> }[] }
   /** `ids`: only these items (the ones the owner has seen); without it, all of them. */
   | { action: 'feedbackClear'; ids?: string[] }

@@ -470,6 +470,7 @@ export function App() {
           const c = engine.getConfig();
           return c && !c.role && engine.getState().sheetUrl ? c.url : null;
         },
+        me: () => engine.getConfig()?.me,
         state: () => engine.getState(),
         ask: (req) => engine.ask(req),
         subscribe: engine.subscribe,

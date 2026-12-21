@@ -179,25 +179,46 @@ describe('built Apps Script bundle against a fake Google runtime', () => {
     expect(rt.sheets.get('Settings')).toContainEqual(['mergeWindowMin', 25]);
   });
 
-  it('(F33) the widget: marks in a Settings row, read back; lines in the "Widget" tab, a formula kept as text, fewer lines clear the rest', () => {
+  it('(F33) the widget: each parent`s marks in a Settings row, read back; each parent`s 2 rows in the "Widget" tab, a formula kept as text, fewer lines clear the rest', () => {
     const { rt, g, post } = boot();
     g.setup!();
     const key = rt.props.get('API_KEY')!;
-    expect(post({ key, action: 'settings', set: { widgetQs: ['nextFeed', 'night'] } }).settings.widgetQs).toEqual(['nextFeed', 'night']);
-    expect(rt.sheets.get('Settings')).toContainEqual(['widgetQs', 'nextFeed,night']);
-    expect(post({ key, action: 'settings' }).settings.widgetQs).toEqual(['nextFeed', 'night']);
+    expect(post({ key, action: 'settings', set: { widgetQs1: ['nextFeed', 'night'] } }).settings.widgetQs1).toEqual(['nextFeed', 'night']);
+    expect(post({ key, action: 'settings', set: { widgetQs2: ['gaps'] } }).settings.widgetQs2).toEqual(['gaps']);
+    expect(rt.sheets.get('Settings')).toContainEqual(['widgetQs1', 'nextFeed,night']);
+    expect(rt.sheets.get('Settings')).toContainEqual(['widgetQs2', 'gaps']);
+    const back = post({ key, action: 'settings' }).settings;
+    expect([back.widgetQs1, back.widgetQs2]).toEqual([['nextFeed', 'night'], ['gaps']]);
+    const [p1, p2] = back.parents as string[];
     const two = [
       { id: 'nextFeed', cat: 'feed', q: 'ההאכלה הבאה צפויה', v: '=HYPERLINK("x")', until: Date.now() + 3_600_000 },
       { id: 'night', cat: 'sleep', q: 'הרצף הארוך בלילה', v: 'בדרך כלל 3:05' },
     ];
-    expect(post({ key, action: 'widget', items: two }).ok).toBe(true);
+    expect(post({ key, action: 'widget', user: p2, items: [two[1]] }).ok).toBe(true);
+    expect(post({ key, action: 'widget', user: p1, items: two }).ok).toBe(true);
     const tab = rt.sheets.get('Widget')!;
-    expect(tab[0]).toEqual(['id', 'cat', 'q', 'v', 'until', 'at']);
-    expect(tab[1]!.slice(0, 4)).toEqual(['nextFeed', 'feed', 'ההאכלה הבאה צפויה', `'=HYPERLINK("x")`]);
-    expect(typeof (tab[1]![4] as Date).getTime).toBe('function'); // a date cell (another realm's Date)
-    expect(tab[2]!.slice(0, 5)).toEqual(['night', 'sleep', 'הרצף הארוך בלילה', 'בדרך כלל 3:05', '']);
-    expect(post({ key, action: 'widget', items: [two[1]] }).ok).toBe(true);
-    expect(rt.sheets.get('Widget')![2]).toEqual(['', '', '', '', '', '']);
+    expect(tab[0]).toEqual(['parent', 'id', 'cat', 'q', 'v', 'until', 'at']);
+    expect(tab[1]!.slice(0, 5)).toEqual([1, 'nextFeed', 'feed', 'ההאכלה הבאה צפויה', `'=HYPERLINK("x")`]);
+    expect(typeof (tab[1]![5] as Date).getTime).toBe('function'); // a date cell (another realm's Date)
+    expect(tab[2]!.slice(0, 6)).toEqual([1, 'night', 'sleep', 'הרצף הארוך בלילה', 'בדרך כלל 3:05', '']);
+    expect(tab[3]!.slice(0, 6)).toEqual([2, 'night', 'sleep', 'הרצף הארוך בלילה', 'בדרך כלל 3:05', '']); // the second parent's rows
+    expect(tab[4]).toEqual([2, '', '', '', '', '', '']);
+    expect(post({ key, action: 'widget', user: p1, items: [two[1]] }).ok).toBe(true);
+    expect(rt.sheets.get('Widget')![2]).toEqual([1, '', '', '', '', '', '']);
+    expect(rt.sheets.get('Widget')![3]![1]).toBe('night'); // the other parent's rows stay
+  });
+
+  it('(F33) a "Widget" tab from the first, shared build (6 columns) gets the new header at the first write', () => {
+    const { rt, g, post } = boot();
+    g.setup!();
+    const key = rt.props.get('API_KEY')!;
+    rt.sheets.set('Widget', [['id', 'cat', 'q', 'v', 'until', 'at'], ['night', 'sleep', 'old', 'old', '', '']]);
+    const p1 = (post({ key, action: 'settings' }).settings.parents as string[])[0];
+    expect(post({ key, action: 'widget', user: p1, items: [{ id: 'gaps', cat: 'feed', q: 'רווח רגיל בין האכלות', v: '2:30 שעות' }] }).ok).toBe(true);
+    const tab = rt.sheets.get('Widget')!;
+    expect(tab[0]).toEqual(['parent', 'id', 'cat', 'q', 'v', 'until', 'at']);
+    expect(tab[1]!.slice(0, 5)).toEqual([1, 'gaps', 'feed', 'רווח רגיל בין האכלות', '2:30 שעות']);
+    expect(tab.flat()).not.toContain('old');
   });
 
   it('(F29) a caregiver: invited, joined with its code, logs under its own key and name; hashes in a script property; settings rows', () => {
