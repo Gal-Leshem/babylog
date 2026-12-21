@@ -56,11 +56,11 @@ experts' design standards (`visual-qa` skill, `standards.md`).
    at 24 px: replaced by a head mirror the same day. Next: the owner's yes
    to ship (screenshots in the project's `consent/` folder), then `ship.sh`, then `close-task`.
 3. **F30 pumping with a side**: live 15 Dec (`34e2483`), off until a parent turns it on. A babysitter sees no pumps (owner, 15 Dec). "+ מ״ל" on every pump without an amount and the label no longer cut (17 Dec). F32 (18 Dec): minutes per pump, the pill "+ פרטים", one-line rows, the edit form by category. Fix 18 Dec: the pump fields 16px (iOS zoom stayed after adding a pump). Open: how the pill is used in practice. **F31** the medicines window closing by itself: built 20 Dec on `dev` (`a4a1425`), NOT shipped; no longer tied to consent (now behind `CONSENT_ON`, off): it ships with the next ship of `dev`, which waits for the owner's yes.
-3c. **F33 insights in the widget**: built 21 Dec on `dev` (`374f9a5`), NOT shipped (a ship also ships consent and F31): the
+3c. **F33 insights in the widget**: live 21 Dec (`870244a`, with F31 and the copy sweep; consent stays off behind its flag): the
    "בווידג׳ט" mark (up to 2 for EACH parent, `widgetQs1` / `widgetQs2`), the `widget` action (API 0.9.0) and the sheet's
    "Widget" tab (rows 2-3 parent 1, 4-5 parent 2). The widget artifact reads `Widget!A2:G5` and keeps its `PARENT`'s rows;
-   its tiles are Home's (fixed size). Next: the owner's yes to ship; which parent the owner is (the widget's `PARENT`); the
-   other parent's own widget (paid Claude plan, view access to the sheet, the files in the project's `F33/partner/`).
+   its tiles are Home's (fixed size). The owner is the first parent (`PARENT` 1). Open: the other parent's own widget (paid
+   Claude plan of her own, view access to the sheet, the files in the project's `F33/partner/`, `PARENT` 2).
 3d. **Copy skill** (owner, 21 Dec): built on `dev` (skill `copy`, `scripts/copy-check.ts`, ledger `docs/copy/ledger.json`).
    Stage 1 (texts waiting on `dev`) done 21 Dec with the owner's answers; it ships with consent. The punctuation rule is in
    (owner's 4 answers, 21 Dec). Stage 2 (errors and toasts, 36 cards) and stage 3 (the screens, 23 cards) done 21 Dec. Left legacy: labels, questions' help texts, sources, privacy page, server, Siri phrases (511 texts).
