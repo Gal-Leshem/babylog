@@ -13,6 +13,8 @@ import { ageText } from '../labels';
 import { localDate, parseLocal } from '../../shared/tz';
 import { Feedback, copyUsage } from './Feedback';
 import { Privacy } from './Privacy';
+import { PrivacyOld } from './PrivacyOld';
+import { consentOn } from '../flags';
 import { agree, newConsentId, sendConsent, usageAllowed } from '../consent';
 import { SyncLog } from './SyncLog';
 import { Emo } from '../Emo';
@@ -86,6 +88,7 @@ export function Settings() {
   const carer = engine.getConfig()?.role === 'carer';
   // (F29 stage 2, owner 12 Dec) a babysitter: "הגישה שלי", "תצוגה והתנהגות", "משוב" (send only), "פרטיות ותנאים"
   const sitter = engine.getConfig()?.role === 'sitter';
+  const on = consentOn(); // (F34) off: the page, its row and its button as before the feature
   const cfgNow = engine.getConfig();
   const cfgWho = cfgNow ? { url: cfgNow.url, me: cfgNow.me } : null;
   const ends = engine.getConfig()?.ends ?? '';
@@ -158,7 +161,8 @@ export function Settings() {
   if (privacyOpen) {
     return (
       <section class="page" data-testid="settings">
-        <Privacy onBack={() => setPrivacyOpen(false)} usage={sitter || !cfgWho ? undefined : { on: usageAllowed(cfgWho), set: (on) => (agree(cfgWho, on, newConsentId), void sendConsent(cfgWho, usage.installId(), (req) => engine.ask(req))) }} />
+        {!on && <PrivacyOld onBack={() => setPrivacyOpen(false)} />}
+        {on && <Privacy onBack={() => setPrivacyOpen(false)} usage={sitter || !cfgWho ? undefined : { on: usageAllowed(cfgWho), set: (on) => (agree(cfgWho, on, newConsentId), void sendConsent(cfgWho, usage.installId(), (req) => engine.ask(req))) }} />}
       </section>
     );
   }
@@ -214,10 +218,12 @@ export function Settings() {
             {catRow('behaviour', '🌙', 'תצוגה והתנהגות', `מצב לילה: ${NIGHT.find(([id]) => id === prefs.nightMode)?.[1] ?? ''} · ${TINT.find(([id]) => id === prefs.nightTint)?.[1] ?? ''} · תנועות ${(prefs.motion ?? 'on') === 'on' ? 'פועלות' : 'כבויות'}`, setCat)}
             {catRow('feedback', '🐞', 'משוב', 'באג, רעיון או שאלה', openFeedback)}
             {!sitter && catRow('advanced', '🛠️', 'מתקדם', 'סנכרון, יומן סנכרון, ניתוק', setCat)}
-            {/* (consent, owner 17-20 Dec) for everyone; the usage counts' switch is inside (not for a babysitter) */}
+            {/* (consent, owner 17-20 Dec) for everyone; the usage counts' switch is inside (not for a babysitter). (F34) off: a
+                babysitter's row only, as before */}
+            {(on || sitter) && (
             <button type="button" class="srow t-other" data-testid="set-privacy" onClick={() => setPrivacyOpen(true)}>
               <span class="sic emo">
-                <Emo s="📋" v="privacy" />
+                {on ? <Emo s="📋" v="privacy" /> : <Emo s="🛠️" />}
               </span>
               <span class="stx">
                 <b>פרטיות ותנאים</b>
@@ -227,6 +233,7 @@ export function Settings() {
                 ‹
               </span>
             </button>
+            )}
           </div>
         </>
       ) : (
@@ -554,6 +561,11 @@ export function Settings() {
           >
             {confirmReset ? 'לחצו שוב לאישור — ינתק ויימחק מהמכשיר' : 'ניתוק מהחשבון'}
           </button>
+          {!on && (
+            <button type="button" data-testid="open-privacy" onClick={() => setPrivacyOpen(true)}>
+              פרטיות ותנאים
+            </button>
+          )}
         </div>,
         <p class="muted" key="v">
           גרסה {__APP_COMMIT__}

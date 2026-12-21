@@ -1,4 +1,4 @@
-import { type APIRequestContext, type Locator, type Page, expect } from '@playwright/test';
+import { type APIRequestContext, type BrowserContext, type Locator, type Page, expect } from '@playwright/test';
 import { encodeSetupCode } from '../src/app/config';
 import { addDays, formatLocal, localDate, parseLocal } from '../src/shared/tz';
 import { type BabyEvent, isNewFamily } from '../src/shared/types';
@@ -69,7 +69,18 @@ export async function usageRows(request: APIRequestContext): Promise<{ date: str
   return (await request.get(`${MOCK}/__usage`)).json();
 }
 
-/** (consent) The agreements the phones recorded on this worker's mock server ("הסכמות" tab). */
+/** (F34) Turns the consent feature on for this page or browser (it ships off until the owner turns it on). */
+export async function consentFlag(target: Page | BrowserContext): Promise<void> {
+  await target.addInitScript(() => localStorage.setItem('bl.flag.consent', 'on'));
+}
+
+/** (F34) Ticks the required consent box when the screen shows it (flag on); nothing when the flag is off. */
+export async function agreeIfAsked(page: Page): Promise<void> {
+  const box = page.getByTestId('consent-agree');
+  if (await box.count()) await box.check();
+}
+
+/** (F34) The agreements the phones recorded on this worker's mock server ("הסכמות" tab). */
 export async function consentRows(request: APIRequestContext): Promise<{ id: string; user: string; role: string; install: string; version: number; usage: boolean }[]> {
   return (await request.get(`${MOCK}/__consents`)).json();
 }
@@ -105,7 +116,7 @@ export async function install(page: Page, who: 1 | 2 = 1): Promise<void> {
   await page.getByTestId('name-baby').fill('Baby');
   await page.getByTestId('ob-sex-boy').click(); // (F27) required for a new family
   await page.getByTestId(`me-${who}`).click();
-  await page.getByTestId('consent-agree').check(); // (consent, owner 17 Dec) required before "סיום"
+  await agreeIfAsked(page); // (F34) with the consent flag on, the box is required before "סיום"
   await page.getByTestId('finish').click();
   await expect(page.getByTestId('home')).toBeVisible();
   await firstSyncDone(page); // first-run syncing is done
@@ -118,7 +129,7 @@ export async function installExisting(page: Page, who: 1 | 2 = 2): Promise<void>
   await page.getByTestId('connect').click();
   await expect(page.getByTestId('install-step2')).toBeVisible();
   await page.getByTestId(`me-${who}`).click();
-  await page.getByTestId('consent-agree').check(); // (consent, owner 17 Dec) required before "סיום"
+  await agreeIfAsked(page); // (F34) with the consent flag on, the box is required before "סיום"
   await page.getByTestId('finish').click();
   await expect(page.getByTestId('home')).toBeVisible();
   await firstSyncDone(page);

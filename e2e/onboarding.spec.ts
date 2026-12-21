@@ -47,14 +47,12 @@ test('a new family: empty fields, sex required, bottles without an amount, every
   // nothing preselected for the sex: "מתחילים" without it stays here and asks
   await expect(page.getByTestId('ob-sex-boy')).toHaveAttribute('aria-checked', 'false');
   await expect(page.getByTestId('ob-sex-girl')).toHaveAttribute('aria-checked', 'false');
-  await page.getByTestId('consent-agree').check();
   await page.getByTestId('finish').click();
   await expect(page.getByTestId('sex-need')).toHaveText('רק עוד דבר אחד: בן או בת? כך נדע איך לכתוב (ער או ערה).');
   await expect(page.getByTestId('home')).toHaveCount(0);
   expect((await api(request, { action: 'settings' })).settings.babySex).toBeUndefined();
   await page.getByTestId('ob-sex-girl').click();
   await expect(page.getByTestId('sex-need')).toHaveCount(0);
-  await page.getByTestId('consent-agree').check();
   await page.getByTestId('finish').click();
 
   await expect(page.getByTestId('home')).toBeVisible();
@@ -82,7 +80,6 @@ test('a new family may give the date of birth: it is saved with the rest', async
   const birth = addDaysLocal(todayLocal(), -18); // relative to today: a fixed date would rot
   await pickDate(page, 'ob-birth', birth);
   await expect(page.getByTestId('ob-birth-label')).not.toHaveText('לבחירת תאריך');
-  await page.getByTestId('consent-agree').check();
   await page.getByTestId('finish').click();
   await expect(page.getByTestId('home')).toBeVisible();
   await expect.poll(async () => (await api(request, { action: 'settings' })).settings.babyBirth).toBe(birth);
@@ -98,11 +95,9 @@ test('a phone joining a family that is set up only says who it is, nothing prese
   await expect(page.getByTestId('ob-sex-boy')).toHaveCount(0);
   await expect(page.getByTestId('me-1')).toHaveText('Parent One');
   await expect(page.locator('.chip.on')).toHaveCount(0);
-  await page.getByTestId('consent-agree').check();
   await page.getByTestId('finish').click();
   await expect(page.getByTestId('install-error')).toHaveText('בחרו מי אתם בטלפון הזה');
   await page.getByTestId('me-2').click();
-  await page.getByTestId('consent-agree').check();
   await page.getByTestId('finish').click();
   await expect(page.getByTestId('home')).toBeVisible();
   await page.getByTestId('btn-wet').click();
@@ -127,7 +122,6 @@ test('an older family that kept the default baby name is not new: a joining phon
   await connect(page);
   await expect(page.getByTestId('name-1')).toHaveCount(0);
   await page.getByTestId('me-1').click();
-  await page.getByTestId('consent-agree').check();
   await page.getByTestId('finish').click();
   await expect(page.getByTestId('home')).toBeVisible();
   await expect(page.getByTestId('btn-bottle')).toBeVisible();

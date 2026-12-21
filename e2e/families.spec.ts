@@ -35,7 +35,6 @@ async function phone(browser: Browser, baseURL: string, f: Fam, names: [string, 
     await page.getByTestId('ob-sex-girl').click(); // (F27) required for a new family
   }
   await page.getByTestId(`me-${who}`).click();
-  await page.getByTestId('consent-agree').check();
   await page.getByTestId('finish').click();
   await expect(page.getByTestId('home')).toBeVisible();
   return page;

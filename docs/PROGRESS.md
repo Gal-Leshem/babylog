@@ -45,8 +45,10 @@ experts' design standards (`visual-qa` skill, `standards.md`).
    accepts; a docs push and a "[redeploy test]" push; what the new owner sees; whose account writes; the new owner removes the
    owner (a push, expected to fail), shares again, a push; transfer back. No ship while the test server is away. Results
    into `docs/BACKLOG.md` F28.
-2. **Consent at install** (families): built 20 Dec on `dev` (`48af0be` server, API 0.8.0; `3bbaf6d` phones), **NOT shipped:
-   every ship of this feature waits for the owner's explicit yes** (resume prompt). The owner's 20 Dec answers are in
+2. **F34 consent at install** (families; number given 21 Dec): built 20 Dec on `dev` (`48af0be` server, API 0.8.0; `3bbaf6d`
+   phones). **21 Dec (owner): behind a flag, `CONSENT_ON = false` in `src/app/flags.ts`, so other work can ship; off = the app
+   as before (old page `PrivacyOld.tsx`). Turning it on (flag, `tests/flags.test.ts`, drop `PrivacyOld`) waits for the owner's
+   explicit yes in its thread** (resume prompt). The owner's 20 Dec answers are in
    `docs/BACKLOG.md` (usage box checked by default, full no-liability, no reused icons). Built: the summary in six cards and
    the full text (`src/app/privacyDoc.ts`, `DOC_VERSION` 1), a required box at install / for a joining parent / before a
    caregiver joins, a one-time window on every connected phone (no "not now"), a babysitter notice, usage counts only with
@@ -199,7 +201,7 @@ Feedback: do not ask for it. I may paste the feedback list from the app (Setting
 Open topics are listed in PROGRESS.md "Where we are". Usually I come with feedback from daily use (bugs, ideas, the feedback list, a sync log, Siri results); handle what I bring, and for anything new propose first.
 
 Standing approvals: push to dev and main, deploy to GitHub Pages, deploy the Apps Script servers through GitHub Actions with the stored credential.
-Exception (owner, 17 Dec 2026): the consent and privacy feature (consent at install, the new "פרטיות ותנאים") ships only with the owner's explicit yes, asked before the first ship and again before every later ship of it; push to dev is fine, push to main and `ship.sh` wait for that yes.
+Exception (owner, 17 Dec 2026; 21 Dec): the consent and privacy feature (F34) ships OFF behind `CONSENT_ON` (`src/app/flags.ts`), so other work ships as usual; turning the flag on, and any ship that turns it on or changes the feature's screens while on, waits for the owner's explicit yes in its thread.
 Not approved: force-push or rewriting history; changing repository settings, secrets or collaborators.
 
 Hard rules: CLAUDE.md ("Rules for every task", "The routine for every change") and the skill of the area ("Rules that must not break"); they are not repeated here. Also: when I send a screenshot or a screen recording, study it (extract frames from video) before changing layout code, and show me screenshots of what you changed (day, night, and at 560).

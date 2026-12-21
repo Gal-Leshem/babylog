@@ -8,6 +8,7 @@ import { Home } from './screens/Home';
 import { Install, storageBlocked } from './screens/Install';
 import { ConsentAgain } from './screens/Consent';
 import { agree, agreedNow, newConsentId, sendConsent } from './consent';
+import { consentOn } from './flags';
 import { storageWorks } from './storage';
 import { startWidgetSync } from './widgetSync';
 import { Settings, openSettingsCat, restoreSettingsCat } from './screens/Settings';
@@ -460,7 +461,7 @@ export function App() {
   // (consent) an agreement this phone kept but could not send yet goes now (and at every opening until the server took it)
   const who = cfg ? { url: cfg.url, me: cfg.me } : null;
   useEffect(() => {
-    if (who && cfg?.role !== 'sitter') void sendConsent(who, usage.installId(), (req) => engine.ask(req));
+    if (who && cfg?.role !== 'sitter' && consentOn()) void sendConsent(who, usage.installId(), (req) => engine.ask(req));
   }, [who?.url, who?.me]);
   // (F33) the insights marked for the widget go to the sheet from a parent's phone of the owner's server (the sheet link says so)
   useEffect(
@@ -478,7 +479,7 @@ export function App() {
     [],
   );
   // read once per person and after an agreement (tick), not on every render of the app (review)
-  const agreed = useMemo(() => agreedNow(who), [who?.url, who?.me, ticks]);
+  const agreed = useMemo(() => !consentOn() || agreedNow(who), [who?.url, who?.me, ticks]); // (F34) off: never asks
 
   if (joining) return <SitterJoin link={joining} onJoined={() => (setJoining(null), setWelcome(true))} />;
   if (!st.configured) return <Install />;

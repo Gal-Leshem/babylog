@@ -1,4 +1,5 @@
 import { usageAllowed } from './consent';
+import { consentOn } from './flags';
 import { useSyncExternalStore } from 'preact/compat';
 import { useEffect, useState } from 'preact/hooks';
 import { DEFAULT_PREFS, type NightMode, type NightTint, type Prefs, type SummaryView, type HistoryView, type Layer } from './config';
@@ -54,7 +55,7 @@ export const leaveUsage = (): void => {
   const cfg = engine.getConfig();
   // (consent, owner 17-20 Dec) counts go out only with an agreement whose usage box is on (never a babysitter's): otherwise
   // what was counted is dropped, so switching them on later never sends days counted while they were off
-  if (!usageAllowed(cfg)) {
+  if (consentOn() && !usageAllowed(cfg)) {
     usage.forget();
     return usage.leave(() => false, undefined, '');
   }
