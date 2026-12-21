@@ -53,7 +53,7 @@ const LABELS = {
   'meds.window': 'חלון תרופות',
   'meds.mark': 'תרופות: סימון בחלון',
   'toast.earlier': 'טוסט: היה לפני',
-  'toast.undo': 'טוסט: בטל',
+  'toast.undo': 'טוסט: ביטול',
   'toast.wake': 'טוסט: לסמן שהתעורר',
   'form.add': 'הוספה בדיעבד',
   'form.edit': 'עריכה',

@@ -326,7 +326,7 @@ test.describe('editing a sleep: falling asleep and waking up separately', () => 
 test.describe('taking back an edit', () => {
   const row = async (request: import('@playwright/test').APIRequestContext, id: string) => (await allServerRows(request)).find((e) => e.id === id)!;
 
-  test('"בטל" in the toast after saving puts back what was there before the edit', async ({ page, request }) => {
+  test('"ביטול" in the toast after saving puts back what was there before the edit', async ({ page, request }) => {
     const d = await pinPageDay(page);
     await seed(request, [{ id: 'f1', type: 'feed', detail: 'left', start: `${d} 00:10`, note: 'שקט' }]);
     await install(page);

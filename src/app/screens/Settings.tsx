@@ -149,7 +149,7 @@ export function Settings() {
       action: 'settings',
       set: { babyName: baby.trim(), parents: [p1.trim(), p2.trim()], mergeWindowMin: n },
     });
-    if (!res.ok) return setMsg(res.error === 'name_taken' ? 'לא נשמר: השם הזה כבר בשימוש ביומן (או היה בשימוש). בחרו שם אחר.' : 'לא נשמר: בדקו ששמות ההורים והתינוק מלאים, ושחלון האיחוד הוא בין 0 ל-180 דקות');
+    if (!res.ok) return setMsg(res.error === 'name_taken' ? 'לא נשמר: השם הזה כבר של ההורה השני או של מטפל קבוע. צריך לבחור שם אחר.' : 'לא נשמר: צריך שם לכל אחד מההורים ולתינוק, וחלון איחוד בין 0 ל-180 דקות');
     // keep "who am I" pointing at the same parent if that name was edited
     const old = st.settings.parents;
     if (me === old[0] && p1.trim() !== old[0]) engine.setMe(p1.trim());

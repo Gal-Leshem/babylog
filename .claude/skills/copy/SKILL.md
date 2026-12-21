@@ -35,6 +35,11 @@ cut at 560 high). The features skill's "Owner decisions in force" win over any f
   to see a stage on screen instead of cards.
 - (21 Dec) "פרטיות ותנאים": the summary cards and the consent screen are reviewed; the full legal text (`DOC` in
   `src/app/privacyDoc.ts`) is not. A change to the cards also needs the privacy page check (`CLAUDE.md`).
+- (21 Dec, stage 2) Errors: say what failed and what can be done ("השרת לא קיבל את הקוד. אפשר לנסות שוב בעוד רגע, ואם
+  השגיאה חוזרת, ..."), never "שגיאה לא צפויה" / "השרת סירב" / "משהו השתבש". "ואם השגיאה חוזרת", not "ואם זה חוזר" (owner:
+  more telling). A parent never meets "מפתח": the code is "קוד", a phone cut off is "הטלפון הזה כבר לא מחובר ליומן". A
+  button that takes an action back is "ביטול" (verbal noun), like every other button. An error tells only the cases a
+  parent can meet (owner: "or a former name of the other parent" was too rare to say).
 - (21 Dec) Siri phrases are reviewed but changed only with the owner's yes: a changed phrase breaks shortcuts already
   installed on the phones.
 
@@ -95,10 +100,17 @@ Reviews are done in the main conversation (the texts are short and need the conv
 `npx vitest run tests/copy.test.ts` (rules and the ledger), `npx tsx scripts/copy-check.ts` (0 unreviewed).
 
 ## Learned
+- A prefix and a fallback joined: the toast adds "לא נשמר:" and `errorText` fell back to "לא נשמר", so an unknown refusal read
+  "לא נשמר: לא נשמר" -> read a text together with what is put before it (`tests/labels.test.ts`).
+- An error under a title: the sitter's "אין חיבור" title also stood over a non-network failure -> check the title against
+  every text that can appear under it.
+- Before saying what a limit or a check is, read the server (`src/server/core.ts`), not the message: the name check blocks
+  only the other parent and permanent carers; sitters may share a name.
 - TypeScript 7 (the Go compiler) has no JavaScript API: the texts are read with `@babel/parser` (a pinned dev dependency).
 
 ## Open
-- The sweep: stage 1 (texts waiting on `dev`) is the next step; stages 2 and 3 after the owner's answers.
+- The sweep: stages 1 and 2 done (21 Dec); stage 3 (screen by screen) next. Left from stage 2 for stage 3: the families
+  screen's "השרת סירב" (`Feedback.tsx`), the dev-address error in `Install.tsx` (owner-only), "נשאר רק לבחור מי אתם".
 - `src/app/styles.css` holds Hebrew in CSS `content`; not read by the script yet.
 
 Last reviewed: 21 Dec 2026 (the skill built after the owner accepted the research).

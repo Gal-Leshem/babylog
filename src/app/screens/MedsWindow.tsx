@@ -37,7 +37,7 @@ const joined = (parts: string[]) =>
 /**
  * The medicines window (Home button "תרופות" when more than one medicine is active): a big row per active medicine; a tap logs a
  * dose now. It stays open only while another medicine, not marked in it, is still owed now (F31, owner 15 Dec 2026: after the
- * last one it closes by itself and the toast offers "היה לפני" / "בטל" for everything marked); "סיום" closes it when it was
+ * last one it closes by itself and the toast offers "היה לפני" / "ביטול" for everything marked); "סיום" closes it when it was
  * opened just to look; "ביטול" takes back everything marked in it; it refreshes from the server when opened.
  */
 export function MedsWindow({ onClose }: { onClose: () => void }) {
@@ -45,7 +45,7 @@ export function MedsWindow({ onClose }: { onClose: () => void }) {
   const now = useNow(15_000);
   const [marks, setMarks] = useState<Mark[]>([]);
   const [pending, setPending] = useState<Medicine | null>(null);
-  // (owner, feedback #6 / #7) a medicine archived from here: its own line with "בטל" (a toast would cover the window's buttons)
+  // (owner, feedback #6 / #7) a medicine archived from here: its own line with "ביטול" (a toast would cover the window's buttons)
   const [archived, setArchived] = useState<{ name: string; undo: () => void } | null>(null);
   const archive = (m: Medicine) => {
     const undo = archiveMedicine(m, false);
@@ -102,7 +102,7 @@ export function MedsWindow({ onClose }: { onClose: () => void }) {
                 setArchived(null);
               }}
             >
-              בטל
+              ביטול
             </button>
           </div>
         )}
@@ -167,7 +167,7 @@ export function MedsWindow({ onClose }: { onClose: () => void }) {
                     ))}
                     <span>דק׳</span>
                     <button type="button" class="undo" data-testid="meds-undo" onClick={() => takeBack(latest)}>
-                      בטל
+                      ביטול
                     </button>
                   </div>
                 )}

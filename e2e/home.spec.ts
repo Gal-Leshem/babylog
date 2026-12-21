@@ -29,7 +29,7 @@ test('install rejects a malformed code and a wrong key, and survives a reload', 
   await expect(page.getByTestId('install-error')).toBeVisible();
   await page.getByTestId('setup-code').fill(encodeSetupCode(`${MOCK}/`, 'a-wrong-key-123'));
   await page.getByTestId('connect').click();
-  await expect(page.getByTestId('install-error')).toContainText('המפתח לא תקין');
+  await expect(page.getByTestId('install-error')).toContainText('הקוד לא תקין');
   await expect(page.getByTestId('home')).toBeHidden();
   await install(page);
   await page.reload();
@@ -314,7 +314,7 @@ test('recent list: a sleep shows as "נרדם" and "התעורר" at their own t
 // Owner bug: a wake-up deleted from its "התעורר" row took the whole sleep with it (the baby woke for a moment and went straight back
 // to sleep). On the wake-up side the button deletes only the wake-up and the sleep is open again; on the falling-asleep side the
 // whole sleep, as before. Toasts (owner): "רישום ההתעוררות נמחק" / "רישום השינה נמחק".
-test('deleting from the "התעורר" row deletes only the wake-up: still asleep, and "בטל" puts it back', async ({ page, request }) => {
+test('deleting from the "התעורר" row deletes only the wake-up: still asleep, and "ביטול" puts it back', async ({ page, request }) => {
   await seed(request, [{ id: 'nap', type: 'sleep', start: nowLocal(-40), end: nowLocal(-5) }]);
   await install(page);
   await expect(page.getByTestId('btn-sleep')).toContainText('נרדם');
@@ -385,7 +385,7 @@ test('deleting a wake-up that reopens a sleep over a later one asks first; with 
   // now "first" is open: the second sleep's wake-up cannot be deleted (two open sleeps); the form says why and stays
   await rows.first().click(); // the second sleep's "התעורר"
   await page.getByTestId('delete').click();
-  await expect(page.getByTestId('form-error')).toHaveText('כבר יש שינה פתוחה — סגרו אותה קודם');
+  await expect(page.getByTestId('form-error')).toHaveText('כבר יש שינה פתוחה, צריך לסגור אותה קודם');
   await expect(page.getByTestId('event-form')).toBeVisible();
   expect((await serverEvents(request)).find((e) => e.id === 'second')?.end).not.toBe('');
 });
@@ -1036,7 +1036,7 @@ test('a wake-up marked on this phone shows this parent on the "התעורר" row
 });
 
 // Owner (feedback #4): who marked the wake-up survives an edit of the sleep, and comes back when deleting the wake-up is undone.
-test('an edit of the wake-up keeps who marked it; deleting the wake-up and "בטל" puts the name back', async ({ page, request }) => {
+test('an edit of the wake-up keeps who marked it; deleting the wake-up and "ביטול" puts the name back', async ({ page, request }) => {
   await resetServer(request);
   const d = await pinPageDay(page);
   await seed(request, [{ id: 'sl', type: 'sleep', start: `${d} 09:00`, end: `${d} 10:00`, detail: 'woke:Parent One', user: 'Parent Two' }]);

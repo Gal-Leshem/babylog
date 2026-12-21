@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { KINDS, KIND_ICON, KIND_LABEL, eventLabel, kindOf, mlWithUnmeasured, toneOf, toggleFilter, inFilter } from '../src/app/labels';
+import { KINDS, KIND_ICON, KIND_LABEL, errorText, eventLabel, kindOf, mlWithUnmeasured, toneOf, toggleFilter, inFilter } from '../src/app/labels';
 import { EVENT_TYPES, type BabyEvent, type EventType } from '../src/shared/types';
 
 const ev = (type: string, detail = ''): BabyEvent =>
@@ -62,5 +62,17 @@ describe('history filters', () => {
     expect(inFilter(['feed', 'sleep'], ev('bottle', 'formula'))).toBe(true);
     expect(inFilter(['feed', 'sleep'], ev('diaper', 'wet'))).toBe(false);
     expect(inFilter(['vitamin_d'], ev('medicine', 'm1'))).toBe(true);
+  });
+});
+
+describe('errorText (copy review, stage 2)', () => {
+  it('an unknown refusal does not repeat "לא נשמר" after the toast\'s own "לא נשמר:"', () => {
+    const toast = `לא נשמר: ${errorText('something_new')}`;
+    expect(toast).toBe('לא נשמר: השרת לא קיבל את הבקשה');
+    expect(toast.match(/לא נשמר/g)).toHaveLength(1);
+  });
+  it('a known refusal and a known detail keep their own text', () => {
+    expect(errorText('not_found')).toBe('הרישום לא נמצא, אולי נמחק בטלפון השני');
+    expect(errorText('invalid_event', 'note too long')).toBe('ההערה ארוכה מדי');
   });
 });

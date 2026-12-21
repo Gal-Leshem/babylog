@@ -32,7 +32,7 @@ test('a kind turned on starts "ללא מדידה": one tap logs the bottle with 
   await page.getByTestId('toast-ml-plus-10').click();
   await expect(page.getByTestId('toast-text')).toContainText('בקבוק תמ״ל · 100 מ״ל');
   await expect.poll(async () => (await bottles(request)).map((e) => e.detail)).toEqual(['formula:100']);
-  // "בטל" takes the whole bottle back
+  // "ביטול" takes the whole bottle back
   await page.getByTestId('toast-undo').click();
   await expect.poll(async () => (await bottles(request)).length).toBe(0);
 });

@@ -59,7 +59,7 @@ test('Settings: turning on formula adds "בקבוק" beside the nursing buttons;
   await expect(page.getByTestId('toast-ml')).toHaveText('100 מ״ל');
 });
 
-test('"בטל" in the bottle toast takes back the bottle with its amount changes', async ({ page, request }) => {
+test('"ביטול" in the bottle toast takes back the bottle with its amount changes', async ({ page, request }) => {
   await feeding(request, { formula: true });
   await install(page);
   await page.getByTestId('btn-bottle').click();

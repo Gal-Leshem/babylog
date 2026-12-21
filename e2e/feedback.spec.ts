@@ -108,7 +108,7 @@ test('without a connection the text stays and nothing is lost; sending again sto
   await expect(page.getByTestId('fb-msg')).toHaveCount(0);
   await control(request, 'offline=1');
   await write(page, 'bug', 'נכתב בלי קליטה');
-  await expect(page.getByTestId('fb-msg')).toHaveText('לא נשלח, הטקסט נשמר כאן: אין חיבור לשרת. נסו שוב.', { timeout: 25_000 });
+  await expect(page.getByTestId('fb-msg')).toHaveText('לא נשלח, הטקסט נשמר כאן: אין חיבור לשרת. אפשר לנסות שוב.', { timeout: 25_000 });
   await expect(page.getByTestId('fb-text')).toHaveValue('נכתב בלי קליטה');
   await control(request, 'offline=0');
   await page.getByTestId('fb-send').click();
@@ -133,9 +133,9 @@ test('an older server says so instead of failing silently', async ({ page, reque
   await install(page);
   await control(request, 'old=1');
   await open(page);
-  await expect(page.getByTestId('fb-msg')).toHaveText('השרת עוד לא מעודכן למשוב. נסו שוב בעוד כמה דקות.');
+  await expect(page.getByTestId('fb-msg')).toHaveText('השרת עוד לא מעודכן למשוב. אפשר לנסות שוב בעוד כמה דקות.');
   await write(page, 'idea', 'רעיון');
-  await expect(page.getByTestId('fb-msg')).toHaveText('השרת עוד לא מעודכן למשוב. נסו שוב בעוד כמה דקות.');
+  await expect(page.getByTestId('fb-msg')).toHaveText('השרת עוד לא מעודכן למשוב. אפשר לנסות שוב בעוד כמה דקות.');
   await expect(page.getByTestId('fb-text')).toHaveValue('רעיון');
 });
 

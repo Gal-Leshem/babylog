@@ -70,7 +70,7 @@ function Banner() {
   if (st.status === 'auth') {
     return (
       <div class="banner err" role="alert" data-testid="banner-auth">
-        המפתח לא תקין. ב״הגדרות״ אפשר להתנתק ולהתחבר מחדש עם קוד חדש.
+        הטלפון הזה כבר לא מחובר ליומן. ב״הגדרות״ אפשר להתנתק ולהתחבר מחדש עם קוד חדש.
       </div>
     );
   }
@@ -202,11 +202,11 @@ function ToastView() {
           onClick={() => {
             count('toast.undo');
             t.undo?.();
-            // (owner) a moment with "בטל" lit, then gone; a failure has already put its own toast in place (another id: no change)
+            // (owner) a moment with "ביטול" lit, then gone; a failure has already put its own toast in place (another id: no change)
             updateToast(t.id, { text: 'בוטל', done: 'undo' }, TOAST_DONE_MS);
           }}
         >
-          בטל
+          ביטול
         </button>
       )}
       {t.action && !t.action.note && (

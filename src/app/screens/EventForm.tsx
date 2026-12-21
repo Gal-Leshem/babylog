@@ -285,7 +285,7 @@ export function EventForm({ mode, event, focus, wake, onClose }: Props) {
     if (!res.ok) return setError(errorText(res.error, res.detail));
     count(mode === 'add' ? 'form.add' : 'form.edit');
     if (mode === 'add') showToast({ text: `נוסף: ${label} ${timeOf(start || end)}` }, FORM_TOAST_MS);
-    // (owner) an edit made by mistake: "בטל" puts back exactly what was there before it
+    // (owner) an edit made by mistake: "ביטול" puts back exactly what was there before it
     else showToast({ text: 'השינויים נשמרו', undo: () => takeBack(res.opId, event!.id, coreOf(event!)) }, FORM_TOAST_MS);
     onClose();
   };

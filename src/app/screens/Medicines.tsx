@@ -48,7 +48,7 @@ const ERRORS: [RegExp, string][] = [
   [/has doses/, 'כבר נרשמו מנות של התרופה: אפשר רק להעביר לארכיון'],
   [/cannot be removed/, 'את ויטמין D אפשר רק להעביר לארכיון'],
 ];
-const errorHe = (e: string) => ERRORS.find(([re]) => re.test(e))?.[1] ?? 'לא נשמר, בדקו את השדות';
+const errorHe = (e: string) => ERRORS.find(([re]) => re.test(e))?.[1] ?? 'לא נשמר: כדאי לבדוק את השדות';
 
 interface Draft {
   id: string;

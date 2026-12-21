@@ -96,7 +96,7 @@ test('a phone joining a family that is set up only says who it is, nothing prese
   await expect(page.getByTestId('me-1')).toHaveText('Parent One');
   await expect(page.locator('.chip.on')).toHaveCount(0);
   await page.getByTestId('finish').click();
-  await expect(page.getByTestId('install-error')).toHaveText('בחרו מי אתם בטלפון הזה');
+  await expect(page.getByTestId('install-error')).toHaveText('נשאר לבחור של מי הטלפון הזה');
   await page.getByTestId('me-2').click();
   await page.getByTestId('finish').click();
   await expect(page.getByTestId('home')).toBeVisible();

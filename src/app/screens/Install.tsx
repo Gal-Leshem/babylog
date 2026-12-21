@@ -58,12 +58,12 @@ export function Install() {
     setBusy(true);
     try {
       const res = await callApi({ url: c.url, key: '' }, { action: 'join', secret: c.secret });
-      if (!res.ok) return setError(res.error === 'invite_invalid' ? 'הקוד כבר לא בתוקף: קוד אישי עובד 24 שעות מרגע שנוצר. בקשו מההורים קוד חדש.' : 'השרת סירב');
+      if (!res.ok) return setError(res.error === 'invite_invalid' ? 'הקוד כבר לא בתוקף: קוד אישי עובד 24 שעות מרגע שנוצר. אפשר לבקש מההורים קוד חדש.' : 'השרת לא קיבל את הקוד. אפשר לנסות שוב בעוד רגע, ואם השגיאה חוזרת, לבקש מההורים קוד חדש.');
       engine.configure({ url: c.url, key: res.token!, me: res.name!, role: 'carer' }, res.settings!);
       agreed({ url: c.url, me: res.name! });
       void engine.refresh();
     } catch (e) {
-      setError(e instanceof NetworkError ? 'אין תגובה מהשרת. בדקו את החיבור לאינטרנט ושהקוד הועתק במלואו.' : 'שגיאה לא צפויה');
+      setError(e instanceof NetworkError ? 'אין תגובה מהשרת. כדאי לבדוק את החיבור לאינטרנט ושהקוד הועתק במלואו.' : 'ההצטרפות לא הצליחה. אפשר לנסות שוב, ואם השגיאה חוזרת, לבקש מההורים קוד חדש.');
     } finally {
       setBusy(false);
     }
@@ -82,7 +82,7 @@ export function Install() {
     // (consent) a caregiver agrees first, then joins (the code is used only once it agreed)
     if (carer) return on ? setCarerCode(carer) : void joinAsCarer(carer);
     const decoded = decodeSetupCode(code);
-    if (!decoded) return setError('הקוד לא תקין. העתיקו אותו שוב במלואו, כולל BL1 בהתחלה.');
+    if (!decoded) return setError('הקוד לא תקין. כדאי להעתיק אותו שוב במלואו, כולל BL1 בהתחלה.');
     let parsed = decoded;
     const override = execUrl.trim();
     if (override) {
@@ -95,7 +95,7 @@ export function Install() {
     setBusy(true);
     try {
       const res = await callApi(parsed, { action: 'settings' });
-      if (!res.ok) return setError(res.error === 'unauthorized' ? 'המפתח לא תקין' : 'השרת סירב');
+      if (!res.ok) return setError(res.error === 'unauthorized' ? 'הקוד לא תקין. כדאי להעתיק אותו שוב במלואו, או לבקש קוד חדש ממי ששלח אותו.' : 'השרת לא קיבל את הקוד. אפשר לנסות שוב בעוד רגע, ואם השגיאה חוזרת, לפנות למי ששלח אותו.');
       const settings = res.settings!;
       setConn({ ...parsed, settings });
       // (F27) a new family's fields start empty (no "הורה 1" / "התינוק" to delete first)
@@ -104,7 +104,7 @@ export function Install() {
       setBaby(fresh ? '' : settings.babyName);
       setMe(fresh ? settings.parents[0] : ''); // (F27) the second phone chooses who it is; nothing preselected
     } catch (e) {
-      setError(e instanceof NetworkError ? 'אין תגובה מהשרת. בדקו את החיבור לאינטרנט ושהקוד הועתק במלואו. אם זה חוזר, פנו למי ששלח לכם את הקוד.' : 'שגיאה לא צפויה');
+      setError(e instanceof NetworkError ? 'אין תגובה מהשרת. כדאי לבדוק את החיבור ושהקוד הועתק במלואו, ואם השגיאה חוזרת, לפנות למי ששלח אותו.' : 'ההתחברות לא הצליחה. אפשר לנסות שוב, ואם השגיאה חוזרת, לפנות למי ששלח את הקוד.');
     } finally {
       setBusy(false);
     }
@@ -114,9 +114,9 @@ export function Install() {
     if (!conn) return;
     setError('');
     const [a, b] = [names[0].trim(), names[1].trim()];
-    if (!a || !b || a === b || !baby.trim()) return setError('מלאו שני שמות שונים להורים ושם לתינוק');
+    if (!a || !b || a === b || !baby.trim()) return setError('צריך למלא שני שמות שונים להורים ושם לתינוק');
     const fresh = isNewFamily(conn.settings);
-    if (!me) return setError('בחרו מי אתם בטלפון הזה');
+    if (!me) return setError('נשאר לבחור של מי הטלפון הזה');
     if (fresh && !sex) {
       document.querySelector('[data-testid="sex-pick"]')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
       return setNeedSex(true);

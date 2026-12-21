@@ -172,7 +172,7 @@ export interface Toast {
   offer?: { text: string; label: string; act: () => void };
   /**
    * (owner, F1) the other parent logged exactly the same a few minutes before: a row of its own (`text`) with "מחיקת הרישום
-   * שלי", which takes this entry back like "בטל" and says whose entry stays (`kept`). "היה לפני" and the amount make room for it.
+   * שלי", which takes this entry back like "ביטול" and says whose entry stays (`kept`). "היה לפני" and the amount make room for it.
    */
   double?: { text: string; kept: string };
 }

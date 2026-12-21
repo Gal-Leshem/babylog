@@ -35,11 +35,11 @@ export function untilText(local: string, today: string): string {
 const devicesText = (n: number): string => (n === 1 ? 'מכשיר אחד מחובר' : `${n} מכשירים מחוברים`);
 
 function refusal(r: Extract<ApiResponse, { ok: false }>): string {
-  if (r.error === 'name_taken') return 'זה השם של אחד ההורים. בחרו שם אחר.';
+  if (r.error === 'name_taken') return 'זה השם של אחד ההורים. צריך לבחור שם אחר.';
   if (r.error === 'too_many') return `כבר יש ${CARERS_MAX === 2 ? 'שני' : CARERS_MAX} מטפלים קבועים.`;
   if (r.error === 'forbidden') return 'רק ההורים יכולים לעשות את זה.';
   if (r.error === 'not_found') return 'המטפל כבר לא ברשימה.';
-  return 'השרת סירב. נסו שוב.';
+  return 'השרת לא קיבל את הבקשה. אפשר לנסות שוב בעוד רגע.';
 }
 
 /** (stage 2) The message a babysitter's "שיתוף" sends: the link itself, which opens in the browser (owner, 12 Dec). */
@@ -104,7 +104,7 @@ export function People() {
       } else setMsg(refusal(r));
       return r;
     } catch (e) {
-      if (live.current) setMsg(e instanceof NetworkError ? 'אין חיבור לשרת. נסו שוב.' : 'שגיאה לא צפויה');
+      if (live.current) setMsg(e instanceof NetworkError ? 'אין חיבור לשרת. אפשר לנסות שוב בעוד רגע.' : 'הפעולה לא הושלמה. אפשר לנסות שוב בעוד רגע.');
       return null;
     } finally {
       if (live.current) setBusy(false);

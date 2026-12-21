@@ -217,7 +217,7 @@ export function logBottle(kind: BottleKind, ml?: number | null): void {
 
 /**
  * (owner, F21) Tummy time, logged after the fact by about how long it lasted: one tap in the window logs it now (no timer).
- * The toast offers "היה לפני" and "בטל" like every one-tap log.
+ * The toast offers "היה לפני" and "ביטול" like every one-tap log.
  */
 export function logTummy(minutes: number): void {
   const start = nowLocal();
@@ -235,7 +235,7 @@ export function logTummy(minutes: number): void {
 
 /**
  * (owner, F30) A pump, logged at its start from the pumping window: one tap on a side logs it now, with the toast's
- * "היה לפני" and "בטל" like every one-tap log. Its amount comes later ("+ פרטים" on its row, `setPumpMl`).
+ * "היה לפני" and "ביטול" like every one-tap log. Its amount comes later ("+ פרטים" on its row, `setPumpMl`).
  */
 export function logPump(side: PumpSide): void {
   const start = nowLocal();
@@ -253,7 +253,7 @@ export function logPump(side: PumpSide): void {
 
 /**
  * (owner, F30) The amount of a pump, added after it ("+ פרטים" on its row), and (F32) how many minutes it lasted: either or
- * both. The toast says so and offers "בטל" only.
+ * both. The toast says so and offers "ביטול" only.
  */
 export function setPumpMl(e: BabyEvent, ml: number | null, min: number | null = null): void {
   const p = parsePump(e.detail);
@@ -318,7 +318,7 @@ export function deleteEvent(e: BabyEvent): void {
 
 /**
  * (owner bug) Deletes only the wake-up of a finished sleep: the sleep is open again ("still asleep"), as when a baby woke for a
- * moment and went straight back to sleep. Deleting the whole row took the falling asleep with it. "בטל" puts the wake-up back.
+ * moment and went straight back to sleep. Deleting the whole row took the falling asleep with it. "ביטול" puts the wake-up back.
  * Returns the error when the server rules refuse it (another sleep is open), so the form can show it.
  */
 export function deleteWake(e: BabyEvent): { error: string } | null {
@@ -375,7 +375,7 @@ const listOf = (names: readonly string[]): string => {
 
 /**
  * (owner, F31, 15 Dec 2026) The medicines window closed by itself after the last medicine owed now was marked: the toast takes
- * over its per-row lines. "היה לפני" moves every dose marked in the window (each counted from its own marked time), "בטל"
+ * over its per-row lines. "היה לפני" moves every dose marked in the window (each counted from its own marked time), "ביטול"
  * takes them all back, and a course that ended with one of them offers "העברה לארכיון". `meds`: the window's medicines (with
  * their older doses, so a long course is counted as in the window).
  */
@@ -423,7 +423,7 @@ export function marksToast(marks: readonly Mark[], meds: readonly Medicine[]): v
 
 /**
  * (owner, feedback #6 / #7) Moves a medicine whose course is over to the archive: it leaves Home and the medicines window; its
- * doses stay, and Settings > תרופות brings it back. The toast's "בטל" makes it active again.
+ * doses stay, and Settings > תרופות brings it back. The toast's "ביטול" makes it active again.
  */
 export function archiveMedicine(m: Medicine, toast = true): (() => void) | null {
   const { created: _c, ...rest } = m;

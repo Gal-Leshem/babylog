@@ -160,7 +160,7 @@ test('window: a marked medicine can be moved earlier or taken back from its row;
   await row(page, 'vitamin_d').click();
   const line = row(page, 'vitamin_d').locator('..').getByTestId('meds-earlier');
   await expect(line).toBeVisible();
-  await expect(line.locator('button')).toHaveText(['5', '10', '15', '30', 'בטל']);
+  await expect(line.locator('button')).toHaveText(['5', '10', '15', '30', 'ביטול']);
   await expect(row(page, 'm1').locator('..').getByTestId('meds-earlier')).toHaveCount(0); // only the one marked
   const given = async () => (await allServerRows(request)).find((e) => e.type === 'vitamin_d' && !e.deleted);
   await expect.poll(async () => (await given())?.start ?? '').not.toBe('');
@@ -366,12 +366,12 @@ test('daily summary: a row per medicine; once a day says given or not, others co
 });
 
 // Owner (feedback #6, #7): a medicine whose course is over is offered to the archive, after its last dose and when someone
-// tries to give it again; "בטל" brings it back.
+// tries to give it again; "ביטול" brings it back.
 const statusOf = async (request: APIRequestContext, id: string) =>
   ((await api(request, { action: 'settings' })).settings.medicines as { id: string; status: string }[]).find((m) => m.id === id)?.status;
 const IRON = { id: 'm1', name: 'ברזל', icon: '🍓', schedule: 'prn', course: 'doses' };
 
-test('after the last dose of a course the toast offers the archive; archived it leaves Home, "בטל" brings it back', async ({ page, request }) => {
+test('after the last dose of a course the toast offers the archive; archived it leaves Home, "ביטול" brings it back', async ({ page, request }) => {
   const d = await pinPageDay(page);
   await setMeds(request, [{ ...VIT, status: 'archived' }, { ...IRON, courseCount: 2 }]);
   await seed(request, [{ type: 'medicine', detail: 'm1', start: `${d} 08:00` }]);
@@ -447,7 +447,7 @@ test('vitamin D on Home: the dose on the last day of its course offers the archi
 });
 
 // F31 (owner, 15 Dec 2026): the window stays open only while another medicine, not marked in it, is still owed now; after the
-// last one it closes by itself and the toast takes over its lines: "היה לפני" and "בטל" act on everything marked in it.
+// last one it closes by itself and the toast takes over its lines: "היה לפני" and "ביטול" act on everything marked in it.
 test('F31: after the last medicine owed the window closes; the toast moves and takes back every dose marked', async ({ page, request }) => {
   await setMeds(request, [VIT, { id: 'm1', name: 'ברזל', icon: '🍓', schedule: 'daily' }]);
   await install(page);
@@ -471,7 +471,7 @@ test('F31: after the last medicine owed the window closes; the toast moves and t
   await expect(page.getByTestId('banner-rejected')).toHaveCount(0);
 });
 
-test('F31: "בטל" in the toast takes back every dose marked in the window, a move made in the window included', async ({ page, request }) => {
+test('F31: "ביטול" in the toast takes back every dose marked in the window, a move made in the window included', async ({ page, request }) => {
   await setMeds(request, [VIT, { id: 'm1', name: 'ברזל', icon: '🍓', schedule: 'daily' }]);
   await install(page);
   await page.getByTestId('btn-meds').click();

@@ -26,7 +26,7 @@ test('off by default: nothing new on Home, in Summary, in History or in the add 
   await expect(page.getByTestId('filter-activity')).toHaveCount(0);
 });
 
-test('turned on in Settings (for both phones): one tap on about how long logs it now, with "בטל"; the dots follow the goal', async ({ page, request }) => {
+test('turned on in Settings (for both phones): one tap on about how long logs it now, with "ביטול"; the dots follow the goal', async ({ page, request }) => {
   await pinPageDay(page);
   await install(page);
   await openSettings(page, 'activity');
@@ -46,7 +46,7 @@ test('turned on in Settings (for both phones): one tap on about how long logs it
   await expect(page.getByTestId('tummy-dots')).toHaveAttribute('data-done', '1');
   await expect.poll(async () => (await serverEvents(request)).filter((e) => e.type === 'activity').map((e) => e.detail)).toEqual(['tummy:3']);
 
-  // a short try counts too; "בטל" takes it back
+  // a short try counts too; "ביטול" takes it back
   await page.getByTestId('open-tummy').click();
   await page.getByTestId('tummy-0').click();
   await expect(page.getByTestId('toast-text')).toContainText('זמן בטן · פחות מדקה');

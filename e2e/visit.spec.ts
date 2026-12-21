@@ -93,7 +93,7 @@ test('a question the server did not take stays in the field with a message; a fa
   await control(request, 'refuse=visitAdd,visitDelete');
   await page.getByTestId('visit-text').fill('לא תישמר');
   await page.getByTestId('visit-add').click();
-  await expect(page.getByTestId('visit-msg')).toHaveText('השרת עוד מתעדכן. נסו שוב בעוד כמה דקות.');
+  await expect(page.getByTestId('visit-msg')).toHaveText('השרת עוד מתעדכן. אפשר לנסות שוב בעוד כמה דקות.');
   await expect(page.getByTestId('visit-text')).toHaveValue('לא תישמר');
   await page.getByTestId('visit-del').click();
   await expect(texts(page)).toHaveText(['נשמרה']);
@@ -110,7 +110,7 @@ test('the last list shows at once when the part opens again, even before the ser
   await control(request, 'refuse=visitList');
   await page.getByTestId('view-visit').click();
   await expect(texts(page)).toHaveText(['נשמרה בטלפון']);
-  await expect(page.getByTestId('visit-msg')).toHaveText('השרת עוד מתעדכן. נסו שוב בעוד כמה דקות.');
+  await expect(page.getByTestId('visit-msg')).toHaveText('השרת עוד מתעדכן. אפשר לנסות שוב בעוד כמה דקות.');
 });
 
 test('layout at 360 x 560: no sideways overflow, touch targets of 44 px, the quiet "delete all" on the left', async ({ page }) => {

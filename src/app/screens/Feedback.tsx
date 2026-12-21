@@ -192,7 +192,7 @@ function FamiliesFeedback() {
   const add = () => {
     const decoded = decodeAdminCode(code);
     const name = label.trim();
-    if (!name) return setMsg('תנו שם (נשמר רק בטלפון הזה)');
+    if (!name) return setMsg('צריך לתת שם (נשמר רק בטלפון הזה)');
     if (!decoded) return setMsg('קוד מנהל לא תקין (מתחיל ב-BLA)');
     if (list.some((f) => f.url === decoded.url)) return setMsg('המשפחה הזאת כבר ברשימה');
     const f = { label: name, ...decoded };
@@ -337,11 +337,11 @@ export function Feedback({ onBack, start, backLabel = 'חזרה להגדרות',
   const sendId = useRef(uid());
 
   const problem = (e: unknown, what: string): string => {
-    if (e instanceof NetworkError) return `${what}: אין חיבור לשרת. נסו שוב.`;
+    if (e instanceof NetworkError) return `${what}: אין חיבור לשרת. אפשר לנסות שוב.`;
     return what;
   };
   const refused = (error: string, detail: string | undefined, what: string): string =>
-    error === 'unknown_action' ? 'השרת עוד לא מעודכן למשוב. נסו שוב בעוד כמה דקות.' : `${what}: ${errorText(error, detail)}`;
+    error === 'unknown_action' ? 'השרת עוד לא מעודכן למשוב. אפשר לנסות שוב בעוד כמה דקות.' : `${what}: ${errorText(error, detail)}`;
 
   const load = async () => {
     try {

@@ -36,7 +36,8 @@ Built 21 Dec 2026 from the words the app used then; the owner's own words win.
 | סנכרון (noun), "מסנכרן..." (status) | סינכרון, "סנכרן" (masculine imperative) | |
 | שמירה, ביטול, סגירה, מחיקה, עריכה, הוספה | שמור, בטל, סגור (imperative) | buttons are verbal nouns |
 | אפשר ל..., כדי ל... | יש ל... (prefer), נא, אנא | owner wording stays |
-| נסו שוב | | the one plural imperative kept: short, in errors |
+| אפשר לנסות שוב, ואם השגיאה חוזרת, ... | נסו שוב, ואם זה חוזר | (owner, stage 2, 21 Dec) no plural imperative left in errors |
+| קוד | מפתח | what a parent pastes or gets; a phone cut off: "הטלפון הזה כבר לא מחובר ליומן" |
 
 ## Writing marks
 - (owner, 21 Dec) Geresh ׳ and gershayim ״: דק׳, מ״ל, תמ״ל, ג׳. Quotation marks are ״ too: ב״בחירת שאלות״, תחת ״האכלה״.

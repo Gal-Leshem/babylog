@@ -81,7 +81,7 @@ test('"+ מ״ל" on each pump without an amount: an empty field (no number sugge
   await expect(page.getByTestId('pump-ml')).toHaveText('· 120 מ״ל');
   // the newest pump has its amount: only the older one still asks
   await expect(page.getByTestId('add-ml')).toHaveCount(1);
-  // "בטל" takes the amount back
+  // "ביטול" takes the amount back
   await page.getByTestId('toast-undo').click();
   await expect.poll(async () => (await serverEvents(request)).find((e) => e.id === 'new')!.detail).toBe('right');
   await expect(page.getByTestId('add-ml')).toHaveCount(2);

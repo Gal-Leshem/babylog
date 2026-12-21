@@ -85,7 +85,7 @@ export function Visit() {
   const editGone = (typed: string) => {
     setEdit(null);
     setText((t) => (t.trim() ? `${t.trim()} ${typed}` : typed));
-    setMsg('השאלה נמחקה בינתיים. מה שכתבתם נמצא עכשיו בשדה למטה, אפשר להוסיף אותו מחדש.');
+    setMsg('השאלה נמחקה בינתיים. הטקסט שלה נמצא עכשיו בשדה למטה, ואפשר להוסיף אותה מחדש.');
   };
 
   const take = (l: VisitQuestion[]) => {
@@ -94,9 +94,9 @@ export function Visit() {
     const e = editing.current;
     if (e && !l.some((q) => q.id === e.id)) editGone(e.text.trim().replace(/\s+/g, ' '));
   };
-  const problem = (e: unknown, what: string): string => (e instanceof NetworkError ? `${what}: אין חיבור לשרת. נסו שוב.` : what);
+  const problem = (e: unknown, what: string): string => (e instanceof NetworkError ? `${what}: אין חיבור לשרת. אפשר לנסות שוב.` : what);
   const refused = (error: string, detail: string | undefined, what: string): string =>
-    error === 'unknown_action' ? 'השרת עוד מתעדכן. נסו שוב בעוד כמה דקות.' : error === 'too_many' ? `${what}: הרשימה מלאה, מחקו שאלות שנשאלו.` : `${what}: ${errorText(error, detail)}`;
+    error === 'unknown_action' ? 'השרת עוד מתעדכן. אפשר לנסות שוב בעוד כמה דקות.' : error === 'too_many' ? `${what}: הרשימה מלאה. אפשר למחוק שאלות שכבר נשאלו.` : `${what}: ${errorText(error, detail)}`;
 
   useEffect(() => {
     let live = true;

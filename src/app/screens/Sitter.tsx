@@ -77,9 +77,15 @@ export function SitterJoin({ link, onJoined }: { link: { url: string; secret: st
           onJoined();
         } else if (res.error === 'link_used') setError({ title: 'הקישור כבר נפתח', text: 'הקישור כבר נפתח בטלפון אחר. כדי לקבל גישה, צריך לבקש מההורים קישור חדש.', retry: false });
         else if (res.error === 'invite_invalid') setError({ title: 'הקישור כבר לא בתוקף', text: 'כדי לקבל גישה, צריך לבקש מההורים קישור חדש.', retry: false });
-        else setError({ title: 'משהו השתבש', text: 'השרת לא קיבל את הקישור. נסו שוב בעוד רגע.', retry: true });
+        else setError({ title: 'הקישור לא נפתח', text: 'השרת לא קיבל את הקישור. אפשר לנסות שוב בעוד רגע.', retry: true });
       },
-      (e: unknown) => live && setError({ title: 'אין חיבור', text: e instanceof NetworkError ? 'אין תגובה מהשרת. בדקו את החיבור לאינטרנט ונסו שוב.' : 'שגיאה לא צפויה', retry: true }),
+      (e: unknown) =>
+        live &&
+        setError(
+          e instanceof NetworkError
+            ? { title: 'אין חיבור', text: 'אין תגובה מהשרת. כדאי לבדוק את החיבור לאינטרנט ולנסות שוב.', retry: true }
+            : { title: 'הקישור לא נפתח', text: 'אפשר לנסות שוב בעוד רגע.', retry: true },
+        ),
     );
     return () => {
       live = false;

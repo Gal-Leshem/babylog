@@ -1997,3 +1997,12 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   "בו-זמנית"), a pause " — " (no change), ellipsis … ("שאלה חדשה..." -> "שאלה חדשה…"). New rule `punctuation`, the one
   rule that fails on legacy and owner texts as well (`tests/copy.test.ts` failed with the rule weakened). Changed texts kept
   their ledger state.
+- **(owner)** Sweep stage 2, errors and toasts (36 cards, 21 Dec, all "new"): 182 texts read; 36 changed. Every error says
+  what failed and what can be done ("שגיאה לא צפויה", "השרת סירב", "משהו השתבש" gone from install, the sitter link and the
+  family screen); no plural imperative left in errors and toasts ("אפשר לנסות שוב", "כדאי לבדוק", "צריך לבחור"); "ואם השגיאה
+  חוזרת" (owner's wording); "מפתח" -> "קוד" / "הטלפון הזה כבר לא מחובר ליומן"; "האירוע" -> "הרישום"; the undo button "בטל"
+  -> "ביטול" (toast, medicines window, usage label). Fixed: an unknown refusal read "לא נשמר: לא נשמר" (now "...: השרת לא
+  קיבל את הבקשה"; `tests/labels.test.ts` failed without it), and the sitter's non-network failure stood under "אין חיבור".
+  Settings' name error says what the server checks (the other parent or a permanent carer; sitters may share a name).
+  Privacy page: no change. Unit 710, e2e 403, six touched specs at `MOCK_DELAY=250`; visual QA (home, meds-window) no new
+  finding.

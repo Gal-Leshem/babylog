@@ -317,11 +317,11 @@ export function isBackfilled(e: BabyEvent): boolean {
 export const nowLocal = (now = Date.now()): string => formatLocal(now);
 
 const ERRORS: Record<string, string> = {
-  invalid_event: 'הנתונים לא תקינים',
-  not_found: 'האירוע לא נמצא',
-  sleep_already_open: 'כבר יש שינה פתוחה — סגרו אותה קודם',
-  bad_request: 'בקשה לא תקינה',
-  unauthorized: 'המפתח לא תקין',
+  invalid_event: 'משהו ברישום לא תקין. אפשר לפתוח אותו ולבדוק.',
+  not_found: 'הרישום לא נמצא, אולי נמחק בטלפון השני',
+  sleep_already_open: 'כבר יש שינה פתוחה, צריך לסגור אותה קודם',
+  bad_request: 'משהו ברישום לא תקין. אפשר לפתוח אותו ולבדוק.',
+  unauthorized: 'הטלפון הזה כבר לא מחובר ליומן',
 };
 
 const DETAILS: [RegExp, string][] = [
@@ -334,5 +334,5 @@ const DETAILS: [RegExp, string][] = [
 
 export function errorText(error: string, detail?: string): string {
   const hit = detail ? DETAILS.find(([re]) => re.test(detail)) : undefined;
-  return hit ? hit[1] : (ERRORS[error] ?? 'לא נשמר');
+  return hit ? hit[1] : (ERRORS[error] ?? 'השרת לא קיבל את הבקשה');
 }

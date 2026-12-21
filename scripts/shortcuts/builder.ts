@@ -185,7 +185,7 @@ export const SHORTCUTS: ShortcutSpec[] = [
 /** What Siri says when the server could not be reached or refused (the server's own sentence otherwise). */
 export const FAILURE: Record<Lang, string> = {
   en: 'BabyLog failed. Nothing was saved.',
-  he: 'לא נשמר. נסו שוב או רשמו באפליקציה.',
+  he: 'לא נשמר. אפשר לנסות שוב או לרשום באפליקציה.',
 };
 export const FAILURE_PHRASE = FAILURE.en;
 
