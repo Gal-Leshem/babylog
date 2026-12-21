@@ -1934,3 +1934,23 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
 - Privacy page: no change (a line worked out from entries already in the owner's sheet, read by the same people).
 - (owner, 21 Dec, later) The toast for a third mark in the owner's wording: "בווידג׳ט יש מקום לעד 2 תובנות. כדי להוסיף את
   התובנה לווידג׳ט יש להסיר את הסימון מאחת התובנות המסומנות" (6 s; whole at 360 x 560); the e2e test checks the whole text.
+
+## 21 December 2026: the copy skill, Hebrew proofreading and microcopy for every text (owner)
+- **(owner)** Every user-facing text passes Hebrew proofreading and an industry-standard microcopy review, and none goes live
+  without it. Trigger: the widget's third-mark toast was wrong in grammar and in Hebrew. The owner asked for research first
+  (Kinneret Yifrah's guides on Hebrew microcopy, Google Israel's localization project, Apple HIG "Writing", NN/g errors, the
+  Academy's spelling rules 2017) and accepted its principles: gender-free address (verbal noun, infinitive, "אפשר ל...",
+  multigender words, first person for a choice); "יש ל..." is correct but formal; one term per thing; errors say what to do.
+- New skill `.claude/skills/copy/` (SKILL.md and GLOSSARY.md). **(owner)** A change to an existing screen's text only with
+  the owner's yes (a before / after / why table); new features are shown only after the skill ran; the sweep in stages
+  (texts on `dev` first, then errors and toasts, then screen by screen); the privacy summary cards are reviewed, the full
+  legal text is not; Siri phrases only with the owner's yes.
+- `scripts/copy-lib.ts` reads every Hebrew text in `src/` and `scripts/shortcuts/` with `@babel/parser` (new pinned dev
+  dependency: TypeScript 7 has no JavaScript API) and checks 9 fail rules and 5 warnings; `docs/copy/ledger.json` holds each
+  text's state: 1,420 texts `legacy` (waiting for the sweep), the owner's toast `owner`. `tests/copy.test.ts` (12) fails on
+  a text missing from the ledger, a fail finding in a text that is not legacy or owner, and a stale entry, so an unreviewed
+  text cannot pass `dev` or reach `main` (failed without it: a text removed from the ledger, a rule weakened).
+  `scripts/copy-check.ts` reports and marks; `scripts/skills-check.ts` prints "COPY". The script already finds, among
+  legacy texts: 6 generic errors ("שגיאה לא צפויה", "משהו השתבש"), 8 slash forms (among them the consent box "מסכים/ה"),
+  "סנכרן עכשיו" (masculine) twice.
+- Privacy page: no change (a developer tool; nothing stored, sent or shown changes).

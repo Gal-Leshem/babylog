@@ -57,6 +57,9 @@ experts' design standards (`visual-qa` skill, `standards.md`).
 3c. **F33 insights in the widget**: built 21 Dec on `dev` (`374f9a5`), NOT shipped (a ship also ships consent and F31): the
    "בווידג׳ט" mark (up to 2, shared by both parents), the `widget` action (API 0.9.0) and the sheet's "Widget" tab. The
    widget artifact already reads the tab (empty until a phone with the new app writes it). Next: the owner's yes to ship.
+3d. **Copy skill** (owner, 21 Dec): built on `dev` (skill `copy`, `scripts/copy-check.ts`, ledger `docs/copy/ledger.json`).
+   Next: sweep stage 1, the texts waiting on `dev` (F33, F31, consent with its summary cards) as a before / after / why table
+   for the owner; then stage 2 (errors and toasts) and stage 3 (screen by screen), each with the owner's yes.
 3b. **Next feature**: the owner picks from `docs/BACKLOG.md` "Summary". F21b is built (13 Dec): its monthly check runs on the
    3rd (`scripts/read-ci.sh sources`); a failed run is a task: update the quote and CHECKED with the owner's yes, or drop it.
 

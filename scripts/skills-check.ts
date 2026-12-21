@@ -1,12 +1,14 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
+import { appTexts, ledgerState, readLedger } from './copy-lib';
 import { deadRefs, domainSkills, privacySensitive, readGuides, skillsFor } from './skills-lib';
 
 /**
  * Closing a task (.claude/skills/close-task):  npx tsx scripts/skills-check.ts [base]
  *  1. every path named in CLAUDE.md, the skills and the agents must exist (exit 1 otherwise);
  *  2. with a base (default origin/dev), the files changed since it, grouped by the domain skill that owns them:
- *     each skill listed must be re-read and updated before the task is closed.
+ *     each skill listed must be re-read and updated before the task is closed;
+ *  3. (owner, 21 Dec 2026) the texts nobody reviewed yet: the copy skill reviews them before anything ships.
  */
 const base = process.argv[2] ?? 'origin/dev';
 const guides = readGuides();
@@ -39,4 +41,11 @@ if (changed.length > 0) {
       : 'PRIVACY PAGE: no file that can change it',
   );
 }
+const copy = ledgerState(appTexts(), readLedger());
+const copyNew = new Set(copy.unreviewed.map((t) => t.text)).size;
+console.log(
+  copyNew || copy.failing.length
+    ? `COPY: CHECK. ${copyNew} text(s) not reviewed, ${copy.failing.length} fail finding(s) -> load the copy skill; npx tsx scripts/copy-check.ts`
+    : 'COPY: every text reviewed or in the ledger',
+);
 process.exit(dead.length > 0 ? 1 : 0);

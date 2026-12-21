@@ -17,6 +17,7 @@
     "preact": "11.2.0"
   },
   "devDependencies": {
+    "@babel/parser": "7.29.14",
     "@google/clasp": "3.4.1",
     "@playwright/test": "1.63.0",
     "@preact/preset-vite": "2.10.6",

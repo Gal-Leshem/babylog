@@ -54,7 +54,8 @@ field, the tab bar against the screen, the emoji fallback `.ic-t`.
 ## 3. The eye pass (always, after the numbers)
 Open `sheet.png`, then the marked shots of the views the change touched, and look as a tired parent at 3 a.m. would:
 - Is the one thing to do on this screen obvious? Does the hierarchy read (title, then the number that matters, then detail)?
-- Words: short, Hebrew a parent uses, the same word for the same thing everywhere (the features skill has the vocabulary).
+- Words: short, Hebrew a parent uses, the same word for the same thing everywhere (the `copy` skill reviews every text;
+  its glossary is `.claude/skills/copy/GLOSSARY.md`).
 - Consistency with sibling screens: card style, spacing, icon set, button shapes, where the save button sits.
 - Night mode: nothing glaring white, nothing lost in the dark; 560 high: nothing important pushed below the fold.
 - Empty states and long values (a long medicine name, a three-digit amount) when the change can produce them.
