@@ -59,6 +59,9 @@ experts' design standards (`visual-qa` skill, `standards.md`).
    "Widget" tab (rows 2-3 parent 1, 4-5 parent 2). The widget artifact reads `Widget!A2:G5` and keeps its `PARENT`'s rows;
    its tiles are Home's (fixed size). Next: the owner's yes to ship; which parent the owner is (the widget's `PARENT`); the
    other parent's own widget (paid Claude plan, view access to the sheet, the files in the project's `F33/partner/`).
+3d. **Copy skill** (owner, 21 Dec): built on `dev` (skill `copy`, `scripts/copy-check.ts`, ledger `docs/copy/ledger.json`).
+   Next: sweep stage 1, the texts waiting on `dev` (F33, F31, consent with its summary cards) as a before / after / why table
+   for the owner; then stage 2 (errors and toasts) and stage 3 (screen by screen), each with the owner's yes.
 3b. **Next feature**: the owner picks from `docs/BACKLOG.md` "Summary". F21b is built (13 Dec): its monthly check runs on the
    3rd (`scripts/read-ci.sh sources`); a failed run is a task: update the quote and CHECKED with the owner's yes, or drop it.
 

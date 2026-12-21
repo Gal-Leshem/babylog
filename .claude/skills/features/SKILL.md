@@ -39,6 +39,8 @@ is reviewed against every skill that owns the file.
    explicit yes to that wording, and its ship waits for the owner's yes like every ship of the consent feature.
    (owner, 20 Dec) Caught on its own, told on its own: `scripts/skills-check.ts` prints "PRIVACY PAGE: CHECK" for every
    file that can change it; a possible change is raised with the owner as soon as it is seen (not only at the end).
+   **Copy review (owner, 21 Dec):** every text the proposal or the build adds or changes passes the `copy` skill first
+   (Hebrew, gender-free address, clear errors, glossary); a change to an existing screen's text waits for the owner's yes.
 2. Wait for the owner's decisions; write them in `docs/BACKLOG.md` marked **(owner)** before building.
 3. Build in small steps, each with a regression test proven to fail without it (see the routine in `CLAUDE.md`).
 4. A fix from daily use goes before any feature (Track 1 in `docs/BACKLOG.md`).
