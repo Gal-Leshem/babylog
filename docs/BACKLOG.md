@@ -18,7 +18,7 @@ By how ready each item is. The owner sets the order; the proposed order is below
 | Live, waits for time | F21b keeping sources current | Built 13 Dec; the first monthly run on the 3rd; a failed run is a task. | - |
 | Needs research or a decision | F11 Siri | Signed, the test on the phones on hold; F29 wants Siri for caregivers later. | - |
 | Needs research or a decision | Script cache stage 1 | Not now; again when a family is added or a day goes above about 20% of the quota. | S |
-| Live, waits for daily use | F33 a Home Screen widget (Claude's iPhone widgets) | Built 20 Dec as the owner's private Claude widget, read only; the owner connects it to the sheet from the iPhone. Log buttons and other families wait. | - |
+| Live, waits for daily use | F33 a Home Screen widget (Claude's iPhone widgets) | Built 20 Dec as the owner's private Claude widget, read only; the owner connects it to the sheet from the iPhone. Log buttons and other families wait. 21 Dec: up to 2 insights marked "בווידג׳ט" in the large widget (on `dev`, waits for the ship). | - |
 | Needs research or a decision | F13 a real app (push, widgets) | Very low priority; deep research before any proposal. | L |
 | Needs research or a decision | Deletes on one phone (about 1 in 10 entries) | The owner checks whether they are mistaken taps; not urgent. | - |
 | Upkeep | Old session branches (about 20) | Delete only with the owner's yes. | - |

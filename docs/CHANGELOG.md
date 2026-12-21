@@ -1905,3 +1905,30 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   Three older tests encoded the old rule (the window stays until "סיום") and were moved to it. Unit 677, e2e 396 passed,
   the medicines spec at `MOCK_DELAY=250`; visual QA (Home, the window): no new findings; the toast at 360 x 560 unclipped.
 - Privacy page: no change (nothing new stored, sent or counted).
+
+## 21 December 2026: F33, up to 2 insights in the owner's iPhone widget (owner; on `dev`, waits for the owner's yes)
+- **Owner, 21 Dec** (decision card "כן, לבנות כמו בהדמיה"): a "בווידג׳ט" mark on each question in "בחירת שאלות", at most 2;
+  a third asks to unmark one first; the large widget then shows compact tiles, the insights (drawing, gray question, bold
+  answer) and the 3 latest entries, as in the mockup.
+- Built: the marks are a SHARED setting `widgetQs` (Settings row, ids joined by ","; one widget reads one sheet, so both
+  parents mark together: a choice of this task, told to the owner). The mark shows only on a phone with the sheet link and
+  no role (the owner's server, a parent): never for other families or caregivers. A parent's phone with the app open writes
+  the marked insights' short lines (`src/app/widgetLines.ts`, `src/app/widgetSync.ts`) with the new action `widget` (API
+  0.9.0) to a new tab "Widget" (id, cat, q, v, until, at; always 2 rows in one write): only when the words change, hourly
+  for lines that run out (`until`: the next feed an hour after its time; a "today" count after 3 hours or at midnight).
+  The server takes at most 2 lines of known question ids (own keys only), a fixed topic, 1-60 characters of plain text each
+  (through `asText`, so no formula), a time within a day; refused for a family's server, caregivers and babysitters; no
+  lock and no revision (like usage). Usage counter `questions.widget` added at the end.
+- Review (change-reviewer, checked): a phone that never wrote and has nothing marked sends nothing; a refusal (a server a
+  version behind answers `unknown_action`) waits an hour instead of asking at every check. Both with tests that failed
+  without them.
+- Widget (the owner's private artifact, outside the repository): reads `Widget!A2:F3` too (the tab does not exist until a
+  phone writes it: load survives that), hides a line after its `until` (a timeline picture at that moment); code trimmed of
+  long comments to stay under 64 KB (65,385 bytes).
+- Tests: `tests/widget.test.ts` (13: the marks, what the server takes, the lines, when a phone writes), a gas test (the row,
+  the tab, a formula kept as text, fewer lines clear the rest), `e2e/widget.spec.ts` (marking, the third refused, the lines
+  reach the tab, unmarking; no sheet link: no mark, nothing written). Unit 691, e2e 398 passed; the widget spec also at
+  `MOCK_DELAY=250`; visual QA (new view `summary-pick`): no new finding beyond the 32 px pill, as the row's 32 px switch.
+- CI caught an old race once: the "tap aimed at the toast" test measured the toast while its CSS rise (real time, not the
+  paused clock) was under way -> it now waits for the toast's animations to finish before measuring (box moved 746 -> 738).
+- Privacy page: no change (a line worked out from entries already in the owner's sheet, read by the same people).

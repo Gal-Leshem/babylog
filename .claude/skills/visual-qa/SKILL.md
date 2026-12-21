@@ -104,11 +104,13 @@ decision as its `why`), or noise of the measure (fix `qa/measure.ts` so it stops
 - (13 Dec) A Home tag that fitted in the QA's seed did not fit in a test with tummy dots (a 67 px tile, not 75) -> check a
   size change against the e2e tests at every height, not the QA seed alone.
 - `qa/` runs under the package's ES modules: `import.meta.url`, never `__dirname`.
+- (21 Dec, CI) A toast's position was read while its CSS rise ran (real time; `page.clock` does not hold it) -> a test
+  that measures something animated waits for `el.getAnimations({ subtree: true })` to finish first.
 
 ## Open
 - Round 1 and the standards (13 Dec): built and live; nothing waits for the owner. Next sweep: after the next visual change.
 - Not in `VIEWS` yet: the first-run screen, the questions' "מה זה אומר?" window and the tummy sources window (F21b measured
   them with a scratchpad spec: the vitamin D link fixed to the note's line and 28 px). Add them at the next sweep.
 
-Last reviewed: 13 December 2026 (the experts' standards: `standards.md`, the outside line, Apple's contrast and target tiers;
+Last reviewed: 21 December 2026 (F33: view `summary-pick`, the run turns the sheet link on). Before: 13 December 2026 (the experts' standards: `standards.md`, the outside line, Apple's contrast and target tiers;
 before it round 1: the 700 pass, the row check for tiles).

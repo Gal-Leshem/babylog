@@ -806,6 +806,9 @@ test.describe('the toast after a one-tap log: "it happened earlier"', () => {
     await page.getByTestId('btn-wet').click();
     await page.clock.runFor(500);
     await page.getByTestId('btn-vitamin_d').click(); // the vitamin D toast, as in the owner's report
+    // (CI, 21 Dec: nothing tappable under "5" once) the toast rises with a CSS animation, which runs on real time and not on
+    // the paused clock: measure where it comes to rest, not a point on its way up
+    await page.getByTestId('toast').evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => undefined))));
     const box = (await page.getByTestId('toast-back-5').boundingBox())!;
     const under = await page.evaluate(([x, y]) => {
       const t = document.querySelector('[data-testid="toast"]') as HTMLElement;

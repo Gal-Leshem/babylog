@@ -178,10 +178,13 @@ if an app is left open for over 30 minutes, checks a minute apart and a full lis
 - (14 Dec, owner's screenshots) Two wake-ups from one phone: a copy of `awake` (second request or retry) reached the server
   after "היה לפני" had moved the wake-up, and "same end minute" was its only duplicate check -> "safe by its id" holds only
   where the id is stored; test a copy that arrives AFTER a later edit (`tests/server.test.ts`, `e2e/home.spec.ts`).
+- (F33, review) A request the phone starts by itself (the widget's lines) asked again at every 10-minute check against
+  a server a version behind (`unknown_action`), and once on every phone with nothing to say -> such a request sends
+  nothing when there is nothing to say, and after a refusal waits an hour (`widgetTick`).
 
 ## Verify
 Engine tests in `tests/engine.test.ts`; the built bundle in the fake Google runtime (`tests/gas.test.ts`, `tests/gas-fake.ts`):
 count calls, not only results; browser tests count requests per tap / per open (`/__calls` on the mock). After shipping, the
 `TIMING` table in the `main` server report.
 
-Last reviewed: 14 December 2026 (a late copy of `awake` after a move: `sleepId`). Before: 13 December 2026 (F29 stage 2: `sitters` on sync answers; log 8: the slow pace seen working; a second request that hung with the first; and F29: caregiver keys after the family key, `join` without the lock). Before: 9 December 2026 (log 7: the second request, `noAnswer`). Before: 8 December 2026 (#19: `slowCheck`).
+Last reviewed: 21 December 2026 (F33: the `widget` action, no lock, no revision; the phone's back-off). Before: 14 December 2026 (a late copy of `awake` after a move: `sleepId`). Before: 13 December 2026 (F29 stage 2: `sitters` on sync answers; log 8: the slow pace seen working; a second request that hung with the first; and F29: caregiver keys after the family key, `join` without the lock). Before: 9 December 2026 (log 7: the second request, `noAnswer`). Before: 8 December 2026 (#19: `slowCheck`).
