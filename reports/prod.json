@@ -1,10 +1,10 @@
 {
   "job": "prod",
   "status": "success",
-  "sha": "33896a3",
+  "sha": "870244a",
   "ref": "main",
-  "at": "2026-12-18T13:39:50.830Z",
-  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/50306313504",
+  "at": "2026-12-21T17:26:18.064Z",
+  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/50856894386",
   "logs": {
     "deploy-prod": [
       "+ npx tsx scripts/deploy-server.ts prod",
@@ -12,14 +12,17 @@
       "using existing prod script",
       "::add-mask::[deployment]",
       "::add-mask::[deployment]",
-      "server bundle ready (production, 110 KB)",
-      "server unchanged since 86077a7: no new version (version 115 stays)",
+      "server bundle ready (production, 117 KB)",
+      "Pushed 2 files at 5:26:13 PM.",
+      "└─ apps-script/dist/appsscript.json",
+      "└─ apps-script/dist/Code.js",
+      "redeployed existing web app deployment (version 116)",
       "::add-mask::[deployment]",
       "deployment version=HEAD entryPoints=[WEB_APP(access=ANYONE_ANONYMOUS, executeAs=USER_DEPLOYING)]",
       "deployment version=115 entryPoints=[WEB_APP(access=ANYONE_ANONYMOUS, executeAs=USER_DEPLOYING)]",
       "sheet access: owned by the deploying account=yes, it can edit=yes, access: reader 1, owner 1, pending owner=0",
-      "prod server deployed (unchanged since 86077a7)",
-      "took 4s"
+      "prod server deployed",
+      "took 12s"
     ],
     "install": [
       "+ npm ci",
@@ -27,7 +30,7 @@
       "npm warn deprecated glob@11.1.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting [email]",
       "npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting [email]",
       "",
-      "added 657 packages, and audited 658 packages in 6s",
+      "added 657 packages, and audited 658 packages in 7s",
       "",
       "210 packages are looking for funding",
       "  run `npm fund` for details",
@@ -41,7 +44,7 @@
       "  npm audit fix --force",
       "",
       "Run `npm audit` for details.",
-      "took 6s"
+      "took 8s"
     ]
   }
 }
