@@ -74,7 +74,7 @@ experts' design standards (`visual-qa` skill, `standards.md`).
    preconnect experiment and the cut-by-reload wording (13 Dec; `REFACTOR_PLAN.md` section 8). Script cache stage 1: not
    now (look again when a family is added or a day goes above about 20% of the quota).
 6. **F12 awake time** shows by itself from 3 months once stable: hear whether it reads right. **Card B, "מתי
-   צפויה עייפות?"** (owner, 21 Dec: build now): approved and shipped 21 Dec with the copy sweep's stage 3; it appears with card A. Hear whether the range fits the days. **F17 "ביקור רופא"**: a pediatrician visit (13 Dec) was not very relevant to it; the owner
+   צפויה עייפות?"** (owner, 21 Dec: build now): live 21 Dec (`292abb1`) with the copy sweep's stage 3; it appears with card A. Hear whether the range fits the days. **F17 "ביקור רופא"**: a pediatrician visit (13 Dec) was not very relevant to it; the owner
    refines the tab after the טיפת חלב visit. **F22** bottle without amount: hear in use.
    **F27 onboarding**: seen with the next family. **F25**: the new home-screen icon after the app is added again.
 7. **Feedback list** (Settings > מתקדם > "🐞 משוב"): the owner pastes it when they want; never ask for it.
