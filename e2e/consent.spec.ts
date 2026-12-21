@@ -64,6 +64,9 @@ test('a new family cannot start without agreeing; the agreement is recorded with
 test('a phone connected before the page existed agrees once in a window with no way around it', async ({ page, request }) => {
   await install(page);
   await expect.poll(async () => (await consentRows(request)).length).toBe(1);
+  // (CI, slow server) the phone marks its agreement sent when the answer lands, after the server stored it: removed before
+  // that, the late mark wrote it back and the window never came -> wait for the phone's own mark first
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('bl.consent.v1') ?? '{}').sent === true);
   await page.evaluate(() => localStorage.removeItem('bl.consent.v1')); // as every phone before this version
   await page.reload();
   const win = page.getByTestId('consent-again');
