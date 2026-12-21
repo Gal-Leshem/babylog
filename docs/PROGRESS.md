@@ -62,8 +62,9 @@ experts' design standards (`visual-qa` skill, `standards.md`).
    its tiles are Home's (fixed size). Next: the owner's yes to ship; which parent the owner is (the widget's `PARENT`); the
    other parent's own widget (paid Claude plan, view access to the sheet, the files in the project's `F33/partner/`).
 3d. **Copy skill** (owner, 21 Dec): built on `dev` (skill `copy`, `scripts/copy-check.ts`, ledger `docs/copy/ledger.json`).
-   Stage 1 (texts waiting on `dev`) done 21 Dec with the owner's answers; it ships with consent. Next: the punctuation rule
-   (4 cards to the owner: quotation marks, hyphen, dash, ellipsis), then stage 2 (errors and toasts), stage 3 (screen by screen).
+   Stage 1 (texts waiting on `dev`) done 21 Dec with the owner's answers; it ships with consent. The punctuation rule is in
+   (owner's 4 answers, 21 Dec). Next: stage 2 (errors and toasts, one card a finding), then stage 3 (screen by screen).
+   None of it is live: it ships with the next ship of `dev`, which waits for the owner (F31, F33, consent/F34).
 3b. **Next feature**: the owner picks from `docs/BACKLOG.md` "Summary". F21b is built (13 Dec): its monthly check runs on the
    3rd (`scripts/read-ci.sh sources`); a failed run is a task: update the quote and CHECKED with the owner's yes, or drop it.
 
