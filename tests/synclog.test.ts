@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { SyncLogEntry } from '../src/app/engine';
 import { logLines } from '../src/app/synclog';
+import { crashText } from '../src/app/engine';
 
 const tap: SyncLogEntry = {
   at: Date.parse('2026-11-26T09:39:14Z'),
@@ -43,4 +44,15 @@ describe('sync log lines', () => {
     expect(failed).toEqual([expect.stringContaining('10.0 ש׳ · פג הזמן'), 'נשלחה בקשה שנייה · אף אחת לא ענתה']);
     expect(logLines(check)).toHaveLength(2); // no second request, no line
   });
+});
+
+describe('a failure of the screen in the log (owner bug, 22 Dec 2026)', () => {
+  it('keeps the part, the kind of error and the places in the code, never an address or what follows a colon', () => {
+    const e = new TypeError("null is not an object (evaluating 'e.x'): 2026-12-22 Private Name");
+    e.stack = 'Home@https://someone.example/babylog/assets/index-ABC.js:6:119109\nrender@https://someone.example/babylog/assets/index-ABC.js:1:12405';
+    const text = crashText('home', e);
+    expect(text).toBe("home | TypeError null is not an object (evaluating 'e.x') | index-ABC.js:6:119109 index-ABC.js:1:12405");
+    expect(logLines({ at: 0, why: 'poll', result: 'crash', totalMs: 0, serverMs: null, crash: text })[1]).toBe(text);
+  });
+  it('takes anything thrown', () => expect(crashText('toast', 'x')).toBe('toast | Error'));
 });

@@ -23,6 +23,7 @@ import { type Nav, followTheme, takeNav } from './statusbar';
 import { BOTTLE_TOAST_MS, DOUBLE_DONE_MS, EARLIER_MIN, TOAST_ML } from './actions';
 import { type Toast, TOAST_DONE_MS, count, engine, usage, hideToast, holdToast, isToastGone, releaseToast, updateToast, useEngine, useNow, usePrefs, useToast } from './state';
 import { Emo } from './Emo';
+import { Guard } from './Guard';
 import { babyCalled } from './words';
 import { decodeSitterLink } from './config';
 import { SITTER_EDIT_TEXT, SitterEnded, SitterJoin, SitterWelcome, linkMark, sitterEnds, sitterMayEdit } from './screens/Sitter';
@@ -499,15 +500,22 @@ export function App() {
 
   return (
     <>
-      <Banner />
+      {/* (owner bug, 22 Dec) every part has a guard: an error in one never takes the tab bar with it (see Guard.tsx) */}
+      <Guard name="banner">
+        <Banner />
+      </Guard>
       {/* One scroll container per tab (no shared scroll offset). Home is a fixed screen: nothing on it can be dragged out of place. */}
       <main class={`main ${tab === 'home' ? 'fixed' : ''}`} key={`${tab}-${n}`}>
+        <Guard name={tab}>
         {tab === 'home' && <Home onEdit={(event, focus) => mayEdit(event) && setForm({ mode: 'edit', event, focus })} onAddLate={() => setForm({ mode: 'add' })} onOpenMeds={() => (count('meds.window'), setMedsOpen(true))} onOpenBottle={() => (count('bottle.window'), setBottleOpen(true))} onOpenTummy={() => (count('tummy.window'), setTummyOpen(true))} onOpenPump={() => (count('pump.window'), setPumpOpen(true))} onAddPumpMl={(event) => mayEdit(event) && setPumpMl(event)} onFixWake={(event) => (count('sleep.forgotWake'), mayEdit(event) && setForm({ mode: 'edit', event, focus: 'end', wake: true }))} />}
         {tab === 'history' && <History onEdit={(event) => mayEdit(event) && setForm({ mode: 'edit', event, focus: historyFocus(event) })} />}
         {tab === 'summary' && !sitter && <Summary />}
         {tab === 'settings' && <Settings />}
+        </Guard>
       </main>
-      <ToastView />
+      <Guard name="toast">
+        <ToastView />
+      </Guard>
       <nav class="tabs" aria-label="ניווט">
         {tabs.map(([id, icon, label]) => (
           <button type="button" key={id} class={tab === id ? 'on' : ''} data-testid={`tab-${id}`} aria-current={tab === id ? 'page' : undefined} onClick={() => (count(`tab.${id}`), setNav((v) => ({ tab: id, n: v.tab === id ? v.n + 1 : v.n })))}>
@@ -518,6 +526,7 @@ export function App() {
           </button>
         ))}
       </nav>
+      <Guard name="window">
       {medsOpen && <MedsWindow onClose={() => setMedsOpen(false)} />}
       {bottleOpen && <BottleWindow onClose={() => setBottleOpen(false)} />}
       {tummyOpen && <TummyWindow onClose={() => setTummyOpen(false)} />}
@@ -526,6 +535,7 @@ export function App() {
       {/* (consent, owner 17-20 Dec) everyone already connected agrees once on each phone; a babysitter gets a notice instead */}
       {!sitter && !agreed && <ConsentAgain onDone={(u) => (agree(who!, u, newConsentId), tick((v) => v + 1), void sendConsent(who, usage.installId(), (req) => engine.ask(req)))} />}
       {form && <EventForm mode={form.mode} event={form.event} focus={form.focus} wake={form.wake} onClose={() => setForm(null)} />}
+      </Guard>
     </>
   );
 }

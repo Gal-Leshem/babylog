@@ -49,14 +49,14 @@ export type SyncWhy = 'open' | 'return' | 'poll' | 'tap' | 'full' | 'retry' | 'o
 
 /**
  * One line of the sync log (owner: to see why the app is sometimes slow to catch up after opening). Kept on this phone only,
- * the last LOG_MAX; it holds times and sizes, never data.
+ * the last LOG_MAX; it holds times and sizes, and where in the code a screen failed (`crash`), never data.
  */
 export interface SyncLogEntry {
   /** when the request finished (epoch ms) */
   at: number;
   why: SyncWhy;
   /** 'reload' (owner, sync log 8): cut because the page reloaded into a new version of the app, not the network */
-  result: 'ok' | 'offline' | 'timeout' | 'error' | 'auth' | 'reload';
+  result: 'ok' | 'offline' | 'timeout' | 'error' | 'auth' | 'reload' | 'crash';
   /** the request itself, as the phone saw it */
   totalMs: number;
   /** the part spent in the server's own code (null: unknown) */
@@ -74,6 +74,19 @@ export interface SyncLogEntry {
   ops?: number;
   /** (owner, 9 Dec) a second request went out because the first had no answer yet: which one answered ('none': neither) */
   second?: 'first' | 'second' | 'none';
+  /** (owner bug, 22 Dec) result 'crash': not a request; a part of the screen failed while it was drawn (`Guard.tsx`): which, and the error */
+  crash?: string;
+}
+
+/**
+ * An error as the log keeps it: the part, the error's kind and words up to a colon (what follows may quote data), and the
+ * first places in the code, without addresses.
+ */
+export function crashText(part: string, error: unknown): string {
+  const e = error instanceof Error ? error : null;
+  const words = (e?.message ?? '').split(':')[0]!.slice(0, 120);
+  const places = [...(e?.stack ?? '').matchAll(/([\w.-]+\.(?:js|tsx?)):(\d+):(\d+)/g)].slice(0, 4).map((m) => `${m[1]}:${m[2]}:${m[3]}`);
+  return [part, `${e?.name ?? 'Error'} ${words}`.trim(), places.join(' ')].filter(Boolean).join(' | ');
 }
 
 export interface EngineState {
@@ -990,6 +1003,11 @@ export class Engine {
     if (!r) return;
     this.reloadCut = r.seq; // only this exchange: should the reload not happen, later failures are logged as usual
     this.note({ at: this.now(), why: r.why, result: 'reload', totalMs: Math.round(this.stopwatch() - r.t0), serverMs: null });
+  }
+
+  /** (owner bug, 22 Dec) A part of the screen failed while it was drawn and was built again: kept in the sync log, to find the cause. */
+  noteCrash(part: string, error: unknown): void {
+    this.note({ at: this.now(), why: 'poll', result: 'crash', totalMs: 0, serverMs: null, crash: crashText(part, error) });
   }
 
   /** The sync log, newest first (owner: Settings > advanced > "יומן סנכרון"). */

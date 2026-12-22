@@ -2054,3 +2054,13 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   after it); the second and third definitions are gone. No visible change: every variable's computed value is the same in the
   three themes. The page's `theme-color` by day follows the gradient's top (`#fbf7f3`; iOS ignores it).
 - Test: `tests/styles.test.ts` (fails on the file as it was). Privacy page: no change. Copy: no text changed.
+
+## 22 December 2026: stuck on one screen after a sync (owner bug; on branch `claude/project-thread-osv5mm`, not shipped)
+- The owner: sometimes, probably after a sync, the tabs do nothing and the app stays on the screen it opened on. **The original
+  cause is not known**: about 1,000 random taps on both sides of a sync (Chromium, 8 runs) raised no error. What was shown: one error
+  while a screen is drawn (forced in Home's redraw after a sync) gives the same picture until the app is closed, because
+  Preact's tree is left half changed. An iPhone fault (touches not reaching the page) is not excluded.
+- `src/app/Guard.tsx` around the tab's screen, the sync mark, the toast, the windows and the whole app: the failed part is built again
+  at once (three tries, then every 10 s), the rest keeps working. The sync log gets "תקלה בתצוגה, המסך נבנה מחדש" with the
+  part, the kind of error and its place in the code (`crashText`: no address, nothing after a colon), to find the cause.
+- Tests: `e2e/guard.spec.ts` (both failed with the guard's recovery broken), `tests/synclog.test.ts`. Copy: 1 text reviewed.

@@ -39,6 +39,10 @@ until 13 Dec is in `docs/archive/where-we-are-to-2026-12-13.md` (search it, do n
 Last features: F29 another caregiver, both stages live 13 Dec (spec `docs/F29_SPEC.md`); "תוספים ותרופות"; the
 experts' design standards (`visual-qa` skill, `standards.md`).
 
+**Bug, open (22 Dec): stuck on one screen after a sync.** Cause unknown; a guard on branch `claude/project-thread-osv5mm` (`Guard.tsx`, not on `dev` yet) keeps the
+tabs working if it is an error in drawing, and writes it in the sync log. Next: the owner's answer (do other buttons work while
+stuck?), the yes to ship, then a sync log after it happens again (a "תקלה בתצוגה" line names the place in the code).
+
 **Waiting for the owner's decision** (ask when it fits, never build before):
 1. **F28 way A, the family owns its sheet**: the experiment waits for the owner's step 1 with a second personal Google
    account. Tooling on `dev` (`3ab7c19`); the steps: share "BabyLog TEST" as editor and transfer ownership; the other account

@@ -12,7 +12,7 @@ const WHY: Record<SyncWhy, string> = {
   manual: 'סנכרון עכשיו',
   touch: 'נגיעה במסך',
 };
-const RESULT: Record<Exclude<SyncLogEntry['result'], 'ok'>, string> = { offline: 'אין חיבור', timeout: 'פג הזמן', error: 'שגיאת שרת', auth: 'מפתח לא תקין',
+const RESULT: Record<Exclude<SyncLogEntry['result'], 'ok' | 'crash'>, string> = { offline: 'אין חיבור', timeout: 'פג הזמן', error: 'שגיאת שרת', auth: 'מפתח לא תקין',
   // (owner, sync log 8) the page reloaded into a new version and cut the request
   reload: 'נקטעה: גרסה חדשה של האפליקציה נטענה · הסנכרון חזר מיד',
 };
@@ -35,6 +35,7 @@ export const day = (t: number) => {
 
 /** The lines of one entry (also used for copying as text). */
 export function logLines(e: SyncLogEntry): string[] {
+  if (e.result === 'crash') return [`${clock(e.at)} · ${day(e.at)} · תקלה בתצוגה, המסך נבנה מחדש`, ...(e.crash ? [e.crash] : [])];
   const lines = [`${clock(e.at)} · ${day(e.at)} · ${WHY[e.why]} · ${s(e.totalMs)}${e.result === 'ok' ? '' : ` · ${RESULT[e.result]}`}`];
   if (e.sinceReturnMs !== undefined) lines.push(`מהפתיחה עד שהנתונים הוצגו: ${s(e.sinceReturnMs)}`);
   if (e.result === 'ok') {

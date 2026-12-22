@@ -1,11 +1,17 @@
 import { render } from 'preact';
 import { App } from './App';
+import { Guard } from './Guard';
 import { count, engine, leaveUsage } from './state';
 import './styles.css';
 import './motion.css';
 import { applyWhenAway, cameFromUpdateReload, markUpdateReload } from './update';
 
-render(<App />, document.getElementById('app')!);
+render(
+  <Guard name="app">
+    <App />
+  </Guard>,
+  document.getElementById('app')!,
+);
 // (F26) iOS applies :active (the press) only when a touchstart listener exists somewhere on the page
 document.addEventListener('touchstart', () => undefined, { passive: true });
 engine.start();

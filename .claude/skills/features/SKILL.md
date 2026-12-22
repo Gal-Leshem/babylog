@@ -255,6 +255,9 @@ is reviewed against every skill that owns the file.
   matched by server only; every way of connecting another person records a new one.
 - (consent) The owner's real name went into a new test as a sample once (caught before commit) -> tests use made-up names
   only; the guard's exception covers the one marked line of `privacyDoc.ts`, nothing else.
+- (22 Dec) One error thrown while a screen was drawn stopped every tab until the app was closed (Preact's tree stays half changed)
+  -> every part App draws sits in a `<Guard name=...>` (`src/app/Guard.tsx`); a new window goes inside the "window" guard. A guard
+  empties first and builds again in a timer: at once, Preact hands a second failure to the guard above.
 
 ## Verify
 `npm test`, `npm run typecheck`, `npm run build && npx playwright test --trace off` (one Playwright run at a time), and for layout
