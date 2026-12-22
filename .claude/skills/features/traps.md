@@ -36,7 +36,8 @@ Read the section of the area you are about to touch (the general traps stay in `
 
 ## Home, soft look and motion (F24, F26)
 - The soft look is the section at the end of `styles.css`, rules prefixed `html:not([data-look='old'])` (both themes); colours
-  are variables (day values day-only, night values `html[data-theme='night']`). Swapping the prefix for plain `html` lost one
+  are variables at the top of the file (`:root` by day, `:root[data-theme='night']`), each written once: a second definition
+  lower down misled the widget into the old colours (22 Dec; `tests/styles.test.ts`). Swapping the prefix for plain `html` lost one
   attribute of weight and base rules won again -> keep a prefix of the same weight; a new colour is a variable with a night value.
 - A base rule with its own selector outranks the day `.big` (the night's violet border stayed around "התעורר") -> set the
   property again in the day rule, and look at real-build screenshots, not only the tests.

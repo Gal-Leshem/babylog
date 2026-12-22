@@ -2045,3 +2045,12 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   same. Today is never shown (still counting). No server change: `usageTotals` already took up to 14 days.
 - Tests: `tests/quota.test.ts` and `e2e/families.spec.ts` (both failed with the fallback removed). Copy: 7 texts reviewed. Privacy page: no
   change (the same numbers, the same reader).
+
+## 22 December 2026: the widget in Home's colours, and one place for the app's colours (owner)
+- **(owner)** The Home Screen widget (F33, outside this repository) now has Home's look: the cream to lavender ground, white cards
+  with the soft shadow, the ink, the kinds' circles, hairlines between entries; night as the app's. It had been painted with the
+  older colours, because they stood at the top of `styles.css` while the app's real ones were set again 700 lines below.
+- **(owner)** `styles.css` holds each theme's colours once, at the top (`:root` by day, `:root[data-theme='night']`, the red tint
+  after it); the second and third definitions are gone. No visible change: every variable's computed value is the same in the
+  three themes. The page's `theme-color` by day follows the gradient's top (`#fbf7f3`; iOS ignores it).
+- Test: `tests/styles.test.ts` (fails on the file as it was). Privacy page: no change. Copy: no text changed.

@@ -62,8 +62,9 @@ counts now show; "אין נתונים מ-7 הימים האחרונים" for a fa
 3c. **F33 insights in the widget**: live 21 Dec (`870244a`, with F31 and the copy sweep; consent stays off behind its flag): the
    "בווידג׳ט" mark (up to 2 for EACH parent, `widgetQs1` / `widgetQs2`), the `widget` action (API 0.9.0) and the sheet's
    "Widget" tab (rows 2-3 parent 1, 4-5 parent 2). The widget artifact reads `Widget!A2:G5` and keeps its `PARENT`'s rows;
-   its tiles are Home's (fixed size). The owner is the first parent (`PARENT` 1). Open: the other parent's own widget (paid
-   Claude plan of her own, view access to the sheet, the files in the project's `F33/partner/`, `PARENT` 2).
+   its tiles are Home's (fixed size). The owner is the first parent (`PARENT` 1). 22 Dec: the widget got
+   Home's colours, cards and shadow, and `styles.css` holds each theme's colours once, at its top (on `dev`, no visible change,
+   ships with the next app change).
 3d. **Copy skill** (owner, 21 Dec): built on `dev` (skill `copy`, `scripts/copy-check.ts`, ledger `docs/copy/ledger.json`).
    Stage 1 (texts waiting on `dev`) done 21 Dec with the owner's answers; it ships with consent. The punctuation rule is in
    (owner's 4 answers, 21 Dec). Stage 2 (errors and toasts, 36 cards) and stage 3 (the screens, 23 cards) done 21 Dec. The sweep is finished (21 Dec): every text reviewed or the owner's; new texts go through the skill.

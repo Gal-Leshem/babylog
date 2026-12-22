@@ -12,17 +12,43 @@
   /* space under the iPhone status bar, where iOS fades content; applies to every screen. (owner, feedback #19, 8 Dec) 8 px
      (was 22, with the sync mark in that strip): the mark floats as a pill now; the owner checks on the phone whether 8 is right */
   --top-gap: 8px;
-  --bg: #f7f2ea;
-  --fg: #2c2419;
-  --muted: #7a6a55;
-  --surface: #fffdf9;
-  --line: #e4d9c8;
-  --accent: #2f6f8f;
+  /* (owner, F24; 22 Dec: moved here) the app's look by day; docs/design/README.md says how the older colours come back */
+  --bg: #f8f5f8;
+  --fg: #2e2a3d;
+  --muted: #6e687d;
+  --surface: #ffffff;
+  --line: #eeeaf1;
+  --accent: #7a5fd0;
   --accent-fg: #ffffff;
-  --warn: #b4540a;
+  --warn: #c27a1a;
+  --toast-bg: #2e2a3d;
+  --toast-fg: #fbf8ff;
+  --soft-shadow: 0 1px 2px rgba(46, 42, 61, 0.04), 0 6px 18px rgba(46, 42, 61, 0.06);
+  --hair: #f0ecf3;
+  --card: #ffffff;
+  --field: #f6f3f8;
+  --row-line: #f3f0f5;
+  --seg-bg: #efebf3;
+  --seg-bg2: #f1edf5;
+  --seg-on: #ffffff;
+  --rows-bg: #f8f6fa;
+  --rows-line: #ece8f0;
+  --chev: #b9b3c4;
+  --dash: #ded7e6;
+  --pic-bg: #e3dbf8;
+  --pic-fg: #5a479e;
+  --tabs-bg: rgba(255, 255, 255, 0.85);
+  --tab-fg: #a39dae;
+  --chip-on-bg: #2e2a3d;
+  --chip-on-fg: #ffffff;
+  --app-bg: linear-gradient(180deg, var(--app-top) 0%, #f7f3fa 55%, #f3f0fa 100%);
+  /* (feedback #16) the gradient's top as a solid colour: iOS tints the status bar from the solid colour only */
+  --app-top: #fbf7f3;
+  --sage-c: #d9f0dc;
+  --soft-danger: #c94a4a;
+  --list-shadow: drop-shadow(0 2px 8px rgba(46, 42, 61, 0.05));
+  --tag-fg: #ffffff;
   --danger: #b3261e;
-  --toast-bg: #2c2419;
-  --toast-fg: #fff7ea;
   --pee: #d9a514;
   --poop: #7a4419;
   color-scheme: light;
@@ -30,7 +56,7 @@
 :root[data-theme='night'] {
   --bg: #000000;
   --fg: #c8a87c;
-  --muted: #8a7355;
+  --muted: #907959;
   --surface: #14100b;
   --line: #2a2216;
   --accent: #8c6a35;
@@ -41,6 +67,36 @@
   --toast-fg: #c8a87c;
   --pee: #c9a227;
   --poop: #a2622c;
+  /* (owner, 7 Dec) night: the same shapes in the night's colours. No shadows (nothing shows on black): a hairline instead;
+   every kind the same dark circle (nothing bright in a dark room); the red tint follows through --line / --surface / --fg */
+  --soft-shadow: 0 0 0 1px var(--line);
+  --hair: var(--line);
+  --card: var(--surface);
+  --field: var(--bg);
+  --row-line: var(--line);
+  --seg-bg: var(--bg);
+  --seg-bg2: var(--bg);
+  --seg-on: var(--line);
+  --rows-bg: var(--bg);
+  --rows-line: var(--line);
+  --chev: var(--muted);
+  --dash: var(--line);
+  --pic-bg: var(--line);
+  --pic-fg: var(--fg);
+  --tabs-bg: var(--bg);
+  --tab-fg: var(--muted);
+  --chip-on-bg: var(--accent);
+  --chip-on-fg: var(--accent-fg);
+  --app-bg: var(--bg);
+  --app-top: var(--bg);
+  --sage-c: var(--line);
+  --soft-danger: var(--danger);
+  --list-shadow: drop-shadow(0 0 1px var(--line)) drop-shadow(0 0 1px var(--line));
+  --tag-fg: var(--bg);
+  --c: var(--line);
+  --t: var(--surface);
+  --d: var(--line);
+  --k: var(--fg);
   color-scheme: dark;
 }
 /* Optional dim red night theme (per device): less light in a dark room. Colour emoji are tinted to match, otherwise they are the
@@ -723,79 +779,11 @@ html:not([data-look='old']) .vs { border-color: transparent; }
 .sum td .sub { font-size: 13px; font-weight: 500; color: var(--muted); }
 
 /* ---- (owner, F24) the soft look by day: pastel tints, white cards without outlines, the icon in a coloured circle ----
-   (owner, 7 Dec) The same look by night: only the colours change (the variables below; colour definitions stay day-only).
+   (owner, 7 Dec) The same look by night: only the colours change (the variables at the top of the file; the kinds' colours below stay day-only).
    Every rule starts html:not([data-look='old']): it matches both themes (nothing sets data-look) with the same weight as
    the day-only prefix it replaced, so the base rules it overrides stay overridden.
    Research and the owner's choices: docs/BACKLOG.md F24. */
-html:not([data-theme='night']) {
-  --bg: #f8f5f8;
-  --fg: #2e2a3d;
-  --muted: #8c8698;
-  --surface: #ffffff;
-  --line: #eeeaf1;
-  --accent: #7a5fd0;
-  --accent-fg: #ffffff;
-  --warn: #c27a1a;
-  --toast-bg: #2e2a3d;
-  --toast-fg: #fbf8ff;
-  --soft-shadow: 0 1px 2px rgba(46, 42, 61, 0.04), 0 6px 18px rgba(46, 42, 61, 0.06);
-  --hair: #f0ecf3;
-  --card: #ffffff;
-  --field: #f6f3f8;
-  --row-line: #f3f0f5;
-  --seg-bg: #efebf3;
-  --seg-bg2: #f1edf5;
-  --seg-on: #ffffff;
-  --rows-bg: #f8f6fa;
-  --rows-line: #ece8f0;
-  --chev: #b9b3c4;
-  --dash: #ded7e6;
-  --pic-bg: #e3dbf8;
-  --pic-fg: #5a479e;
-  --tabs-bg: rgba(255, 255, 255, 0.85);
-  --tab-fg: #a39dae;
-  --chip-on-bg: #2e2a3d;
-  --chip-on-fg: #ffffff;
-  --app-bg: linear-gradient(180deg, var(--app-top) 0%, #f7f3fa 55%, #f3f0fa 100%);
-  /* (feedback #16) the gradient's top as a solid colour: iOS tints the status bar from the solid colour only */
-  --app-top: #fbf7f3;
-  --sage-c: #d9f0dc;
-  --soft-danger: #c94a4a;
-  --list-shadow: drop-shadow(0 2px 8px rgba(46, 42, 61, 0.05));
-  --tag-fg: #ffffff;
-}
-/* (owner, 7 Dec) night: the same shapes in the night's colours. No shadows (nothing shows on black): a hairline instead;
-   every kind the same dark circle (nothing bright in a dark room); the red tint follows through --line / --surface / --fg */
-html[data-theme='night'] {
-  --soft-shadow: 0 0 0 1px var(--line);
-  --hair: var(--line);
-  --card: var(--surface);
-  --field: var(--bg);
-  --row-line: var(--line);
-  --seg-bg: var(--bg);
-  --seg-bg2: var(--bg);
-  --seg-on: var(--line);
-  --rows-bg: var(--bg);
-  --rows-line: var(--line);
-  --chev: var(--muted);
-  --dash: var(--line);
-  --pic-bg: var(--line);
-  --pic-fg: var(--fg);
-  --tabs-bg: var(--bg);
-  --tab-fg: var(--muted);
-  --chip-on-bg: var(--accent);
-  --chip-on-fg: var(--accent-fg);
-  --app-bg: var(--bg);
-  --app-top: var(--bg);
-  --sage-c: var(--line);
-  --soft-danger: var(--danger);
-  --list-shadow: drop-shadow(0 0 1px var(--line)) drop-shadow(0 0 1px var(--line));
-  --tag-fg: var(--bg);
-  --c: var(--line);
-  --t: var(--surface);
-  --d: var(--line);
-  --k: var(--fg);
-}
+/* The colours of both themes are at the top of this file (`:root`), each written once (`tests/styles.test.ts`). */
 /* (feedback #16) iOS 26 tints the status bar from the full-screen container's solid background colour; a gradient alone has
    none (transparent) and the bar came out white by day. The solid colour is the gradient's top, on the page under it too. */
 html:not([data-look='old']) #app { background: var(--app-bg); background-color: var(--app-top); }
@@ -1188,10 +1176,8 @@ html:not([data-look='old']) .sback { padding-inline-start: 0; }
 html:not([data-look='old']) :is(.sheet .fl, .sect h3, .sect .fl, .pnote) { margin-inline: 0; }
 html:not([data-look='old']) :is(.prow, .sect .prow, .loglist li) { padding-inline: 0; }
 
-/* (same, readable text) nothing a parent reads under Apple's 11 pt minimum; the muted grey meets WCAG's 4.5:1 by day
-   (was 3.5:1) and at night (was 4.2:1 on the cards) */
-html:not([data-theme='night']) { --muted: #6e687d; }
-html[data-theme='night']:not([data-tint='red']) { --muted: #907959; }
+/* (same, readable text) nothing a parent reads under Apple's 11 pt minimum; the muted grey (`--muted`, at the top)
+   meets WCAG's 4.5:1 by day and at night */
 html:not([data-look='old']) :is(.tl-axis, .bar .bn, .bar .bd, .ring bdi, .dots em, .parts .r) { font-size: 11px; }
 /* the "הנקה הבאה" tag too (9 to 10 px on shorter screens) */
 @container (max-height: 112px) { html:not([data-look='old']) .feedrow .big .nexttag { font-size: 11px; line-height: 1; } }

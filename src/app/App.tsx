@@ -45,7 +45,7 @@ function useTheme(nav: () => Nav): void {
     const night = isNight(prefs.nightMode, h, systemDark);
     document.documentElement.dataset.theme = night ? 'night' : 'day';
     document.documentElement.dataset.tint = prefs.nightTint;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', night ? '#000000' : '#f7f2ea');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', night ? '#000000' : '#fbf7f3');
     followTheme(night ? 'night' : 'day', nav); // iPhone home-screen app: the status bar follows only after a reload
   }, [now, prefs.nightMode, prefs.nightTint]);
 }
