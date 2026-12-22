@@ -39,7 +39,7 @@ until 13 Dec is in `docs/archive/where-we-are-to-2026-12-13.md` (search it, do n
 Last features: F29 another caregiver, both stages live 13 Dec (spec `docs/F29_SPEC.md`); "תוספים ותרופות"; the
 experts' design standards (`visual-qa` skill, `standards.md`).
 
-**Bug closed by the owner with a guard (22 Dec): stuck on one screen after a sync.** The original error was never seen; `Guard.tsx`
+**Bug closed by the owner with a guard (22 Dec, live in `f61eda2`): stuck on one screen after a sync.** The original error was never seen; `Guard.tsx`
 keeps the tabs working and writes such an error in the sync log. If the owner pastes a "תקלה בתצוגה" line, it names the place in
 the code: fix the cause. Stuck again with no such line = another cause (while stuck, the screen's own buttons do work).
 
@@ -64,8 +64,7 @@ the code: fix the cause. Stuck again with no such line = another cause (while st
    "בווידג׳ט" mark (up to 2 for EACH parent, `widgetQs1` / `widgetQs2`), the `widget` action (API 0.9.0) and the sheet's
    "Widget" tab (rows 2-3 parent 1, 4-5 parent 2). The widget artifact reads `Widget!A2:G5` and keeps its `PARENT`'s rows;
    its tiles are Home's (fixed size). The owner is the first parent (`PARENT` 1). 22 Dec: the widget got
-   Home's colours, cards and shadow, and `styles.css` holds each theme's colours once, at its top (on `dev`, no visible change,
-   ships with the next app change).
+   Home's colours, cards and shadow, and `styles.css` holds each theme's colours once, at its top (live in `f61eda2`, no visible change).
 3d. **Copy skill** (owner, 21 Dec): built on `dev` (skill `copy`, `scripts/copy-check.ts`, ledger `docs/copy/ledger.json`).
    Stage 1 (texts waiting on `dev`) done 21 Dec with the owner's answers; it ships with consent. The punctuation rule is in
    (owner's 4 answers, 21 Dec). Stage 2 (errors and toasts, 36 cards) and stage 3 (the screens, 23 cards) done 21 Dec. The sweep is finished (21 Dec): every text reviewed or the owner's; new texts go through the skill.
