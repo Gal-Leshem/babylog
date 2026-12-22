@@ -2039,7 +2039,7 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
 ## 22 December 2026: "עומס על השרתים" shows the last counted day (owner)
 - The owner, just after midnight, saw "no data yet" for a family that uses the app daily. Most likely no fault: a phone sends a day's counts
   only when the app is left on a later day, so right after midnight "yesterday" is empty or partial. (Read from the code and the
-  hour; the family's own counts were not seen.)
+  hour; confirmed the next morning: the family's yesterday had arrived, from 2 devices.)
 - **(owner)** The block now asks for the last 7 whole days and shows, per server, the last one with counts, which day it is and how many
   devices sent it (`lastCounted` in `src/shared/quota.ts`); a line explains when an older day is shown. The copied text says the
   same. Today is never shown (still counting). No server change: `usageTotals` already took up to 14 days.
