@@ -2055,7 +2055,7 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   three themes. The page's `theme-color` by day follows the gradient's top (`#fbf7f3`; iOS ignores it).
 - Test: `tests/styles.test.ts` (fails on the file as it was). Privacy page: no change. Copy: no text changed.
 
-## 22 December 2026: stuck on one screen after a sync (owner bug; on branch `claude/project-thread-osv5mm`, not shipped)
+## 22 December 2026: stuck on one screen after a sync (owner bug; approved to ship the same day)
 - The owner: sometimes, probably after a sync, the tabs do nothing and the app stays on the screen it opened on. **The original
   cause is not known**: about 1,000 random taps on both sides of a sync (Chromium, 8 runs) raised no error. What was shown: one error
   while a screen is drawn (forced in Home's redraw after a sync) gives the same picture until the app is closed, because
