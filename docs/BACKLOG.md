@@ -14,14 +14,24 @@ By how ready each item is. The owner sets the order; the proposed order is below
 | In progress, waits for the owner | F28 the family owns its sheet (way A) | Tooling on `dev`; the experiment's steps need the owner's second Google account (`PROGRESS.md`). No ship while the test server is away. | M |
 | Live, waits for daily use | Sync log 7 (a second request when the first is stuck) | The owner's next sync log shows whether it helps. | - |
 | Live, waits for time or use | F12 awake time; F17 "ביקור רופא"; F22 bottle without amount; F27 onboarding; F25 icons; F16 / F8 which questions get used | F12 shows from 3 months once stable (card B, "מתי צפויה עייפות?", built and approved 21 Dec; hear in use); F17: a pediatrician visit (13 Dec) was not very relevant to it, the owner refines it after the טיפת חלב visit; F27 with the next family; F25's new home-screen icon after the app is added again. | - |
-| Built, behind a flag | F34 consent and "פרטיות ותנאים" | Built 20 Dec; ships OFF behind `CONSENT_ON` (`src/app/flags.ts`, owner 21 Dec) so other work can ship; the owner turns it on in its thread after the last changes. | S |
 | Live, waits for time | F21b keeping sources current | Built 13 Dec; the first monthly run on the 3rd; a failed run is a task. | - |
 | Needs research or a decision | F11 Siri | Signed, the test on the phones on hold; F29 wants Siri for caregivers later. | - |
 | Needs research or a decision | Script cache stage 1 | Not now; again when a family is added or a day goes above about 20% of the quota. | S |
 | Live, waits for daily use | F33 a Home Screen widget (Claude's iPhone widgets) | Built 20 Dec as the owner's private Claude widget, read only; the owner connects it to the sheet from the iPhone. Log buttons and other families moved into F13 (owner, 22 Dec). 21 Dec: up to 2 insights marked "בווידג׳ט" in the large widget (on `dev`, waits for the ship). | - |
+| Researched, waits for F28 | F35 a widget guide in Settings | Screen and texts approved by the owner 23 Dec; building waits until each family owns its sheet (F28). Entry below. | M |
 | Needs research or a decision | F13 a real app (push, widgets, F33's log buttons) | Very low priority, not planned until the owner shows it is feasible (22 Dec); deep research before any proposal. | L |
 | Needs research or a decision | Deletes on one phone (about 1 in 10 entries) | The owner checks whether they are mistaken taps; not urgent. | - |
 | Upkeep | Old session branches (about 20) | Delete only with the owner's yes. | - |
+
+**Built, feature flag off** (owner, 23 Dec 2026: every backlog status shows this list as a category of its own, "פיתוחים עם פיצ׳ר פלאג
+כבוי", so everything open this way is in one place). The flags are in `src/app/flags.ts`: a new flag is added here in the same
+commit, and an item leaves the list when its flag is on for everyone.
+
+| Item | Flag | What turning it on waits for |
+|---|---|---|
+| F34 consent and "פרטיות ותנאים" | `CONSENT_ON` (off) | Built 20 Dec, live with the flag off. The owner's explicit yes in its thread, after the last changes. |
+
+Will join once built: F35 the widget guide (a flag per family; not built, waits for F28).
 
 Proposed order (13 Dec, after F21b shipped): consent at install before more families; F28 at the owner's pace; F17 refined after the טיפת חלב visit.
 Declined (do not propose again): F2, F3, F5, F10, F23, an iron preset, a caregiver handoff text, AI chat, an in-app calendar, ads.
@@ -406,6 +416,16 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   to the widget are made in the Claude app (the artifact's own change button), not in this repository. **Later, not
   decided:** log buttons through an "inbox" tab the server moves into Events under the lock (a server change: security and
   performance review); other families (each parent needs Claude, iOS 26.4 and access to the family's sheet: after F28).
+- **F35 A widget guide in Settings (owner, 22-23 Dec 2026): researched, not built, waits for F28.** A category "ווידג׳ט": what is
+  needed, how to make the widget, a button that copies an exact prompt, and how to update. **Owner:** the screen and its texts
+  are approved; a new version is told in Settings and by a small mark in the large widget; a flag per family, off by default,
+  opened gradually; the prompt downloads the code from a separate public repository that holds only the widget (not created
+  yet). Found: Claude's widgets cannot be shared, each person makes their own (paid plan, iOS 26.4). The prompt downloads the
+  code and checks its sha256; the phone fills in the sheet's id and the parent's number, which are never public. The download
+  works from the owner's Claude chat (23 Dec). **Open:** whether the widget builder's checker lets an exact copy through (it
+  objects to the refresh button's place, the cards' corners and insights only in the large size): a full trial, making and
+  updating, on the owner's iPhone comes first. The widget has under 1,000 bytes free for the mark. Before other families: their
+  server sends no sheet link, and "פרטיות ותנאים" needs a material change (the data passes through the parent's Claude account).
 - **F31 The medicines window closes by itself (owner, 15 Dec 2026): built 20 Dec on `dev`, waits for the ship**: after two once-a-day
   supplements are marked, "סיום" is one tap too many. Proposed rule: after a mark (or "לרשום בכל זאת"), the window stays
   open only while another medicine, not marked in this window, is still owed now (`medicineToday().missing`: once a day not

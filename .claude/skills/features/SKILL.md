@@ -44,6 +44,8 @@ is reviewed against every skill that owns the file.
 2. Wait for the owner's decisions; write them in `docs/BACKLOG.md` marked **(owner)** before building.
 3. Build in small steps, each with a regression test proven to fail without it (see the routine in `CLAUDE.md`).
 4. A fix from daily use goes before any feature (Track 1 in `docs/BACKLOG.md`).
+5. (owner, 23 Dec) A feature that ships with its flag off (`src/app/flags.ts`) is listed under "Built, feature flag off" in
+   `docs/BACKLOG.md` in the same commit; every backlog status to the owner shows that list as its own category.
 
 ## Rules that must not break (each came from a real bug; details in `docs/ARCHITECTURE.md`)
 - Home is a fixed, non-scrolling screen; only the recent list scrolls in its own box; the button grid shrinks, never scrolls.
