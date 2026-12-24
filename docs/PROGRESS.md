@@ -34,7 +34,7 @@ data in the owner's private Google Sheet, server = Google Apps Script web app, h
 Keep this section short: only what is open. What was done goes to `docs/CHANGELOG.md`; the longer text this section held
 until 13 Dec is in `docs/archive/where-we-are-to-2026-12-13.md` (search it, do not read it whole).
 
-**State:** everything built is live; `main` at `9c4f5be` (14 Dec: a late copy of a wake-up after "היה לפני" no longer writes a second wake-up (`sleepId`); the caregivers' heading "מטפלים ובייביסיטר" with the bag icon; a caregiver's windows say it stays, the code window says when the code expires and where to make a new one). Nothing in progress.
+**State:** everything built is live; `main` at `f61eda2` (22 Dec); no app change waits on `dev` (checked 24 Dec). Of 14 Dec (`9c4f5be`: a late copy of a wake-up after "היה לפני" no longer writes a second wake-up (`sleepId`); the caregivers' heading "מטפלים ובייביסיטר" with the bag icon; a caregiver's windows say it stays, the code window says when the code expires and where to make a new one). Nothing in progress.
 `dev` may run ahead of `main` by docs only; they reach `main` with the next app change (owner: docs alone are not shipped).
 Last features: F29 another caregiver, both stages live 13 Dec (spec `docs/F29_SPEC.md`); "תוספים ותרופות"; the
 experts' design standards (`visual-qa` skill, `standards.md`).
@@ -59,7 +59,7 @@ the code: fix the cause. Stuck again with no such line = another cause (while st
    the box (Settings switch), the "הסכמות" tab. Icons batch 10 in (20 Dec); `privacy_medical` (a stethoscope) does not read
    at 24 px: replaced by a head mirror the same day. Next: the owner's yes
    to ship (screenshots in the project's `consent/` folder), then `ship.sh`, then `close-task`.
-3. **F30 pumping with a side**: live 15 Dec (`34e2483`), off until a parent turns it on. A babysitter sees no pumps (owner, 15 Dec). "+ מ״ל" on every pump without an amount and the label no longer cut (17 Dec). F32 (18 Dec): minutes per pump, the pill "+ פרטים", one-line rows, the edit form by category. Fix 18 Dec: the pump fields 16px (iOS zoom stayed after adding a pump). Open: how the pill is used in practice. **F31** the medicines window closing by itself: built 20 Dec on `dev` (`a4a1425`), NOT shipped; no longer tied to consent (now behind `CONSENT_ON`, off): it ships with the next ship of `dev`, which waits for the owner's yes.
+3. **F30 pumping with a side**: live 15 Dec (`34e2483`), off until a parent turns it on. A babysitter sees no pumps (owner, 15 Dec). "+ מ״ל" on every pump without an amount and the label no longer cut (17 Dec). F32 (18 Dec): minutes per pump, the pill "+ פרטים", one-line rows, the edit form by category. Fix 18 Dec: the pump fields 16px (iOS zoom stayed after adding a pump). Open: how the pill is used in practice. **F31** the medicines window closing by itself: live 21 Dec (`870244a`).
 3c. **F33 insights in the widget**: live 21 Dec (`870244a`, with F31 and the copy sweep; consent stays off behind its flag): the
    "בווידג׳ט" mark (up to 2 for EACH parent, `widgetQs1` / `widgetQs2`), the `widget` action (API 0.9.0) and the sheet's
    "Widget" tab (rows 2-3 parent 1, 4-5 parent 2). The widget artifact reads `Widget!A2:G5` and keeps its `PARENT`'s rows;
@@ -73,6 +73,7 @@ the code: fix the cause. Stuck again with no such line = another cause (while st
    3rd (`scripts/read-ci.sh sources`); a failed run is a task: update the quote and CHECKED with the owner's yes, or drop it.
 
 **Waiting for the owner's daily use:**
+3e. **I21 free-text questions** (feedback #21): the spec (17 Dec, a Claude Doc in the project) waits for the owner's decisions; `docs/BACKLOG.md` Summary.
 4. **F29 on real phones**: a real caregiver joining with a personal code; a babysitter link on a real phone.
 5. **The next sync log** (Settings > מתקדם > "יומן סנכרון" > "העתקה"): compare openings and returns with log 8 after the
    preconnect experiment and the cut-by-reload wording (13 Dec; `REFACTOR_PLAN.md` section 8). Script cache stage 1: not

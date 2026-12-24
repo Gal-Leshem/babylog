@@ -2064,3 +2064,7 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   at once (three tries, then every 10 s), the rest keeps working. The sync log gets "תקלה בתצוגה, המסך נבנה מחדש" with the
   part, the kind of error and its place in the code (`crashText`: no address, nothing after a colon), to find the cause.
 - Tests: `e2e/guard.spec.ts` (both failed with the guard's recovery broken), `tests/synclog.test.ts`. Copy: 1 text reviewed.
+
+## 24 December 2026: the backlog checked against what is live (owner asked for order in it)
+- Docs only. `docs/BACKLOG.md` Summary and `docs/PROGRESS.md`: F31 and the widget's insights were still written as waiting for
+  a ship, though live since 21 Dec (`870244a`); the free-text questions (I21) had a spec and no line; the old branches' count is current.

@@ -5,7 +5,7 @@ Two tracks run side by side: **fixes** (bugs and small annoyances the owner repo
 dev, green CI, main, live version check. Sizes: S = one session, M = one or two sessions, L = several.
 No names or private details here (public repository).
 
-## Summary (12 Dec 2026, updated 13 Dec; the details are in the entries below, which decide)
+## Summary (12 Dec 2026, checked against the code and the live site 24 Dec; the details are in the entries below, which decide)
 By how ready each item is. The owner sets the order; the proposed order is below the table.
 
 | Ready | Item | Where it stands | Size |
@@ -17,11 +17,12 @@ By how ready each item is. The owner sets the order; the proposed order is below
 | Live, waits for time | F21b keeping sources current | Built 13 Dec; the first monthly run on the 3rd; a failed run is a task. | - |
 | Needs research or a decision | F11 Siri | Signed, the test on the phones on hold; F29 wants Siri for caregivers later. | - |
 | Needs research or a decision | Script cache stage 1 | Not now; again when a family is added or a day goes above about 20% of the quota. | S |
-| Live, waits for daily use | F33 a Home Screen widget (Claude's iPhone widgets) | Built 20 Dec as the owner's private Claude widget, read only; the owner connects it to the sheet from the iPhone. Log buttons and other families moved into F13 (owner, 22 Dec). 21 Dec: up to 2 insights marked "בווידג׳ט" in the large widget (on `dev`, waits for the ship). | - |
+| Live, waits for daily use | F33 a Home Screen widget (Claude's iPhone widgets) | Built 20 Dec as the owner's private Claude widget, read only; the owner connects it to the sheet from the iPhone. Log buttons and other families moved into F13 (owner, 22 Dec). 21 Dec: up to 2 insights marked "בווידג׳ט" in the large widget (live 21 Dec, `870244a`). | - |
+| Specified, waits for the owner | I21 free-text questions (feedback #21) | Spec ready 17 Dec, a Claude Doc in the project; a parent's words become a fixed form, the phone computes the answer. The owner decides the table at its end (which model, an API account, who pays, the privacy wording); then mockups. Not AI chat, which stays declined. | L |
 | Researched, waits for F28 | F35 a widget guide in Settings | Screen and texts approved by the owner 23 Dec; building waits until each family owns its sheet (F28). Entry below. | M |
 | Needs research or a decision | F13 a real app (push, widgets, F33's log buttons) | Very low priority, not planned until the owner shows it is feasible (22 Dec); deep research before any proposal. | L |
 | Needs research or a decision | Deletes on one phone (about 1 in 10 entries) | The owner checks whether they are mistaken taps; not urgent. | - |
-| Upkeep | Old session branches (about 20) | Delete only with the owner's yes. | - |
+| Upkeep | Old session branches (34 on 24 Dec) | The owner approved the cleanup (20 Dec) and deletes them by hand in GitHub (refused from a session). Keep three with content of their own: dreamy-cannon, blissful-hawking, stoic-dirac. | - |
 
 **Built, feature flag off** (owner, 23 Dec 2026: every backlog status shows this list as a category of its own, "פיתוחים עם פיצ׳ר פלאג
 כבוי", so everything open this way is in one place). The flags are in `src/app/flags.ts`: a new flag is added here in the same
@@ -33,6 +34,7 @@ commit, and an item leaves the list when its flag is on for everyone.
 
 Will join once built: F35 the widget guide (a flag per family; not built, waits for F28).
 
+In development now (24 Dec): nothing. F28 comes before F35.
 Proposed order (13 Dec, after F21b shipped): consent at install before more families; F28 at the owner's pace; F17 refined after the טיפת חלב visit.
 Declined (do not propose again): F2, F3, F5, F10, F23, an iron preset, a caregiver handoff text, AI chat, an in-app calendar, ads.
 
@@ -426,7 +428,7 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
   objects to the refresh button's place, the cards' corners and insights only in the large size): a full trial, making and
   updating, on the owner's iPhone comes first. The widget has under 1,000 bytes free for the mark. Before other families: their
   server sends no sheet link, and "פרטיות ותנאים" needs a material change (the data passes through the parent's Claude account).
-- **F31 The medicines window closes by itself (owner, 15 Dec 2026): built 20 Dec on `dev`, waits for the ship**: after two once-a-day
+- **F31 The medicines window closes by itself (owner, 15 Dec 2026): live 21 Dec (`870244a`)**: after two once-a-day
   supplements are marked, "סיום" is one tap too many. Proposed rule: after a mark (or "לרשום בכל זאת"), the window stays
   open only while another medicine, not marked in this window, is still owed now (`medicineToday().missing`: once a day not
   given; X a day below X and not too early; every X hours and due); as-needed, too-early, done-for-today medicines never
