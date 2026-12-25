@@ -151,6 +151,12 @@ html, body {
 }
 button, input, textarea, select { font: inherit; color: inherit; }
 button { touch-action: manipulation; cursor: pointer; }
+/* (owner, 25 Dec) A long press selects no text, as in an app; iOS reads only the -webkit- name. It stays where a parent types
+   (without `text` on the fields, Safari may refuse typing) and on text worth copying: an error, a note, a question for the
+   doctor, a feedback, the privacy texts; an invitation's link or code is `.codebox`, selected whole. A button inside such a
+   text stays a button. */
+body, button { -webkit-user-select: none; user-select: none; }
+input, textarea, .err, .hrow .note, .vq .vt > span, .fbbody, .privacy, .psum, .pdoc { -webkit-user-select: text; user-select: text; }
 h1, h2, h3 { margin: 8px 0; }
 h2 { font-size: 20px; }
 h3 { font-size: 15px; color: var(--muted); margin-top: 18px; }

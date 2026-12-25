@@ -43,6 +43,9 @@ experts' design standards (`visual-qa` skill, `standards.md`).
 keeps the tabs working and writes such an error in the sync log. If the owner pastes a "תקלה בתצוגה" line, it names the place in
 the code: fix the cause. Stuck again with no such line = another cause (while stuck, the screen's own buttons do work).
 
+**Long press (25 Dec):** text selection is off except fields and texts worth copying; ships to `main` the same day. The owner checks it
+on the iPhone (the magnifier may still show there); link previews and double-tap zoom were offered, not decided.
+
 **Waiting for the owner's decision** (ask when it fits, never build before):
 1. **F28 way A, the family owns its sheet**: the experiment waits for the owner's step 1 with a second personal Google
    account. Tooling on `dev` (`3ab7c19`); the steps: share "BabyLog TEST" as editor and transfer ownership; the other account

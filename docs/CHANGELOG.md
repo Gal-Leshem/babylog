@@ -2068,3 +2068,12 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
 ## 24 December 2026: the backlog checked against what is live (owner asked for order in it)
 - Docs only. `docs/BACKLOG.md` Summary and `docs/PROGRESS.md`: F31 and the widget's insights were still written as waiting for
   a ship, though live since 21 Dec (`870244a`); the free-text questions (I21) had a spec and no line; the old branches' count is current.
+
+## 25 December 2026: a long press no longer selects the screen's text (owner)
+- **(owner)** A long press marked text as on a web page. `styles.css` now turns selection off for the whole page and keeps it where a
+  parent types and on text worth copying: errors, notes, the doctor's questions, feedback, the privacy texts, an
+  invitation's link or code (selected whole, as before).
+- Test: `e2e/select.spec.ts` (all four failed without the rules, and with either rule removed; the built file is checked for the `-webkit-`
+  name iOS needs). Not tried on an iPhone: old iOS versions showed the magnifier even so (WebKit 231161, 296492, marked fixed).
+- Left for the owner, not built: the browser preview on a long press of the two links, and double-tap zoom outside buttons.
+- Privacy page: no change. Copy: no text changed.

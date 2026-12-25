@@ -86,6 +86,8 @@ is reviewed against every skill that owns the file.
   made "90 ml", a bottle nobody gave).
 
 ## Owner decisions in force (newest first; history in `docs/CHANGELOG.md`, F15-F18 rounds in `docs/BACKLOG.md`)
+- (owner, 25 Dec) A long press selects no text; a new field or a text worth copying (an error, a parent's own words) joins the
+  `user-select: text` list in `styles.css`, with the `-webkit-` name (`e2e/select.spec.ts`).
 - F33 insights in the widget (owner, 21 Dec; on `dev`): "בווידג׳ט" under a question in "בחירת שאלות", at most 2, a third
   asks to unmark one first; each parent marks for their own widget (`Settings.widgetQs1` / `widgetQs2` by place in
   `parents`; a phone sends only its own key; the server writes only that parent's rows of "Widget"), shown only with the
@@ -277,4 +279,4 @@ or timing also `MOCK_DELAY=250` and the three heights. Screenshots of the change
 - F21b: built 13 Dec; the monthly check runs on the 3rd (`.github/workflows/sources.yml`, report `sources` on ci-status). A
   failed run is a task: read the page, propose the new quote (or dropping it) to the owner, then update it and `CHECKED`.
 
-Last reviewed: 21 December 2026 (F33 insights in the widget, per parent). Before: 20 Dec, F31 the medicines window closes by itself. Before: 18 Dec, F32 pumping minutes, one-line rows, the edit form by category. Before: 17 Dec, "+ מ״ל" on every pump. Before: 15 Dec, F30 pumping. Before: 14 Dec, the caregivers' heading and its icon. Before: F21b, the sources file and the monthly check. Before: F29 stage 2, the babysitter.
+Last reviewed: 25 December 2026 (long press). Before: 21 Dec (F33 insights in the widget, per parent). Before: 20 Dec, F31 the medicines window closes by itself. Before: 18 Dec, F32 pumping minutes, one-line rows, the edit form by category. Before: 17 Dec, "+ מ״ל" on every pump. Before: 15 Dec, F30 pumping. Before: 14 Dec, the caregivers' heading and its icon. Before: F21b, the sources file and the monthly check. Before: F29 stage 2, the babysitter.
