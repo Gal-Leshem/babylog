@@ -43,8 +43,8 @@ experts' design standards (`visual-qa` skill, `standards.md`).
 keeps the tabs working and writes such an error in the sync log. If the owner pastes a "תקלה בתצוגה" line, it names the place in
 the code: fix the cause. Stuck again with no such line = another cause (while stuck, the screen's own buttons do work).
 
-**Long press (25 Dec):** text selection is off except fields and texts worth copying; ships to `main` the same day. The owner checks it
-on the iPhone (the magnifier may still show there); link previews and double-tap zoom were offered, not decided.
+**Long press (25 Dec):** live in `e150882`, confirmed by the owner on the iPhone (26 Dec). Offered, not decided: no link previews on a long
+press, no double-tap zoom outside buttons.
 
 **Waiting for the owner's decision** (ask when it fits, never build before):
 1. **F28 way A, the family owns its sheet**: the experiment waits for the owner's step 1 with a second personal Google

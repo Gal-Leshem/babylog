@@ -2074,6 +2074,6 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   parent types and on text worth copying: errors, notes, the doctor's questions, feedback, the privacy texts, an
   invitation's link or code (selected whole, as before).
 - Test: `e2e/select.spec.ts` (all four failed without the rules, and with either rule removed; the built file is checked for the `-webkit-`
-  name iOS needs). Not tried on an iPhone: old iOS versions showed the magnifier even so (WebKit 231161, 296492, marked fixed).
+  name iOS needs). The owner confirmed it on the iPhone (26 Dec); old iOS versions showed the magnifier even so (WebKit 231161, 296492, marked fixed).
 - Left for the owner, not built: the browser preview on a long press of the two links, and double-tap zoom outside buttons.
 - Privacy page: no change. Copy: no text changed.
