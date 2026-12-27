@@ -34,8 +34,8 @@ commit, and an item leaves the list when its flag is on for everyone.
 
 Will join once built: F35 the widget guide (a flag per family; not built, waits for F28).
 
-In development now (27 Dec): F36 the medicines button beside an as-needed medicine (owner's decisions of 27 Dec in the features
-skill), built, waits for the owner's yes to ship. F28 comes before F35.
+In development now (27 Dec): nothing. F36, the medicines button beside an as-needed medicine, shipped 27 Dec on the owner's yes
+(decisions in the features skill). F28 comes before F35.
 Proposed order (13 Dec, after F21b shipped): consent at install before more families; F28 at the owner's pace; F17 refined after the טיפת חלב visit.
 Declined (do not propose again): F2, F3, F5, F10, F23, an iron preset, a caregiver handoff text, AI chat, an in-app calendar, ads.
 

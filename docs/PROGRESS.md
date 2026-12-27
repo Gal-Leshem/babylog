@@ -43,8 +43,7 @@ experts' design standards (`visual-qa` skill, `standards.md`).
 keeps the tabs working and writes such an error in the sync log. If the owner pastes a "תקלה בתצוגה" line, it names the place in
 the code: fix the cause. Stuck again with no such line = another cause (while stuck, the screen's own buttons do work).
 
-**F36, the medicines button beside an as-needed medicine (27 Dec):** built and tested, the owner approved the behaviour and the
-wording; on branch `claude/project-thread-9qlcix`, waits for the owner's yes to go to `dev` and ship.
+**F36, the medicines button beside an as-needed medicine (27 Dec):** shipped on the owner's yes; waits for daily use.
 
 **Long press (25 Dec):** live in `e150882`, confirmed by the owner on the iPhone (26 Dec). Offered, not decided: no link previews on a long
 press, no double-tap zoom outside buttons.
