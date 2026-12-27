@@ -912,11 +912,20 @@ html:not([data-look='old']) .big .tdots { font-size: 10px; letter-spacing: 3px; 
    medicines button keeps an empty line of the same height under its label (a flex item, so it gets the same gap), and both
    centre their icon alike */
 html:not([data-look='old']) .big .tcount { line-height: 1; }
-html:not([data-look='old']) .row1.two:has(.t-tummy .tdots) .t-meds:not(.done)::after { content: ''; flex: none; height: 10px; }
-html:not([data-look='old']) .row1.two:has(.t-tummy .tcount) .t-meds:not(.done)::after { content: ''; flex: none; height: 13px; }
+html:not([data-look='old']) .row1.two:has(.t-tummy .tdots) .t-meds:not(.done, .regs)::after { content: ''; flex: none; height: 10px; }
+html:not([data-look='old']) .row1.two:has(.t-tummy .tcount) .t-meds:not(.done, .regs)::after { content: ''; flex: none; height: 13px; }
 /* (F30) the same for pumping (and the medicines) beside tummy time in a row of three */
-html:not([data-look='old']) .row1:has(.t-tummy .tdots) :is(.t-meds:not(.done), .t-pump .inner)::after { content: ''; flex: none; height: 10px; }
-html:not([data-look='old']) .row1:has(.t-tummy .tcount) :is(.t-meds:not(.done), .t-pump .inner)::after { content: ''; flex: none; height: 13px; }
+html:not([data-look='old']) .row1:has(.t-tummy .tdots) :is(.t-meds:not(.done, .regs), .t-pump .inner)::after { content: ''; flex: none; height: 10px; }
+html:not([data-look='old']) .row1:has(.t-tummy .tcount) :is(.t-meds:not(.done, .regs), .t-pump .inner)::after { content: ''; flex: none; height: 13px; }
+
+/* (owner, F36) the regular doses are given and an as-needed medicine is still in use: a line in the place tummy time's dots
+   take, so the icons of the row stay level; tighter on short screens, where it must still fit inside */
+html:not([data-look='old']) .t-meds.regs .sub { height: 10px; line-height: 10px; white-space: nowrap; color: var(--fg); }
+@container (max-height: 72px) {
+  html:not([data-look='old']) .t-meds.regs { gap: 1px; }
+  html:not([data-look='old']) .t-meds.regs .lbl { line-height: 1.1; }
+  html:not([data-look='old']) .t-meds.regs .sub { font-size: 11px; }
+}
 
 /* (owner, F30) the pumping window: left and right side by side (left on the left), both below; "הבא" on the side whose turn it is */
 .pumppick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; direction: ltr; }

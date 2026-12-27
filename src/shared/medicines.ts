@@ -332,6 +332,27 @@ export function allDoneToday(meds: readonly Medicine[], events: readonly BabyEve
   return daily.length > 0 && daily.every((m) => doneToday(m, events, nowEpoch));
 }
 
+/**
+ * (owner, F36) Nothing to give of this medicine right now: done for today, its course is over, too early for the parents' own
+ * gap, or an as-needed medicine at the parents' own daily maximum. Its icon on Home fades until that passes.
+ */
+export function nothingNow(m: Medicine, events: readonly BabyEvent[], nowEpoch: number): boolean {
+  const t = medicineToday(m, events, nowEpoch);
+  return doneToday(m, events, nowEpoch) || Boolean(t.course?.done) || t.nextAt !== null || (m.schedule === 'prn' && m.maxPerDay > 0 && t.count >= m.maxPerDay);
+}
+
+/**
+ * (owner, F36) How the medicines button on Home looks. "done": everything due today is given and nothing else can be given
+ * (quiet, dashed). "regular": the regular doses are given, but an as-needed medicine is still in use: the button stays
+ * active and says so. A regular medicine that is "done" only because its course ended was not given today: it says nothing.
+ */
+export function medsButtonState(meds: readonly Medicine[], events: readonly BabyEvent[], nowEpoch: number): 'done' | 'regular' | 'open' {
+  if (!allDoneToday(meds, events, nowEpoch)) return 'open';
+  const today = (m: Medicine) => medicineToday(m, events, nowEpoch);
+  if (!meds.some((m) => dosesPerDay(m) === null && !today(m).course?.done)) return 'done';
+  return meds.some((m) => dosesPerDay(m) !== null && today(m).count > 0) ? 'regular' : 'open';
+}
+
 /** Today in a few words: once a day "ניתן היום" / "עדיין לא"; several a day "1 מתוך 2"; as needed "2 היום" / "עדיין לא". */
 export function todayText(m: Medicine, count: number): string {
   const perDay = dosesPerDay(m);

@@ -26,7 +26,7 @@ Built 21 Dec 2026 from the words the app used then; the owner's own words win.
 | בקבוק חלב שאוב, בקבוק תמ״ל | | |
 | שאיבה | | F30 |
 | זמן בטן | | |
-| תרופה, מנה | | one dose is "מנה" (to confirm in the medicines sweep) |
+| תרופה, מנה | | one dose is "מנה"; "המנות הקבועות" (owner, 27 Dec) covers supplements and medicines alike |
 | תובנה, תובנות | | Summary's cards; "שאלה" for a question card |
 | ווידג׳ט | וידג׳ט, וידג'ט, יישומון | double vav at the start, Hebrew geresh |
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_VITAMIN_D, type Medicine, allDoneToday, courseProgress, endsCourse, vitaminDYearEnd, withVitaminDYear, doneToday, doseText, doseWarnings, dosesOf, dosesPerDay, medicineToday, pickIcon, todayText, withVitaminD } from '../src/shared/medicines';
+import { DEFAULT_VITAMIN_D, type Medicine, allDoneToday, courseProgress, endsCourse, vitaminDYearEnd, withVitaminDYear, doneToday, doseText, doseWarnings, dosesOf, dosesPerDay, medicineToday, medsButtonState, nothingNow, pickIcon, todayText, withVitaminD } from '../src/shared/medicines';
 import { T, ev } from './helpers';
 
 const med = (over: Partial<Medicine> = {}): Medicine => ({ ...DEFAULT_VITAMIN_D, id: 'm1', name: 'x', icon: '💊', created: '', ...over });
@@ -181,6 +181,33 @@ describe('done for today', () => {
     expect(allDoneToday([DEFAULT_VITAMIN_D, twice, prn], [...given, dose('m1', '2026-11-14 11:00')], NOW)).toBe(true);
     expect(allDoneToday([prn], [dose('m2', '2026-11-14 08:00')], NOW)).toBe(false);
     expect(allDoneToday([], [], NOW)).toBe(false);
+  });
+
+  // (owner, F36, 27 Dec) one rule for every medicine: faded = nothing to give of it now
+  it('nothing to give now: done today, too early for the gap (also from last night), at the daily maximum, or the course is over', () => {
+    const gap4 = med({ id: 'm2', schedule: 'prn', minGapHours: 4 });
+    const max2 = med({ id: 'm2', schedule: 'prn', maxPerDay: 2 });
+    expect(nothingNow(DEFAULT_VITAMIN_D, [], NOW)).toBe(false);
+    expect(nothingNow(DEFAULT_VITAMIN_D, [dose('vitamin_d', '2026-11-14 07:00')], NOW)).toBe(true);
+    expect(nothingNow(gap4, [dose('m2', '2026-11-14 08:01')], NOW)).toBe(true);
+    expect(nothingNow(gap4, [dose('m2', '2026-11-14 08:00')], NOW)).toBe(false); // the time has come
+    expect(nothingNow(gap4, [dose('m2', '2026-11-13 23:00')], T('2026-11-14 01:00'))).toBe(true); // over midnight
+    expect(nothingNow(prn, [dose('m2', '2026-11-14 11:59')], NOW)).toBe(false); // no gap and no maximum: never fades
+    expect(nothingNow(max2, [dose('m2', '2026-11-14 01:00'), dose('m2', '2026-11-14 02:00')], NOW)).toBe(true);
+    expect(nothingNow(max2, [dose('m2', '2026-11-13 01:00'), dose('m2', '2026-11-13 02:00')], NOW)).toBe(false); // a new day
+    expect(nothingNow(every8, [dose('m3', '2026-11-14 05:00')], NOW)).toBe(true); // regular, between doses
+    expect(nothingNow(every8, [dose('m3', '2026-11-14 04:00')], NOW)).toBe(false);
+    expect(nothingNow(med({ id: 'm2', schedule: 'prn', course: 'until', courseUntil: '2026-11-13' }), [], NOW)).toBe(true);
+  });
+  it('the button: quiet only when nothing else can be given; "regular" beside an as-needed one; only as needed: open', () => {
+    const vit = [dose('vitamin_d', '2026-11-14 07:00')];
+    const over = { course: 'until', courseUntil: '2026-11-13' } as const;
+    expect(medsButtonState([DEFAULT_VITAMIN_D], vit, NOW)).toBe('done');
+    expect(medsButtonState([DEFAULT_VITAMIN_D, prn], vit, NOW)).toBe('regular');
+    expect(medsButtonState([DEFAULT_VITAMIN_D, twice, prn], [...vit, dose('m1', '2026-11-14 08:00')], NOW)).toBe('open'); // one of two
+    expect(medsButtonState([prn], [dose('m2', '2026-11-14 08:00')], NOW)).toBe('open');
+    expect(medsButtonState([DEFAULT_VITAMIN_D, { ...prn, ...over }], vit, NOW)).toBe('done'); // the as-needed one is over
+    expect(medsButtonState([med({ id: 'm1', ...over }), prn], [], NOW)).toBe('open'); // nothing regular was given today
   });
 });
 

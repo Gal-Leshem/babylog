@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'preact/hooks';
 import { tummyDay, tummyOf } from '../../shared/activity';
 import { type BottleKind, bottleKindsOn, feedingOf } from '../../shared/bottle';
 import { byTimeDesc, clock, elapsedHM, eventTime, forgottenWake, lastBottle, lastFeed, nextSide, openSleep, sleepState, wokeBy } from '../../shared/domain';
-import { GENERIC_ICON, type Medicine, VITAMIN_D_ID, allDoneToday, doneToday, doseWarnings, dosesPerDay, medicineToday, todayText } from '../../shared/medicines';
+import { GENERIC_ICON, type Medicine, VITAMIN_D_ID, allDoneToday, doseWarnings, dosesPerDay, medicineToday, medsButtonState, nothingNow, todayText } from '../../shared/medicines';
 import { localDate, parseLocal } from '../../shared/tz';
 import type { BabyEvent } from '../../shared/types';
 import { archiveMedicine, logBottle, logMedicine, quickLog, toggleSleep } from '../actions';
@@ -220,8 +220,11 @@ export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onOpenTummy,
   // One medicine: its own icon and name, one tap logs it. Several: their icons (more than three: one friendly icon) above
   // "תרופות", and a tap opens the medicines window. None: no button at all.
   // (owner) when everything due today is given, the button says so (dashed, quiet, a ✓ instead of the icon); it works as before
+  // (owner, F36) with an as-needed medicine beside them it stays active, and a line says the regular doses were given
   const medsButton = (list: readonly Medicine[]) => {
-    const done = allDoneToday(list, events, now);
+    const state = medsButtonState(list, events, now);
+    const done = state === 'done';
+    const faded = (m: Medicine) => nothingNow(m, events, now); // (owner, F36) until there is something to give again
     if (list.length === 1) {
       const m = list[0]!;
       const id = m.id === VITAMIN_D_ID ? 'vitamin_d' : 'med';
@@ -241,7 +244,9 @@ export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onOpenTummy,
           {/* done: the ✓ beside the name, so two lines fit even on a short screen */}
           {!done && (
             <span class="ico">
-              <Emo s={m.icon} />
+              <span class={faded(m) ? 'given' : undefined}>
+                <Emo s={m.icon} />
+              </span>
             </span>
           )}
           <span class="lbl">
@@ -257,14 +262,14 @@ export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onOpenTummy,
       );
     }
     return (
-      <button type="button" class={`big t-meds ${done ? 'done' : ''}`} data-testid="btn-meds" data-done={done ? '1' : undefined} onClick={onOpenMeds}>
+      <button type="button" class={`big t-meds ${done ? 'done' : state === 'regular' ? 'regs' : ''}`} data-testid="btn-meds" data-done={done ? '1' : undefined} onClick={onOpenMeds}>
         {!done && (
           <span class="ico" data-testid="btn-meds-icons">
-            {/* (owner) a medicine done for today: its icon half transparent (the window shows a ✓ instead) */}
+            {/* (owner) nothing to give of it now: its icon fades (F36: also until its gap passes); one icon for all fades with the last */}
             {list.length > 3
-              ? <Emo s={GENERIC_ICON} />
+              ? <span class={list.every(faded) ? 'given' : undefined}><Emo s={GENERIC_ICON} /></span>
               : list.map((m) => (
-                  <span key={m.id} class={doneToday(m, events, now) ? 'given' : undefined} data-given={doneToday(m, events, now) ? '1' : undefined}>
+                  <span key={m.id} class={faded(m) ? 'given' : undefined} data-given={faded(m) ? '1' : undefined}>
                     <Emo s={m.icon} />
                   </span>
                 ))}
@@ -277,6 +282,11 @@ export function Home({ onEdit, onAddLate, onOpenMeds, onOpenBottle, onOpenTummy,
         {done && (
           <span class="sub" data-testid="btn-meds-sub">
             הכל ניתן היום
+          </span>
+        )}
+        {state === 'regular' && (
+          <span class="sub" data-testid="btn-meds-regular">
+            ✓ המנות הקבועות ניתנו
           </span>
         )}
       </button>

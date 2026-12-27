@@ -86,6 +86,10 @@ is reviewed against every skill that owns the file.
   made "90 ml", a bottle nobody gave).
 
 ## Owner decisions in force (newest first; history in `docs/CHANGELOG.md`, F15-F18 rounds in `docs/BACKLOG.md`)
+- F36 (owner, 27 Dec): on Home a faded medicine icon means one thing, "nothing to give now" (`nothingNow`): done for today, too
+  early for the parents' own gap (regular and as needed alike, also over midnight), at the daily maximum, course over. The button
+  goes quiet only when nothing else can be given; beside an as-needed medicine it stays active, icons shown, with "✓ המנות
+  הקבועות ניתנו" (`medsButtonState`; "המנות", since "הקבועות" alone leaves out the supplements). Only as-needed ones: never quiet, no line.
 - (owner, 25 Dec) A long press selects no text; a new field or a text worth copying (an error, a parent's own words) joins the
   `user-select: text` list in `styles.css`, with the `-webkit-` name (`e2e/select.spec.ts`).
 - F33 insights in the widget (owner, 21 Dec; on `dev`): "בווידג׳ט" under a question in "בחירת שאלות", at most 2, a third

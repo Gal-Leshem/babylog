@@ -118,7 +118,7 @@ for (const height of [852, 700, 560]) {
   });
 }
 
-test('several medicines: the button turns quiet only when every medicine with a daily amount is given (as needed ones do not count)', async ({ page, request }) => {
+test('several medicines: all the regular ones given beside an as-needed one: the button stays active and says so (F36)', async ({ page, request }) => {
   // the page's day is pinned: a run that crossed midnight saw today's doses become yesterday's (failed in CI at 00:00)
   const day = await pinPageDay(page);
   await setMeds(request, [VIT, { id: 'm1', name: 'בפנטן', icon: '🍓', schedule: 'times', timesPerDay: 2 }, { id: 'm2', name: 'אקמול', icon: '🧸', schedule: 'prn' }]);
@@ -142,13 +142,71 @@ test('several medicines: the button turns quiet only when every medicine with a 
   await page.getByTestId('meds-done').click();
   await api(request, { action: 'log', id: 'b2', type: 'medicine', detail: 'm1', start: `${day} 11:59`, user: 'Parent Two', source: 'app' });
   await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  // (owner, F36, 27 Dec: replaces the quiet look here) the as-needed one can still be given
+  await expect(page.getByTestId('btn-meds-regular')).toHaveText('✓ המנות הקבועות ניתנו');
+  await expect(btn).not.toHaveAttribute('data-done', '1');
+  await expect(btn).not.toHaveClass(/\bdone\b/);
+  await expect(btn.locator('.ico')).toHaveText('☀️🍓🧸');
+  await expect.poll(() => btn.locator('.ico > span').evaluateAll((xs) => xs.map((x) => getComputedStyle(x).opacity))).toEqual(['0.3', '0.3', '1']);
+  await btn.click();
+  await expect(page.getByTestId('meds-window')).toBeVisible(); // still opens the window
+});
+
+test('only regular medicines, all given: the button turns quiet, as before (F36)', async ({ page, request }) => {
+  await pinPageDay(page);
+  await setMeds(request, [VIT, { id: 'm1', name: 'ברזל', icon: '🍓', schedule: 'daily' }]);
+  await install(page);
+  const btn = page.getByTestId('btn-meds');
+  await btn.click();
+  await row(page, 'vitamin_d').click();
+  await row(page, 'm1').click();
   await expect(btn).toHaveAttribute('data-done', '1');
   await expect(btn.locator('.ico')).toHaveCount(0);
   await expect(btn.locator('.lbl')).toHaveText('✓ תוספים ותרופות');
   await expect(page.getByTestId('btn-meds-sub')).toHaveText('הכל ניתן היום');
-  await btn.click();
-  await expect(page.getByTestId('meds-window')).toBeVisible(); // still opens the window
+  await expect(page.getByTestId('btn-meds-regular')).toHaveCount(0);
 });
+
+// (owner, F36) an as-needed medicine fades until the parents' own gap passes, then comes back by itself
+test('an as-needed medicine fades on the button until its gap passes; alone, the button never says "regular"', async ({ page, request }) => {
+  const day = await pinPageDay(page);
+  const at = parseLocal(`${day} 12:00`);
+  await setMeds(request, [{ ...VIT, status: 'archived' }, { id: 'm2', name: 'אקמול', icon: '🧸', schedule: 'prn', minGapHours: 4 }, { id: 'm3', name: 'טיפות', icon: '🍓', schedule: 'prn' }]);
+  await seed(request, [{ type: 'medicine', detail: 'm2', start: formatLocal(at - 60 * 60_000) }]);
+  await install(page);
+  const given = () => page.getByTestId('btn-meds').locator('.ico > span').evaluateAll((xs) => xs.map((x) => x.classList.contains('given')));
+  await expect.poll(given).toEqual([true, false]);
+  await expect(page.getByTestId('btn-meds-regular')).toHaveCount(0);
+  await expect(page.getByTestId('btn-meds')).not.toHaveAttribute('data-done', '1');
+  await page.clock.setFixedTime(new Date(at + 3 * 60 * 60_000 + 60_000)); // the gap passed
+  await expect.poll(given, { timeout: 20_000 }).toEqual([false, false]);
+});
+
+for (const [width, height] of [[393, 852], [393, 700], [360, 560]] as const) {
+  test(`"the regular doses were given" stays inside the button beside pumping and tummy time at ${width} x ${height}`, async ({ page, request }) => {
+    const day = await pinPageDay(page);
+    await page.setViewportSize({ width, height });
+    await api(request, { action: 'settings', set: { tummy: { on: true, goal: 3 }, feeding: { breast: true, expressed: true, formula: false, expressedMl: 60, formulaMl: 90, pump: true }, medicines: [VIT, { id: 'm1', name: 'ברזל', icon: '🍓', schedule: 'daily' }, { id: 'm2', name: 'אקמול', icon: '🧸', schedule: 'prn' }] } });
+    await seed(request, [{ type: 'vitamin_d', start: `${day} 09:00` }, { type: 'medicine', detail: 'm1', start: `${day} 09:01` }, { type: 'activity', detail: 'tummy:5', start: `${day} 09:02` }]);
+    await install(page);
+    await expect(page.getByTestId('btn-meds-regular')).toBeVisible();
+    const fit = await page.getByTestId('btn-meds').evaluate((b) => {
+      const r = b.getBoundingClientRect();
+      const ink = [...b.querySelectorAll('.ico, .lbl, .sub')].map((x) => {
+        const g = document.createRange();
+        g.selectNodeContents(x);
+        return g.getBoundingClientRect();
+      });
+      const mid = (e: Element) => e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2;
+      const others = [...b.parentElement!.querySelectorAll('.big:not(.t-meds) .ico')].map((e) => Math.abs(mid(e) - mid(b.querySelector('.ico')!)));
+      return { h: r.height, inside: ink.every((p) => p.top >= r.top + 1 && p.bottom <= r.bottom - 1 && p.left >= r.left + 2 && p.right <= r.right - 2), page: document.documentElement.scrollWidth, off: Math.max(...others) };
+    });
+    expect(fit.h).toBeGreaterThanOrEqual(56);
+    expect(fit.inside, 'icons, name and line stay inside the button').toBe(true);
+    expect(fit.page, 'nothing widens the page').toBe(width);
+    expect(fit.off, 'the icons of the row stay level').toBeLessThanOrEqual(2.5);
+  });
+}
 
 // Owner: after marking a medicine in the window, the same "it was earlier" and undo as the toast after a tap, in its own row.
 test('window: a marked medicine can be moved earlier or taken back from its row; the window stays open for the others', async ({ page, request }) => {

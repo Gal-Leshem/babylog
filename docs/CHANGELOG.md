@@ -2077,3 +2077,15 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   name iOS needs). The owner confirmed it on the iPhone (26 Dec); old iOS versions showed the magnifier even so (WebKit 231161, 296492, marked fixed).
 - Left for the owner, not built: the browser preview on a long press of the two links, and double-tap zoom outside buttons.
 - Privacy page: no change. Copy: no text changed.
+
+## 27 December 2026: F36, the medicines button when an as-needed medicine is in use (owner)
+- **(owner)** With every regular medicine given, Home's button went quiet (dashed, grey) even when an as-needed medicine could still
+  be given. Now it stays active beside one: all the icons, the given ones faded, and "✓ המנות הקבועות ניתנו" under the name.
+  Only regular medicines: quiet as before. Only as-needed ones: always active, no line.
+- **(owner)** One rule for every medicine: its icon is faded while there is nothing to give (done for today, too early for the gap the
+  parents set, at the daily maximum, course over) and comes back by itself. More than three medicines share one icon, which
+  fades only when all of them do. A regular medicine whose course ended without a dose today does not bring the line.
+- `nothingNow` and `medsButtonState` in `src/shared/medicines.ts`. Tests: unit (gap, over midnight, maximum, course, each state of
+  the button) and `e2e/meds-home.spec.ts` (the line, the fade ending with the clock, the fit at three heights); each failed without
+  its part. The old browser test of the quiet button beside an as-needed medicine now encodes this decision.
+- Copy: 1 text reviewed (the owner chose it). Privacy page: no change (nothing new is stored or sent).
