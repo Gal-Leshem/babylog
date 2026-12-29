@@ -27,6 +27,10 @@ By how ready each item is. The owner sets the order; the proposed order is below
 | New, not started (owner, 29 Dec) | F41 the visit report as a PDF | A sketch of the page first; beside the text copy, which stays. | S to M |
 | New, not started (owner, 29 Dec) | F42 connect with, or complement, the Tip Up app | Research first: is any connection possible, and if not, what to complement. | ? |
 | New, not started (owner, 29 Dec) | F43 Android checks | Claude checks on an emulated Android browser; then a short list for a real phone. | S to M |
+| New, not started (owner, 29 Dec) | F44 the tiredness range on Home | A sketch first; the calculation exists (F12 card B). Entry below, like F45 to F47. | S |
+| New, not started (owner, 29 Dec) | F45 a mark on what the other parent logged since you last looked | A sketch first. | S |
+| New, not started (owner, 29 Dec) | F46 one day enlarged, from Summary's timeline | A sketch in the real app first. | M |
+| New, not started (owner, 29 Dec) | F47 an information page for the babysitter | A proposal first; changes "פרטיות ותנאים". | S to M |
 | Needs research or a decision | F13 a real app (push, widgets, F33's log buttons) | Very low priority, not planned until the owner shows it is feasible (22 Dec); deep research before any proposal. | L |
 | Needs research or a decision | Deletes on one phone (about 1 in 10 entries) | The owner checks whether they are mistaken taps; not urgent. | - |
 | Upkeep | Old session branches (34 on 24 Dec) | The owner approved the cleanup (20 Dec) and deletes them by hand in GitHub (refused from a session). Keep three with content of their own: dreamy-cannon, blissful-hawking, stoic-dirac. | - |
@@ -44,7 +48,7 @@ Will join once built: F35 the widget guide (a flag per family; not built, waits 
 In development now (27 Dec): nothing. F36, the medicines button beside an as-needed medicine, shipped 27 Dec on the owner's yes
 (decisions in the features skill). F28 comes before F35.
 Proposed order (13 Dec, after F21b shipped): consent at install before more families; F28 at the owner's pace; F17 refined after the טיפת חלב visit.
-F37 to F43 (owner, 29 Dec) have no order yet; the owner sets it.
+F37 to F47 (owner, 29 Dec) have no order yet; the owner sets it.
 Declined (do not propose again): F2, F3, F5, F10, F23, an iron preset, a caregiver handoff text, AI chat, an in-app calendar, ads.
 Exception (owner, 29 Dec 2026): growth, percentiles and an appointments log are open again, only inside F42 (with the Tip Up app).
 
@@ -962,6 +966,21 @@ Each of F37 to F42 stores or sends something new, so its proposal says what chan
 - **F43 Android checks ("בדיקות לשימוש באנדרואיד ברמתך")**: checks at the level Claude can do alone: install, layout, night mode, offline
   queue, the babysitter's link, on an emulated Android browser. An emulation is not a phone: what only a real phone shows is listed for
   the owner. Today no Android code or test exists. Changes F29's "no Android work" for checking; fixes are proposed after the findings.
+
+### Ideas taken from the prominent apps, added by the owner on 29 Dec 2026
+Claude proposed these four after a second look at the other apps (babysitters, and what the big ones are known for); **(owner, 29 Dec
+2026)** all four enter the backlog. Entering is not a design decision: each starts with a sketch the owner approves. Claude suggested
+this order: F44, F45, F46, then F47 before the wider opening.
+- **F44 The tiredness range on Home**: "מתי צפויה עייפות?" (F12 card B) also beside "ער כבר" in Home's sleep tile, only while there is an
+  estimate. Our counterpart of Huckleberry's SweetSpot, from this baby's own data only, never an age table. The calculation stays as
+  it is. It reopens "nothing on Home" of 4 Dec (F12), which holds until the owner approves a sketch. Home stays calm and fits at 560.
+- **F45 What the other parent logged since you last looked**: a quiet mark on those rows in Home's recent list, no new screen (Pebbi and
+  Tinytend have a view for it). To decide: when a row counts as seen (each phone by itself), and whether caregivers' entries count.
+- **F46 One day enlarged**: a tap on a day in Summary's timeline opens it large, a lane for each kind and the times, right to left. A strip and
+  not Napper's 24-hour ring: near events crowd on a ring. To decide: whether today also shows the expected ranges.
+- **F47 An information page for the babysitter**: a few lines the parents write once (bedtime routine, allergies, phone numbers), shown
+  inside the existing link and gone with it. Not the declined caregiver handoff text, which summed up the day. Sensitive data is stored
+  and shown to one more person, so "פרטיות ותנאים" changes and the server's part gets a security review.
 
 ### Not possible or not wanted
 - F10 growth (weight, length, head against WHO tables) **(owner, 9 Dec 2026)**: removed from the backlog; open again only inside F42

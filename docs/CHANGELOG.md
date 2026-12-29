@@ -2096,3 +2096,6 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   F43 Android checks. Nothing designed or built; the order is the owner's to set.
 - F42 opens growth (F10) and an appointments log again, for this purpose only; F41 changes F17's "text only".
 - The 9 Dec competitor scan got a correction: Hebrew and Israeli-looking trackers exist, and Huckleberry is no longer English only.
+- **(owner, the same day)** Four more, from what the prominent apps do well: F44 the tiredness range on Home, F45 a mark on what the other
+  parent logged since you last looked, F46 one day enlarged from Summary's timeline, F47 an information page for the babysitter.
+  Nothing built; F44 looks again at the 4 Dec "nothing on Home" of F12, which holds until a sketch is approved.
