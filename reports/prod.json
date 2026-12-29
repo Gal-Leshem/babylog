@@ -1,10 +1,10 @@
 {
   "job": "prod",
   "status": "success",
-  "sha": "b8c083e",
+  "sha": "e1ad797",
   "ref": "main",
-  "at": "2026-12-27T12:22:01.625Z",
-  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/52107288734",
+  "at": "2026-12-29T15:56:26.579Z",
+  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/52557031501",
   "logs": {
     "deploy-prod": [
       "+ npx tsx scripts/deploy-server.ts prod",
@@ -27,7 +27,7 @@
       "npm warn deprecated glob@11.1.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting [email]",
       "npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting [email]",
       "",
-      "added 657 packages, and audited 658 packages in 7s",
+      "added 657 packages, and audited 658 packages in 8s",
       "",
       "210 packages are looking for funding",
       "  run `npm fund` for details",
