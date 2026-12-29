@@ -2099,3 +2099,9 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
 - **(owner, the same day)** Four more, from what the prominent apps do well: F44 the tiredness range on Home, F45 a mark on what the other
   parent logged since you last looked, F46 one day enlarged from Summary's timeline, F47 an information page for the babysitter.
   Nothing built; F44 looks again at the 4 Dec "nothing on Home" of F12, which holds until a sketch is approved.
+
+## 29 December 2026: "ביטול הסימונים" closes the medicines window also with nothing marked (owner)
+- **(owner)** Opened just to look, the window's second button did nothing. It was disabled until something was marked, and looked
+  active all the same. Now it always closes the window; what was marked in it is taken back as before, and doses given earlier
+  are never touched. The same as "סיום" when nothing is marked.
+- Test in `e2e/meds-home.spec.ts` (a dose from before stays); failed without the fix. Copy: no text changed. Privacy page: no change.

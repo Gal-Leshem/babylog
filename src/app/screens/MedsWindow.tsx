@@ -38,7 +38,8 @@ const joined = (parts: string[]) =>
  * The medicines window (Home button "תרופות" when more than one medicine is active): a big row per active medicine; a tap logs a
  * dose now. It stays open only while another medicine, not marked in it, is still owed now (F31, owner 15 Dec 2026: after the
  * last one it closes by itself and the toast offers "היה לפני" / "ביטול" for everything marked); "סיום" closes it when it was
- * opened just to look; "ביטול" takes back everything marked in it; it refreshes from the server when opened.
+ * opened just to look; "ביטול הסימונים" takes back everything marked in it and closes it (owner, 29 Dec 2026: also with nothing
+ * marked, never a dead button); it refreshes from the server when opened.
  */
 export function MedsWindow({ onClose }: { onClose: () => void }) {
   const { events, settings } = useEngine();
@@ -191,7 +192,6 @@ export function MedsWindow({ onClose }: { onClose: () => void }) {
           <button
             type="button"
             data-testid="meds-cancel"
-            disabled={marks.length === 0}
             onClick={() => {
               undoMarks(marks);
               onClose();

@@ -100,7 +100,7 @@ is reviewed against every skill that owns the file.
   60 characters, and an `until` when its answer goes stale with the clock (the widget cannot work anything out).
 - F31 (owner, 15 Dec; built 20 Dec): the medicines window stays open only while another medicine, not marked in it, is
   owed now (`missing`); then it closes and the toast (`marksToast`) carries "היה לפני" / "בטל" for every mark and the
-  archive offer; "סיום" stays for looking. A test that marks in the window and expects it open needs a third medicine owed.
+  archive offer; "סיום" stays for looking; "ביטול הסימונים" closes too, also with nothing marked (owner, 29 Dec). A test that marks in the window and expects it open needs a third medicine owed.
 - F34 consent and "פרטיות ותנאים" (owner, 17 and 20 Dec; **ships OFF behind `CONSENT_ON` in `src/app/flags.ts`, owner 21
   Dec; turning it on waits for the owner's explicit yes in its thread**; tests turn it on with `consentFlag`): the text
   lives in `src/app/privacyDoc.ts` (a material change raises `DOC_VERSION`, everyone agrees again); a summary in six cards,

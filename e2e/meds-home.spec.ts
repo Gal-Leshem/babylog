@@ -57,7 +57,6 @@ test('several medicines: their icons on "תרופות"; the window marks several
   await expect(page.getByTestId('meds-row')).toHaveCount(2);
   await expect(row(page, 'm1')).toContainText('ברזל · 10 טיפות');
   await expect(row(page, 'm1')).toContainText('עוד לא ניתן');
-  await expect(page.getByTestId('meds-cancel')).toBeDisabled();
   await row(page, 'vitamin_d').click();
   await expect(row(page, 'vitamin_d').getByTestId('meds-status')).toContainText('✓ סומן עכשיו');
   await expect.poll(() => doses(request)).toEqual(['vitamin_d']);
@@ -527,6 +526,20 @@ test('F31: after the last medicine owed the window closes; the toast moves and t
   await page.getByTestId('meds-done').click(); // opened just to look: "סיום" closes it
   await expect(page.getByTestId('meds-window')).toBeHidden();
   await expect(page.getByTestId('banner-rejected')).toHaveCount(0);
+});
+
+// (owner, 29 Dec 2026) the button was disabled, with no sign of it, while nothing was marked: a tap on it did nothing
+test('"ביטול הסימונים" with nothing marked closes the window and leaves the doses given before', async ({ page, request }) => {
+  const d = await pinPageDay(page);
+  await setMeds(request, [VIT, { id: 'm1', name: 'ברזל', icon: '🍓', schedule: 'daily' }]);
+  await seed(request, [{ type: 'vitamin_d', detail: '', start: `${d} 10:25` }]); // given earlier, not marked in this window
+  await install(page);
+  await page.getByTestId('btn-meds').click();
+  await expect(row(page, 'vitamin_d').getByTestId('meds-status')).toContainText('10:25');
+  await page.getByTestId('meds-cancel').click();
+  await expect(page.getByTestId('meds-window')).toBeHidden();
+  await expect(page.getByTestId('tile-vitamin')).toContainText('ברזל'); // iron is still the one missing
+  expect(await doses(request)).toEqual(['vitamin_d']);
 });
 
 test('F31: "ביטול" in the toast takes back every dose marked in the window, a move made in the window included', async ({ page, request }) => {

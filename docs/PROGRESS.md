@@ -43,6 +43,8 @@ experts' design standards (`visual-qa` skill, `standards.md`).
 keeps the tabs working and writes such an error in the sync log. If the owner pastes a "תקלה בתצוגה" line, it names the place in
 the code: fix the cause. Stuck again with no such line = another cause (while stuck, the screen's own buttons do work).
 
+**"ביטול הסימונים" in the medicines window (29 Dec):** always closes it, also with nothing marked; ships with this commit.
+
 **F36, the medicines button beside an as-needed medicine (27 Dec):** shipped on the owner's yes; waits for daily use.
 
 **Added to the backlog (owner, 29 Dec):** F37 to F43 (solids, fever, reminders, several children, PDF of the visit report, Tip Up, Android
