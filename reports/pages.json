@@ -1,10 +1,10 @@
 {
   "job": "pages",
   "status": "success",
-  "sha": "b8c083e",
+  "sha": "e1ad797",
   "ref": "main",
-  "at": "2026-12-27T12:22:40.275Z",
-  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/52107288734",
+  "at": "2026-12-29T15:56:57.901Z",
+  "run": "https://github.com/Gal-Leshem/babylog/actions/runs/52557031501",
   "logs": {
     "build-app": [
       "dist/assets/lotion-CE9I9JLm.webp                      3.54 kB",
@@ -75,24 +75,24 @@
       "dist/assets/rubik-latin-600-normal-7iWW07_k.woff2    19.06 kB",
       "dist/assets/rubik-latin-700-normal-D-tMm-eS.woff2    19.11 kB",
       "dist/assets/index-tsMxA6VW.css                       77.42 kB │ gzip:  14.38 kB",
-      "dist/assets/index-CfXZ136p.js                       389.21 kB │ gzip: 119.99 kB",
+      "dist/assets/index-4j48VfMC.js                       389.19 kB │ gzip: 119.98 kB",
       "",
-      "✓ built in 225ms",
+      "✓ built in 212ms",
       "",
       "PWA v2.0.0",
       "mode      generateSW",
-      "precache  82 entries (838.79 KiB)",
+      "precache  82 entries (838.77 KiB)",
       "files generated",
       "  dist/sw.js",
       "  dist/workbox-9c191d2f.js",
       "shortcut templates written (32)",
-      "took 4s"
+      "took 3s"
     ],
     "enable-pages": [
       "+ bash -c gh api -X POST \"repos/$GITHUB_REPOSITORY/pages\" -f \"source[branch]=gh-pages\" -f \"source[path]=/\" --silent && echo \"pages enabled\" || echo \"could not enable pages automatically\"",
       "gh: Resource not accessible by integration (HTTP 403)",
       "could not enable pages automatically",
-      "took 2s"
+      "took 1s"
     ],
     "install": [
       "+ npm ci",
@@ -114,7 +114,7 @@
       "  npm audit fix --force",
       "",
       "Run `npm audit` for details.",
-      "took 6s"
+      "took 5s"
     ],
     "privacy": [
       "+ npm run privacy",
@@ -123,21 +123,20 @@
       "> tsx scripts/privacy-check.ts",
       "",
       "Privacy check passed (9 forbidden words, tree + build + history scanned).",
-      "took 0s"
+      "took 1s"
     ],
     "publish": [
       "+ bash scripts/publish-pages.sh",
-      "published b8c083e to gh-pages",
+      "published e1ad797 to gh-pages",
       "took 2s"
     ],
     "verify": [
       "+ node scripts/verify-pages.mjs",
-      "attempt 1: serves e150882, waiting for b8c083e",
-      "attempt 2: serves e150882, waiting for b8c083e",
-      "attempt 3: serves e150882, waiting for b8c083e",
-      "attempt 4: serves e150882, waiting for b8c083e",
-      "site is live and serves b8c083e",
-      "took 40s"
+      "attempt 1: serves b8c083e, waiting for e1ad797",
+      "attempt 2: serves b8c083e, waiting for e1ad797",
+      "attempt 3: serves b8c083e, waiting for e1ad797",
+      "site is live and serves e1ad797",
+      "took 31s"
     ]
   }
 }
