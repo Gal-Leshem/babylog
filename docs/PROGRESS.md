@@ -45,6 +45,9 @@ the code: fix the cause. Stuck again with no such line = another cause (while st
 
 **F36, the medicines button beside an as-needed medicine (27 Dec):** shipped on the owner's yes; waits for daily use.
 
+**Added to the backlog (owner, 29 Dec):** F37 to F43 (solids, fever, reminders, several children, PDF of the visit report, Tip Up, Android
+checks). Nothing started; each begins with research and a proposal. The order waits for the owner.
+
 **Long press (25 Dec):** live in `e150882`, confirmed by the owner on the iPhone (26 Dec). Offered, not decided: no link previews on a long
 press, no double-tap zoom outside buttons.
 

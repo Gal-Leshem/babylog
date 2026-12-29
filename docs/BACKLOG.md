@@ -20,6 +20,13 @@ By how ready each item is. The owner sets the order; the proposed order is below
 | Live, waits for daily use | F33 a Home Screen widget (Claude's iPhone widgets) | Built 20 Dec as the owner's private Claude widget, read only; the owner connects it to the sheet from the iPhone. Log buttons and other families moved into F13 (owner, 22 Dec). 21 Dec: up to 2 insights marked "בווידג׳ט" in the large widget (live 21 Dec, `870244a`). | - |
 | Specified, waits for the owner | I21 free-text questions (feedback #21) | Spec ready 17 Dec, a Claude Doc in the project; a parent's words become a fixed form, the phone computes the answer. The owner decides the table at its end (which model, an API account, who pays, the privacy wording); then mockups. Not AI chat, which stays declined. | L |
 | Researched, waits for F28 | F35 a widget guide in Settings | Screen and texts approved by the owner 23 Dec; building waits until each family owns its sheet (F28). Entry below. | M |
+| New, not started (owner, 29 Dec) | F37 tastings and solids | Research and a proposal with sketches first. Entry below, like F38 to F43. | M |
+| New, not started (owner, 29 Dec) | F38 fever log | Research and a proposal first. | S to M |
+| New, not started (owner, 29 Dec) | F39 reminders | A feasibility check of web push first, apart from F13. | M to L |
+| New, not started (owner, 29 Dec) | F40 more than one child | Research first; it touches the sheet's structure, so better settled before the wider opening. | L |
+| New, not started (owner, 29 Dec) | F41 the visit report as a PDF | A sketch of the page first; beside the text copy, which stays. | S to M |
+| New, not started (owner, 29 Dec) | F42 connect with, or complement, the Tip Up app | Research first: is any connection possible, and if not, what to complement. | ? |
+| New, not started (owner, 29 Dec) | F43 Android checks | Claude checks on an emulated Android browser; then a short list for a real phone. | S to M |
 | Needs research or a decision | F13 a real app (push, widgets, F33's log buttons) | Very low priority, not planned until the owner shows it is feasible (22 Dec); deep research before any proposal. | L |
 | Needs research or a decision | Deletes on one phone (about 1 in 10 entries) | The owner checks whether they are mistaken taps; not urgent. | - |
 | Upkeep | Old session branches (34 on 24 Dec) | The owner approved the cleanup (20 Dec) and deletes them by hand in GitHub (refused from a session). Keep three with content of their own: dreamy-cannon, blissful-hawking, stoic-dirac. | - |
@@ -37,7 +44,9 @@ Will join once built: F35 the widget guide (a flag per family; not built, waits 
 In development now (27 Dec): nothing. F36, the medicines button beside an as-needed medicine, shipped 27 Dec on the owner's yes
 (decisions in the features skill). F28 comes before F35.
 Proposed order (13 Dec, after F21b shipped): consent at install before more families; F28 at the owner's pace; F17 refined after the טיפת חלב visit.
+F37 to F43 (owner, 29 Dec) have no order yet; the owner sets it.
 Declined (do not propose again): F2, F3, F5, F10, F23, an iron preset, a caregiver handoff text, AI chat, an in-app calendar, ads.
+Exception (owner, 29 Dec 2026): growth, percentiles and an appointments log are open again, only inside F42 (with the Tip Up app).
 
 ## Track 1: fixes and quality of life
 - Feedback list of 27 Nov 2026 **(owner)**: #4 (a wake-up marked by the other parent showed who marked falling asleep) fixed,
@@ -175,7 +184,8 @@ events (type `medicine`, which medicine, time, who, dose note, given/skipped). O
     1.0 at 18; large stable differences between babies, "individually tailored guidance".
   - Apps: all start from an age table and adjust it with the baby's recent sleep (Huckleberry SweetSpot, Napper, Baby
     Daybook), mostly paid; the common complaint is that the forecast follows the table, not the baby (short naps,
-    regressions); the common praise is a second caregiver knowing when to put the baby down. No Israeli tracker found with it.
+    regressions); the common praise is a second caregiver knowing when to put the baby down. No Israeli tracker found with it
+    (3 Dec; not true any more: the 28 Dec map found new Israeli-looking apps that predict the next sleep).
   - Fit: a sleep has no nap / night marker (detail is only `woke:<name>`): naps are inferred from the hour and length. Night
     wakings logged as an end and a new start make 10 to 40 minute gaps: daytime gaps only. Reuses the next-feed estimate's
     parts of the day, `spread` and the progress text; client only, no server or sheet change.
@@ -926,12 +936,40 @@ Research only; nothing decided or built. Sources mostly store pages and aggregat
   way A); a forecast "when will the baby likely tire?" on F12's numbers (explained; it is F12's card B, not built, decide after
   card A shows); another caregiver (F29, research in a new conversation). Not recommended: AI chat, cry analysis, hardware, community, growth (F10).
 
+**Update, 28 Dec 2026 (a second, wider map; store pages read, no app installed):** two lines above are out of date. Baby Daybook has
+a Hebrew interface and about 3,000 ratings in the Israeli App Store, and about 15 apps that look Israeli exist, most from 2026 with up
+to 35 ratings each. Huckleberry is now in English, Spanish and Portuguese.
+
+### New features, added by the owner on 29 Dec 2026
+Added **(owner, 29 Dec 2026)** after the competitor map; nothing is designed or decided beyond the request itself. Each one goes the
+usual way: research, a proposal with sketches, the owner's decisions, then build. The notes are Claude's starting points, not decisions.
+Each of F37 to F42 stores or sends something new, so its proposal says what changes in "פרטיות ותנאים".
+- **F37 Tastings and solids ("טעימות ומוצקים")**: logging first foods. To research: the MoH's guidance on when and how to start, what
+  to log (food, amount, a reaction), and where it goes without crowding Home.
+- **F38 Fever log ("רישום חום")**: to research: the way of measuring, how it sits with medicines and the visit report, and what the
+  app may say about a number (the app gives no medical advice).
+- **F39 Reminders ("תזכורות")**: first a feasibility check, apart from F13: iPhone web apps on the Home Screen can get web push from
+  iOS 16.4, with the parent's permission and a server that sends (webkit.org/blog/13878). Open: whether Apps Script can sign and send
+  it, at what delay and quota, and which reminders are worth it. Local scheduled reminders without a server remain impossible.
+- **F40 More than one child ("הגדרת יותר מילד אחד")**: siblings and twins. Today everything assumes one baby (the sheet, the server,
+  the insights, Siri, the widget). To research: a sheet per child or a column, switching without a wrong-child entry, what caregivers see.
+- **F41 The visit report as a PDF ("ייצוא הדו״ח לביקור רופא כ-PDF")**: beside copying it as text, which stays. Changes the 7 Dec
+  decision of F17 (text only). To check: the iPhone's own print and share sheet from an installed web app, Hebrew and RTL in the file.
+- **F42 Connect with, or complement, the Tip Up app ("טיפ-אפ")**: growth tables and percentiles, an appointments log. Reopens F10 and
+  the declined calendar for this purpose only. Known (gov.il/he/service/tip-up, read 29 Dec): booking, reminders, the vaccination booklet
+  and growth data, only for families of Ministry of Health and Jerusalem municipality stations, signing in on every entry; the page
+  mentions no export, data sharing or API. So a direct connection looks unlikely (not proven); a complement is the likely direction.
+- **F43 Android checks ("בדיקות לשימוש באנדרואיד ברמתך")**: checks at the level Claude can do alone: install, layout, night mode, offline
+  queue, the babysitter's link, on an emulated Android browser. An emulation is not a phone: what only a real phone shows is listed for
+  the owner. Today no Android code or test exists. Changes F29's "no Android work" for checking; fixes are proposed after the findings.
+
 ### Not possible or not wanted
-- F10 growth (weight, length, head against WHO tables) **(owner, 9 Dec 2026)**: removed from the backlog.
+- F10 growth (weight, length, head against WHO tables) **(owner, 9 Dec 2026)**: removed from the backlog; open again only inside F42
+  (owner, 29 Dec 2026).
 - Home-screen / lock-screen widgets, Live Activities, Apple Watch app, haptic feedback, local scheduled reminders: not available to
-  iPhone web apps (a real app would open them: F13). A read-only widget exists outside the app through Claude's widgets (F33).
+  iPhone web apps (a real app would open them: F13; push reminders are checked in F39). A read-only widget exists outside the app through Claude's widgets (F33).
 - F3 today's counts on Home **(owner, 3 Dec 2026)**: not wanted: none of the four mockups (a line under the tiles, counts
   in the feed tile and on the diaper buttons, on the "+ הוספה בדיעבד" line, a line atop the recent list) adds more than it
   takes from Home; "כמה האכלות היום, לעומת יום רגיל?" in "תובנות" already answers "is it enough today?".
 - F2 "since the last diaper / poop" **(owner, 3 Dec 2026)**: not wanted: room on Home is precious and the owner sees no value in it.
-- In-app calendar (owner's decision), ads, accounts, anything that sends data anywhere except the owner's sheet.
+- In-app calendar (owner's decision; an appointments log is looked at in F42, owner, 29 Dec 2026), ads, accounts, anything that sends data anywhere except the owner's sheet.

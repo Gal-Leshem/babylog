@@ -2089,3 +2089,10 @@ Live in `2d02074` (LIVE TEST PASSED; servers unchanged: the change is the app al
   the button) and `e2e/meds-home.spec.ts` (the line, the fade ending with the clock, the fit at three heights); each failed without
   its part. The old browser test of the quiet button beside an as-needed medicine now encodes this decision.
 - Copy: 1 text reviewed (the owner chose it). Privacy page: no change (nothing new is stored or sent).
+
+## 29 December 2026: seven features added to the backlog (owner)
+- Docs only. **(owner)** After the competitor map: F37 tastings and solids, F38 fever log, F39 reminders, F40 more than one child, F41 the
+  visit report as a PDF beside the text copy, F42 connecting with or complementing the Tip Up app (growth and percentiles, appointments),
+  F43 Android checks. Nothing designed or built; the order is the owner's to set.
+- F42 opens growth (F10) and an appointments log again, for this purpose only; F41 changes F17's "text only".
+- The 9 Dec competitor scan got a correction: Hebrew and Israeli-looking trackers exist, and Huckleberry is no longer English only.
