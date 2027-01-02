@@ -31,6 +31,7 @@ By how ready each item is. The owner sets the order; the proposed order is below
 | New, not started (owner, 29 Dec) | F45 a mark on what the other parent logged since you last looked | A sketch first. | S |
 | New, not started (owner, 29 Dec) | F46 one day enlarged, from Summary's timeline | A sketch in the real app first. | M |
 | New, not started (owner, 29 Dec) | F47 an information page for the babysitter | A proposal first; changes "פרטיות ותנאים". | S to M |
+| Proposed, waits for the owner (2 Jan 2027) | F48 more activities, a bath first | Asked for by users (owner). Researched and sketched in the real app; the owner picks where it is logged and which activities. Entry below. | S to M |
 | Needs research or a decision | F13 a real app (push, widgets, F33's log buttons) | Very low priority, not planned until the owner shows it is feasible (22 Dec); deep research before any proposal. | L |
 | Needs research or a decision | Deletes on one phone (about 1 in 10 entries) | The owner checks whether they are mistaken taps; not urgent. | - |
 | Upkeep | Old session branches (34 on 24 Dec) | The owner approved the cleanup (20 Dec) and deletes them by hand in GitHub (refused from a session). Keep three with content of their own: dreamy-cannon, blissful-hawking, stoic-dirac. | - |
@@ -981,6 +982,24 @@ this order: F44, F45, F46, then F47 before the wider opening.
 - **F47 An information page for the babysitter**: a few lines the parents write once (bedtime routine, allergies, phone numbers), shown
   inside the existing link and gone with it. Not the declined caregiver handoff text, which summed up the day. Sensitive data is stored
   and shown to one more person, so "פרטיות ותנאים" changes and the server's part gets a security review.
+
+### Asked for by users, added by the owner on 2 Jan 2027
+- **F48 More activities, a bath first ("הרחבת פעילויות, תיעוד אמבטיה")**: **(owner, 2 Jan 2027)** expand the activities function and
+  let a parent log a bath, after requests from users. Only the bath was named; everything else here is Claude's proposal, not decided.
+  Today: the only activity is tummy time (F21), type `activity`; `activity.ts` was built so another activity is another id, with no new
+  type or column. Other apps (their own pages, read 2 Jan): Huckleberry logs bath, tummy time, outdoor and indoor play, story time,
+  teeth, skin-to-skin and screen time, by a timer or a plain "did it"; Nara lists tummy time, baths and story time; Baby Daybook tummy
+  time, walks and bath time as custom activities.
+  Proposed: one tap logs it, no minutes, no goal, nothing said about how often; each activity is turned on alone in Settings, off by
+  default. Sketch A (recommended): Home's "זמן בטן" button becomes "פעילויות" once another activity is on, and its window holds them
+  above tummy time, which keeps its one tap on the minutes; a family with tummy time alone sees no change. Sketch B: a bath button of
+  its own on Home; with pumping on, that row would hold four buttons.
+  To decide: A or B; which activities (bath alone, or also "טיול" and "סיפור"). Settings and the History filter say "פעילות" today: one
+  word for both, "פעילויות", is a change to existing texts and waits for the owner's yes.
+  "פרטיות ותנאים": the list of what is stored (section 4 of `privacyDoc.ts`) names tummy time only, so a bath changes that line.
+  For the build: a phone a version behind shows any `activity` as "זמן בטן" (`kindOf`), and a server a version behind refuses the new
+  id; decide what a babysitter may log; a drawn icon for each new activity; Summary, the visit report, Siri's sentence and the double
+  entry warning each assume `activity` means tummy time.
 
 ### Not possible or not wanted
 - F10 growth (weight, length, head against WHO tables) **(owner, 9 Dec 2026)**: removed from the backlog; open again only inside F42
