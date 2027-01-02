@@ -31,7 +31,7 @@ By how ready each item is. The owner sets the order; the proposed order is below
 | New, not started (owner, 29 Dec) | F45 a mark on what the other parent logged since you last looked | A sketch first. | S |
 | New, not started (owner, 29 Dec) | F46 one day enlarged, from Summary's timeline | A sketch in the real app first. | M |
 | New, not started (owner, 29 Dec) | F47 an information page for the babysitter | A proposal first; changes "פרטיות ותנאים". | S to M |
-| Proposed, waits for the owner (2 Jan 2027) | F48 more activities, a bath first | Asked for by users (owner). Researched and sketched in the real app; the owner picks where it is logged and which activities. Entry below. | S to M |
+| Proposed, waits for the owner (2 Jan 2027) | F48 more activities: a bath, a walk, a story | Asked for by users (owner). One button, three new activities, a soft goal each (owner); round 2 of the sketch and the missing icons wait for the owner. Entry below. | M |
 | Needs research or a decision | F13 a real app (push, widgets, F33's log buttons) | Very low priority, not planned until the owner shows it is feasible (22 Dec); deep research before any proposal. | L |
 | Needs research or a decision | Deletes on one phone (about 1 in 10 entries) | The owner checks whether they are mistaken taps; not urgent. | - |
 | Upkeep | Old session branches (34 on 24 Dec) | The owner approved the cleanup (20 Dec) and deletes them by hand in GitHub (refused from a session). Keep three with content of their own: dreamy-cannon, blissful-hawking, stoic-dirac. | - |
@@ -1000,6 +1000,18 @@ this order: F44, F45, F46, then F47 before the wider opening.
   For the build: a phone a version behind shows any `activity` as "זמן בטן" (`kindOf`), and a server a version behind refuses the new
   id; decide what a babysitter may log; a drawn icon for each new activity; Summary, the visit report, Siri's sentence and the double
   entry warning each assume `activity` means tummy time.
+
+  **(owner, 2 Jan 2027, evening)**: one button and three new activities (sketch A, with "טיול" and "סיפור"). Tummy time must not look
+  different from the others in the window: one uniform look. Each activity gets its own goal in times a day, soft like tummy time's.
+  Round 2, proposed by Claude, not decided: four equal tiles (icon in the teal circle, name, "פעם אחת היום", the goal's dots); a tap
+  logs, and on tummy time opens its minutes under the tiles (one tap more than today). Settings: a switch and "מטרה ליום" for each, off
+  and without a goal by default. Home: the dots of all the goals together, up to 8; above that "N היום". With one activity on, the button
+  carries its name and icon (tummy time alone: exactly as today; another alone: a tap logs).
+  Special behaviour: **bath** is often not daily (AAP, page of 6 Jul 2025: "Three baths per week during baby's first year may be enough"),
+  so its tile says when the last one was ("אתמול", "לפני 3 ימים"), and a goal by the week fits it better than by the day (asked); **walk**
+  never touches sleep: a nap in the stroller is logged as sleep; **story** nothing special. The double-entry warning (5 minutes) for all;
+  Summary a row for each one on; the visit report stays with tummy time only. Babysitters may log them, like tummy time today.
+  Icons: the walk is batch 8's stroller (sheet 1, drawn and not used); bath, story and the activities button are missing (batch 11).
 
 ### Not possible or not wanted
 - F10 growth (weight, length, head against WHO tables) **(owner, 9 Dec 2026)**: removed from the backlog; open again only inside F42

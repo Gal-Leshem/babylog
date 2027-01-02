@@ -313,3 +313,19 @@ Draw them on one sheet of up to 9 (3 x 3), in this order, each at the size and w
 24 px by day and on the dark night circle. Upload as `privacy_*.png` and `privacy.png` in
 `design/icons/inbox/<date>-batch10/` (section 9).
 
+**Batch 11: activities** (2 Jan 2027: three icons; proposed with F48, the owner may still change it)
+All three sit on the tummy family's teal circle (section 4: #bfe8e2, deep shade #2f8f84), beside `tummy` (the seal) and the
+stroller of batch 8, so they must read as one family with them and stand out from the teal. Readable at 24 px by day and on
+the dark night circle. No text, letters or numbers.
+1. `bath` 🛁 — "אמבטיה": a bath was given. A small rounded baby tub seen from the side, warm white with a soft blue outline and a
+   kawaii face on its side, a few big foam bubbles on top and a tiny yellow rubber duck peeking out. No baby, no tap, no shower.
+   Must be told apart at a glance from `pee` (the blue drop): no single falling drop.
+2. `story` 📖 — "סיפור": a story was read to the baby. An open picture book, its cover coral or lilac, cream pages, a small smiling
+   star and a tiny moon rising from the pages. Must be told apart from `privacy_purpose` (a CLOSED diary with a heart), `note`
+   (a sheet of paper) and `tab_history` (a clipboard).
+3. `activities` 🧩 — "פעילויות": the button on Home that holds tummy time, bath, walk and story together. It must not look like any
+   one of them. Draw three variations labelled a / b / c, so the owner chooses: a: a stacking-rings toy, four chunky colourful rings
+   on a base, a face on the top ball; b: a baby rattle with a star on it; c: three soft building blocks, with a heart, a star and a
+   circle on them.
+Draw `bath` and `story` in two variations each (a / b), all on one sheet with equal cells. Upload the chosen ones as `bath.png`,
+`story.png` and `activities.png` in `design/icons/inbox/<date>-batch11/` (section 9), after the owner approves them.
